@@ -1,0 +1,12 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Lunchly",
+  "connectionChecking": "Sunucuya bağlanılıyor…",
+  "connectionOk": "Supabase bağlantısı başarılı",
+  "connectionFailed": "Supabase'e bağlanılamadı",
+  "connectionTarget": "Sunucu: {host}",
+  "@connectionTarget": {
+    "placeholders": { "host": { "type": "String" } }
+  },
+  "retry": "Tekrar dene"
+}

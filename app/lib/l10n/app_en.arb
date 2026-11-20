@@ -1,0 +1,9 @@
+{
+  "@@locale": "en",
+  "appTitle": "Lunchly",
+  "connectionChecking": "Connecting to server…",
+  "connectionOk": "Connected to Supabase",
+  "connectionFailed": "Could not connect to Supabase",
+  "connectionTarget": "Server: {host}",
+  "retry": "Try again"
+}
