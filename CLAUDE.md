@@ -4,16 +4,22 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
 
 - Product spec: `docs/v1-features.md` (feature IDs `F-xx` are referenced in code and commits)
 - Market research: `docs/market-analysis.md`
+- Multi-group design: `docs/multi-group-plan.md`. It supersedes the spec's single-group parts (F-02, F-04, F-90–F-94).
 
 ## Stack
 - **App:** Flutter 3.50 (iOS + Android) in `app/`. Bundle/application ID: `com.boranozum.lunchly`.
 - **Backend:** Supabase project `Lunchly`, ref `ppiimtutbsqflzgbwxne`, region eu-central-1 (Frankfurt). Uses Postgres, Auth, Realtime, Storage, Edge Functions, and pg_cron.
 - **Push notifications:** FCM, sent from Edge Functions.
+- **Auth email:** 6-digit email OTP codes sent via custom SMTP: Resend, from `noreply@lunchlyapp.fyi`. The domain `lunchlyapp.fyi` is registered at Cloudflare, which also hosts its DNS. The template is `supabase/templates/otp_code.html`. On the free plan, Supabase only accepts custom templates when custom SMTP is enabled. The SMTP credentials are set in the dashboard only, never in `config.toml`.
 - **External APIs (server-side only):** Google Places, Open-Meteo (weather), Anthropic (menu extraction from Instagram story screenshots), and a public holidays API for Turkey.
 
 ## Product rules (summary; the spec is authoritative)
-- **Single group.** There is no multi-tenancy. Membership is an active row in `public.profiles`, created via `join_group(invite_code)`. The first member to join becomes admin.
-- **Daily poll:** opens at 10:30 and closes at 11:45 (Europe/Istanbul; configurable in `app_settings`). Polls are skipped on Turkish public holidays.
+- **Multiple groups.** Any user with a profile can create a group with `create_group` and becomes its admin. Others join with the group's 10-character invite code via `join_group`.
+  - A user can be in up to 10 groups, and a group can have up to 50 members.
+  - Roles are per group, stored in `group_members`. `profiles` holds global per-user data only.
+  - Places, polls, menus, absences, and holiday overrides are all scoped by `group_id`.
+  - The last admin can't leave while others remain. When the last member leaves, the group is deleted.
+- **Daily poll:** opens at 10:30 and closes at 11:45 by default. Each group sets its own times and timezone in the `groups` row. Polls are skipped on Turkish public holidays: the shared `holidays` table, plus `group_holiday_overrides`.
 - **Step 1:** majority wins. A tie goes to the cafeteria in bad weather, otherwise outside. No votes means `no_decision`.
 - **Step 2:** approval votes. A super-like counts 2.
   - Each member gets 1 super-like and 1 veto per ISO week. They can't use both on the same day.
@@ -26,11 +32,12 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
 - **Schema changes go through migrations only:** `supabase migration new <name>`, then edit `supabase/migrations/*.sql`. Never change the remote database by hand.
 - **Remote commands need `--remote`.** CLI 3.x targets the local stack by default, so use for example `supabase migration list --remote` or `supabase db push --remote`. Get the user's review before pushing migrations to the remote project.
 - **Local stack:** `supabase start` (Docker), then `supabase db reset` to re-apply all migrations.
+- **Tests:** `supabase test db` runs the pgTAP tests in `supabase/tests/database/`. They cover voting rules, weekly limits, group isolation, roles, leave/delete, and menus. Every schema or RPC change must keep them passing and add tests for new rules.
 - **Security model:**
   - RLS is enabled on every table. Members can read everything; `anon` has no access.
   - Vote, poll, and menu tables are **written only through `SECURITY DEFINER` RPCs** in `public` (e.g. `cast_step1_vote`, `set_approval`, `set_super_like`, `veto_place`, `propose_place`, `publish_menu`, `force_close_poll`). Direct insert, update, and delete on those tables are revoked.
-  - Internal helpers live in the `private` schema, which is not exposed through the Data API. Examples: `private.is_member()`, `private.close_poll()`, `private.close_due_polls()`.
-  - Every function sets `search_path = ''` and uses fully qualified names. RLS policies wrap auth calls as `(select auth.uid())` and `(select private.is_member())`.
+  - Internal helpers live in the `private` schema, which is not exposed through the Data API. Examples: `private.my_group_ids()`, `private.require_group_member()`, `private.close_poll()`, `private.close_due_polls()`.
+  - Every function sets `search_path = ''` and uses fully qualified names. RLS policies wrap auth calls as `(select auth.uid())` and scope rows with `group_id in (select private.my_group_ids())`. Non-members get `poll_not_found` rather than a hint that a poll exists.
   - New client-callable functions must explicitly `revoke execute ... from public, anon` and `grant execute ... to authenticated`.
 - **RPC errors** are raised as stable snake_case messages (`poll_closed`, `veto_used_this_week`, ...). The app maps them to TR/EN strings, so don't change existing codes casually.
 - **Dates:** `poll_date` and `menu_date` are local Europe/Istanbul dates. Timestamps are `timestamptz`.
