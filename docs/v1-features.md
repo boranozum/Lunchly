@@ -1,0 +1,143 @@
+# Lunchly — v1 Feature List
+
+_Draft, 2026-11-20_
+
+**Goal:** decide every workday lunch for our group by 11:45 with one quick interaction per person. Lunchly picks between the cafeteria and going out, and if going out, where to go.
+
+**Stack:** Flutter (iOS + Android), Supabase (Postgres, Auth, Realtime, Edge Functions, Storage, pg_cron), FCM for push notifications.
+**Languages:** Turkish (default) and English. **Timezone:** Europe/Istanbul.
+
+---
+
+## 1. The daily flow (summary)
+
+```
+10:30  Poll opens automatically (workdays)  → push: "Öğle yemeği anketi açıldı"
+       ├─ Cafeteria card: today's menu (from Instagram story screenshot) + weather
+       └─ Outside card: shortlist of ~5 places
+10:45  If no menu uploaded yet               → push: "Has anyone seen today's menu?"
+11:35  Nudge to members who haven't voted
+11:45  Poll closes (or earlier if everyone voted)
+       → Result computed → push: "Bugün: Cafeteria" / "Bugün: Kebapçı X 🚶 6 min"
+13:30  Optional quick 👍/👎 on today's lunch
+```
+
+The two steps are answered **on the same screen at the same time**. Step 2 approvals only count if "Outside" wins step 1, so nobody has to come back for a second round.
+
+---
+
+## 2. Features
+
+### 2.1 Accounts & group
+- **F-01 Sign in:** Sign in with Apple, Sign in with Google, and email magic link as a fallback (Supabase Auth).
+- **F-02 Join the group:** a new user joins with an invite code or link. There is a single group and no group switcher UI.
+- **F-03 Profile:** display name, avatar, and language preference (TR/EN).
+- **F-04 Roles:** `admin` (settings, members, force-close) and `member`.
+- **F-05 Daily availability:** "I'm not joining today" (leave, remote, meeting). Absent members are excluded from quorum and from nudges. Can be set in advance for a date range.
+
+### 2.2 Daily poll — Step 1: Cafeteria or outside
+- **F-10 Auto-open:** the poll is created by pg_cron at a configurable time on configured workdays. Admins can mark a date as a holiday to skip it.
+- **F-11 Binary vote:** 🍽️ Cafeteria / 🚶 Outside. You can change your vote until the poll closes.
+- **F-12 Context on the card:** today's cafeteria menu (or "not uploaded yet"), the current weather and the forecast for noon, and a **bad weather badge** when thresholds are hit.
+- **F-13 Resolution:** simple majority of the people who voted. **Tie-break:** bad weather → Cafeteria, otherwise → Outside.
+
+### 2.3 Daily poll — Step 2: Where outside (approval voting)
+- **F-20 Shortlist:** about 5 candidates generated when the poll opens (see F-40), plus member proposals.
+- **F-21 Approval vote:** tick every place you're OK with. Ticking zero places is allowed.
+- **F-22 Propose a place:** any member can add one place per day to today's shortlist, from the curated list or from a Google Places search.
+- **F-23 Super-like ⭐:** **1 per member per week** (resets Monday 00:00). It counts as **+2** instead of +1 on one place.
+- **F-24 Veto 🚫:** **1 per member per week**. It removes a place from today's shortlist, and any votes already on it are discarded. You cannot veto the last remaining place. You **can't use a super-like and a veto on the same day**.
+- **F-25 Resolution:** highest score wins. **Tie-breaks, in order:** least recently visited → higher average 👍 rating → random.
+- **F-26 Live results:** vote counts and who voted for what update in real time (Supabase Realtime). Votes are **visible, not anonymous**, because this is a small group of friends.
+
+### 2.4 Poll lifecycle
+- **F-30 Auto-close** at the deadline.
+- **F-31 Early close** when every available member has voted in both steps (if Outside is leading).
+- **F-32 Force close:** an admin can close the poll early ("we're leaving now").
+- **F-33 Result screen:** the winner, a walking-time estimate, a "Navigate" button (opens Google or Apple Maps), and a vote breakdown.
+- **F-34 Edge cases:** if nobody votes, the result is "No decision", is not recorded in history, and no super-likes or vetoes are spent. If Outside wins but the shortlist is empty or every place is vetoed, the result falls back to Cafeteria.
+
+### 2.5 Places
+- **F-40 Shortlist generation (Edge Function, runs when the poll opens).** The shortlist size and the count per slot are **admin-configurable** (F-92). The defaults below give 5:
+  - 2 × **favourites**: highest historical approval rate or 👍 rating
+  - 2 × **rotation**: curated places not visited in the last N days (default 14)
+  - 1 × **discovery**: a highly rated nearby place from Google Places that isn't in the curated list yet
+  - Filters: open at lunchtime (Places opening hours), not visited **yesterday**, and walking time ≤ the max (default 15 min; **5 min on bad-weather days**)
+- **F-41 Curated list:** name, cuisine/category, walking minutes from the office, price level (₺–₺₺₺₺), tags (`fast`, `vegetarian-friendly`, `takeaway`, `cozy`), optional Google Place ID, and notes.
+- **F-42 Add from Google Places:** search near the office location and import into the curated list. Walking time is calculated automatically (Distance Matrix API, or an estimate from straight-line distance).
+- **F-43 Edit / archive** curated places. Any member can edit, so admin approval isn't required.
+
+### 2.6 Cafeteria menu (from the Instagram story)
+- **F-50 Share-to-app:** Lunchly appears in the iOS and Android share sheet. A member screenshots the story and shares it to Lunchly. Picking an image from the gallery inside the app also works.
+- **F-51 AI extraction:** the image goes to Supabase Storage, then to an Edge Function that uses Claude vision. It returns structured items `{category: soup|main|side|dessert|other, name_tr, name_en}`.
+- **F-52 Confirm & publish:** the uploader reviews and edits the parsed items, then publishes them as today's menu. One menu per day; a later upload replaces the earlier one and shows a "Replace?" prompt.
+- **F-53 Manual entry:** a fallback form with the same structure.
+- **F-54 Menu reminder:** push notification at a configurable time (default 10:45) if there's no menu yet.
+- **F-55 Menu history:** past menus are stored, which feeds later dish-level insights (v1.1).
+
+### 2.7 Weather
+- **F-60 Weather source:** Open-Meteo (free, no API key), queried for the office coordinates. It shows the current conditions and the 12:00 forecast.
+- **F-61 Bad weather rule:** configurable thresholds (defaults: feels-like < 5 °C, or precipitation ≥ 1 mm/h, or snow, or feels-like > 35 °C). The rule affects the badge (F-12), the step 1 tie-break (F-13), and the walking limit (F-40).
+
+### 2.8 Notifications (FCM)
+- **F-70 Poll opened**
+- **F-71 Menu reminder** (F-54)
+- **F-72 Vote nudge:** sent 10 minutes before close to available members who haven't voted
+- **F-73 Result announced**
+- **F-74 Per-user toggles** for each notification type.
+
+### 2.9 History & stats
+- **F-80 History:** a list of past days showing the winner, the vote breakdown, and the menu if the cafeteria won.
+- **F-81 Post-lunch rating:** optional 👍/👎 after lunch (push at 13:30, can be turned off). It feeds the favourites (F-40) and the tie-breaks (F-25).
+- **F-82 Stats:** cafeteria vs. outside ratio, top places, longest cafeteria streak, and each member's super-likes and vetoes used.
+
+### 2.10 Settings (admin)
+- **F-90 Office location:** a map pin, used for Places search, walking times, and weather.
+- **F-91 Schedule:** workdays, poll open time, menu reminder time, and close time.
+- **F-92 Thresholds:** bad weather rules, max walking time, rotation window N, shortlist size, and the count per slot (favourites, rotation, discovery).
+- **F-93 Holidays:** Turkish public holidays are **skipped automatically**. A yearly scheduled job (pg_cron + Edge Function) imports them from a public holidays API (e.g. Nager.Date, country `TR`) into a `holidays` table. That covers fixed holidays and the Ramazan and Kurban Bayramı dates, which move each year.
+  - Half-day *arife* days still get a poll, because the half-day off starts after lunch.
+  - Admins can override in either direction: add skip days (bridge days, office closures) or un-skip an imported day.
+  - _Check during implementation:_ that the API's TR data includes the religious holidays. Fall back to the Google public Turkish holidays calendar (ICS) if it doesn't.
+- **F-94 Members:** invite, remove, change role, and regenerate the invite code.
+
+### 2.11 Cross-cutting
+- **F-100 Localization:** all UI strings in ARB files for TR and EN. Menu items are stored in both languages.
+- **F-101 Security:** Supabase RLS restricts all data to group members. Edge functions hold the API keys (Google, Anthropic), never the app.
+- **F-102 Light/dark theme** that follows the system setting.
+- **F-103 Offline tolerance:** the app shows the last known state and queues a vote if sent offline, with clear "not synced" feedback.
+
+---
+
+## 3. Out of scope for v1
+| Feature | Why later |
+|---|---|
+| Swipe "discover" mode | Fun, but not needed for the daily decision → v1.1 |
+| Web vote link (no install) | The group will install the app → v1.2 if guests join |
+| Favourite-dish alerts ("İskender today 🔥") | Needs menu history first → v1.1 |
+| Personalized AI ranking | Needs data → v2 |
+| Multiple groups / companies | Not a goal |
+| Booking, delivery, payments, bill splitting | Not part of the problem |
+| Slack/Teams integration | Not needed for one group |
+
+---
+
+## 4. Milestones
+| # | Milestone | Features |
+|---|---|---|
+| M1 | Foundation | Flutter project, Supabase project, auth, group join, profiles, i18n scaffold, theme (F-01–F-04, F-100–F-102) |
+| M2 | Places | Curated list, Google Places import, office location (F-40–F-43, F-90) |
+| M3 | Core poll | Scheduled poll, step 1 and step 2 voting, super-like/veto, resolution, realtime, result screen (F-05, F-10–F-34, F-91, F-93) |
+| M4 | Menu | Share-to-app, Claude extraction, confirm/publish, manual entry (F-50–F-55) |
+| M5 | Weather & notifications | Open-Meteo, bad weather rule, FCM push (F-60–F-61, F-70–F-74, F-92) |
+| M6 | History & polish | History, ratings, stats, offline handling, member admin (F-80–F-82, F-94, F-103) |
+
+M3 is usable on its own: the group can start voting before the menu and weather features exist.
+
+---
+
+## 5. Resolved decisions (2026-11-20)
+1. Poll times: **10:30 open / 11:45 close** (configurable).
+2. Super-like and veto: **not on the same day**.
+3. Shortlist size and slot mix: **configurable**.
+4. Turkish public holidays: **skipped automatically**, with admin overrides.
