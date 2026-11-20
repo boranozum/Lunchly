@@ -37,8 +37,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         locale: locale,
       );
       widget.onSaved();
-    } catch (e) {
-      if (mounted) showError(context, e);
+    } catch (e, st) {
+      if (mounted) showError(context, e, st);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

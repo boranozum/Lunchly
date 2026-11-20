@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import 'error_messages.dart';
 
-void showError(BuildContext context, Object error) {
+void showError(BuildContext context, Object error, [StackTrace? stackTrace]) {
+  // Keep the raw error in the console; the snackbar only shows a friendly message.
+  debugPrint('showError: ${error.runtimeType}: $error');
+  if (stackTrace != null) debugPrintStack(stackTrace: stackTrace);
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text(errorMessage(AppLocalizations.of(context), error))),
   );

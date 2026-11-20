@@ -55,7 +55,10 @@ class _UserGateState extends State<_UserGate> {
     return _UserData(profile, memberships, saved);
   }
 
-  void _reload() => setState(() => _data = _load());
+  // Block body: setState must not return the Future that _load() produces.
+  void _reload() => setState(() {
+        _data = _load();
+      });
 
   Future<void> _select(Group group) async {
     await _repo.saveActiveGroupId(group.id);
