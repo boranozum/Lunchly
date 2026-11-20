@@ -13,10 +13,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Lunchly';
 
   @override
-  String get signInTitle => 'Sign in';
+  String get signInTitle => 'What\'s your email?';
 
   @override
-  String get signInSubtitle => 'We\'ll email you a sign-in code.';
+  String get signInSubtitle =>
+      'No password. We\'ll email you a 6-digit sign-in code.';
 
   @override
   String get emailLabel => 'Email';
@@ -32,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String codeSentTo(String email) {
-    return 'Enter the code we sent to $email.';
+    return 'Enter the 6-digit code we sent to $email.';
   }
 
   @override
@@ -54,7 +55,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteCodeLabel => 'Invite code';
 
   @override
-  String get displayNameLabel => 'Your name';
+  String get displayNameLabel => 'Display name';
 
   @override
   String get fieldRequired => 'This field is required.';
@@ -99,11 +100,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidInviteCode => 'That invite code isn\'t valid.';
 
   @override
-  String get profileSetupTitle => 'Welcome!';
+  String get profileSetupTitle => 'What\'s your name?';
 
   @override
   String get profileSetupSubtitle =>
-      'Enter the name your group-mates will see.';
+      'You\'ll appear with this name in all your groups. Votes are visible to everyone in the group.';
 
   @override
   String get continueButton => 'Continue';
@@ -155,4 +156,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLastAdmin => 'Make another member an admin before leaving.';
+
+  @override
+  String get emailHint => 'name@company.com';
+
+  @override
+  String get codeAutofillHint =>
+      'Your phone may suggest the code from Mail automatically.';
+
+  @override
+  String get codeWrong =>
+      'The code is wrong or has expired. You can request a new one.';
+
+  @override
+  String resendCodeIn(String time) {
+    return 'Resend ($time)';
+  }
+
+  @override
+  String get codeResent => 'New code sent.';
+
+  @override
+  String get startWithEmail => 'Continue with email';
+
+  @override
+  String get welcomeHeadline => 'Lunch, decided in one tap a day.';
+
+  @override
+  String get welcomeBody =>
+      'Vote with your group at 10:30 every day and get a decision at 11:45. Cafeteria or outside, and if outside, where.';
+
+  @override
+  String get welcomeCardPollLabel => '10:30 · POLL';
+
+  @override
+  String get welcomeCardPollTitle => 'Cafeteria or outside?';
+
+  @override
+  String get welcomeCardResultLabel => '11:45 · DECISION';
+
+  @override
+  String get welcomeCardResultTitle => 'Usta Dürüm';
+
+  @override
+  String get welcomeCardResultMeta => '6 min walk · 5 people';
+
+  @override
+  String get onboardingProgressSignIn => 'Step 1/3: Sign in';
+
+  @override
+  String get displayNameHint => 'e.g. Alex';
+
+  @override
+  String get avatarColorLabel => 'Avatar color';
+
+  @override
+  String get avatarColorTerracotta => 'Terracotta';
+
+  @override
+  String get avatarColorBlue => 'Blue';
+
+  @override
+  String get avatarColorGreen => 'Green';
+
+  @override
+  String get avatarColorPurple => 'Purple';
+
+  @override
+  String get avatarColorPink => 'Pink';
+
+  @override
+  String get avatarColorSlate => 'Gray';
+
+  @override
+  String get appLanguage => 'App language';
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get useDifferentEmail => 'Sign in with a different email';
+
+  @override
+  String get onboardingProgressProfile => 'Step 2/3: Profile';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get changePhoto => 'Change photo';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromLibrary => 'Choose from library';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get errorPhotoAccess =>
+      'No access to the camera or photos. You can allow it in Settings.';
+
+  @override
+  String get errorNoCamera => 'No camera found on this device.';
+
+  @override
+  String get errorPhotoFormat => 'This photo format isn\'t supported.';
+
+  @override
+  String get errorPhotoUpload => 'Couldn\'t upload the photo. Try again.';
+
+  @override
+  String get permissionsTitle => 'App permissions';
+
+  @override
+  String get permissionCamera => 'Camera';
+
+  @override
+  String get permissionPhotos => 'Photos';
+
+  @override
+  String get permissionCameraPurpose => 'take your profile photo';
+
+  @override
+  String get permissionPhotosPurpose =>
+      'choose a profile photo from your library';
+
+  @override
+  String permissionRationale(String purpose) {
+    return 'Lunchly needs your permission to $purpose. You can change this later in App permissions or in your phone\'s Settings.';
+  }
+
+  @override
+  String permissionBlocked(String purpose) {
+    return 'This permission is off. To $purpose, turn it on in your phone\'s Settings.';
+  }
+
+  @override
+  String get permissionOn => 'On';
+
+  @override
+  String get permissionLimited => 'Limited';
+
+  @override
+  String get permissionOff => 'Off';
+
+  @override
+  String get permissionPhotosAndroidNote =>
+      'No permission needed: the system picker shares only the photo you pick.';
+
+  @override
+  String get permissionsFooter =>
+      'You can also change these at any time in your phone\'s Settings.';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get openSettings => 'Open Settings';
+
+  @override
+  String get notNow => 'Not now';
 }

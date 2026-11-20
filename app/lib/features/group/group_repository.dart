@@ -1,19 +1,35 @@
+import 'dart:typed_data';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The signed-in user's global profile (`public.profiles`).
 class Profile {
-  const Profile({required this.id, required this.displayName, required this.locale});
+  const Profile({
+    required this.id,
+    required this.displayName,
+    required this.locale,
+    required this.avatarColor,
+    this.avatarPath,
+  });
 
   final String id;
   final String displayName;
   final String locale;
 
+  /// Palette key, see [AvatarColor].
+  final String avatarColor;
+
+  /// Object path in the private `avatars` bucket, or null without a photo.
+  final String? avatarPath;
+
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
-        id: json['id'] as String,
-        displayName: json['display_name'] as String,
-        locale: json['locale'] as String,
-      );
+    id: json['id'] as String,
+    displayName: json['display_name'] as String,
+    locale: json['locale'] as String,
+    avatarColor: json['avatar_color'] as String? ?? 'terracotta',
+    avatarPath: json['avatar_url'] as String?,
+  );
 }
 
 class Group {
@@ -24,10 +40,10 @@ class Group {
   final String inviteCode;
 
   factory Group.fromJson(Map<String, dynamic> json) => Group(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        inviteCode: json['invite_code'] as String,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    inviteCode: json['invite_code'] as String,
+  );
 }
 
 /// A group the user belongs to, with their role in it.
@@ -54,16 +70,65 @@ class GroupRepository {
   Future<Profile?> fetchMyProfile() async {
     final row = await _client
         .from('profiles')
-        .select('id, display_name, locale')
+        .select('id, display_name, locale, avatar_color, avatar_url')
         .eq('id', _uid)
         .maybeSingle();
     return row == null ? null : Profile.fromJson(row);
   }
 
-  Future<Profile> saveMyProfile({required String displayName, required String locale}) async {
+  Future<Profile> saveMyProfile({
+    required String displayName,
+    required String locale,
+    required String avatarColor,
+  }) async {
     final row = await _client.rpc<Map<String, dynamic>>(
       'upsert_my_profile',
-      params: {'p_display_name': displayName, 'p_locale': locale},
+      params: {
+        'p_display_name': displayName,
+        'p_locale': locale,
+        'p_avatar_color': avatarColor,
+      },
+    );
+    return Profile.fromJson(row);
+  }
+
+  static const avatarBucket = 'avatars';
+
+  /// Uploads a profile photo into the user's own folder and returns its path.
+  /// Each upload gets a new name, so cached images never go stale.
+  Future<String> uploadAvatar(
+    Uint8List bytes, {
+    required String extension,
+  }) async {
+    final ext = extension.toLowerCase() == 'jpeg'
+        ? 'jpg'
+        : extension.toLowerCase();
+    final contentType = switch (ext) {
+      'jpg' => 'image/jpeg',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      _ => throw ArgumentError.value(
+        extension,
+        'extension',
+        'unsupported image type',
+      ),
+    };
+    final path = '$_uid/${DateTime.now().millisecondsSinceEpoch}.$ext';
+    await _client.storage
+        .from(avatarBucket)
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(contentType: contentType),
+        );
+    return path;
+  }
+
+  /// Points the profile at an uploaded photo, or removes it with null.
+  Future<Profile> setMyAvatar(String? path) async {
+    final row = await _client.rpc<Map<String, dynamic>>(
+      'set_my_avatar',
+      params: {'p_path': path},
     );
     return Profile.fromJson(row);
   }
@@ -107,5 +172,8 @@ class GroupRepository {
       (await SharedPreferences.getInstance()).getString(_activeGroupKey);
 
   Future<void> saveActiveGroupId(String groupId) async =>
-      (await SharedPreferences.getInstance()).setString(_activeGroupKey, groupId);
+      (await SharedPreferences.getInstance()).setString(
+        _activeGroupKey,
+        groupId,
+      );
 }

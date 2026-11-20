@@ -6,6 +6,7 @@ import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_actions.dart';
 import '../group/group_repository.dart';
+import '../settings/permissions_screen.dart';
 
 /// Home of the active group. Placeholder until the daily poll (M3) exists.
 /// The app bar title is the group switcher (F-07).
@@ -66,6 +67,13 @@ class HomeScreen extends StatelessWidget {
           },
         ),
         actions: [
+          IconButton(
+            tooltip: l10n.permissionsTitle,
+            icon: const Icon(Icons.privacy_tip_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PermissionsScreen()),
+            ),
+          ),
           IconButton(
             tooltip: l10n.signOut,
             icon: const Icon(Icons.logout),

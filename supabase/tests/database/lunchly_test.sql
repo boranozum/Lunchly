@@ -72,6 +72,18 @@ select lives_ok(format($$ select public.join_group('%s') $$,
 select lives_ok(format($$ select public.join_group('%s') $$, (select a_code from tests.g)),
   'joining twice is idempotent');
 
+-- Avatar color
+select is((select avatar_color from public.profiles where id = tests.b()), 'terracotta',
+  'avatar color defaults to terracotta');
+select lives_ok($$ select public.upsert_my_profile('Bob', null, 'blue') $$, 'Bob picks blue');
+select is((select avatar_color || '/' || locale from public.profiles where id = tests.b()), 'blue/en',
+  'setting the color keeps the locale');
+select lives_ok($$ select public.upsert_my_profile('Bobby') $$, 'Bob renames without a color');
+select is((select avatar_color from public.profiles where id = tests.b()), 'blue',
+  'omitting the color keeps it');
+select throws_ok($$ select public.upsert_my_profile('Bob', null, '#FF0000') $$, '23514', null,
+  'unknown avatar color rejected');
+
 select tests.login(tests.c());
 select public.upsert_my_profile('Cem');
 select public.join_group((select a_code from tests.g));
@@ -84,6 +96,35 @@ select tests.login(null);
 
 alter table tests.g add column b_id uuid;
 update tests.g set b_id = (select id from public.groups where name = 'Ofis B');
+
+-- Avatar photos: storage folder rules and set_my_avatar
+select tests.login(tests.b());
+select lives_ok(format($$ insert into storage.objects (bucket_id, name) values ('avatars', '%s/p1.jpg') $$, tests.b()),
+  'Bob uploads into his own avatar folder');
+select throws_ok(format($$ insert into storage.objects (bucket_id, name) values ('avatars', '%s/p1.jpg') $$, tests.a()),
+  '42501', null, 'Bob cannot upload into Alice''s folder');
+select lives_ok(format($$ select public.set_my_avatar('%s/p1.jpg') $$, tests.b()), 'Bob sets his avatar');
+select is((select avatar_url from public.profiles where id = tests.b()), tests.b()::text || '/p1.jpg',
+  'avatar path stored on the profile');
+select throws_like(format($$ select public.set_my_avatar('%s/p1.jpg') $$, tests.a()), '%invalid_avatar_path%',
+  'cannot point at someone else''s file');
+select throws_like($$ select public.set_my_avatar('../etc/passwd.jpg') $$, '%invalid_avatar_path%',
+  'path traversal rejected');
+select throws_like(format($$ select public.set_my_avatar('%s/missing.jpg') $$, tests.b()), '%avatar_not_found%',
+  'file must exist');
+select tests.login(tests.a());
+select is((select count(*)::int from storage.objects where bucket_id = 'avatars' and name like tests.b()::text || '/%'), 1,
+  'group-mate can read Bob''s photo');
+select tests.login(tests.d());
+select is((select count(*)::int from storage.objects where bucket_id = 'avatars' and name like tests.b()::text || '/%'), 0,
+  'other groups cannot read Bob''s photo');
+select tests.login(tests.b());
+select lives_ok($$ select public.set_my_avatar(null) $$, 'Bob removes his avatar');
+select is((select avatar_url from public.profiles where id = tests.b()), null, 'avatar cleared');
+select tests.login(tests.e());
+select throws_like($$ select public.set_my_avatar(null) $$, '%profile_required%',
+  'setting an avatar requires a profile');
+select tests.login(null);
 
 -- Isolation: Alice sees only her group and group-mates
 select tests.login(tests.a());

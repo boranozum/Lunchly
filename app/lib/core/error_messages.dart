@@ -24,8 +24,12 @@ String errorMessage(AppLocalizations l10n, Object error) {
     if (error is AuthRetryableFetchException) return l10n.errorNetwork;
     return l10n.errorGeneric;
   }
+  if (error is StorageException) return l10n.errorPhotoUpload;
   if (error is PostgrestException) {
     switch (error.message) {
+      case 'invalid_avatar_path':
+      case 'avatar_not_found':
+        return l10n.errorPhotoUpload;
       case 'invalid_invite_code':
         return l10n.errorInvalidInviteCode;
       case 'group_limit_reached':

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/app_locale.dart';
 import '../../core/error_messages.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
@@ -50,6 +51,7 @@ class _UserGateState extends State<_UserGate> {
   Future<_UserData> _load() async {
     final profile = await _repo.fetchMyProfile();
     if (profile == null) return const _UserData(null, [], null);
+    appLocale.value = Locale(profile.locale);
     final memberships = await _repo.fetchMyGroups();
     final saved = await _repo.loadActiveGroupId();
     return _UserData(profile, memberships, saved);
@@ -57,8 +59,8 @@ class _UserGateState extends State<_UserGate> {
 
   // Block body: setState must not return the Future that _load() produces.
   void _reload() => setState(() {
-        _data = _load();
-      });
+    _data = _load();
+  });
 
   Future<void> _select(Group group) async {
     await _repo.saveActiveGroupId(group.id);
@@ -71,7 +73,9 @@ class _UserGateState extends State<_UserGate> {
       future: _data,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
         if (snapshot.hasError) {
           final l10n = AppLocalizations.of(context);
@@ -95,7 +99,11 @@ class _UserGateState extends State<_UserGate> {
           return ProfileSetupScreen(repository: _repo, onSaved: _reload);
         }
         if (data.memberships.isEmpty) {
-          return WelcomeScreen(profile: profile, repository: _repo, onGroupSelected: _select);
+          return WelcomeScreen(
+            profile: profile,
+            repository: _repo,
+            onGroupSelected: _select,
+          );
         }
 
         // Saved group if still a member, otherwise the first one.

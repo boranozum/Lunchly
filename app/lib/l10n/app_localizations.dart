@@ -107,13 +107,13 @@ abstract class AppLocalizations {
   /// No description provided for @signInTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Giriş yap'**
+  /// **'E-postanı yaz'**
   String get signInTitle;
 
   /// No description provided for @signInSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'E-posta adresine bir giriş kodu göndereceğiz.'**
+  /// **'Şifre yok. E-postana 6 haneli bir giriş kodu göndereceğiz.'**
   String get signInSubtitle;
 
   /// No description provided for @emailLabel.
@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeSentTo.
   ///
   /// In tr, this message translates to:
-  /// **'{email} adresine gönderilen kodu gir.'**
+  /// **'{email} adresine gönderilen 6 haneli kodu gir.'**
   String codeSentTo(String email);
 
   /// No description provided for @codeLabel.
@@ -185,7 +185,7 @@ abstract class AppLocalizations {
   /// No description provided for @displayNameLabel.
   ///
   /// In tr, this message translates to:
-  /// **'Adın'**
+  /// **'Görünen ad'**
   String get displayNameLabel;
 
   /// No description provided for @fieldRequired.
@@ -269,13 +269,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileSetupTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Hoş geldin!'**
+  /// **'Adın ne?'**
   String get profileSetupTitle;
 
   /// No description provided for @profileSetupSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Grup arkadaşlarının göreceği adını gir.'**
+  /// **'Tüm gruplarında bu adla görüneceksin. Oylar grupta herkese açık.'**
   String get profileSetupSubtitle;
 
   /// No description provided for @continueButton.
@@ -373,6 +373,312 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Ayrılmadan önce başka bir üyeyi yönetici yap.'**
   String get errorLastAdmin;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ad@sirket.com'**
+  String get emailHint;
+
+  /// No description provided for @codeAutofillHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun kodu Mail’den otomatik önerebilir.'**
+  String get codeAutofillHint;
+
+  /// No description provided for @codeWrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod hatalı veya süresi dolmuş. Yeni kod isteyebilirsin.'**
+  String get codeWrong;
+
+  /// No description provided for @resendCodeIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar gönder ({time})'**
+  String resendCodeIn(String time);
+
+  /// No description provided for @codeResent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kod gönderildi.'**
+  String get codeResent;
+
+  /// No description provided for @startWithEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta ile başla'**
+  String get startWithEmail;
+
+  /// No description provided for @welcomeHeadline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğle yemeği kararı, günde bir dokunuşla.'**
+  String get welcomeHeadline;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubunla her gün 10:30’da oylayın, 11:45’te karar çıksın. Yemekhane mi, dışarı mı, dışarıysa nereye.'**
+  String get welcomeBody;
+
+  /// No description provided for @welcomeCardPollLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'10:30 · ANKET'**
+  String get welcomeCardPollLabel;
+
+  /// No description provided for @welcomeCardPollTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane mi, dışarı mı?'**
+  String get welcomeCardPollTitle;
+
+  /// No description provided for @welcomeCardResultLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'11:45 · KARAR'**
+  String get welcomeCardResultLabel;
+
+  /// No description provided for @welcomeCardResultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Usta Dürüm'**
+  String get welcomeCardResultTitle;
+
+  /// No description provided for @welcomeCardResultMeta.
+  ///
+  /// In tr, this message translates to:
+  /// **'6 dk yürüme · 5 kişi'**
+  String get welcomeCardResultMeta;
+
+  /// No description provided for @onboardingProgressSignIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım 1/3: Giriş'**
+  String get onboardingProgressSignIn;
+
+  /// No description provided for @displayNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. Ayşe'**
+  String get displayNameHint;
+
+  /// No description provided for @avatarColorLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Avatar rengi'**
+  String get avatarColorLabel;
+
+  /// No description provided for @avatarColorTerracotta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kiremit'**
+  String get avatarColorTerracotta;
+
+  /// No description provided for @avatarColorBlue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mavi'**
+  String get avatarColorBlue;
+
+  /// No description provided for @avatarColorGreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeşil'**
+  String get avatarColorGreen;
+
+  /// No description provided for @avatarColorPurple.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mor'**
+  String get avatarColorPurple;
+
+  /// No description provided for @avatarColorPink.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pembe'**
+  String get avatarColorPink;
+
+  /// No description provided for @avatarColorSlate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gri'**
+  String get avatarColorSlate;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama dili'**
+  String get appLanguage;
+
+  /// No description provided for @languageTurkish.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe'**
+  String get languageTurkish;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In tr, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @useDifferentEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı e-postayla giriş yap'**
+  String get useDifferentEmail;
+
+  /// No description provided for @onboardingProgressProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım 2/3: Profil'**
+  String get onboardingProgressProfile;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf ekle'**
+  String get addPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı değiştir'**
+  String get changePhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf çek'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromLibrary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden seç'**
+  String get chooseFromLibrary;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı kaldır'**
+  String get removePhoto;
+
+  /// No description provided for @errorPhotoAccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameraya veya fotoğraflara erişim izni yok. Ayarlar’dan izin verebilirsin.'**
+  String get errorPhotoAccess;
+
+  /// No description provided for @errorNoCamera.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda kamera bulunamadı.'**
+  String get errorNoCamera;
+
+  /// No description provided for @errorPhotoFormat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu fotoğraf biçimi desteklenmiyor.'**
+  String get errorPhotoFormat;
+
+  /// No description provided for @errorPhotoUpload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf yüklenemedi. Tekrar dene.'**
+  String get errorPhotoUpload;
+
+  /// No description provided for @permissionsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama izinleri'**
+  String get permissionsTitle;
+
+  /// No description provided for @permissionCamera.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera'**
+  String get permissionCamera;
+
+  /// No description provided for @permissionPhotos.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflar'**
+  String get permissionPhotos;
+
+  /// No description provided for @permissionCameraPurpose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil fotoğrafını çekmek'**
+  String get permissionCameraPurpose;
+
+  /// No description provided for @permissionPhotosPurpose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden profil fotoğrafı seçmek'**
+  String get permissionPhotosPurpose;
+
+  /// No description provided for @permissionRationale.
+  ///
+  /// In tr, this message translates to:
+  /// **'{purpose} için Lunchly’ye izin vermen gerekiyor. Bu izni daha sonra Uygulama izinleri’nden veya telefonunun Ayarlar’ından değiştirebilirsin.'**
+  String permissionRationale(String purpose);
+
+  /// No description provided for @permissionBlocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu izin kapalı. {purpose} için telefonunun Ayarlar’ından açabilirsin.'**
+  String permissionBlocked(String purpose);
+
+  /// No description provided for @permissionOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get permissionOn;
+
+  /// No description provided for @permissionLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırlı'**
+  String get permissionLimited;
+
+  /// No description provided for @permissionOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get permissionOff;
+
+  /// No description provided for @permissionPhotosAndroidNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin gerekmez: sistem seçicisi yalnızca seçtiğin fotoğrafı paylaşır.'**
+  String get permissionPhotosAndroidNote;
+
+  /// No description provided for @permissionsFooter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu izinleri istediğin zaman telefonunun Ayarlar’ından da değiştirebilirsin.'**
+  String get permissionsFooter;
+
+  /// No description provided for @allow.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin ver'**
+  String get allow;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarları aç'**
+  String get openSettings;
+
+  /// No description provided for @notNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi değil'**
+  String get notNow;
 }
 
 class _AppLocalizationsDelegate
