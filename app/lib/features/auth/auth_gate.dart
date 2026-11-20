@@ -1,0 +1,115 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/error_messages.dart';
+import '../../l10n/app_localizations.dart';
+import '../group/group_repository.dart';
+import '../group/profile_setup_screen.dart';
+import '../group/welcome_screen.dart';
+import '../home/home_screen.dart';
+import 'sign_in_screen.dart';
+
+/// Routes: sign-in → profile setup → create/join a group → active group's home.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = Supabase.instance.client.auth;
+    return StreamBuilder<AuthState>(
+      stream: auth.onAuthStateChange,
+      builder: (context, _) {
+        final session = auth.currentSession;
+        if (session == null) return const SignInScreen();
+        // Keyed by user so switching accounts reloads everything.
+        return _UserGate(key: ValueKey(session.user.id));
+      },
+    );
+  }
+}
+
+class _UserData {
+  const _UserData(this.profile, this.memberships, this.activeGroupId);
+
+  final Profile? profile;
+  final List<Membership> memberships;
+  final String? activeGroupId;
+}
+
+class _UserGate extends StatefulWidget {
+  const _UserGate({super.key});
+
+  @override
+  State<_UserGate> createState() => _UserGateState();
+}
+
+class _UserGateState extends State<_UserGate> {
+  final _repo = GroupRepository(Supabase.instance.client);
+  late Future<_UserData> _data = _load();
+
+  Future<_UserData> _load() async {
+    final profile = await _repo.fetchMyProfile();
+    if (profile == null) return const _UserData(null, [], null);
+    final memberships = await _repo.fetchMyGroups();
+    final saved = await _repo.loadActiveGroupId();
+    return _UserData(profile, memberships, saved);
+  }
+
+  void _reload() => setState(() => _data = _load());
+
+  Future<void> _select(Group group) async {
+    await _repo.saveActiveGroupId(group.id);
+    _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<_UserData>(
+      future: _data,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+        if (snapshot.hasError) {
+          final l10n = AppLocalizations.of(context);
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(errorMessage(l10n, snapshot.error!)),
+                  const SizedBox(height: 16),
+                  FilledButton(onPressed: _reload, child: Text(l10n.retry)),
+                ],
+              ),
+            ),
+          );
+        }
+
+        final data = snapshot.data!;
+        final profile = data.profile;
+        if (profile == null) {
+          return ProfileSetupScreen(repository: _repo, onSaved: _reload);
+        }
+        if (data.memberships.isEmpty) {
+          return WelcomeScreen(profile: profile, repository: _repo, onGroupSelected: _select);
+        }
+
+        // Saved group if still a member, otherwise the first one.
+        final active = data.memberships.firstWhere(
+          (m) => m.group.id == data.activeGroupId,
+          orElse: () => data.memberships.first,
+        );
+        return HomeScreen(
+          key: ValueKey(active.group.id),
+          profile: profile,
+          memberships: data.memberships,
+          active: active,
+          repository: _repo,
+          onGroupSelected: _select,
+          onGroupsChanged: _reload,
+        );
+      },
+    );
+  }
+}

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/env.dart';
-import 'connection_check_screen.dart';
+import 'features/auth/auth_gate.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -38,7 +38,7 @@ class LunchlyApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const ConnectionCheckScreen(),
+      home: const AuthGate(),
     );
   }
 }
