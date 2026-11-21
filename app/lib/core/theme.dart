@@ -18,12 +18,26 @@ class LunchlyColors extends ThemeExtension<LunchlyColors> {
     required this.onAccent,
     required this.accentGlow,
     required this.veto,
+    required this.gold,
+    required this.goldSoft,
+    required this.vetoSoft,
+    required this.onVeto,
+    required this.warn,
+    required this.warnSoft,
+    required this.live,
+    required this.scrim,
     required this.shadows,
     required this.accentShadows,
   });
 
   final Color bg, surface, surface2, ink, ink2, ink3, border, border2;
-  final Color accent, accentSoft, accentInk, onAccent, accentGlow, veto;
+  final Color accent, accentSoft, accentInk, onAccent, accentGlow, veto, gold;
+
+  /// Super-like, veto and warning backgrounds (Step 2 and the result).
+  final Color goldSoft, vetoSoft, onVeto, warn, warnSoft;
+
+  /// "Live" status dot, and the backdrop behind bottom sheets.
+  final Color live, scrim;
   final List<BoxShadow> shadows, accentShadows;
 
   static const light = LunchlyColors(
@@ -41,6 +55,14 @@ class LunchlyColors extends ThemeExtension<LunchlyColors> {
     onAccent: Color(0xFFFFFFFF),
     accentGlow: Color(0x47C2410C),
     veto: Color(0xFFB42318),
+    gold: Color(0xFFA16207),
+    goldSoft: Color(0xFFFDF3D3),
+    vetoSoft: Color(0xFFFDE8E6),
+    onVeto: Color(0xFFFFFFFF),
+    warn: Color(0xFF92400E),
+    warnSoft: Color(0xFFFEF3C7),
+    live: Color(0xFF15803D),
+    scrim: Color(0x731C1A17),
     shadows: [
       BoxShadow(color: Color(0x0D785A3C), offset: Offset(0, 1), blurRadius: 2),
       BoxShadow(color: Color(0x14785A3C), offset: Offset(0, 8), blurRadius: 24),
@@ -69,6 +91,14 @@ class LunchlyColors extends ThemeExtension<LunchlyColors> {
     onAccent: Color(0xFF1E0C04),
     accentGlow: Color(0x40FF7A45),
     veto: Color(0xFFFF7B6E),
+    gold: Color(0xFFF2C14E),
+    goldSoft: Color(0xFF382C10),
+    vetoSoft: Color(0xFF3B1714),
+    onVeto: Color(0xFF1E0806),
+    warn: Color(0xFFFBBF24),
+    warnSoft: Color(0xFF3A2C0E),
+    live: Color(0xFF4ADE80),
+    scrim: Color(0x99000000),
     shadows: [],
     accentShadows: [],
   );
@@ -120,6 +150,20 @@ ThemeData buildTheme(Brightness brightness) {
     fontFamily: fontFamily,
     scaffoldBackgroundColor: c.bg,
     extensions: [c],
+    // The design's toast: dark on light, light on dark, rounded, floating.
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.ink,
+      contentTextStyle: TextStyle(
+        fontFamily: fontFamily,
+        color: c.bg,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        height: 1.5,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      insetPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(56),

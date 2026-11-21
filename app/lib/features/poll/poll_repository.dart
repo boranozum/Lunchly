@@ -1,0 +1,490 @@
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../group/group_repository.dart';
+import '../places/places_repository.dart';
+
+enum Step1Choice { cafeteria, outside }
+
+enum PollOutcome { cafeteria, outside, noDecision }
+
+enum CloseReason { deadline, allVoted, forced }
+
+class Poll {
+  const Poll({
+    required this.id,
+    required this.opensAt,
+    required this.closesAt,
+    required this.isClosed,
+    this.closedAt,
+    this.outcome,
+    this.closeReason,
+    this.winnerPlaceId,
+    this.closedBy,
+    this.isBadWeather = false,
+  });
+
+  final int id;
+  final DateTime opensAt;
+  final DateTime closesAt;
+
+  /// Closed in the database. A poll past [closesAt] may still be open for up
+  /// to a minute until the schedule closes it; see [isOpenAt].
+  final bool isClosed;
+
+  /// When it actually closed: the closing time, or earlier if an admin
+  /// closed it. Null while open.
+  final DateTime? closedAt;
+  final PollOutcome? outcome;
+  final CloseReason? closeReason;
+
+  /// The Step 2 winner when [outcome] is outside.
+  final int? winnerPlaceId;
+
+  /// The admin who closed it early.
+  final String? closedBy;
+
+  /// Decides a Step 1 tie (cafeteria in bad weather).
+  final bool isBadWeather;
+
+  bool isOpenAt(DateTime now) => !isClosed && now.isBefore(closesAt);
+
+  factory Poll.fromJson(Map<String, dynamic> json) => Poll(
+    id: json['id'] as int,
+    opensAt: DateTime.parse(json['opens_at'] as String).toLocal(),
+    closesAt: DateTime.parse(json['closes_at'] as String).toLocal(),
+    isClosed: json['status'] == 'closed',
+    closedAt: switch (json['closed_at']) {
+      final String at => DateTime.parse(at).toLocal(),
+      _ => null,
+    },
+    outcome: switch (json['outcome']) {
+      'cafeteria' => PollOutcome.cafeteria,
+      'outside' => PollOutcome.outside,
+      'no_decision' => PollOutcome.noDecision,
+      _ => null,
+    },
+    closeReason: switch (json['close_reason']) {
+      'deadline' => CloseReason.deadline,
+      'all_voted' => CloseReason.allVoted,
+      'forced' => CloseReason.forced,
+      _ => null,
+    },
+    winnerPlaceId: json['winner_place_id'] as int?,
+    closedBy: json['closed_by'] as String?,
+    isBadWeather: json['is_bad_weather'] as bool? ?? false,
+  );
+}
+
+/// A day with no poll because of a holiday (shared or the group's own).
+class SkipDay {
+  const SkipDay({this.nameTr, this.nameEn});
+
+  final String? nameTr;
+  final String? nameEn;
+
+  String? name(String languageCode) =>
+      languageCode == 'en' ? (nameEn ?? nameTr) : (nameTr ?? nameEn);
+}
+
+/// Why a place is on today's shortlist.
+enum CandidateSource { favourite, rotation, discovery, proposal }
+
+/// A place on today's Step 2 shortlist.
+class Candidate {
+  const Candidate({
+    required this.place,
+    required this.source,
+    this.proposedBy,
+    this.vetoedBy,
+  });
+
+  final Place place;
+  final CandidateSource source;
+  final String? proposedBy;
+  final String? vetoedBy;
+
+  bool get isVetoed => vetoedBy != null;
+
+  Candidate copyWith({String? vetoedBy}) => Candidate(
+    place: place,
+    source: source,
+    proposedBy: proposedBy,
+    vetoedBy: vetoedBy ?? this.vetoedBy,
+  );
+
+  factory Candidate.fromJson(Map<String, dynamic> json) => Candidate(
+    place: Place.fromJson(json['places'] as Map<String, dynamic>),
+    source: CandidateSource.values.byName(json['source'] as String),
+    proposedBy: json['proposed_by'] as String?,
+    vetoedBy: json['vetoed_by'] as String?,
+  );
+}
+
+/// Step 2 approvals: place id → user id → super-like.
+typedef Approvals = Map<int, Map<String, bool>>;
+
+/// Everything the home screen shows about today in one group.
+class TodaySnapshot {
+  const TodaySnapshot({
+    required this.poll,
+    required this.members,
+    required this.votes,
+    required this.absent,
+    required this.skipDays,
+    this.candidates = const [],
+    this.approvals = const {},
+    this.lastVisits = const {},
+    this.superUsedThisWeek = false,
+    this.vetoUsedThisWeek = false,
+  });
+
+  /// Today's poll, or null if it hasn't opened (or won't today).
+  final Poll? poll;
+
+  /// Group members, in join order.
+  final List<Profile> members;
+
+  /// Step 1 votes by user id.
+  final Map<String, Step1Choice> votes;
+
+  /// User ids marked out today.
+  final Set<String> absent;
+
+  /// Holidays from today on, by local date (time is midnight).
+  final Map<DateTime, SkipDay> skipDays;
+
+  /// Today's shortlist, vetoed places included, in the order they were added.
+  final List<Candidate> candidates;
+
+  final Approvals approvals;
+
+  /// Last time the group went to each place (before today), by place id.
+  final Map<int, DateTime> lastVisits;
+
+  /// The user spent their super-like / veto on an earlier day this week (a
+  /// "no decision" day doesn't count).
+  final bool superUsedThisWeek;
+  final bool vetoUsedThisWeek;
+
+  TodaySnapshot copyWith({
+    Map<String, Step1Choice>? votes,
+    Set<String>? absent,
+    List<Candidate>? candidates,
+    Approvals? approvals,
+  }) => TodaySnapshot(
+    poll: poll,
+    members: members,
+    votes: votes ?? this.votes,
+    absent: absent ?? this.absent,
+    skipDays: skipDays,
+    candidates: candidates ?? this.candidates,
+    approvals: approvals ?? this.approvals,
+    lastVisits: lastVisits,
+    superUsedThisWeek: superUsedThisWeek,
+    vetoUsedThisWeek: vetoUsedThisWeek,
+  );
+}
+
+/// `yyyy-MM-dd` for a local date, like `poll_date` and `absent_on`.
+String dateKey(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}';
+
+DateTime dateOnly(DateTime t) => DateTime(t.year, t.month, t.day);
+
+class PollRepository {
+  PollRepository(this._client);
+
+  final SupabaseClient _client;
+
+  String get myId => _client.auth.currentUser!.id;
+
+  /// How far ahead to look for holidays when finding the next poll day.
+  static const lookahead = 21;
+
+  Future<TodaySnapshot> fetchToday(String groupId, DateTime today) async {
+    final day = dateKey(today);
+    final until = dateKey(today.add(const Duration(days: lookahead)));
+
+    final pollRow = _client
+        .from('polls')
+        .select(
+          'id, status, opens_at, closes_at, closed_at, outcome, close_reason, '
+          'winner_place_id, closed_by, is_bad_weather',
+        )
+        .eq('group_id', groupId)
+        .eq('poll_date', day)
+        .maybeSingle();
+    final memberRows = _client
+        .from('group_members')
+        .select(
+          'joined_at, profiles(id, display_name, locale, avatar_color, avatar_url)',
+        )
+        .eq('group_id', groupId)
+        .order('joined_at');
+    final absentRows = _client
+        .from('absences')
+        .select('user_id')
+        .eq('group_id', groupId)
+        .eq('absent_on', day);
+    final holidayRows = _client
+        .from('holidays')
+        .select('holiday_date, name_tr, name_en')
+        .gte('holiday_date', day)
+        .lte('holiday_date', until);
+    final overrideRows = _client
+        .from('group_holiday_overrides')
+        .select('holiday_date, is_skipped, note')
+        .eq('group_id', groupId)
+        .gte('holiday_date', day)
+        .lte('holiday_date', until);
+
+    final pollJson = await pollRow;
+    final poll = pollJson == null ? null : Poll.fromJson(pollJson);
+    final votes = poll == null
+        ? <String, Step1Choice>{}
+        : await fetchVotes(poll.id);
+    final step2 = poll == null ? null : await _fetchStep2(groupId, poll, today);
+
+    final skipDays = <DateTime, SkipDay>{
+      for (final row in await holidayRows)
+        DateTime.parse(row['holiday_date'] as String): SkipDay(
+          nameTr: row['name_tr'] as String?,
+          nameEn: row['name_en'] as String?,
+        ),
+    };
+    for (final row in await overrideRows) {
+      final date = DateTime.parse(row['holiday_date'] as String);
+      if (row['is_skipped'] == true) {
+        final note = row['note'] as String?;
+        skipDays[date] = skipDays[date] ?? SkipDay(nameTr: note, nameEn: note);
+      } else {
+        skipDays.remove(date);
+      }
+    }
+
+    return TodaySnapshot(
+      poll: poll,
+      members: [
+        for (final row in await memberRows)
+          if (row['profiles'] != null)
+            Profile.fromJson(row['profiles'] as Map<String, dynamic>),
+      ],
+      votes: votes,
+      absent: {for (final row in await absentRows) row['user_id'] as String},
+      skipDays: skipDays,
+      candidates: step2?.candidates ?? const [],
+      approvals: step2?.approvals ?? const {},
+      lastVisits: step2?.lastVisits ?? const {},
+      superUsedThisWeek: step2?.superUsed ?? false,
+      vetoUsedThisWeek: step2?.vetoUsed ?? false,
+    );
+  }
+
+  Future<
+    ({
+      List<Candidate> candidates,
+      Approvals approvals,
+      Map<int, DateTime> lastVisits,
+      bool superUsed,
+      bool vetoUsed,
+    })
+  >
+  _fetchStep2(String groupId, Poll poll, DateTime today) async {
+    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final candidateRows = _client
+        .from('poll_candidates')
+        .select(
+          'source, proposed_by, vetoed_by, created_at, places(${Place.columns})',
+        )
+        .eq('poll_id', poll.id)
+        .order('created_at');
+    final approvalsFuture = fetchApprovals(poll.id);
+    final visitRows = _client
+        .from('polls')
+        .select('poll_date, winner_place_id')
+        .eq('group_id', groupId)
+        .eq('status', 'closed')
+        .not('winner_place_id', 'is', null)
+        .lt('poll_date', dateKey(today));
+    // Earlier polls this week that count toward the weekly limits.
+    final weekRows = await _client
+        .from('polls')
+        .select('id, outcome')
+        .eq('group_id', groupId)
+        .gte('poll_date', dateKey(monday))
+        .lt('poll_date', dateKey(today));
+    final weekIds = [
+      for (final row in weekRows)
+        if (row['outcome'] != 'no_decision') row['id'] as int,
+    ];
+    var superUsed = false;
+    var vetoUsed = false;
+    if (weekIds.isNotEmpty) {
+      final supers = _client
+          .from('approvals')
+          .select('poll_id')
+          .eq('user_id', myId)
+          .eq('is_super', true)
+          .inFilter('poll_id', weekIds)
+          .limit(1);
+      final vetoes = _client
+          .from('poll_candidates')
+          .select('poll_id')
+          .eq('vetoed_by', myId)
+          .inFilter('poll_id', weekIds)
+          .limit(1);
+      superUsed = (await supers).isNotEmpty;
+      vetoUsed = (await vetoes).isNotEmpty;
+    }
+
+    final lastVisits = <int, DateTime>{};
+    for (final row in await visitRows) {
+      final id = row['winner_place_id'] as int;
+      final day = DateTime.parse(row['poll_date'] as String);
+      if (lastVisits[id] == null || lastVisits[id]!.isBefore(day)) {
+        lastVisits[id] = day;
+      }
+    }
+    return (
+      candidates: [
+        for (final row in await candidateRows)
+          if (row['places'] != null) Candidate.fromJson(row),
+      ],
+      approvals: await approvalsFuture,
+      lastVisits: lastVisits,
+      superUsed: superUsed,
+      vetoUsed: vetoUsed,
+    );
+  }
+
+  Future<Approvals> fetchApprovals(int pollId) async {
+    final rows = await _client
+        .from('approvals')
+        .select('place_id, user_id, is_super')
+        .eq('poll_id', pollId);
+    final result = <int, Map<String, bool>>{};
+    for (final row in rows) {
+      (result[row['place_id'] as int] ??= {})[row['user_id'] as String] =
+          row['is_super'] as bool;
+    }
+    return result;
+  }
+
+  Future<void> setApproval(int pollId, int placeId, bool approved) =>
+      _client.rpc<void>(
+        'set_approval',
+        params: {
+          'p_poll_id': pollId,
+          'p_place_id': placeId,
+          'p_approved': approved,
+        },
+      );
+
+  /// Super-likes [placeId], or takes the super-like back when null.
+  Future<void> setSuperLike(int pollId, int? placeId) => _client.rpc<void>(
+    'set_super_like',
+    params: {'p_poll_id': pollId, 'p_place_id': placeId},
+  );
+
+  Future<void> veto(int pollId, int placeId) => _client.rpc<void>(
+    'veto_place',
+    params: {'p_poll_id': pollId, 'p_place_id': placeId},
+  );
+
+  Future<Map<String, Step1Choice>> fetchVotes(int pollId) async {
+    final rows = await _client
+        .from('step1_votes')
+        .select('user_id, choice')
+        .eq('poll_id', pollId);
+    return {
+      for (final row in rows)
+        row['user_id'] as String: Step1Choice.values.byName(
+          row['choice'] as String,
+        ),
+    };
+  }
+
+  Future<void> castStep1Vote(int pollId, Step1Choice choice) =>
+      _client.rpc<void>(
+        'cast_step1_vote',
+        params: {'p_poll_id': pollId, 'p_choice': choice.name},
+      );
+
+  Future<void> forceClose(int pollId) =>
+      _client.rpc<void>('force_close_poll', params: {'p_poll_id': pollId});
+
+  /// Calls [onChange] when today's poll, its votes, shortlist or approvals, or
+  /// absences change.
+  /// Returns a function that stops listening.
+  VoidCallback watch(
+    String groupId, {
+    required int? pollId,
+    required VoidCallback onChange,
+  }) {
+    final channel = _client.channel('today:$groupId:${pollId ?? 'none'}');
+    channel.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'polls',
+      filter: PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: 'group_id',
+        value: groupId,
+      ),
+      callback: (_) => onChange(),
+    );
+    if (pollId != null) {
+      channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'step1_votes',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'poll_id',
+          value: pollId,
+        ),
+        callback: (_) => onChange(),
+      );
+      channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'poll_candidates',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'poll_id',
+          value: pollId,
+        ),
+        callback: (_) => onChange(),
+      );
+      // Delete events can't be filtered, so filter by poll here.
+      channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: 'approvals',
+        callback: (payload) {
+          final row = payload.newRecord.isNotEmpty
+              ? payload.newRecord
+              : payload.oldRecord;
+          if (row['poll_id'] == null || row['poll_id'] == pollId) onChange();
+        },
+      );
+    }
+    // Delete events can't be filtered, so filter by group here.
+    channel.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'absences',
+      callback: (payload) {
+        final row = payload.newRecord.isNotEmpty
+            ? payload.newRecord
+            : payload.oldRecord;
+        if (row['group_id'] == null || row['group_id'] == groupId) onChange();
+      },
+    );
+    channel.subscribe();
+    return () => _client.removeChannel(channel);
+  }
+}

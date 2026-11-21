@@ -4,25 +4,31 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../l10n/app_localizations.dart';
 
-/// Camera and photo-library access for the profile photo.
+/// Permissions the app asks for: camera and photo library (profile photo),
+/// location (office pin when creating a group) and notifications (poll, menu
+/// and result reminders).
 ///
 /// On Android the library goes through the system photo picker, which needs no
-/// permission (and Play policy discourages asking for it), so only the camera
-/// is a permission there.
-enum MediaPermission {
+/// permission (and Play policy discourages asking for it), so photos is not a
+/// permission there.
+enum AppPermission {
   camera,
-  photos;
+  photos,
+  location,
+  notifications;
 
   Permission get _permission => switch (this) {
     camera => Permission.camera,
     photos => Permission.photos,
+    location => Permission.locationWhenInUse,
+    notifications => Permission.notification,
   };
 
   /// Whether this platform needs the user's permission at all.
   bool get isRequired =>
-      this == camera || defaultTargetPlatform == TargetPlatform.iOS;
+      this != photos || defaultTargetPlatform == TargetPlatform.iOS;
 
-  static List<MediaPermission> get required =>
+  static List<AppPermission> get required =>
       values.where((p) => p.isRequired).toList();
 
   Future<PermissionStatus> status() => _permission.status;
@@ -32,11 +38,22 @@ enum MediaPermission {
   String title(AppLocalizations l10n) => switch (this) {
     camera => l10n.permissionCamera,
     photos => l10n.permissionPhotos,
+    location => l10n.permissionLocation,
+    notifications => l10n.permissionNotifications,
   };
 
   String purpose(AppLocalizations l10n) => switch (this) {
     camera => l10n.permissionCameraPurpose,
     photos => l10n.permissionPhotosPurpose,
+    location => l10n.permissionLocationPurpose,
+    notifications => l10n.permissionNotificationsPurpose,
+  };
+
+  IconData get icon => switch (this) {
+    camera => Icons.photo_camera_outlined,
+    photos => Icons.photo_library_outlined,
+    location => Icons.location_on_outlined,
+    notifications => Icons.notifications_outlined,
   };
 }
 
@@ -50,9 +67,9 @@ extension PermissionStatusUsable on PermissionStatus {
 /// Makes sure [permission] is granted before using it. Explains why before
 /// the system prompt, and points to Settings when it was turned off.
 /// Returns whether the feature can be used now.
-Future<bool> ensureMediaPermission(
+Future<bool> ensurePermission(
   BuildContext context,
-  MediaPermission permission,
+  AppPermission permission,
 ) async {
   if (!permission.isRequired) return true;
   final status = await permission.status();

@@ -1,0 +1,901 @@
+import 'dart:math' as math;
+
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
+import '../group/group_repository.dart';
+import '../places/place_widgets.dart';
+import 'poll_repository.dart';
+import 'step2_view.dart' show sourceLabel;
+import 'today_controller.dart';
+import 'today_view.dart' show AvatarStack, hhmmOf;
+
+/// What a closed poll decided, worked out from the snapshot.
+class PollResult {
+  PollResult(this.controller) {
+    final snapshot = controller.snapshot!;
+    poll = snapshot.poll!;
+    caf = controller.votersFor(Step1Choice.cafeteria).length;
+    out = controller.votersFor(Step1Choice.outside).length;
+    step1Tie = caf == out && caf > 0;
+    step1Winner = caf > out
+        ? Step1Choice.cafeteria
+        : out > caf
+        ? Step1Choice.outside
+        : poll.isBadWeather
+        ? Step1Choice.cafeteria
+        : Step1Choice.outside;
+    winner = snapshot.candidates
+        .where((c) => c.place.id == poll.winnerPlaceId)
+        .firstOrNull;
+    final live = [
+      for (final c in snapshot.candidates)
+        if (!c.isVetoed) c,
+    ]..sort((a, b) => score(b).compareTo(score(a)));
+    rows = [
+      ...live,
+      for (final c in snapshot.candidates)
+        if (c.isVetoed) c,
+    ];
+    final w = winner;
+    tiedWith = w == null
+        ? null
+        : live
+              .where((c) => c != w && score(c) == score(w) && score(w) > 0)
+              .firstOrNull;
+  }
+
+  final TodayController controller;
+  late final Poll poll;
+  late final int caf, out;
+  late final bool step1Tie;
+  late final Step1Choice step1Winner;
+  late final Candidate? winner;
+
+  /// Step 2 rows for the breakdown: best first, vetoed places last.
+  late final List<Candidate> rows;
+
+  /// Another place with the winner's score, when a tie-break decided.
+  late final Candidate? tiedWith;
+
+  int score(Candidate c) => controller.scoreOf(c.place.id);
+
+  PollOutcome get outcome => poll.outcome ?? PollOutcome.noDecision;
+
+  /// Outside won Step 1 but there was nowhere to go.
+  bool get fellBack =>
+      outcome == PollOutcome.cafeteria && step1Winner == Step1Choice.outside;
+}
+
+/// The closed poll (design: Result): the winner, notices about tie-breaks,
+/// an early close or the cafeteria fallback, and how it was decided.
+class ResultView extends StatelessWidget {
+  const ResultView({
+    super.key,
+    required this.controller,
+    required this.repository,
+  });
+
+  final TodayController controller;
+  final GroupRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = LunchlyColors.of(context);
+    final r = PollResult(controller);
+    final notices = _notices(context, r);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        switch (r.outcome) {
+          PollOutcome.outside when r.winner != null => _OutsideHero(
+            result: r,
+            repository: repository,
+          ),
+          PollOutcome.noDecision => _NoDecisionHero(controller: controller),
+          _ => _CafeteriaHero(fellBack: r.fellBack),
+        },
+        for (final n in notices) ...[const SizedBox(height: 16), n],
+        if (r.outcome != PollOutcome.noDecision) ...[
+          const SizedBox(height: 24),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.breakdownHeading,
+              style: TextStyle(
+                color: c.ink3,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.88,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _Step1Breakdown(result: r, repository: repository),
+          const SizedBox(height: 16),
+          _Step2Breakdown(result: r),
+        ],
+      ],
+    );
+  }
+
+  List<Widget> _notices(BuildContext context, PollResult r) {
+    final l10n = AppLocalizations.of(context);
+    final c = LunchlyColors.of(context);
+    final poll = r.poll;
+    return [
+      if (poll.closeReason == CloseReason.forced)
+        _Notice(
+          title: l10n.noticeForcedTitle,
+          body: l10n.noticeForcedBody(
+            _nameOf(l10n, poll.closedBy),
+            hhmmOf(poll.closedAt ?? poll.closesAt),
+          ),
+          bg: c.surface2,
+          fg: c.ink,
+        ),
+      if (r.fellBack)
+        _Notice(
+          title: l10n.noticeFallbackTitle,
+          body: l10n.noticeFallbackBody,
+          bg: c.warnSoft,
+          fg: c.warn,
+        )
+      else if (r.step1Tie && r.outcome != PollOutcome.noDecision)
+        _Notice(
+          title: l10n.noticeTieTitle(r.caf, r.out),
+          body: poll.isBadWeather
+              ? l10n.noticeTieBadWeather
+              : l10n.noticeTieGoodWeather,
+          bg: poll.isBadWeather ? c.warnSoft : c.accentSoft,
+          fg: poll.isBadWeather ? c.warn : c.accentInk,
+        ),
+      if (r.outcome == PollOutcome.outside && r.tiedWith != null)
+        _Notice(
+          title: l10n.noticeTieTitle(r.score(r.winner!), r.score(r.tiedWith!)),
+          body: _longestAgoWon(r)
+              ? l10n.noticePlaceTieLongest(r.tiedWith!.place.name)
+              : l10n.noticePlaceTieOther(r.tiedWith!.place.name),
+          bg: c.accentSoft,
+          fg: c.accentInk,
+        ),
+    ];
+  }
+
+  /// Whether the "least recently visited" rule is what broke the tie.
+  bool _longestAgoWon(PollResult r) {
+    final visits = controller.snapshot!.lastVisits;
+    final w = visits[r.winner!.place.id];
+    final o = visits[r.tiedWith!.place.id];
+    return (w == null && o != null) || (w != null && o != null && w != o);
+  }
+
+  String _nameOf(AppLocalizations l10n, String? id) => id == controller.myId
+      ? l10n.you
+      : controller.memberById(id)?.displayName ?? '—';
+}
+
+class _Hero extends StatelessWidget {
+  const _Hero({
+    required this.icon,
+    required this.eyebrow,
+    required this.children,
+  });
+
+  final IconData icon;
+  final String eyebrow;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: c.shadows,
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -80,
+            right: -80,
+            child: IgnorePointer(
+              child: Container(
+                width: 240,
+                height: 240,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      c.accent.withValues(alpha: 0.16),
+                      c.accent.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: c.accent,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: c.accentGlow,
+                            offset: const Offset(0, 8),
+                            blurRadius: 24,
+                          ),
+                        ],
+                      ),
+                      child: Icon(icon, size: 28, color: c.onAccent),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        eyebrow,
+                        style: TextStyle(
+                          color: c.accentInk,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.88,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ...children,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroTitle extends StatelessWidget {
+  const _HeroTitle(this.title, {this.sub});
+
+  final String title;
+  final String? sub;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: TextStyle(
+              color: c.ink,
+              fontSize: 32,
+              height: 1.1,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.64,
+            ),
+          ),
+        ),
+        if (sub != null && sub!.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            sub!,
+            style: TextStyle(
+              color: c.ink3,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _OutsideHero extends StatelessWidget {
+  const _OutsideHero({required this.result, required this.repository});
+
+  final PollResult result;
+  final GroupRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final controller = result.controller;
+    final w = result.winner!;
+    final place = w.place;
+    final approvers = controller.approversOf(place.id);
+    final superBy = controller.superLikerOf(place.id);
+    final meta = [
+      if (place.cuisine != null) place.cuisine!,
+      if (place.priceLevel != null) priceLabel(place.priceLevel!),
+      sourceLabel(l10n, w, controller, controller.clock()),
+    ].join(' · ');
+
+    Widget tile(Widget value, String label) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: c.surface2,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            value,
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: c.ink3,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final big = TextStyle(
+      fontSize: 32,
+      height: 1,
+      fontWeight: FontWeight.w700,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+
+    return _Hero(
+      icon: Icons.emoji_events_outlined,
+      eyebrow: l10n.resultOutEyebrow,
+      children: [
+        _HeroTitle(place.name, sub: meta),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            tile(
+              Text(
+                place.walkMinutes == null
+                    ? '—'
+                    : l10n.durationMinutes(place.walkMinutes!),
+                style: big.copyWith(color: c.ink),
+              ),
+              l10n.placeStatWalk,
+            ),
+            const SizedBox(width: 12),
+            tile(
+              Text('${result.score(w)}', style: big.copyWith(color: c.accent)),
+              l10n.resultPeople(approvers.length),
+            ),
+          ],
+        ),
+        if (approvers.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              AvatarStack(
+                people: approvers,
+                repository: repository,
+                size: 24,
+                ring: c.surface,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  superBy != null
+                      ? l10n.resultSuperNote(
+                          superBy.id == controller.myId
+                              ? l10n.you
+                              : superBy.displayName,
+                        )
+                      : l10n.resultPeopleNote(approvers.length),
+                  style: TextStyle(
+                    color: c.ink2,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _CafeteriaHero extends StatelessWidget {
+  const _CafeteriaHero({required this.fellBack});
+
+  final bool fellBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _Hero(
+      icon: Icons.restaurant,
+      eyebrow: l10n.resultCafEyebrow,
+      children: [
+        _HeroTitle(
+          l10n.choiceCafeteria,
+          sub: fellBack ? l10n.resultCafFallbackSub : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _NoDecisionHero extends StatelessWidget {
+  const _NoDecisionHero({required this.controller});
+
+  final TodayController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final next = controller.nextPollAt;
+    Widget item(IconData icon, Color color, String text) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                color: c.ink2,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: c.surface2,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.help_outline, size: 28, color: c.ink2),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _HeroTitle(l10n.resultNoneTitle),
+          const SizedBox(height: 8),
+          Text(
+            l10n.resultNoneBody,
+            style: TextStyle(
+              color: c.ink2,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 4),
+          item(Icons.star_outline_rounded, c.gold, l10n.resultNoneTokens),
+          item(Icons.info_outline, c.ink3, l10n.resultNoneHistory),
+          if (next != null)
+            item(
+              Icons.schedule,
+              c.ink3,
+              l10n.resultNoneNext(
+                DateFormat('EEEE', l10n.localeName).format(next),
+                hhmmOf(next),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({
+    required this.title,
+    required this.body,
+    required this.bg,
+    required this.fg,
+  });
+
+  final String title, body;
+  final Color bg, fg;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(Icons.info_outline, size: 20, color: fg),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: fg,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    body,
+                    style: TextStyle(
+                      color: c.ink2,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+}
+
+class _Step1Breakdown extends StatelessWidget {
+  const _Step1Breakdown({required this.result, required this.repository});
+
+  final PollResult result;
+  final GroupRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final r = result;
+    final cafWon = r.step1Winner == Step1Choice.cafeteria;
+    final barMuted = c.border2;
+    final label = TextStyle(fontSize: 16, fontWeight: FontWeight.w700);
+
+    return _Card(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.breakdownStep1,
+                style: TextStyle(
+                  color: c.ink,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (r.step1Tie)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: c.surface2,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  l10n.tieBadge,
+                  style: TextStyle(
+                    color: c.ink2,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${r.caf} ${l10n.choiceCafeteria}',
+                style: label.copyWith(color: cafWon ? c.accent : c.ink3),
+              ),
+            ),
+            Text(
+              '${l10n.choiceOutside} ${r.out}',
+              style: label.copyWith(color: cafWon ? c.ink3 : c.accent),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Semantics(
+          label: l10n.step1BarLabel(r.caf, r.out),
+          excludeSemantics: true,
+          child: SizedBox(
+            height: 12,
+            child: Row(
+              children: [
+                if (r.caf > 0)
+                  Expanded(
+                    flex: r.caf,
+                    child: _Bar(color: cafWon ? c.accent : barMuted),
+                  ),
+                if (r.caf > 0 && r.out > 0) const SizedBox(width: 4),
+                if (r.out > 0)
+                  Expanded(
+                    flex: r.out,
+                    child: _Bar(color: cafWon ? barMuted : c.accent),
+                  ),
+                if (r.caf + r.out == 0) Expanded(child: _Bar(color: barMuted)),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final choice in Step1Choice.values)
+              AvatarStack(
+                people: r.controller.votersFor(choice),
+                repository: repository,
+                size: 20,
+                ring: c.surface,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.color, this.height = 12});
+
+  final Color color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: height,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(999),
+    ),
+  );
+}
+
+class _Step2Breakdown extends StatelessWidget {
+  const _Step2Breakdown({required this.result});
+
+  final PollResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final r = result;
+    final controller = r.controller;
+    final counted = r.outcome == PollOutcome.outside;
+    final maxScore = r.rows
+        .where((x) => !x.isVetoed)
+        .fold(1, (m, x) => math.max(m, r.score(x)));
+    final muted = r.rows.isEmpty
+        ? l10n.breakdownEmpty
+        : !counted
+        ? l10n.breakdownNotCounted
+        : null;
+    String nameOf(String? id) => id == controller.myId
+        ? l10n.you
+        : controller.memberById(id)?.displayName ?? '—';
+
+    return _Card(
+      children: [
+        Text(
+          l10n.breakdownStep2,
+          style: TextStyle(
+            color: c.ink,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        if (muted != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            muted,
+            style: TextStyle(
+              color: c.ink3,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              height: 1.5,
+            ),
+          ),
+        ],
+        for (final row in r.rows) ...[
+          const SizedBox(height: 16),
+          Opacity(
+            opacity: counted ? 1 : 0.6,
+            child: _Step2Row(
+              name: row.place.name,
+              win: counted && row == r.winner,
+              vetoed: row.isVetoed,
+              score: r.score(row),
+              maxScore: maxScore,
+              superBy: row.isVetoed
+                  ? null
+                  : controller.superLikerOf(row.place.id) == null
+                  ? null
+                  : nameOf(controller.superLikerOf(row.place.id)!.id),
+              right: row.isVetoed
+                  ? l10n.vetoByShort(nameOf(row.vetoedBy))
+                  : l10n.pointsCount(r.score(row)),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Step2Row extends StatelessWidget {
+  const _Step2Row({
+    required this.name,
+    required this.win,
+    required this.vetoed,
+    required this.score,
+    required this.maxScore,
+    required this.superBy,
+    required this.right,
+  });
+
+  final String name;
+  final bool win, vetoed;
+  final int score, maxScore;
+  final String? superBy;
+  final String right;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            if (win) ...[
+              Semantics(
+                container: true,
+                label: l10n.winnerLabel,
+                child: Icon(Icons.check, size: 16, color: c.accent),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: vetoed ? c.ink3 : c.ink,
+                        fontSize: 13,
+                        fontWeight: win ? FontWeight.w700 : FontWeight.w500,
+                        decoration: vetoed ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                  ),
+                  if (superBy != null) ...[
+                    const SizedBox(width: 8),
+                    Icon(Icons.star_rounded, size: 12, color: c.gold),
+                    const SizedBox(width: 4),
+                    Text(
+                      superBy!,
+                      style: TextStyle(
+                        color: c.gold,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              right,
+              style: TextStyle(
+                color: win ? c.accent : c.ink3,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+        if (!vetoed) ...[
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: Container(
+              height: 8,
+              color: c.surface2,
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: score / maxScore,
+                child: _Bar(color: win ? c.accent : c.border2, height: 8),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

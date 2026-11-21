@@ -7,6 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/env.dart';
 import 'core/app_locale.dart';
+import 'core/app_theme_mode.dart';
+import 'core/dev_accounts.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_gate.dart';
 import 'l10n/app_localizations.dart';
@@ -25,6 +27,8 @@ Future<void> main() async {
     if (state.event == AuthChangeEvent.signedOut) appLocale.value = null;
   });
 
+  await loadThemeMode();
+  await DevAccounts.init(Env.supabaseUrl); // debug builds only
   runApp(const LunchlyApp());
 }
 
@@ -33,14 +37,14 @@ class LunchlyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale?>(
-      valueListenable: appLocale,
-      builder: (context, locale, _) => MaterialApp(
-        locale: locale,
+    return ListenableBuilder(
+      listenable: Listenable.merge([appLocale, appThemeMode]),
+      builder: (context, _) => MaterialApp(
+        locale: appLocale.value,
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
-        themeMode: ThemeMode.system,
+        themeMode: appThemeMode.value,
         localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,

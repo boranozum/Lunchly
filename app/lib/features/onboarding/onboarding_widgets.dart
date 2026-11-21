@@ -4,6 +4,10 @@ import '../../core/theme.dart';
 
 /// Layout shared by the onboarding steps: optional top bar, scrolling body,
 /// and a footer pinned to the bottom for the main action.
+///
+/// The footer is the scaffold's bottom bar so toasts (snackbars) float above
+/// it instead of covering the buttons, like the design's toast. It is padded
+/// by the keyboard height itself, so it stays above the keyboard.
 class OnboardingScaffold extends StatelessWidget {
   const OnboardingScaffold({
     super.key,
@@ -20,9 +24,14 @@ class OnboardingScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return Scaffold(
       backgroundColor: LunchlyColors.of(context).bg,
+      // The footer handles the keyboard; resizing the body too would count
+      // the keyboard twice.
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             ?topBar,
@@ -37,34 +46,44 @@ class OnboardingScaffold extends StatelessWidget {
                 ),
               ),
             ),
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _maxWidth),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-                  child: footer,
-                ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: SafeArea(
+          top: false,
+          // With the keyboard up, the home-indicator inset is under it.
+          bottom: keyboard == 0,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxWidth),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                child: footer,
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Back button + 3-stage progress (sign in, profile, group).
+/// Back button + 3-stage progress (sign in, profile, group). Without a
+/// [stage] (e.g. joining another group later) only the back button shows.
 class OnboardingTopBar extends StatelessWidget {
   const OnboardingTopBar({
     super.key,
-    required this.stage,
-    required this.progressLabel,
+    this.stage,
+    this.progressLabel,
     this.onBack,
     this.showBack = true,
   });
 
-  final int stage; // 1..3
-  final String progressLabel;
+  final int? stage; // 1..3
+  final String? progressLabel;
   final VoidCallback? onBack;
   final bool showBack;
 
@@ -88,25 +107,27 @@ class OnboardingTopBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Semantics(
-              label: progressLabel,
-              child: Row(
-                children: [
-                  for (var i = 1; i <= 3; i++) ...[
-                    if (i > 1) const SizedBox(width: 8),
-                    Expanded(
-                      child: Container(
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: i <= stage ? c.accent : c.border,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
+            child: stage == null
+                ? const SizedBox.shrink()
+                : Semantics(
+                    label: progressLabel,
+                    child: Row(
+                      children: [
+                        for (var i = 1; i <= 3; i++) ...[
+                          if (i > 1) const SizedBox(width: 8),
+                          Expanded(
+                            child: Container(
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: i <= stage! ? c.accent : c.border,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                ],
-              ),
-            ),
+                  ),
           ),
           const SizedBox(width: 52),
         ],
@@ -120,10 +141,14 @@ class OnboardingHeading extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
+    this.eyebrow,
   });
 
   final String title;
   final Widget subtitle;
+
+  /// Small accent label above the title, e.g. "Yeni grup".
+  final String? eyebrow;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +158,17 @@ class OnboardingHeading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (eyebrow != null) ...[
+            Text(
+              eyebrow!,
+              style: TextStyle(
+                color: c.accentInk,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           Semantics(
             header: true,
             child: Text(
@@ -187,9 +223,11 @@ class PrimaryCtaButton extends StatelessWidget {
     required this.onPressed,
     this.busy = false,
     this.dimmed = false,
+    this.icon,
   });
 
   final String label;
+  final IconData? icon;
   final VoidCallback onPressed;
   final bool busy;
   final bool dimmed;
@@ -222,23 +260,35 @@ class PrimaryCtaButton extends StatelessWidget {
                     color: c.onAccent,
                   ),
                 )
-              : Text(label),
+              : icon == null
+              ? Text(label)
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 20),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(label)),
+                  ],
+                ),
         ),
       ),
     );
   }
 }
 
-/// Small quiet text action, e.g. "Sign in with a different email".
+/// Quiet text action under the main button. Small by default ("Sign in with a
+/// different email"); [prominent] is the larger secondary choice ("Not now").
 class QuietTextButton extends StatelessWidget {
   const QuietTextButton({
     super.key,
     required this.label,
     required this.onPressed,
+    this.prominent = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
+  final bool prominent;
 
   @override
   Widget build(BuildContext context) {
@@ -246,10 +296,12 @@ class QuietTextButton extends StatelessWidget {
       onPressed: onPressed,
       style: TextButton.styleFrom(
         minimumSize: const Size.fromHeight(44),
-        foregroundColor: LunchlyColors.of(context).ink3,
-        textStyle: const TextStyle(
+        foregroundColor: prominent
+            ? LunchlyColors.of(context).ink2
+            : LunchlyColors.of(context).ink3,
+        textStyle: TextStyle(
           fontFamily: fontFamily,
-          fontSize: 13,
+          fontSize: prominent ? 16 : 13,
           fontWeight: FontWeight.w700,
         ),
       ),

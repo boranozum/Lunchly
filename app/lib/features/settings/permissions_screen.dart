@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../../core/media_permissions.dart';
+import '../../core/app_permissions.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Shows the camera/photos permissions and lets the user change them later:
+/// Shows the app's permissions (camera, photos, notifications) and lets the user change them later:
 /// ask again while the system still allows it, otherwise open Settings.
 /// Refreshes when the user comes back from Settings.
 class PermissionsScreen extends StatefulWidget {
@@ -17,7 +17,7 @@ class PermissionsScreen extends StatefulWidget {
 
 class _PermissionsScreenState extends State<PermissionsScreen> {
   late final AppLifecycleListener _lifecycle;
-  Map<MediaPermission, PermissionStatus> _statuses = {};
+  Map<AppPermission, PermissionStatus> _statuses = {};
 
   @override
   void initState() {
@@ -34,13 +34,13 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
 
   Future<void> _refresh() async {
     final statuses = {
-      for (final p in MediaPermission.required) p: await p.status(),
+      for (final p in AppPermission.required) p: await p.status(),
     };
     if (mounted) setState(() => _statuses = statuses);
   }
 
   Future<void> _change(
-    MediaPermission permission,
+    AppPermission permission,
     PermissionStatus status,
   ) async {
     // The system only shows its prompt while the permission is undecided
@@ -64,7 +64,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          for (final permission in MediaPermission.required)
+          for (final permission in AppPermission.required)
             _PermissionTile(
               permission: permission,
               status: _statuses[permission],
@@ -96,7 +96,7 @@ class _PermissionTile extends StatelessWidget {
     required this.onChange,
   });
 
-  final MediaPermission permission;
+  final AppPermission permission;
   final PermissionStatus? status;
   final ValueChanged<PermissionStatus> onChange;
 
@@ -115,12 +115,7 @@ class _PermissionTile extends StatelessWidget {
         : l10n.permissionOff;
 
     return ListTile(
-      leading: Icon(
-        permission == MediaPermission.camera
-            ? Icons.photo_camera_outlined
-            : Icons.photo_library_outlined,
-        color: c.ink,
-      ),
+      leading: Icon(permission.icon, color: c.ink),
       title: Text(permission.title(l10n)),
       subtitle: Text(stateLabel),
       trailing: s == null

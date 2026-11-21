@@ -17,7 +17,7 @@ _Draft, 2026-11-20_
        └─ Outside card: shortlist of ~5 places
 10:45  If no menu uploaded yet               → push: "Has anyone seen today's menu?"
 11:35  Nudge to members who haven't voted
-11:45  Poll closes (or earlier if everyone voted)
+11:45  Poll closes (only at this time, or earlier if an admin closes it)
        → Result computed → push: "Bugün: Cafeteria" / "Bugün: Kebapçı X 🚶 6 min"
 13:30  Optional quick 👍/👎 on today's lunch
 ```
@@ -33,13 +33,14 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 - **F-02 Join the group:** a new user joins with an invite code or link. There is a single group and no group switcher UI.
 - **F-03 Profile:** display name, avatar, and language preference (TR/EN).
 - **F-04 Roles:** `admin` (settings, members, force-close) and `member`.
-- **F-05 Daily availability:** "I'm not joining today" (leave, remote, meeting). Absent members are excluded from quorum and from nudges. Can be set in advance for a date range.
+- **F-05 Daily availability:** "I'm not joining today" (leave, remote, meeting). Absent members are excluded from quorum and from nudges. Marking yourself out withdraws your Step 1 vote and Step 2 approvals (a super-like comes back; a veto stays). Voting again means you're joining. Can be set in advance for a date range.
 
 ### 2.2 Daily poll — Step 1: Cafeteria or outside
 - **F-10 Auto-open:** the poll is created by pg_cron at a configurable time on configured workdays. Admins can mark a date as a holiday to skip it.
 - **F-11 Binary vote:** 🍽️ Cafeteria / 🚶 Outside. You can change your vote until the poll closes.
 - **F-12 Context on the card:** today's cafeteria menu (or "not uploaded yet"), the current weather and the forecast for noon, and a **bad weather badge** when thresholds are hit.
 - **F-13 Resolution:** simple majority of the people who voted. **Tie-break:** bad weather → Cafeteria, otherwise → Outside.
+- **F-14 Closing:** the poll closes at its closing time, or earlier only when an admin closes it ("Close the poll now"). Everyone having voted does not close it, so votes can change until the deadline.
 
 ### 2.3 Daily poll — Step 2: Where outside (approval voting)
 - **F-20 Shortlist:** about 5 candidates generated when the poll opens (see F-40), plus member proposals.
@@ -52,7 +53,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 
 ### 2.4 Poll lifecycle
 - **F-30 Auto-close** at the deadline.
-- **F-31 Early close** when every available member has voted in both steps (if Outside is leading).
+- **F-31 No early close:** everyone having voted does not close the poll; votes can change until the deadline (see F-14). Only F-30 and F-32 close it.
 - **F-32 Force close:** an admin can close the poll early ("we're leaving now").
 - **F-33 Result screen:** the winner, a walking-time estimate, a "Navigate" button (opens Google or Apple Maps), and a vote breakdown.
 - **F-34 Edge cases:** if nobody votes, the result is "No decision", is not recorded in history, and no super-likes or vetoes are spent. If Outside wins but the shortlist is empty or every place is vetoed, the result falls back to Cafeteria.
@@ -63,6 +64,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
   - 2 × **rotation**: curated places not visited in the last N days (default 14)
   - 1 × **discovery**: a highly rated nearby place from Google Places that isn't in the curated list yet
   - Filters: open at lunchtime (Places opening hours), not visited **yesterday**, and walking time ≤ the max (default 15 min; **5 min on bad-weather days**)
+  - *Implemented (2026-11-22)* in the database (`private.generate_shortlist`, run when the poll opens) rather than an Edge Function. For now, discovery uses curated places nobody has visited yet instead of a live Google Places query, and opening hours aren't checked. Slots that can't be filled are filled from the remaining eligible places.
 - **F-41 Curated list:** name, cuisine/category, walking minutes from the office, price level (₺–₺₺₺₺), tags (`fast`, `vegetarian-friendly`, `takeaway`, `cozy`), optional Google Place ID, and notes.
 - **F-42 Add from Google Places:** search near the office location and import into the curated list. Walking time is calculated automatically (Distance Matrix API, or an estimate from straight-line distance).
 - **F-43 Edit / archive** curated places. Any member can edit, so admin approval isn't required.

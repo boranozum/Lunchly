@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lunchly/core/media_permissions.dart';
+import 'package:lunchly/core/app_permissions.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/settings/permissions_screen.dart';
 import 'package:lunchly/l10n/app_localizations.dart';
@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _channel = MethodChannel('flutter.baseflow.com/permissions/methods');
 const _denied = 0, _granted = 1, _permanentlyDenied = 4;
-const _camera = 1, _photos = 9;
+const _camera = 1, _locationWhenInUse = 5, _photos = 9, _notification = 17;
 
 /// Fakes the permission plugin. Returns the calls it received.
 List<MethodCall> _fakePermissions(
@@ -58,11 +58,11 @@ Widget _app(Widget home) => MaterialApp(
   home: home,
 );
 
-/// A button that runs [ensureMediaPermission] and shows the result.
+/// A button that runs [ensurePermission] and shows the result.
 class _Probe extends StatefulWidget {
   const _Probe(this.permission);
 
-  final MediaPermission permission;
+  final AppPermission permission;
 
   @override
   State<_Probe> createState() => _ProbeState();
@@ -77,7 +77,7 @@ class _ProbeState extends State<_Probe> {
       children: [
         TextButton(
           onPressed: () async {
-            final ok = await ensureMediaPermission(context, widget.permission);
+            final ok = await ensurePermission(context, widget.permission);
             setState(() => result = ok);
           },
           child: const Text('go'),
@@ -91,7 +91,7 @@ class _ProbeState extends State<_Probe> {
 void main() {
   testWidgets('explains first, then asks the system', (tester) async {
     final calls = _fakePermissions({_camera: _denied});
-    await tester.pumpWidget(_app(const _Probe(MediaPermission.camera)));
+    await tester.pumpWidget(_app(const _Probe(AppPermission.camera)));
 
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
@@ -109,7 +109,7 @@ void main() {
 
   testWidgets('"Not now" does not trigger the system prompt', (tester) async {
     final calls = _fakePermissions({_camera: _denied});
-    await tester.pumpWidget(_app(const _Probe(MediaPermission.camera)));
+    await tester.pumpWidget(_app(const _Probe(AppPermission.camera)));
 
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
@@ -121,7 +121,7 @@ void main() {
 
   testWidgets('points to Settings when permanently denied', (tester) async {
     final calls = _fakePermissions({_camera: _permanentlyDenied});
-    await tester.pumpWidget(_app(const _Probe(MediaPermission.camera)));
+    await tester.pumpWidget(_app(const _Probe(AppPermission.camera)));
 
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
 
   testWidgets('granted skips all dialogs', (tester) async {
     _fakePermissions({_camera: _granted});
-    await tester.pumpWidget(_app(const _Probe(MediaPermission.camera)));
+    await tester.pumpWidget(_app(const _Probe(AppPermission.camera)));
 
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
@@ -145,7 +145,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final calls = _fakePermissions({_photos: _denied});
-    await tester.pumpWidget(_app(const _Probe(MediaPermission.photos)));
+    await tester.pumpWidget(_app(const _Probe(AppPermission.photos)));
 
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
@@ -159,20 +159,27 @@ void main() {
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final calls = _fakePermissions({_camera: _denied, _photos: _granted});
+    final calls = _fakePermissions({
+      _camera: _denied,
+      _photos: _granted,
+      _locationWhenInUse: _granted,
+      _notification: _permanentlyDenied,
+    });
     await tester.pumpWidget(_app(const PermissionsScreen()));
     await tester.pumpAndSettle();
 
     expect(find.text('Kamera'), findsOneWidget);
     expect(find.text('Fotoğraflar'), findsOneWidget);
-    expect(find.text('Kapalı'), findsOneWidget);
-    expect(find.text('Açık'), findsOneWidget);
+    expect(find.text('Konum'), findsOneWidget);
+    expect(find.text('Bildirimler'), findsOneWidget);
+    expect(find.text('Kapalı'), findsNWidgets(2));
+    expect(find.text('Açık'), findsNWidgets(2));
 
     // Undecided camera: ask in place.
     await tester.tap(find.text('İzin ver'));
     await tester.pumpAndSettle();
     expect(calls.where((c) => c.method == 'requestPermissions'), hasLength(1));
-    expect(find.text('Açık'), findsNWidgets(2));
+    expect(find.text('Açık'), findsNWidgets(3));
 
     // Granted ones can only be turned off in Settings.
     await tester.tap(find.text('Ayarları aç').first);

@@ -206,18 +206,6 @@ abstract class AppLocalizations {
   /// **'Çıkış yap'**
   String get signOut;
 
-  /// No description provided for @homeGreeting.
-  ///
-  /// In tr, this message translates to:
-  /// **'Merhaba, {name}!'**
-  String homeGreeting(String name);
-
-  /// No description provided for @homeComingSoon.
-  ///
-  /// In tr, this message translates to:
-  /// **'Günlük anket yakında burada olacak.'**
-  String get homeComingSoon;
-
   /// No description provided for @roleAdmin.
   ///
   /// In tr, this message translates to:
@@ -320,11 +308,11 @@ abstract class AppLocalizations {
   /// **'Vazgeç'**
   String get cancel;
 
-  /// No description provided for @switchGroup.
+  /// No description provided for @done.
   ///
   /// In tr, this message translates to:
-  /// **'Grup değiştir'**
-  String get switchGroup;
+  /// **'Tamam'**
+  String get done;
 
   /// No description provided for @leaveGroup.
   ///
@@ -679,6 +667,2238 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Şimdi değil'**
   String get notNow;
+
+  /// No description provided for @groupChoiceTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Merhaba {name}! Şimdi bir grup lazım.'**
+  String groupChoiceTitle(String name);
+
+  /// No description provided for @groupChoiceSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her grubun kendi anketi, mekânları ve menüsü olur. İstediğin kadar gruba katılabilirsin.'**
+  String get groupChoiceSubtitle;
+
+  /// No description provided for @joinWithCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet koduyla katıl'**
+  String get joinWithCode;
+
+  /// No description provided for @createNewGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni grup oluştur'**
+  String get createNewGroup;
+
+  /// No description provided for @joinTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodunu gir'**
+  String get joinTitle;
+
+  /// No description provided for @joinSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu gruptaki herhangi birinden isteyebilirsin. Grup ayarlarında herkes görebilir.'**
+  String get joinSubtitle;
+
+  /// No description provided for @inviteCodeFieldLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu · 10 karakter'**
+  String get inviteCodeFieldLabel;
+
+  /// No description provided for @inviteCodeWrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu hatalı. Kod yenilenmiş olabilir; gruptan güncel kodu iste.'**
+  String get inviteCodeWrong;
+
+  /// No description provided for @pasteFromClipboard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Panodan yapıştır'**
+  String get pasteFromClipboard;
+
+  /// No description provided for @clipboardNoCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Panoda davet kodu bulunamadı.'**
+  String get clipboardNoCode;
+
+  /// No description provided for @joinCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruba katıl'**
+  String get joinCta;
+
+  /// No description provided for @newGroupStep.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni grup · {step}/{total}'**
+  String newGroupStep(int step, int total);
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket ne zaman?'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılanlar çoğu ofise uyar. Hepsini sonra grup ayarlarından değiştirebilirsin.'**
+  String get scheduleSubtitle;
+
+  /// No description provided for @workdaysLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İş günleri'**
+  String get workdaysLabel;
+
+  /// No description provided for @pollOpenLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açılışı'**
+  String get pollOpenLabel;
+
+  /// No description provided for @pollOpenHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkese bildirim gider'**
+  String get pollOpenHint;
+
+  /// No description provided for @menuReminderLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü hatırlatması'**
+  String get menuReminderLabel;
+
+  /// No description provided for @menuReminderHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü yüklenmediyse'**
+  String get menuReminderHint;
+
+  /// No description provided for @pollCloseLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapanış'**
+  String get pollCloseLabel;
+
+  /// No description provided for @pollCloseHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç bu saatte çıkar'**
+  String get pollCloseHint;
+
+  /// No description provided for @scheduleNoWorkdays.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir iş günü seç.'**
+  String get scheduleNoWorkdays;
+
+  /// No description provided for @errorInvalidSchedule.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saatler sırayla olmalı: açılış, menü hatırlatması, kapanış.'**
+  String get errorInvalidSchedule;
+
+  /// No description provided for @createGroupCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubu oluştur'**
+  String get createGroupCta;
+
+  /// No description provided for @createNameTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubun adı ne?'**
+  String get createNameTitle;
+
+  /// No description provided for @createNameSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üyeler bu adı görecek. Sonra değiştirebilirsin.'**
+  String get createNameSubtitle;
+
+  /// No description provided for @groupNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. Kızılay Ofis Öğle'**
+  String get groupNameHint;
+
+  /// No description provided for @onboardingProgressGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım 3/3: Grup'**
+  String get onboardingProgressGroup;
+
+  /// No description provided for @permissionNotifications.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get permissionNotifications;
+
+  /// No description provided for @permissionNotificationsPurpose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket, menü ve karar bildirimlerini almak'**
+  String get permissionNotificationsPurpose;
+
+  /// No description provided for @groupReadyEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubun hazır'**
+  String get groupReadyEyebrow;
+
+  /// No description provided for @groupReadyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi ekibini davet et. İlk anket: bir sonraki iş günü, saat {time}.'**
+  String groupReadyBody(String time);
+
+  /// No description provided for @inviteCodeCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'DAVET KODU'**
+  String get inviteCodeCaption;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu kopyala'**
+  String get copyCode;
+
+  /// No description provided for @inviteCodeCopied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu kopyalandı.'**
+  String get inviteCodeCopied;
+
+  /// No description provided for @groupReadyAdminNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneticisi sensin. Kod grup ayarlarında hep durur.'**
+  String get groupReadyAdminNote;
+
+  /// No description provided for @shareInviteCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodunu paylaş'**
+  String get shareInviteCode;
+
+  /// No description provided for @shareLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonra paylaşırım'**
+  String get shareLater;
+
+  /// No description provided for @shareInviteText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lunchly’de “{group}” öğle grubumuza katıl. Davet kodu: {code}'**
+  String shareInviteText(String group, String code);
+
+  /// No description provided for @notifyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararı kaçırma'**
+  String get notifyTitle;
+
+  /// No description provided for @notifyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lunchly bildirimlerle çalışır. Günde birkaç tane gelir, her birini sonra ayrı ayrı kapatabilirsin.'**
+  String get notifyBody;
+
+  /// No description provided for @notifySamplesLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örnek bildirimler'**
+  String get notifySamplesLabel;
+
+  /// No description provided for @notifySamplePollTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açıldı'**
+  String get notifySamplePollTitle;
+
+  /// No description provided for @notifySamplePollBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane mi, dışarı mı? 11:45’e kadar oy ver.'**
+  String get notifySamplePollBody;
+
+  /// No description provided for @notifySampleMenuTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü henüz yok'**
+  String get notifySampleMenuTitle;
+
+  /// No description provided for @notifySampleMenuBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü menüyü gören var mı?'**
+  String get notifySampleMenuBody;
+
+  /// No description provided for @notifySampleNudgeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunu bekliyoruz'**
+  String get notifySampleNudgeTitle;
+
+  /// No description provided for @notifySampleNudgeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapanışa 10 dakika kaldı.'**
+  String get notifySampleNudgeBody;
+
+  /// No description provided for @notifySampleResultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün: Usta Dürüm'**
+  String get notifySampleResultTitle;
+
+  /// No description provided for @notifySampleResultBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'6 dk yürüme · 5 kişi gidiyor'**
+  String get notifySampleResultBody;
+
+  /// No description provided for @allowNotifications.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimlere izin ver'**
+  String get allowNotifications;
+
+  /// No description provided for @joinedGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'{group} grubuna katıldın.'**
+  String joinedGroup(String group);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün öğlen?'**
+  String get homeTitle;
+
+  /// No description provided for @historyTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş ve istatistikler'**
+  String get historyTooltip;
+
+  /// No description provided for @profileTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil ve ayarlar'**
+  String get profileTooltip;
+
+  /// No description provided for @switchGroupTo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup değiştir: {group}'**
+  String switchGroupTo(String group);
+
+  /// No description provided for @pillOpens.
+  ///
+  /// In tr, this message translates to:
+  /// **'açılış'**
+  String get pillOpens;
+
+  /// No description provided for @pillMinutesLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'· {minutes} dk'**
+  String pillMinutesLeft(int minutes);
+
+  /// No description provided for @pillClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'kapandı'**
+  String get pillClosed;
+
+  /// No description provided for @pillNoPoll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket yok'**
+  String get pillNoPoll;
+
+  /// No description provided for @statusNoPoll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün anket yok'**
+  String get statusNoPoll;
+
+  /// No description provided for @statusBeforeStrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapalı ·'**
+  String get statusBeforeStrong;
+
+  /// No description provided for @statusBeforeText.
+  ///
+  /// In tr, this message translates to:
+  /// **'açılış {time}'**
+  String statusBeforeText(String time);
+
+  /// No description provided for @statusOpenStrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açık ·'**
+  String get statusOpenStrong;
+
+  /// No description provided for @statusOpenText.
+  ///
+  /// In tr, this message translates to:
+  /// **'kapanışa {minutes} dk'**
+  String statusOpenText(int minutes);
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'yarın'**
+  String get tomorrow;
+
+  /// No description provided for @statusClosedStrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapandı ·'**
+  String get statusClosedStrong;
+
+  /// No description provided for @statusClosedText.
+  ///
+  /// In tr, this message translates to:
+  /// **'sonraki anket {day} {time}'**
+  String statusClosedText(String day, String time);
+
+  /// No description provided for @pollPlaceholderTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük anket burada olacak'**
+  String get pollPlaceholderTitle;
+
+  /// No description provided for @pollPlaceholderBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane mi, dışarı mı? Oylama ekranı sıradaki adım.'**
+  String get pollPlaceholderBody;
+
+  /// No description provided for @groupsHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'GRUPLARIN'**
+  String get groupsHeading;
+
+  /// No description provided for @memberCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 üye} other{{count} üye}}'**
+  String memberCount(int count);
+
+  /// No description provided for @placeCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 mekân} other{{count} mekân}}'**
+  String placeCount(int count);
+
+  /// No description provided for @joinWithCodeShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodla katıl'**
+  String get joinWithCodeShort;
+
+  /// No description provided for @roleInGroupAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'BU GRUPTA YÖNETİCİ'**
+  String get roleInGroupAdmin;
+
+  /// No description provided for @roleInGroupMember.
+  ///
+  /// In tr, this message translates to:
+  /// **'BU GRUPTA ÜYE'**
+  String get roleInGroupMember;
+
+  /// No description provided for @absentToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün katılmıyorum'**
+  String get absentToday;
+
+  /// No description provided for @absentTodayHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca bu grup için geçerli'**
+  String get absentTodayHint;
+
+  /// No description provided for @absentMarked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün katılmıyorsun olarak işaretlendi.'**
+  String get absentMarked;
+
+  /// No description provided for @absentCleared.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar katılıyorsun.'**
+  String get absentCleared;
+
+  /// No description provided for @membersRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üyeler'**
+  String get membersRow;
+
+  /// No description provided for @placesRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekânlar'**
+  String get placesRow;
+
+  /// No description provided for @groupSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup ayarları'**
+  String get groupSettings;
+
+  /// No description provided for @groupSettingsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'saatler, ofis, kurallar'**
+  String get groupSettingsHint;
+
+  /// No description provided for @forceClosePoll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anketi şimdi kapat'**
+  String get forceClosePoll;
+
+  /// No description provided for @forceClosePollHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'“Çıkıyoruz!”'**
+  String get forceClosePollHint;
+
+  /// No description provided for @profileSectionHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'PROFİLİN · TÜM GRUPLARDA'**
+  String get profileSectionHeading;
+
+  /// No description provided for @edit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get edit;
+
+  /// No description provided for @language.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil'**
+  String get language;
+
+  /// No description provided for @theme.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema'**
+  String get theme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koyu'**
+  String get themeDark;
+
+  /// No description provided for @signOutConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar girmek için e-postana yeni bir kod göndereceğiz.'**
+  String get signOutConfirmBody;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölüm yakında geliyor.'**
+  String get comingSoon;
+
+  /// No description provided for @switchedToGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'{group} grubuna geçildi.'**
+  String switchedToGroup(String group);
+
+  /// No description provided for @locationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ofis nerede?'**
+  String get locationTitle;
+
+  /// No description provided for @locationSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.'**
+  String get locationSubtitle;
+
+  /// No description provided for @locationSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres veya bina ara'**
+  String get locationSearchHint;
+
+  /// No description provided for @locationUseMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumumu kullan'**
+  String get locationUseMine;
+
+  /// No description provided for @locationMapLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harita: ofis konumu'**
+  String get locationMapLabel;
+
+  /// No description provided for @locationPinned.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen konum'**
+  String get locationPinned;
+
+  /// No description provided for @locationDragHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pini sürükleyerek binanın girişine taşı'**
+  String get locationDragHint;
+
+  /// No description provided for @locationNoPin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz konum seçilmedi'**
+  String get locationNoPin;
+
+  /// No description provided for @locationNoPinHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres ara ya da haritaya dokunarak pin koy'**
+  String get locationNoPinHint;
+
+  /// No description provided for @locationConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumu onayla'**
+  String get locationConfirm;
+
+  /// No description provided for @locationNoResults.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç bulunamadı.'**
+  String get locationNoResults;
+
+  /// No description provided for @locationSearchFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama şu an çalışmıyor. Haritaya dokunarak pin koyabilirsin.'**
+  String get locationSearchFailed;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konumun alınamadı. Adres arayabilir ya da haritaya dokunabilirsin.'**
+  String get locationUnavailable;
+
+  /// No description provided for @errorInvalidLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu konum geçerli değil. Haritada başka bir nokta seç.'**
+  String get errorInvalidLocation;
+
+  /// No description provided for @permissionLocation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum'**
+  String get permissionLocation;
+
+  /// No description provided for @permissionLocationPurpose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni grup kurarken ofisi haritada bulmak'**
+  String get permissionLocationPurpose;
+
+  /// No description provided for @step1Heading.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 · YEMEKHANE Mİ, DIŞARI MI?'**
+  String get step1Heading;
+
+  /// No description provided for @choiceCafeteria.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane'**
+  String get choiceCafeteria;
+
+  /// No description provided for @choiceOutside.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı'**
+  String get choiceOutside;
+
+  /// No description provided for @votesUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, other{oy}}'**
+  String votesUnit(int count);
+
+  /// No description provided for @votedOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{voted}/{total}'**
+  String votedOf(int voted, int total);
+
+  /// No description provided for @votedSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'oy verdi'**
+  String get votedSuffix;
+
+  /// No description provided for @you.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen'**
+  String get you;
+
+  /// No description provided for @nameAndName.
+  ///
+  /// In tr, this message translates to:
+  /// **'{first} ve {second}'**
+  String nameAndName(String first, String second);
+
+  /// No description provided for @awayNames.
+  ///
+  /// In tr, this message translates to:
+  /// **'{names} izinli'**
+  String awayNames(String names);
+
+  /// No description provided for @awayCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi izinli'**
+  String awayCount(int count);
+
+  /// No description provided for @beforeEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açılıyor'**
+  String get beforeEyebrow;
+
+  /// No description provided for @beforeIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duration} sonra · {time}'**
+  String beforeIn(String duration, String time);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String durationMinutes(int minutes);
+
+  /// No description provided for @durationHoursMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa {minutes} dk'**
+  String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @beforeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açılınca burada oy verebilirsin.'**
+  String get beforeBody;
+
+  /// No description provided for @openingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açılıyor…'**
+  String get openingTitle;
+
+  /// No description provided for @openingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birkaç saniye içinde burada olacak.'**
+  String get openingBody;
+
+  /// No description provided for @absentBannerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün katılmıyorsun'**
+  String get absentBannerTitle;
+
+  /// No description provided for @absentBannerBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oy sayımına ve hatırlatmalara dahil değilsin. Sonucu buradan canlı izleyebilirsin.'**
+  String get absentBannerBody;
+
+  /// No description provided for @imIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılıyorum'**
+  String get imIn;
+
+  /// No description provided for @imInToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar katılıyorsun. Oyunu ver!'**
+  String get imInToast;
+
+  /// No description provided for @absentBlocksVote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün katılmıyorsun olarak işaretlisin. Oy vermek için “Katılıyorum”a dokun.'**
+  String get absentBlocksVote;
+
+  /// No description provided for @holidayEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Resmî tatil · anket açılmayacak'**
+  String get holidayEyebrow;
+
+  /// No description provided for @holidayFallbackTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatil günü'**
+  String get holidayFallbackTitle;
+
+  /// No description provided for @notWorkdayEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışma günü değil'**
+  String get notWorkdayEyebrow;
+
+  /// No description provided for @nextPoll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki anket'**
+  String get nextPoll;
+
+  /// No description provided for @nextPollAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}, {time}'**
+  String nextPollAt(String date, String time);
+
+  /// No description provided for @resultEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapandı'**
+  String get resultEyebrow;
+
+  /// No description provided for @outcomeCafeteria.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün yemekhane'**
+  String get outcomeCafeteria;
+
+  /// No description provided for @outcomeOutside.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün dışarı'**
+  String get outcomeOutside;
+
+  /// No description provided for @outcomeNoDecision.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karar çıkmadı'**
+  String get outcomeNoDecision;
+
+  /// No description provided for @noVotesBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimse oy vermedi.'**
+  String get noVotesBody;
+
+  /// No description provided for @resultCounts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane {cafeteria} · Dışarı {outside}'**
+  String resultCounts(int cafeteria, int outside);
+
+  /// No description provided for @closedEarlyAllVoted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkes oy verdi, erken kapandı.'**
+  String get closedEarlyAllVoted;
+
+  /// No description provided for @closedEarlyForced.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir yönetici erken kapattı.'**
+  String get closedEarlyForced;
+
+  /// No description provided for @closingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapanıyor…'**
+  String get closingTitle;
+
+  /// No description provided for @statusVotedStrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun kaydedildi ·'**
+  String get statusVotedStrong;
+
+  /// No description provided for @statusVotedText.
+  ///
+  /// In tr, this message translates to:
+  /// **'kapanışa kadar değiştirebilirsin'**
+  String get statusVotedText;
+
+  /// No description provided for @statusNotVotedStrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz oy vermedin ·'**
+  String get statusNotVotedStrong;
+
+  /// No description provided for @statusWatchingStrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canlı ·'**
+  String get statusWatchingStrong;
+
+  /// No description provided for @statusWatchingText.
+  ///
+  /// In tr, this message translates to:
+  /// **'izliyorsun, oyun sayılmıyor'**
+  String get statusWatchingText;
+
+  /// No description provided for @statusLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanıyor…'**
+  String get statusLoading;
+
+  /// No description provided for @statusOpeningStrong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açılıyor…'**
+  String get statusOpeningStrong;
+
+  /// No description provided for @pillHoliday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatil'**
+  String get pillHoliday;
+
+  /// No description provided for @forceCloseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket şimdi kapansın mı?'**
+  String get forceCloseTitle;
+
+  /// No description provided for @forceCloseBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oylama biter ve sonuç herkese gösterilir.'**
+  String get forceCloseBody;
+
+  /// No description provided for @forceCloseConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get forceCloseConfirm;
+
+  /// No description provided for @pollClosedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapandı.'**
+  String get pollClosedToast;
+
+  /// No description provided for @errorPollClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapandı; oyun kaydedilmedi.'**
+  String get errorPollClosed;
+
+  /// No description provided for @errorNotAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunu yalnızca yöneticiler yapabilir.'**
+  String get errorNotAdmin;
+
+  /// No description provided for @loadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü anket yüklenemedi.'**
+  String get loadFailed;
+
+  /// No description provided for @devAccountsHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'TEST HESAPLARI (DEBUG)'**
+  String get devAccountsHeading;
+
+  /// No description provided for @devAddAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap ekle'**
+  String get devAddAccount;
+
+  /// No description provided for @devForgetAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listeden çıkar'**
+  String get devForgetAccount;
+
+  /// No description provided for @devAccountSwitchFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesabın oturumu sona ermiş; listeden çıkarıldı. Yeniden eklemek için tekrar giriş yap.'**
+  String get devAccountSwitchFailed;
+
+  /// No description provided for @placesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekânlar'**
+  String get placesTitle;
+
+  /// No description provided for @placesSearchList.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listede ara'**
+  String get placesSearchList;
+
+  /// No description provided for @placesFilterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get placesFilterAll;
+
+  /// No description provided for @placesFilterLongAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun süredir gidilmeyen'**
+  String get placesFilterLongAgo;
+
+  /// No description provided for @placesFilterFavourites.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favoriler'**
+  String get placesFilterFavourites;
+
+  /// No description provided for @placesFilterNear.
+  ///
+  /// In tr, this message translates to:
+  /// **'5 dk içinde'**
+  String get placesFilterNear;
+
+  /// No description provided for @placesSortWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme'**
+  String get placesSortWalk;
+
+  /// No description provided for @placesSortLast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son gidiş'**
+  String get placesSortLast;
+
+  /// No description provided for @placesSortLike.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beğeni'**
+  String get placesSortLike;
+
+  /// No description provided for @placesSortTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralama: {label}'**
+  String placesSortTooltip(String label);
+
+  /// No description provided for @placeOnTodaysList.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün listede'**
+  String get placeOnTodaysList;
+
+  /// No description provided for @placeLikeNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'yeni'**
+  String get placeLikeNew;
+
+  /// No description provided for @placeLikePercent.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent}'**
+  String placeLikePercent(int percent);
+
+  /// No description provided for @placeNeverVisited.
+  ///
+  /// In tr, this message translates to:
+  /// **'hiç gidilmedi'**
+  String get placeNeverVisited;
+
+  /// No description provided for @placeVisitedToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'bugün'**
+  String get placeVisitedToday;
+
+  /// No description provided for @placeVisitedYesterday.
+  ///
+  /// In tr, this message translates to:
+  /// **'dün'**
+  String get placeVisitedYesterday;
+
+  /// No description provided for @placeDaysAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün önce'**
+  String placeDaysAgo(int days);
+
+  /// No description provided for @placeWeeksAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{weeks} hafta önce'**
+  String placeWeeksAgo(int weeks);
+
+  /// No description provided for @placesShowArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{Arşivdeki 1 mekânı göster} other{Arşivdeki {count} mekânı göster}}'**
+  String placesShowArchived(int count);
+
+  /// No description provided for @placesHideArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivi gizle'**
+  String get placesHideArchived;
+
+  /// No description provided for @placeArchivedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivde'**
+  String get placeArchivedBadge;
+
+  /// No description provided for @placesAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekân ekle'**
+  String get placesAdd;
+
+  /// No description provided for @placesEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gidilecek yerleri ekleyin'**
+  String get placesEmptyTitle;
+
+  /// No description provided for @placesEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket her gün bu listeden 5 yer önerir. İlk anketten önce en az 5 mekân eklemenizi öneriyoruz.'**
+  String get placesEmptyBody;
+
+  /// No description provided for @placesStarterProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count}/5 eklendi'**
+  String placesStarterProgress(int count);
+
+  /// No description provided for @placesStarterHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'OFİSİNE YAKIN · GOOGLE'**
+  String get placesStarterHeading;
+
+  /// No description provided for @placesSearchElsewhere.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir yer ara'**
+  String get placesSearchElsewhere;
+
+  /// No description provided for @placesNoMatches.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu filtreye uyan mekân yok.'**
+  String get placesNoMatches;
+
+  /// No description provided for @placeAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get placeAdd;
+
+  /// No description provided for @placeAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklendi'**
+  String get placeAdded;
+
+  /// No description provided for @placeTagFast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı'**
+  String get placeTagFast;
+
+  /// No description provided for @placeTagVegetarian.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vejetaryen dostu'**
+  String get placeTagVegetarian;
+
+  /// No description provided for @placeTagTakeaway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paket'**
+  String get placeTagTakeaway;
+
+  /// No description provided for @placeTagCozy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Samimi'**
+  String get placeTagCozy;
+
+  /// No description provided for @placeStatWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'yürüme'**
+  String get placeStatWalk;
+
+  /// No description provided for @placeStatPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'fiyat'**
+  String get placeStatPrice;
+
+  /// No description provided for @placeStatLastVisit.
+  ///
+  /// In tr, this message translates to:
+  /// **'son gidiş'**
+  String get placeStatLastVisit;
+
+  /// No description provided for @placeStatRatings.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{değerlendirme yok} other{{count} değerlendirme}}'**
+  String placeStatRatings(int count);
+
+  /// No description provided for @placeRecentVisits.
+  ///
+  /// In tr, this message translates to:
+  /// **'SON GİDİŞLER'**
+  String get placeRecentVisits;
+
+  /// No description provided for @placeNoVisits.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz gidilmedi.'**
+  String get placeNoVisits;
+
+  /// No description provided for @placeProposeToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün öner'**
+  String get placeProposeToday;
+
+  /// No description provided for @placeProposedToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün önerdin'**
+  String get placeProposedToday;
+
+  /// No description provided for @placeProposalUsed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü önerini kullandın'**
+  String get placeProposalUsed;
+
+  /// No description provided for @placeProposedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} bugünkü listeye eklendi.'**
+  String placeProposedToast(String place);
+
+  /// No description provided for @placeDirections.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol tarifi'**
+  String get placeDirections;
+
+  /// No description provided for @placeEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekânı düzenle'**
+  String get placeEditTitle;
+
+  /// No description provided for @placeEditSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruptaki herkes düzenleyebilir'**
+  String get placeEditSubtitle;
+
+  /// No description provided for @placeNewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni mekân'**
+  String get placeNewTitle;
+
+  /// No description provided for @placeFieldName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get placeFieldName;
+
+  /// No description provided for @placeFieldCuisine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mutfak / kategori'**
+  String get placeFieldCuisine;
+
+  /// No description provided for @placeFieldWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme süresi'**
+  String get placeFieldWalk;
+
+  /// No description provided for @placeWalkAuto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google’dan otomatik hesaplandı'**
+  String get placeWalkAuto;
+
+  /// No description provided for @placeWalkManual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elle ayarlandı'**
+  String get placeWalkManual;
+
+  /// No description provided for @placeWalkLess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir dakika azalt'**
+  String get placeWalkLess;
+
+  /// No description provided for @placeWalkMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir dakika artır'**
+  String get placeWalkMore;
+
+  /// No description provided for @placeFieldPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiyat'**
+  String get placeFieldPrice;
+
+  /// No description provided for @placeFieldTags.
+  ///
+  /// In tr, this message translates to:
+  /// **'Etiketler'**
+  String get placeFieldTags;
+
+  /// No description provided for @placeFieldNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not (grupta herkes görür)'**
+  String get placeFieldNote;
+
+  /// No description provided for @placeLinkedToGoogle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google’a bağlı'**
+  String get placeLinkedToGoogle;
+
+  /// No description provided for @placeLinkedToGoogleHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Konum ve yürüme süresi oradan gelir'**
+  String get placeLinkedToGoogleHint;
+
+  /// No description provided for @placeArchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivle'**
+  String get placeArchive;
+
+  /// No description provided for @placeUnarchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivden çıkar'**
+  String get placeUnarchive;
+
+  /// No description provided for @placeSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get placeSave;
+
+  /// No description provided for @placeArchivedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} arşivlendi.'**
+  String placeArchivedToast(String place);
+
+  /// No description provided for @placeRestoredToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} listeye geri döndü.'**
+  String placeRestoredToast(String place);
+
+  /// No description provided for @placeSavedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi.'**
+  String get placeSavedToast;
+
+  /// No description provided for @placesSearchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekân ekle'**
+  String get placesSearchTitle;
+
+  /// No description provided for @placesSearchSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google’da ara'**
+  String get placesSearchSubtitle;
+
+  /// No description provided for @placesSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekân adı veya yemek (ör. köfte)'**
+  String get placesSearchHint;
+
+  /// No description provided for @placesSearchResults.
+  ///
+  /// In tr, this message translates to:
+  /// **'“{query}” için ofise yakın {count} sonuç'**
+  String placesSearchResults(String query, int count);
+
+  /// No description provided for @placesSearchNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'“{query}” için sonuç yok.'**
+  String placesSearchNone(String query);
+
+  /// No description provided for @placesSearchFooter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuçlar: Google Places · ofisten yürüme mesafesi'**
+  String get placesSearchFooter;
+
+  /// No description provided for @placeInList.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listede'**
+  String get placeInList;
+
+  /// No description provided for @placeAddToListLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} listeye ekle'**
+  String placeAddToListLabel(String place);
+
+  /// No description provided for @placesSearchUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google araması şu an kullanılamıyor. Mekânı elle ekleyebilirsin.'**
+  String get placesSearchUnavailable;
+
+  /// No description provided for @placesAddManually.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elle ekle'**
+  String get placesAddManually;
+
+  /// No description provided for @placeImportFromGoogle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google’dan'**
+  String get placeImportFromGoogle;
+
+  /// No description provided for @placeFactWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'yürüme (otomatik)'**
+  String get placeFactWalk;
+
+  /// No description provided for @placeFactPrice.
+  ///
+  /// In tr, this message translates to:
+  /// **'fiyat (Google)'**
+  String get placeFactPrice;
+
+  /// No description provided for @placeFactRating.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google puanı'**
+  String get placeFactRating;
+
+  /// No description provided for @placeAlsoPropose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü ankete de öner'**
+  String get placeAlsoPropose;
+
+  /// No description provided for @placeAlsoProposeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük öneri hakkını kullanır'**
+  String get placeAlsoProposeHint;
+
+  /// No description provided for @placeAddToList.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listeye ekle'**
+  String get placeAddToList;
+
+  /// No description provided for @placeAddedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} listeye eklendi.'**
+  String placeAddedToast(String place);
+
+  /// No description provided for @errorPlaceExists.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mekân zaten listede.'**
+  String get errorPlaceExists;
+
+  /// No description provided for @errorProposalUsed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü önerini kullandın. Yarın yeni hakkın olacak.'**
+  String get errorProposalUsed;
+
+  /// No description provided for @errorAlreadyOnShortlist.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mekân bugünkü listede zaten var.'**
+  String get errorAlreadyOnShortlist;
+
+  /// No description provided for @settingsYouAreAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneticisin'**
+  String get settingsYouAreAdmin;
+
+  /// No description provided for @settingsAdminCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} yönetici'**
+  String settingsAdminCount(int count);
+
+  /// No description provided for @settingsSectionGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'GRUP'**
+  String get settingsSectionGroup;
+
+  /// No description provided for @settingsSectionPoll.
+  ///
+  /// In tr, this message translates to:
+  /// **'ANKET'**
+  String get settingsSectionPoll;
+
+  /// No description provided for @settingsSectionMembers.
+  ///
+  /// In tr, this message translates to:
+  /// **'ÜYELER'**
+  String get settingsSectionMembers;
+
+  /// No description provided for @settingsSectionDanger.
+  ///
+  /// In tr, this message translates to:
+  /// **'TEHLİKELİ BÖLGE'**
+  String get settingsSectionDanger;
+
+  /// No description provided for @settingsOfficeRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ofis konumu'**
+  String get settingsOfficeRow;
+
+  /// No description provided for @settingsOfficeNotSet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlanmadı'**
+  String get settingsOfficeNotSet;
+
+  /// No description provided for @settingsPollTimesRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket saatleri'**
+  String get settingsPollTimesRow;
+
+  /// No description provided for @settingsHolidaysRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatil günleri'**
+  String get settingsHolidaysRow;
+
+  /// No description provided for @settingsHolidayExceptions.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{İstisna yok} other{{count} istisna}}'**
+  String settingsHolidayExceptions(int count);
+
+  /// No description provided for @settingsBadWeatherRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kötü hava eşiği'**
+  String get settingsBadWeatherRow;
+
+  /// No description provided for @settingsBadWeatherValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yağmur / < {degrees}°C'**
+  String settingsBadWeatherValue(String degrees);
+
+  /// No description provided for @settingsMembersRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üyeler ve davet kodu'**
+  String get settingsMembersRow;
+
+  /// No description provided for @settingsPeopleCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi'**
+  String settingsPeopleCount(int count);
+
+  /// No description provided for @settingsDeleteGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubu sil'**
+  String get settingsDeleteGroup;
+
+  /// No description provided for @settingsDeleteGroupHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkes için, geri alınamaz'**
+  String get settingsDeleteGroupHint;
+
+  /// No description provided for @settingsSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get settingsSave;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi.'**
+  String get settingsSaved;
+
+  /// No description provided for @settingsTimelineHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'BİR İŞ GÜNÜ'**
+  String get settingsTimelineHeading;
+
+  /// No description provided for @settingsTimelineOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açılır, herkese bildirim'**
+  String get settingsTimelineOpen;
+
+  /// No description provided for @settingsTimelineMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü yoksa yükleme hatırlatması'**
+  String get settingsTimelineMenu;
+
+  /// No description provided for @settingsTimelineNudge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oy vermeyenlere hatırlatma'**
+  String get settingsTimelineNudge;
+
+  /// No description provided for @settingsTimelineClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapanır, sonuç bildirilir'**
+  String get settingsTimelineClose;
+
+  /// No description provided for @settingsTimelineRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı gidildiyse değerlendirme'**
+  String get settingsTimelineRate;
+
+  /// No description provided for @settingsScheduleFootnote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat dilimi: {timezone}. Bugünkü anket açıldıysa etkilenmez; değişiklik sonraki anketten itibaren geçerli olur.'**
+  String settingsScheduleFootnote(String timezone);
+
+  /// No description provided for @settingsLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup ayarları yüklenemedi.'**
+  String get settingsLoadFailed;
+
+  /// No description provided for @errorInvalidGroupName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup adı 1–60 karakter olmalı.'**
+  String get errorInvalidGroupName;
+
+  /// No description provided for @step2Heading.
+  ///
+  /// In tr, this message translates to:
+  /// **'2 · DIŞARI ÇIKARSAK NEREYE?'**
+  String get step2Heading;
+
+  /// No description provided for @step2Hint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygun olan her yeri işaretle. Yalnızca Dışarı kazanırsa sayılır.'**
+  String get step2Hint;
+
+  /// No description provided for @step2Empty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü listede henüz yer yok. Bir yer öner ya da Mekânlar’dan ekle.'**
+  String get step2Empty;
+
+  /// No description provided for @superTokenAvailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğeni · 1 hak'**
+  String get superTokenAvailable;
+
+  /// No description provided for @superTokenToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğeni · bugün kullandın'**
+  String get superTokenToday;
+
+  /// No description provided for @superTokenWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğeni · bu hafta kullanıldı'**
+  String get superTokenWeek;
+
+  /// No description provided for @superTokenTomorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğeni · yarın'**
+  String get superTokenTomorrow;
+
+  /// No description provided for @vetoTokenAvailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto · 1 hak'**
+  String get vetoTokenAvailable;
+
+  /// No description provided for @vetoTokenToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto · bugün kullandın'**
+  String get vetoTokenToday;
+
+  /// No description provided for @vetoTokenWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto · bu hafta kullanıldı'**
+  String get vetoTokenWeek;
+
+  /// No description provided for @vetoTokenTomorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto · yarın'**
+  String get vetoTokenTomorrow;
+
+  /// No description provided for @leaderBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önde'**
+  String get leaderBadge;
+
+  /// No description provided for @sourceFavourite.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favori'**
+  String get sourceFavourite;
+
+  /// No description provided for @sourceRotation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rotasyon'**
+  String get sourceRotation;
+
+  /// No description provided for @sourceRotationAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rotasyon · {ago}'**
+  String sourceRotationAgo(String ago);
+
+  /// No description provided for @sourceDiscovery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keşif'**
+  String get sourceDiscovery;
+
+  /// No description provided for @sourceProposedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} önerdi'**
+  String sourceProposedBy(String name);
+
+  /// No description provided for @pointsUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'puan'**
+  String get pointsUnit;
+
+  /// No description provided for @noApprovalsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz oy yok'**
+  String get noApprovalsYet;
+
+  /// No description provided for @approvedByLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygun diyenler: {names}'**
+  String approvedByLabel(String names);
+
+  /// No description provided for @approve.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygun'**
+  String get approve;
+
+  /// No description provided for @approveLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place}: uygun'**
+  String approveLabel(String place);
+
+  /// No description provided for @approveUndoLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place}: uygun, geri al'**
+  String approveUndoLabel(String place);
+
+  /// No description provided for @superLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place}: süper beğen (+2)'**
+  String superLabel(String place);
+
+  /// No description provided for @superUndoLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place}: süper beğeniyi geri al'**
+  String superUndoLabel(String place);
+
+  /// No description provided for @vetoLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place}: veto et'**
+  String vetoLabel(String place);
+
+  /// No description provided for @superBlockedVeto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı gün hem süper beğeni hem veto kullanılamaz.'**
+  String get superBlockedVeto;
+
+  /// No description provided for @superBlockedWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.'**
+  String get superBlockedWeek;
+
+  /// No description provided for @vetoBlockedSuper.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu yarın kullanabilirsin.'**
+  String get vetoBlockedSuper;
+
+  /// No description provided for @vetoBlockedWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.'**
+  String get vetoBlockedWeek;
+
+  /// No description provided for @vetoBlockedLast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son kalan yer veto edilemez.'**
+  String get vetoBlockedLast;
+
+  /// No description provided for @superLikedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} süper beğenildi: +2 puan. Bu haftalık hakkın bu.'**
+  String superLikedToast(String place);
+
+  /// No description provided for @superUndoneToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğeni geri alındı. Hakkın duruyor.'**
+  String get superUndoneToast;
+
+  /// No description provided for @vetoTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} veto edilsin mi?'**
+  String vetoTitle(String place);
+
+  /// No description provided for @vetoBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{points, plural, =0{Bugünkü listeden çıkar.} other{Bugünkü listeden çıkar ve üzerindeki {points} puan silinir.}}'**
+  String vetoBody(int points);
+
+  /// No description provided for @vetoRuleWeekly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık tek veto hakkın kullanılır (Pazartesi yenilenir)'**
+  String get vetoRuleWeekly;
+
+  /// No description provided for @vetoRuleNoSuper.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün süper beğeni kullanamazsın'**
+  String get vetoRuleNoSuper;
+
+  /// No description provided for @vetoRuleFinal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri alınamaz'**
+  String get vetoRuleFinal;
+
+  /// No description provided for @vetoConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto et'**
+  String get vetoConfirm;
+
+  /// No description provided for @vetoedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto edildi. Bugün süper beğeni kullanamazsın.'**
+  String get vetoedToast;
+
+  /// No description provided for @vetoedByLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} veto etti · oyları silindi'**
+  String vetoedByLine(String name);
+
+  /// No description provided for @proposeButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer öner'**
+  String get proposeButton;
+
+  /// No description provided for @proposeDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'· günde 1'**
+  String get proposeDaily;
+
+  /// No description provided for @proposeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün için yer öner'**
+  String get proposeTitle;
+
+  /// No description provided for @proposeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günde 1 öneri hakkın var. Önerdiğin yer bugünkü listeye girer, herkes oylayabilir.'**
+  String get proposeBody;
+
+  /// No description provided for @proposeUsedNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü önerini kullandın: {place}. Yarın yeni bir hakkın olacak.'**
+  String proposeUsedNote(String place);
+
+  /// No description provided for @proposeGroupLongAgo.
+  ///
+  /// In tr, this message translates to:
+  /// **'UZUN SÜREDİR GİDİLMEYEN'**
+  String get proposeGroupLongAgo;
+
+  /// No description provided for @proposeGroupOthers.
+  ///
+  /// In tr, this message translates to:
+  /// **'DİĞERLERİ'**
+  String get proposeGroupOthers;
+
+  /// No description provided for @proposeAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öner'**
+  String get proposeAction;
+
+  /// No description provided for @proposedAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önerdin'**
+  String get proposedAction;
+
+  /// No description provided for @proposeRowLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} bugün öner'**
+  String proposeRowLabel(String place);
+
+  /// No description provided for @proposeSearchGoogle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listede yok mu? Google’da ara'**
+  String get proposeSearchGoogle;
+
+  /// No description provided for @proposeNoPlaces.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubun listesinde henüz mekân yok.'**
+  String get proposeNoPlaces;
+
+  /// No description provided for @resultOutEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'BUGÜN DIŞARIDAYIZ'**
+  String get resultOutEyebrow;
+
+  /// No description provided for @resultCafEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'BUGÜN YEMEKHANEDEYİZ'**
+  String get resultCafEyebrow;
+
+  /// No description provided for @resultPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{puan} other{puan · {count} kişi uygun}}'**
+  String resultPeople(int count);
+
+  /// No description provided for @resultSuperNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} süper beğendi'**
+  String resultSuperNote(String name);
+
+  /// No description provided for @resultPeopleNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi uygun dedi'**
+  String resultPeopleNote(int count);
+
+  /// No description provided for @resultNoneTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karar çıkmadı'**
+  String get resultNoneTitle;
+
+  /// No description provided for @resultNoneBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün kimse oy vermedi. Herkes kendi planını yapıyor.'**
+  String get resultNoneBody;
+
+  /// No description provided for @resultNoneTokens.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğeni ve veto hakların duruyor'**
+  String get resultNoneTokens;
+
+  /// No description provided for @resultNoneHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün geçmişe ve istatistiklere yazılmıyor'**
+  String get resultNoneHistory;
+
+  /// No description provided for @resultNoneNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki anket: {day} {time}'**
+  String resultNoneNext(String day, String time);
+
+  /// No description provided for @resultCafFallbackSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı kazandı ama gidecek yer kalmadı'**
+  String get resultCafFallbackSub;
+
+  /// No description provided for @noticeForcedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket erken kapatıldı'**
+  String get noticeForcedTitle;
+
+  /// No description provided for @noticeForcedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} (yönetici) anketi erken kapattı ({time}). O ana kadar verilen oylar sayıldı.'**
+  String noticeForcedBody(String name, String time);
+
+  /// No description provided for @noticeTieTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Berabere: {a}–{b}'**
+  String noticeTieTitle(int a, int b);
+
+  /// No description provided for @noticeTieBadWeather.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hava kötü olduğu için eşitlikte yemekhane kazandı.'**
+  String get noticeTieBadWeather;
+
+  /// No description provided for @noticeTieGoodWeather.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hava iyi olduğu için eşitlikte dışarı kazandı.'**
+  String get noticeTieGoodWeather;
+
+  /// No description provided for @noticePlaceTieLongest.
+  ///
+  /// In tr, this message translates to:
+  /// **'{other} ile eşitti. En uzun süredir gidilmeyen yer kazandı.'**
+  String noticePlaceTieLongest(String other);
+
+  /// No description provided for @noticePlaceTieOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'{other} ile eşitti. Beğeni oranı ya da kura belirledi.'**
+  String noticePlaceTieOther(String other);
+
+  /// No description provided for @noticeFallbackTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhaneye dönüldü'**
+  String get noticeFallbackTitle;
+
+  /// No description provided for @noticeFallbackBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı kazandı ama listede gidilecek yer kalmadı. Liste boş kalınca kural gereği yemekhane seçilir.'**
+  String get noticeFallbackBody;
+
+  /// No description provided for @breakdownHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'NASIL KARAR VERİLDİ'**
+  String get breakdownHeading;
+
+  /// No description provided for @breakdownStep1.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 · Yemekhane mi, dışarı mı?'**
+  String get breakdownStep1;
+
+  /// No description provided for @breakdownStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'2 · Dışarı çıkarsak nereye?'**
+  String get breakdownStep2;
+
+  /// No description provided for @tieBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Berabere'**
+  String get tieBadge;
+
+  /// No description provided for @breakdownNotCounted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı kazanmadığı için yer oyları sayılmadı. Kullanılan süper beğeni ve vetolar bu hafta için harcandı.'**
+  String get breakdownNotCounted;
+
+  /// No description provided for @breakdownEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü listede yer yoktu.'**
+  String get breakdownEmpty;
+
+  /// No description provided for @pointsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} puan'**
+  String pointsCount(int count);
+
+  /// No description provided for @vetoByShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'veto · {name}'**
+  String vetoByShort(String name);
+
+  /// No description provided for @winnerLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kazanan'**
+  String get winnerLabel;
+
+  /// No description provided for @directionsWithWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yol tarifi · {duration}'**
+  String directionsWithWalk(String duration);
+
+  /// No description provided for @enjoyMeal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Afiyet olsun!'**
+  String get enjoyMeal;
+
+  /// No description provided for @step1BarLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane {caf}, Dışarı {out}'**
+  String step1BarLabel(int caf, int out);
+
+  /// No description provided for @errorCandidateUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yer artık bugünkü listede değil.'**
+  String get errorCandidateUnavailable;
+
+  /// No description provided for @errorSuperUsedWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.'**
+  String get errorSuperUsedWeek;
+
+  /// No description provided for @errorVetoUsedWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.'**
+  String get errorVetoUsedWeek;
+
+  /// No description provided for @errorSuperVetoSameDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı gün hem süper beğeni hem veto kullanılamaz.'**
+  String get errorSuperVetoSameDay;
+
+  /// No description provided for @errorLastPlace.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son kalan yer veto edilemez.'**
+  String get errorLastPlace;
 }
 
 class _AppLocalizationsDelegate

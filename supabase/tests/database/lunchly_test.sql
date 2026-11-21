@@ -258,7 +258,8 @@ select throws_like($$ select public.cast_step1_vote((select v from tests.ids whe
 select lives_ok($$ insert into public.lunch_ratings (poll_id, user_id, rating) values ((select v from tests.ids where k = 'A-2026-11-20'), tests.a(), 1) $$,
   'can rate a decided lunch');
 
--- Early close: everyone in group A votes, cafeteria majority. Dila (group B) must not count.
+-- No early close: the poll stays open after everyone in group A voted, and
+-- closes only at its deadline (or by an admin). Dila (group B) must not count.
 select tests.login(null);
 with x as (
   insert into public.polls (group_id, poll_date, opens_at, closes_at)
@@ -272,11 +273,14 @@ select is((select status from public.polls where id = (select v from tests.ids w
   'still open while Cem has not voted');
 select tests.login(tests.c()); select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-11-23'), 'outside');
 select tests.login(null);
+select is((select status from public.polls where id = (select v from tests.ids where k = 'A-2026-11-23')), 'open',
+  'poll stays open after everyone voted');
+select private.close_poll((select v from tests.ids where k = 'A-2026-11-23'), 'deadline', null);
 select results_eq($$ select status, outcome, close_reason from public.polls where id = (select v from tests.ids where k = 'A-2026-11-23') $$,
-  $$ select 'closed'::text, 'cafeteria'::text, 'all_voted'::text $$,
-  'early close with cafeteria majority');
+  $$ select 'closed'::text, 'cafeteria'::text, 'deadline'::text $$,
+  'closes at the deadline with the cafeteria majority');
 
--- Absent members don't block early close (per group)
+-- Absences are per group
 with x as (
   insert into public.polls (group_id, poll_date, opens_at, closes_at)
   values ((select a_id from tests.g), '2026-11-24', now() - interval '1 hour', now() + interval '1 hour') returning id
@@ -290,8 +294,8 @@ select throws_like($$ insert into public.absences (group_id, user_id, absent_on)
 select tests.login(tests.a()); select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-11-24'), 'cafeteria');
 select tests.login(tests.b()); select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-11-24'), 'cafeteria');
 select tests.login(null);
-select is((select status from public.polls where id = (select v from tests.ids where k = 'A-2026-11-24')), 'closed',
-  'absent member does not block early close');
+select is((select status from public.polls where id = (select v from tests.ids where k = 'A-2026-11-24')), 'open',
+  'still open when every available member voted');
 
 -- No-decision refund
 with x as (
@@ -352,6 +356,60 @@ select lives_ok($$ select public.leave_group((select b_id from tests.g)) $$, 'la
 select tests.login(null);
 select is((select count(*)::int from public.groups where id = (select b_id from tests.g)), 0,
   'group deleted when its last member leaves');
+
+-- -----------------------------------------------------------------------------
+-- Creating a group with a poll schedule (onboarding frame 30)
+-- -----------------------------------------------------------------------------
+select tests.login(tests.e());
+select public.upsert_my_profile('Eve');
+select lives_ok($$ select public.create_group('Ofis E', '{3,1,1,6}', '09:00', '09:00', '09:30') $$,
+  'create a group with a custom schedule');
+select is(
+  (select format('%s %s %s %s', workdays, poll_open_time, menu_reminder_time, poll_close_time)
+   from public.groups where name = 'Ofis E'),
+  '{1,3,6} 09:00:00 09:00:00 09:30:00',
+  'schedule is stored; work days sorted and de-duplicated');
+select is(
+  (select format('%s %s %s %s', workdays, poll_open_time, menu_reminder_time, poll_close_time)
+   from public.create_group('Ofis E2')),
+  '{1,2,3,4,5} 10:30:00 10:45:00 11:45:00',
+  'name-only call keeps the default schedule');
+select throws_like($$ select public.create_group('X', '{}') $$, '%invalid_schedule%',
+  'at least one work day is required');
+select throws_like($$ select public.create_group('X', '{0,8}') $$, '%invalid_schedule%',
+  'work days must be ISO weekdays');
+select throws_like($$ select public.create_group('X', '{1}', '12:00', '12:30', '11:45') $$, '%invalid_schedule%',
+  'poll must open before it closes');
+select throws_like($$ select public.create_group('X', '{1}', '10:30', '11:45', '11:45') $$, '%invalid_schedule%',
+  'menu reminder must be before the close');
+select throws_like($$ select public.create_group('X', '{1}', '10:30', '10:00', '11:45') $$, '%invalid_schedule%',
+  'menu reminder cannot be before the open');
+select is((select count(*)::int from public.group_members where user_id = tests.e()), 2,
+  'rejected schedules create no group');
+
+-- Office location (onboarding frame 29)
+select is(
+  (select format('%s %s', office_lat, office_lng)
+   from public.create_group('Ofis E3', p_office_lat => 39.9208, p_office_lng => 32.8541)),
+  '39.9208 32.8541',
+  'office location is stored');
+select is(
+  (select office_lat is null and office_lng is null from public.groups where name = 'Ofis E2'),
+  true,
+  'a group can still be created without a location');
+select throws_like($$ select public.create_group('X', p_office_lat => 39.9) $$, '%invalid_location%',
+  'latitude without longitude is rejected');
+select throws_like($$ select public.create_group('X', p_office_lng => 32.8) $$, '%invalid_location%',
+  'longitude without latitude is rejected');
+select throws_like($$ select public.create_group('X', p_office_lat => 91, p_office_lng => 32.8) $$, '%invalid_location%',
+  'latitude must be within ±90');
+select throws_like($$ select public.create_group('X', p_office_lat => 39.9, p_office_lng => -181) $$, '%invalid_location%',
+  'longitude must be within ±180');
+select throws_like($$ select public.create_group('X', p_office_lat => 'NaN', p_office_lng => 32.8) $$, '%invalid_location%',
+  'NaN is rejected');
+select is((select count(*)::int from public.group_members where user_id = tests.e()), 3,
+  'rejected locations create no group');
+select tests.login(null);
 
 select tests.login(tests.b());
 select lives_ok($$ select public.delete_group((select a_id from tests.g)) $$, 'admin deletes group A');

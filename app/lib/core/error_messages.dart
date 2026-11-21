@@ -26,6 +26,10 @@ String errorMessage(AppLocalizations l10n, Object error) {
   }
   if (error is StorageException) return l10n.errorPhotoUpload;
   if (error is PostgrestException) {
+    // Unique violation: the same Google place twice in a group.
+    if (error.code == '23505' && error.message.contains('google_place_id')) {
+      return l10n.errorPlaceExists;
+    }
     switch (error.message) {
       case 'invalid_avatar_path':
       case 'avatar_not_found':
@@ -38,6 +42,31 @@ String errorMessage(AppLocalizations l10n, Object error) {
         return l10n.errorGroupFull;
       case 'last_admin':
         return l10n.errorLastAdmin;
+      case 'invalid_schedule':
+        return l10n.errorInvalidSchedule;
+      case 'invalid_location':
+        return l10n.errorInvalidLocation;
+      case 'invalid_group_name':
+        return l10n.errorInvalidGroupName;
+      case 'proposal_used_today':
+        return l10n.errorProposalUsed;
+      case 'already_on_shortlist':
+        return l10n.errorAlreadyOnShortlist;
+      case 'candidate_not_available':
+        return l10n.errorCandidateUnavailable;
+      case 'super_like_used_this_week':
+        return l10n.errorSuperUsedWeek;
+      case 'veto_used_this_week':
+        return l10n.errorVetoUsedWeek;
+      case 'veto_used_today':
+      case 'super_like_used_today':
+        return l10n.errorSuperVetoSameDay;
+      case 'cannot_veto_last_place':
+        return l10n.errorLastPlace;
+      case 'poll_closed':
+        return l10n.errorPollClosed;
+      case 'not_an_admin':
+        return l10n.errorNotAdmin;
     }
   }
   return l10n.errorGeneric;

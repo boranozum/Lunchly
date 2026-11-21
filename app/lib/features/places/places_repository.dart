@@ -1,0 +1,360 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../poll/poll_repository.dart' show dateKey;
+
+/// Tags from the spec (F-41); the database only accepts these.
+enum PlaceTag {
+  fast('fast'),
+  vegetarianFriendly('vegetarian-friendly'),
+  takeaway('takeaway'),
+  cozy('cozy');
+
+  const PlaceTag(this.key);
+  final String key;
+
+  static PlaceTag? fromKey(String key) {
+    for (final t in values) {
+      if (t.key == key) return t;
+    }
+    return null;
+  }
+}
+
+class Place {
+  const Place({
+    required this.id,
+    required this.name,
+    this.cuisine,
+    this.walkMinutes,
+    this.priceLevel,
+    this.tags = const {},
+    this.googlePlaceId,
+    this.lat,
+    this.lng,
+    this.notes,
+    this.isArchived = false,
+  });
+
+  final int id;
+  final String name;
+  final String? cuisine;
+  final int? walkMinutes;
+
+  /// 1–4 (₺–₺₺₺₺).
+  final int? priceLevel;
+  final Set<PlaceTag> tags;
+  final String? googlePlaceId;
+  final double? lat;
+  final double? lng;
+  final String? notes;
+  final bool isArchived;
+
+  static const columns =
+      'id, name, cuisine, walk_minutes, price_level, tags, google_place_id, '
+      'lat, lng, notes, is_archived';
+
+  factory Place.fromJson(Map<String, dynamic> json) => Place(
+    id: json['id'] as int,
+    name: json['name'] as String,
+    cuisine: json['cuisine'] as String?,
+    walkMinutes: json['walk_minutes'] as int?,
+    priceLevel: json['price_level'] as int?,
+    tags: {
+      for (final key in (json['tags'] as List? ?? const []).cast<String>())
+        ?PlaceTag.fromKey(key),
+    },
+    googlePlaceId: json['google_place_id'] as String?,
+    lat: (json['lat'] as num?)?.toDouble(),
+    lng: (json['lng'] as num?)?.toDouble(),
+    notes: json['notes'] as String?,
+    isArchived: json['is_archived'] as bool? ?? false,
+  );
+}
+
+/// What the user can change on a place (edit form, manual add, import).
+class PlaceDraft {
+  const PlaceDraft({
+    required this.name,
+    this.cuisine,
+    this.walkMinutes,
+    this.priceLevel,
+    this.tags = const {},
+    this.notes,
+    this.googlePlaceId,
+    this.lat,
+    this.lng,
+  });
+
+  final String name;
+  final String? cuisine;
+  final int? walkMinutes;
+  final int? priceLevel;
+  final Set<PlaceTag> tags;
+  final String? notes;
+  final String? googlePlaceId;
+  final double? lat;
+  final double? lng;
+
+  static String? _blankToNull(String? s) =>
+      s == null || s.trim().isEmpty ? null : s.trim();
+
+  Map<String, dynamic> toEditableJson() => {
+    'name': name.trim(),
+    'cuisine': _blankToNull(cuisine),
+    'walk_minutes': walkMinutes,
+    'price_level': priceLevel,
+    'tags': [
+      for (final t in PlaceTag.values)
+        if (tags.contains(t)) t.key,
+    ],
+    'notes': _blankToNull(notes),
+  };
+}
+
+/// History of a place in this group: past wins and how people rated them.
+class PlaceStats {
+  const PlaceStats({
+    this.visits = const [],
+    this.thumbsUp = 0,
+    this.ratings = 0,
+  });
+
+  /// Days it won, newest first.
+  final List<DateTime> visits;
+  final int thumbsUp;
+  final int ratings;
+
+  DateTime? get lastVisit => visits.isEmpty ? null : visits.first;
+
+  /// Share of 👍 in percent, or null without ratings.
+  int? get likePercent =>
+      ratings == 0 ? null : (thumbsUp * 100 / ratings).round();
+}
+
+/// A Google Places search result (from the `places` Edge Function).
+class GooglePlace {
+  const GooglePlace({
+    required this.googlePlaceId,
+    required this.name,
+    this.cuisine,
+    this.address,
+    this.rating,
+    this.priceLevel,
+    this.lat,
+    this.lng,
+    this.distanceMeters,
+    this.walkMinutes,
+  });
+
+  final String googlePlaceId;
+  final String name;
+  final String? cuisine;
+  final String? address;
+  final double? rating;
+  final int? priceLevel;
+  final double? lat;
+  final double? lng;
+  final int? distanceMeters;
+  final int? walkMinutes;
+
+  factory GooglePlace.fromJson(Map<String, dynamic> json) => GooglePlace(
+    googlePlaceId: json['googlePlaceId'] as String,
+    name: json['name'] as String,
+    cuisine: json['cuisine'] as String?,
+    address: json['address'] as String?,
+    rating: (json['rating'] as num?)?.toDouble(),
+    priceLevel: json['priceLevel'] as int?,
+    lat: (json['lat'] as num?)?.toDouble(),
+    lng: (json['lng'] as num?)?.toDouble(),
+    distanceMeters: json['distanceMeters'] as int?,
+    walkMinutes: json['walkMinutes'] as int?,
+  );
+
+  PlaceDraft toDraft({Set<PlaceTag> tags = const {}}) => PlaceDraft(
+    name: name,
+    cuisine: cuisine,
+    walkMinutes: walkMinutes,
+    priceLevel: priceLevel,
+    tags: tags,
+    googlePlaceId: googlePlaceId,
+    lat: lat,
+    lng: lng,
+  );
+}
+
+/// Today's shortlist as far as places care: which places are on it, and
+/// whether the user already used today's proposal (F-22).
+class TodayShortlist {
+  const TodayShortlist({
+    this.openPollId,
+    this.placeIds = const {},
+    this.myProposal,
+  });
+
+  /// The open poll to propose into; null when there is none.
+  final int? openPollId;
+  final Set<int> placeIds;
+  final int? myProposal;
+}
+
+/// Raised by the `places` Edge Function when Google can't be reached or the
+/// key is missing; shown as "search unavailable".
+class PlacesSearchUnavailable implements Exception {
+  const PlacesSearchUnavailable();
+}
+
+class PlacesRepository {
+  PlacesRepository(this._client);
+
+  final SupabaseClient _client;
+
+  String get _uid => _client.auth.currentUser!.id;
+
+  Future<List<Place>> fetchPlaces(String groupId) async {
+    final rows = await _client
+        .from('places')
+        .select(Place.columns)
+        .eq('group_id', groupId)
+        .order('name');
+    return [for (final row in rows) Place.fromJson(row)];
+  }
+
+  /// Past wins and ratings for every place in the group.
+  Future<Map<int, PlaceStats>> fetchStats(String groupId) async {
+    final polls = await _client
+        .from('polls')
+        .select('id, poll_date, winner_place_id')
+        .eq('group_id', groupId)
+        .eq('status', 'closed')
+        .not('winner_place_id', 'is', null)
+        .order('poll_date', ascending: false);
+    if (polls.isEmpty) return {};
+
+    final placeOfPoll = {
+      for (final p in polls) p['id'] as int: p['winner_place_id'] as int,
+    };
+    final ratings = await _client
+        .from('lunch_ratings')
+        .select('poll_id, rating')
+        .inFilter('poll_id', placeOfPoll.keys.toList());
+
+    final visits = <int, List<DateTime>>{};
+    for (final p in polls) {
+      (visits[p['winner_place_id'] as int] ??= []).add(
+        DateTime.parse(p['poll_date'] as String),
+      );
+    }
+    final up = <int, int>{};
+    final total = <int, int>{};
+    for (final r in ratings) {
+      final place = placeOfPoll[r['poll_id'] as int]!;
+      total[place] = (total[place] ?? 0) + 1;
+      if (r['rating'] == 1) up[place] = (up[place] ?? 0) + 1;
+    }
+    return {
+      for (final id in {...visits.keys, ...total.keys})
+        id: PlaceStats(
+          visits: visits[id] ?? const [],
+          thumbsUp: up[id] ?? 0,
+          ratings: total[id] ?? 0,
+        ),
+    };
+  }
+
+  Future<TodayShortlist> fetchTodayShortlist(
+    String groupId,
+    DateTime today,
+  ) async {
+    final poll = await _client
+        .from('polls')
+        .select('id, status, closes_at')
+        .eq('group_id', groupId)
+        .eq('poll_date', dateKey(today))
+        .maybeSingle();
+    if (poll == null) return const TodayShortlist();
+    final id = poll['id'] as int;
+    final rows = await _client
+        .from('poll_candidates')
+        .select('place_id, proposed_by, vetoed_at')
+        .eq('poll_id', id);
+    final open =
+        poll['status'] == 'open' &&
+        DateTime.parse(poll['closes_at'] as String).isAfter(DateTime.now());
+    int? mine;
+    for (final r in rows) {
+      if (r['proposed_by'] == _uid) mine = r['place_id'] as int;
+    }
+    return TodayShortlist(
+      openPollId: open ? id : null,
+      placeIds: {
+        for (final r in rows)
+          if (r['vetoed_at'] == null) r['place_id'] as int,
+      },
+      myProposal: mine,
+    );
+  }
+
+  Future<Place> add(String groupId, PlaceDraft draft) async {
+    final row = await _client
+        .from('places')
+        .insert({
+          ...draft.toEditableJson(),
+          'group_id': groupId,
+          'created_by': _uid,
+          'google_place_id': draft.googlePlaceId,
+          'lat': draft.lat,
+          'lng': draft.lng,
+        })
+        .select(Place.columns)
+        .single();
+    return Place.fromJson(row);
+  }
+
+  Future<Place> update(int placeId, PlaceDraft draft) async {
+    final row = await _client
+        .from('places')
+        .update(draft.toEditableJson())
+        .eq('id', placeId)
+        .select(Place.columns)
+        .single();
+    return Place.fromJson(row);
+  }
+
+  Future<void> setArchived(int placeId, bool archived) => _client
+      .from('places')
+      .update({'is_archived': archived})
+      .eq('id', placeId);
+
+  Future<void> propose(int pollId, int placeId) => _client.rpc<void>(
+    'propose_place',
+    params: {'p_poll_id': pollId, 'p_place_id': placeId},
+  );
+
+  Future<List<GooglePlace>> searchGoogle(
+    String groupId,
+    String query,
+    String lang,
+  ) => _callPlaces({
+    'action': 'search',
+    'groupId': groupId,
+    'query': query,
+    'lang': lang,
+  });
+
+  /// Popular restaurants close to the office, for a group's first places.
+  Future<List<GooglePlace>> nearby(String groupId, String lang) =>
+      _callPlaces({'action': 'nearby', 'groupId': groupId, 'lang': lang});
+
+  Future<List<GooglePlace>> _callPlaces(Map<String, dynamic> body) async {
+    try {
+      final res = await _client.functions.invoke('places', body: body);
+      final data = res.data as Map<String, dynamic>;
+      return [
+        for (final r in (data['results'] as List? ?? const []))
+          GooglePlace.fromJson(r as Map<String, dynamic>),
+      ];
+    } on FunctionException {
+      throw const PlacesSearchUnavailable();
+    }
+  }
+}

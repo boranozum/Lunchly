@@ -2,12 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_locale.dart';
+import '../../core/dev_accounts.dart';
 import '../../core/error_messages.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../group/profile_setup_screen.dart';
-import '../group/welcome_screen.dart';
+import '../group/group_setup_flow.dart';
 import '../home/home_screen.dart';
+import '../places/places_repository.dart';
+import '../poll/poll_repository.dart';
+import 'dev_account_switcher.dart';
 import 'sign_in_screen.dart';
 
 /// Routes: sign-in → profile setup → create/join a group → active group's home.
@@ -17,14 +21,20 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = Supabase.instance.client.auth;
-    return StreamBuilder<AuthState>(
-      stream: auth.onAuthStateChange,
-      builder: (context, _) {
-        final session = auth.currentSession;
-        if (session == null) return const SignInScreen();
-        // Keyed by user so switching accounts reloads everything.
-        return _UserGate(key: ValueKey(session.user.id));
-      },
+    final dev = DevAccounts.instance; // debug builds only
+    return ListenableBuilder(
+      listenable: dev ?? const AlwaysStoppedAnimation<void>(null),
+      builder: (context, _) => StreamBuilder<AuthState>(
+        stream: auth.onAuthStateChange,
+        builder: (context, _) {
+          final session = auth.currentSession;
+          if (session == null || (dev?.isAdding ?? false)) {
+            return const DevSignInOverlay(child: SignInScreen());
+          }
+          // Keyed by user so switching accounts reloads everything.
+          return _UserGate(key: ValueKey(session.user.id));
+        },
+      ),
     );
   }
 }
@@ -46,6 +56,8 @@ class _UserGate extends StatefulWidget {
 
 class _UserGateState extends State<_UserGate> {
   final _repo = GroupRepository(Supabase.instance.client);
+  final _polls = PollRepository(Supabase.instance.client);
+  final _places = PlacesRepository(Supabase.instance.client);
   late Future<_UserData> _data = _load();
 
   Future<_UserData> _load() async {
@@ -99,10 +111,10 @@ class _UserGateState extends State<_UserGate> {
           return ProfileSetupScreen(repository: _repo, onSaved: _reload);
         }
         if (data.memberships.isEmpty) {
-          return WelcomeScreen(
-            profile: profile,
+          return GroupSetupFlow(
+            displayName: profile.displayName,
             repository: _repo,
-            onGroupSelected: _select,
+            onDone: _select,
           );
         }
 
@@ -117,6 +129,8 @@ class _UserGateState extends State<_UserGate> {
           memberships: data.memberships,
           active: active,
           repository: _repo,
+          pollRepository: _polls,
+          placesRepository: _places,
           onGroupSelected: _select,
           onGroupsChanged: _reload,
         );

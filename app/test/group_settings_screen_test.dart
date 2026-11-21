@@ -1,0 +1,292 @@
+import 'dart:convert';
+
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoDatePicker, GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:lunchly/core/theme.dart';
+import 'package:lunchly/features/group/group_repository.dart';
+import 'package:lunchly/features/settings/group_settings_screen.dart';
+import 'package:lunchly/l10n/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+const _group = Group(id: 'g1', name: 'Kızılay Ofis', inviteCode: 'ABCDEFGHJK');
+const _kizilay = LatLng(39.9208, 32.8541);
+
+class _Saved {
+  _Saved(this.name, this.schedule, this.office);
+  final String name;
+  final GroupSchedule schedule;
+  final LatLng? office;
+}
+
+class _FakeRepo extends GroupRepository {
+  _FakeRepo()
+    : super(
+        SupabaseClient(
+          'http://localhost',
+          'test',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+        ),
+      );
+
+  final saved = <_Saved>[];
+  final left = <String>[];
+  String? failWith;
+
+  @override
+  Future<GroupSettings> fetchGroupSettings(String groupId) async =>
+      const GroupSettings(
+        id: 'g1',
+        name: 'Kızılay Ofis',
+        inviteCode: 'ABCDEFGHJK',
+        schedule: GroupSchedule(),
+        office: _kizilay,
+        memberCount: 8,
+        adminCount: 2,
+        holidayExceptions: 1,
+      );
+
+  @override
+  Future<int> countPlaces(String groupId) async => 12;
+
+  @override
+  Future<String?> placeLabel(LatLng point, {required String lang}) async =>
+      'Kızılay, Çankaya';
+
+  @override
+  Future<Group> updateGroupSettings(
+    String groupId, {
+    required String name,
+    required GroupSchedule schedule,
+    required LatLng? office,
+  }) async {
+    if (failWith != null) throw PostgrestException(message: failWith!);
+    saved.add(_Saved(name, schedule, office));
+    return Group(id: groupId, name: name, inviteCode: 'ABCDEFGHJK');
+  }
+
+  @override
+  Future<void> leaveGroup(String groupId) async => left.add(groupId);
+}
+
+/// Blank tiles, so the map never touches the network.
+class _NoTiles extends TileProvider {
+  static final _png = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  );
+
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) =>
+      MemoryImage(_png);
+}
+
+class _Calls {
+  int changed = 0;
+  int left = 0;
+}
+
+Future<(_FakeRepo, _Calls)> _pump(WidgetTester tester) async {
+  tester.view.physicalSize =
+      const Size(390, 844) * tester.view.devicePixelRatio;
+  addTearDown(tester.view.reset);
+  final repo = _FakeRepo();
+  final calls = _Calls();
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildTheme(Brightness.light),
+      locale: const Locale('tr'),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => GroupSettingsScreen(
+                    group: _group,
+                    repository: repo,
+                    onChanged: () => calls.changed++,
+                    onLeft: () => calls.left++,
+                    mapTileProvider: _NoTiles(),
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+  return (repo, calls);
+}
+
+Future<void> _pickTime(WidgetTester tester, int hour, int minute) async {
+  await tester.pumpAndSettle();
+  tester
+      .widget<CupertinoDatePicker>(find.byType(CupertinoDatePicker))
+      .onDateTimeChanged(DateTime(2024, 1, 1, hour, minute));
+  await tester.tap(find.text('Tamam'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _back(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Geri').first);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('68: shows the group, its sections and values', (tester) async {
+    await _pump(tester);
+    expect(find.text('Grup ayarları'), findsOneWidget);
+    expect(find.text('Kızılay Ofis'), findsNWidgets(2), reason: 'subtitle');
+    expect(find.text('Yöneticisin · 8 üye · 2 yönetici'), findsOneWidget);
+    for (final title in ['GRUP', 'ANKET', 'ÜYELER', 'TEHLİKELİ BÖLGE']) {
+      expect(find.text(title), findsOneWidget);
+    }
+    expect(find.text('Kızılay, Çankaya'), findsOneWidget);
+    expect(find.text('12 mekân'), findsOneWidget);
+    expect(find.text('10:30–11:45'), findsOneWidget);
+    expect(find.text('1 istisna'), findsOneWidget);
+    expect(find.text('Yağmur / < 5°C'), findsOneWidget);
+    expect(find.text('8 kişi'), findsOneWidget);
+    expect(find.text('Herkes için, geri alınamaz'), findsOneWidget);
+  });
+
+  testWidgets('68: rows not built yet say so', (tester) async {
+    final (repo, _) = await _pump(tester);
+    for (final row in ['Mekânlar', 'Tatil günleri', 'Grubu sil']) {
+      await tester.ensureVisible(find.text(row));
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      expect(find.text('Bu bölüm yakında geliyor.'), findsOneWidget);
+    }
+    expect(repo.saved, isEmpty);
+  });
+
+  testWidgets('68: rename trims, saves, and tells home on the way back', (
+    tester,
+  ) async {
+    final (repo, calls) = await _pump(tester);
+    await tester.tap(find.text('Grup adı'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '   ');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bu alan zorunlu.'), findsOneWidget);
+    expect(repo.saved, isEmpty);
+
+    await tester.enterText(find.byType(TextField), '  Ulus Ofis ');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(repo.saved.single.name, 'Ulus Ofis');
+    expect(repo.saved.single.office, _kizilay, reason: 'office kept');
+    expect(find.text('Ulus Ofis'), findsNWidgets(2));
+    expect(find.text('Kaydedildi.'), findsOneWidget);
+    expect(calls.changed, 0, reason: 'home refreshes when leaving settings');
+
+    await _back(tester);
+    expect(calls.changed, 1);
+  });
+
+  testWidgets('71: change days and a time, then save', (tester) async {
+    final (repo, calls) = await _pump(tester);
+    await tester.tap(find.text('Anket saatleri'));
+    await tester.pumpAndSettle();
+    expect(find.text('BİR İŞ GÜNÜ'), findsOneWidget);
+    expect(find.text('11:35'), findsOneWidget, reason: 'nudge 10 min before');
+    expect(find.textContaining('Europe/Istanbul'), findsOneWidget);
+
+    await tester.tap(find.text('Cum'));
+    await tester.pump();
+    await tester.tap(find.text('11:45').first);
+    await _pickTime(tester, 12, 15);
+    expect(find.text('12:05'), findsOneWidget, reason: 'timeline follows');
+
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(repo.saved.single.schedule.toRpcParams(), {
+      'p_workdays': [1, 2, 3, 4],
+      'p_poll_open_time': '10:30',
+      'p_menu_reminder_time': '10:45',
+      'p_poll_close_time': '12:15',
+    });
+    expect(find.text('10:30–12:15'), findsOneWidget, reason: 'back on 68');
+
+    await _back(tester);
+    expect(calls.changed, 1);
+  });
+
+  testWidgets('71: an invalid schedule cannot be saved', (tester) async {
+    final (repo, _) = await _pump(tester);
+    await tester.tap(find.text('Anket saatleri'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('11:45').first);
+    await _pickTime(tester, 10, 0);
+    expect(
+      find.text('Saatler sırayla olmalı: açılış, menü hatırlatması, kapanış.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(repo.saved, isEmpty);
+  });
+
+  testWidgets('71: a server error is shown and the page stays', (tester) async {
+    final (repo, calls) = await _pump(tester);
+    repo.failWith = 'not_an_admin';
+    await tester.tap(find.text('Anket saatleri'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('BİR İŞ GÜNÜ'), findsOneWidget);
+    expect(repo.saved, isEmpty);
+
+    await _back(tester);
+    await _back(tester);
+    expect(calls.changed, 0);
+  });
+
+  testWidgets('office: saves the current pin', (tester) async {
+    final (repo, _) = await _pump(tester);
+    await tester.tap(find.text('Ofis konumu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(repo.saved.single.office, _kizilay);
+    expect(find.text('Yöneticisin · 8 üye · 2 yönetici'), findsOneWidget);
+  });
+
+  testWidgets('68: leaving asks first, then closes settings', (tester) async {
+    final (repo, calls) = await _pump(tester);
+    await tester.ensureVisible(find.text('Gruptan ayrıl'));
+    await tester.tap(find.text('Gruptan ayrıl'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vazgeç'));
+    await tester.pumpAndSettle();
+    expect(repo.left, isEmpty);
+
+    await tester.tap(find.text('Gruptan ayrıl'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ayrıl'));
+    await tester.pumpAndSettle();
+    expect(repo.left, ['g1']);
+    expect(calls.left, 1);
+    expect(find.text('open'), findsOneWidget);
+  });
+}

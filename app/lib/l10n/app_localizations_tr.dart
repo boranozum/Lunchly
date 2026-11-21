@@ -67,14 +67,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signOut => 'Çıkış yap';
 
   @override
-  String homeGreeting(String name) {
-    return 'Merhaba, $name!';
-  }
-
-  @override
-  String get homeComingSoon => 'Günlük anket yakında burada olacak.';
-
-  @override
   String get roleAdmin => 'Yönetici';
 
   @override
@@ -130,7 +122,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cancel => 'Vazgeç';
 
   @override
-  String get switchGroup => 'Grup değiştir';
+  String get done => 'Tamam';
 
   @override
   String get leaveGroup => 'Gruptan ayrıl';
@@ -321,4 +313,1343 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notNow => 'Şimdi değil';
+
+  @override
+  String groupChoiceTitle(String name) {
+    return 'Merhaba $name! Şimdi bir grup lazım.';
+  }
+
+  @override
+  String get groupChoiceSubtitle =>
+      'Her grubun kendi anketi, mekânları ve menüsü olur. İstediğin kadar gruba katılabilirsin.';
+
+  @override
+  String get joinWithCode => 'Davet koduyla katıl';
+
+  @override
+  String get createNewGroup => 'Yeni grup oluştur';
+
+  @override
+  String get joinTitle => 'Davet kodunu gir';
+
+  @override
+  String get joinSubtitle =>
+      'Kodu gruptaki herhangi birinden isteyebilirsin. Grup ayarlarında herkes görebilir.';
+
+  @override
+  String get inviteCodeFieldLabel => 'Davet kodu · 10 karakter';
+
+  @override
+  String get inviteCodeWrong =>
+      'Davet kodu hatalı. Kod yenilenmiş olabilir; gruptan güncel kodu iste.';
+
+  @override
+  String get pasteFromClipboard => 'Panodan yapıştır';
+
+  @override
+  String get clipboardNoCode => 'Panoda davet kodu bulunamadı.';
+
+  @override
+  String get joinCta => 'Gruba katıl';
+
+  @override
+  String newGroupStep(int step, int total) {
+    return 'Yeni grup · $step/$total';
+  }
+
+  @override
+  String get scheduleTitle => 'Anket ne zaman?';
+
+  @override
+  String get scheduleSubtitle =>
+      'Varsayılanlar çoğu ofise uyar. Hepsini sonra grup ayarlarından değiştirebilirsin.';
+
+  @override
+  String get workdaysLabel => 'İş günleri';
+
+  @override
+  String get pollOpenLabel => 'Anket açılışı';
+
+  @override
+  String get pollOpenHint => 'Herkese bildirim gider';
+
+  @override
+  String get menuReminderLabel => 'Menü hatırlatması';
+
+  @override
+  String get menuReminderHint => 'Menü yüklenmediyse';
+
+  @override
+  String get pollCloseLabel => 'Kapanış';
+
+  @override
+  String get pollCloseHint => 'Sonuç bu saatte çıkar';
+
+  @override
+  String get scheduleNoWorkdays => 'En az bir iş günü seç.';
+
+  @override
+  String get errorInvalidSchedule =>
+      'Saatler sırayla olmalı: açılış, menü hatırlatması, kapanış.';
+
+  @override
+  String get createGroupCta => 'Grubu oluştur';
+
+  @override
+  String get createNameTitle => 'Grubun adı ne?';
+
+  @override
+  String get createNameSubtitle =>
+      'Üyeler bu adı görecek. Sonra değiştirebilirsin.';
+
+  @override
+  String get groupNameHint => 'ör. Kızılay Ofis Öğle';
+
+  @override
+  String get onboardingProgressGroup => 'Adım 3/3: Grup';
+
+  @override
+  String get permissionNotifications => 'Bildirimler';
+
+  @override
+  String get permissionNotificationsPurpose =>
+      'Anket, menü ve karar bildirimlerini almak';
+
+  @override
+  String get groupReadyEyebrow => 'Grubun hazır';
+
+  @override
+  String groupReadyBody(String time) {
+    return 'Şimdi ekibini davet et. İlk anket: bir sonraki iş günü, saat $time.';
+  }
+
+  @override
+  String get inviteCodeCaption => 'DAVET KODU';
+
+  @override
+  String get copyCode => 'Kodu kopyala';
+
+  @override
+  String get inviteCodeCopied => 'Davet kodu kopyalandı.';
+
+  @override
+  String get groupReadyAdminNote =>
+      'Yöneticisi sensin. Kod grup ayarlarında hep durur.';
+
+  @override
+  String get shareInviteCode => 'Davet kodunu paylaş';
+
+  @override
+  String get shareLater => 'Sonra paylaşırım';
+
+  @override
+  String shareInviteText(String group, String code) {
+    return 'Lunchly’de “$group” öğle grubumuza katıl. Davet kodu: $code';
+  }
+
+  @override
+  String get notifyTitle => 'Kararı kaçırma';
+
+  @override
+  String get notifyBody =>
+      'Lunchly bildirimlerle çalışır. Günde birkaç tane gelir, her birini sonra ayrı ayrı kapatabilirsin.';
+
+  @override
+  String get notifySamplesLabel => 'Örnek bildirimler';
+
+  @override
+  String get notifySamplePollTitle => 'Anket açıldı';
+
+  @override
+  String get notifySamplePollBody =>
+      'Yemekhane mi, dışarı mı? 11:45’e kadar oy ver.';
+
+  @override
+  String get notifySampleMenuTitle => 'Menü henüz yok';
+
+  @override
+  String get notifySampleMenuBody => 'Bugünkü menüyü gören var mı?';
+
+  @override
+  String get notifySampleNudgeTitle => 'Oyunu bekliyoruz';
+
+  @override
+  String get notifySampleNudgeBody => 'Kapanışa 10 dakika kaldı.';
+
+  @override
+  String get notifySampleResultTitle => 'Bugün: Usta Dürüm';
+
+  @override
+  String get notifySampleResultBody => '6 dk yürüme · 5 kişi gidiyor';
+
+  @override
+  String get allowNotifications => 'Bildirimlere izin ver';
+
+  @override
+  String joinedGroup(String group) {
+    return '$group grubuna katıldın.';
+  }
+
+  @override
+  String get homeTitle => 'Bugün öğlen?';
+
+  @override
+  String get historyTooltip => 'Geçmiş ve istatistikler';
+
+  @override
+  String get profileTooltip => 'Profil ve ayarlar';
+
+  @override
+  String switchGroupTo(String group) {
+    return 'Grup değiştir: $group';
+  }
+
+  @override
+  String get pillOpens => 'açılış';
+
+  @override
+  String pillMinutesLeft(int minutes) {
+    return '· $minutes dk';
+  }
+
+  @override
+  String get pillClosed => 'kapandı';
+
+  @override
+  String get pillNoPoll => 'Anket yok';
+
+  @override
+  String get statusNoPoll => 'Bugün anket yok';
+
+  @override
+  String get statusBeforeStrong => 'Anket kapalı ·';
+
+  @override
+  String statusBeforeText(String time) {
+    return 'açılış $time';
+  }
+
+  @override
+  String get statusOpenStrong => 'Anket açık ·';
+
+  @override
+  String statusOpenText(int minutes) {
+    return 'kapanışa $minutes dk';
+  }
+
+  @override
+  String get tomorrow => 'yarın';
+
+  @override
+  String get statusClosedStrong => 'Anket kapandı ·';
+
+  @override
+  String statusClosedText(String day, String time) {
+    return 'sonraki anket $day $time';
+  }
+
+  @override
+  String get pollPlaceholderTitle => 'Günlük anket burada olacak';
+
+  @override
+  String get pollPlaceholderBody =>
+      'Yemekhane mi, dışarı mı? Oylama ekranı sıradaki adım.';
+
+  @override
+  String get groupsHeading => 'GRUPLARIN';
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count üye',
+      one: '1 üye',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mekân',
+      one: '1 mekân',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get joinWithCodeShort => 'Kodla katıl';
+
+  @override
+  String get roleInGroupAdmin => 'BU GRUPTA YÖNETİCİ';
+
+  @override
+  String get roleInGroupMember => 'BU GRUPTA ÜYE';
+
+  @override
+  String get absentToday => 'Bugün katılmıyorum';
+
+  @override
+  String get absentTodayHint => 'Yalnızca bu grup için geçerli';
+
+  @override
+  String get absentMarked => 'Bugün katılmıyorsun olarak işaretlendi.';
+
+  @override
+  String get absentCleared => 'Tekrar katılıyorsun.';
+
+  @override
+  String get membersRow => 'Üyeler';
+
+  @override
+  String get placesRow => 'Mekânlar';
+
+  @override
+  String get groupSettings => 'Grup ayarları';
+
+  @override
+  String get groupSettingsHint => 'saatler, ofis, kurallar';
+
+  @override
+  String get forceClosePoll => 'Anketi şimdi kapat';
+
+  @override
+  String get forceClosePollHint => '“Çıkıyoruz!”';
+
+  @override
+  String get profileSectionHeading => 'PROFİLİN · TÜM GRUPLARDA';
+
+  @override
+  String get edit => 'Düzenle';
+
+  @override
+  String get language => 'Dil';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get signOutConfirmBody =>
+      'Tekrar girmek için e-postana yeni bir kod göndereceğiz.';
+
+  @override
+  String get comingSoon => 'Bu bölüm yakında geliyor.';
+
+  @override
+  String switchedToGroup(String group) {
+    return '$group grubuna geçildi.';
+  }
+
+  @override
+  String get locationTitle => 'Ofis nerede?';
+
+  @override
+  String get locationSubtitle =>
+      'Yürüme süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.';
+
+  @override
+  String get locationSearchHint => 'Adres veya bina ara';
+
+  @override
+  String get locationUseMine => 'Konumumu kullan';
+
+  @override
+  String get locationMapLabel => 'Harita: ofis konumu';
+
+  @override
+  String get locationPinned => 'Seçilen konum';
+
+  @override
+  String get locationDragHint => 'Pini sürükleyerek binanın girişine taşı';
+
+  @override
+  String get locationNoPin => 'Henüz konum seçilmedi';
+
+  @override
+  String get locationNoPinHint => 'Adres ara ya da haritaya dokunarak pin koy';
+
+  @override
+  String get locationConfirm => 'Konumu onayla';
+
+  @override
+  String get locationNoResults => 'Sonuç bulunamadı.';
+
+  @override
+  String get locationSearchFailed =>
+      'Arama şu an çalışmıyor. Haritaya dokunarak pin koyabilirsin.';
+
+  @override
+  String get locationUnavailable =>
+      'Konumun alınamadı. Adres arayabilir ya da haritaya dokunabilirsin.';
+
+  @override
+  String get errorInvalidLocation =>
+      'Bu konum geçerli değil. Haritada başka bir nokta seç.';
+
+  @override
+  String get permissionLocation => 'Konum';
+
+  @override
+  String get permissionLocationPurpose =>
+      'Yeni grup kurarken ofisi haritada bulmak';
+
+  @override
+  String get step1Heading => '1 · YEMEKHANE Mİ, DIŞARI MI?';
+
+  @override
+  String get choiceCafeteria => 'Yemekhane';
+
+  @override
+  String get choiceOutside => 'Dışarı';
+
+  @override
+  String votesUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'oy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String votedOf(int voted, int total) {
+    return '$voted/$total';
+  }
+
+  @override
+  String get votedSuffix => 'oy verdi';
+
+  @override
+  String get you => 'Sen';
+
+  @override
+  String nameAndName(String first, String second) {
+    return '$first ve $second';
+  }
+
+  @override
+  String awayNames(String names) {
+    return '$names izinli';
+  }
+
+  @override
+  String awayCount(int count) {
+    return '$count kişi izinli';
+  }
+
+  @override
+  String get beforeEyebrow => 'Anket açılıyor';
+
+  @override
+  String beforeIn(String duration, String time) {
+    return '$duration sonra · $time';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String get beforeBody => 'Anket açılınca burada oy verebilirsin.';
+
+  @override
+  String get openingTitle => 'Anket açılıyor…';
+
+  @override
+  String get openingBody => 'Birkaç saniye içinde burada olacak.';
+
+  @override
+  String get absentBannerTitle => 'Bugün katılmıyorsun';
+
+  @override
+  String get absentBannerBody =>
+      'Oy sayımına ve hatırlatmalara dahil değilsin. Sonucu buradan canlı izleyebilirsin.';
+
+  @override
+  String get imIn => 'Katılıyorum';
+
+  @override
+  String get imInToast => 'Tekrar katılıyorsun. Oyunu ver!';
+
+  @override
+  String get absentBlocksVote =>
+      'Bugün katılmıyorsun olarak işaretlisin. Oy vermek için “Katılıyorum”a dokun.';
+
+  @override
+  String get holidayEyebrow => 'Resmî tatil · anket açılmayacak';
+
+  @override
+  String get holidayFallbackTitle => 'Tatil günü';
+
+  @override
+  String get notWorkdayEyebrow => 'Çalışma günü değil';
+
+  @override
+  String get nextPoll => 'Sonraki anket';
+
+  @override
+  String nextPollAt(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get resultEyebrow => 'Anket kapandı';
+
+  @override
+  String get outcomeCafeteria => 'Bugün yemekhane';
+
+  @override
+  String get outcomeOutside => 'Bugün dışarı';
+
+  @override
+  String get outcomeNoDecision => 'Karar çıkmadı';
+
+  @override
+  String get noVotesBody => 'Kimse oy vermedi.';
+
+  @override
+  String resultCounts(int cafeteria, int outside) {
+    return 'Yemekhane $cafeteria · Dışarı $outside';
+  }
+
+  @override
+  String get closedEarlyAllVoted => 'Herkes oy verdi, erken kapandı.';
+
+  @override
+  String get closedEarlyForced => 'Bir yönetici erken kapattı.';
+
+  @override
+  String get closingTitle => 'Anket kapanıyor…';
+
+  @override
+  String get statusVotedStrong => 'Oyun kaydedildi ·';
+
+  @override
+  String get statusVotedText => 'kapanışa kadar değiştirebilirsin';
+
+  @override
+  String get statusNotVotedStrong => 'Henüz oy vermedin ·';
+
+  @override
+  String get statusWatchingStrong => 'Canlı ·';
+
+  @override
+  String get statusWatchingText => 'izliyorsun, oyun sayılmıyor';
+
+  @override
+  String get statusLoading => 'Bağlanıyor…';
+
+  @override
+  String get statusOpeningStrong => 'Anket açılıyor…';
+
+  @override
+  String get pillHoliday => 'Tatil';
+
+  @override
+  String get forceCloseTitle => 'Anket şimdi kapansın mı?';
+
+  @override
+  String get forceCloseBody => 'Oylama biter ve sonuç herkese gösterilir.';
+
+  @override
+  String get forceCloseConfirm => 'Kapat';
+
+  @override
+  String get pollClosedToast => 'Anket kapandı.';
+
+  @override
+  String get errorPollClosed => 'Anket kapandı; oyun kaydedilmedi.';
+
+  @override
+  String get errorNotAdmin => 'Bunu yalnızca yöneticiler yapabilir.';
+
+  @override
+  String get loadFailed => 'Bugünkü anket yüklenemedi.';
+
+  @override
+  String get devAccountsHeading => 'TEST HESAPLARI (DEBUG)';
+
+  @override
+  String get devAddAccount => 'Hesap ekle';
+
+  @override
+  String get devForgetAccount => 'Listeden çıkar';
+
+  @override
+  String get devAccountSwitchFailed =>
+      'Bu hesabın oturumu sona ermiş; listeden çıkarıldı. Yeniden eklemek için tekrar giriş yap.';
+
+  @override
+  String get placesTitle => 'Mekânlar';
+
+  @override
+  String get placesSearchList => 'Listede ara';
+
+  @override
+  String get placesFilterAll => 'Tümü';
+
+  @override
+  String get placesFilterLongAgo => 'Uzun süredir gidilmeyen';
+
+  @override
+  String get placesFilterFavourites => 'Favoriler';
+
+  @override
+  String get placesFilterNear => '5 dk içinde';
+
+  @override
+  String get placesSortWalk => 'Yürüme';
+
+  @override
+  String get placesSortLast => 'Son gidiş';
+
+  @override
+  String get placesSortLike => 'Beğeni';
+
+  @override
+  String placesSortTooltip(String label) {
+    return 'Sıralama: $label';
+  }
+
+  @override
+  String get placeOnTodaysList => 'Bugün listede';
+
+  @override
+  String get placeLikeNew => 'yeni';
+
+  @override
+  String placeLikePercent(int percent) {
+    return '%$percent';
+  }
+
+  @override
+  String get placeNeverVisited => 'hiç gidilmedi';
+
+  @override
+  String get placeVisitedToday => 'bugün';
+
+  @override
+  String get placeVisitedYesterday => 'dün';
+
+  @override
+  String placeDaysAgo(int days) {
+    return '$days gün önce';
+  }
+
+  @override
+  String placeWeeksAgo(int weeks) {
+    return '$weeks hafta önce';
+  }
+
+  @override
+  String placesShowArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Arşivdeki $count mekânı göster',
+      one: 'Arşivdeki 1 mekânı göster',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placesHideArchived => 'Arşivi gizle';
+
+  @override
+  String get placeArchivedBadge => 'Arşivde';
+
+  @override
+  String get placesAdd => 'Mekân ekle';
+
+  @override
+  String get placesEmptyTitle => 'Gidilecek yerleri ekleyin';
+
+  @override
+  String get placesEmptyBody =>
+      'Anket her gün bu listeden 5 yer önerir. İlk anketten önce en az 5 mekân eklemenizi öneriyoruz.';
+
+  @override
+  String placesStarterProgress(int count) {
+    return '$count/5 eklendi';
+  }
+
+  @override
+  String get placesStarterHeading => 'OFİSİNE YAKIN · GOOGLE';
+
+  @override
+  String get placesSearchElsewhere => 'Başka bir yer ara';
+
+  @override
+  String get placesNoMatches => 'Bu filtreye uyan mekân yok.';
+
+  @override
+  String get placeAdd => 'Ekle';
+
+  @override
+  String get placeAdded => 'Eklendi';
+
+  @override
+  String get placeTagFast => 'Hızlı';
+
+  @override
+  String get placeTagVegetarian => 'Vejetaryen dostu';
+
+  @override
+  String get placeTagTakeaway => 'Paket';
+
+  @override
+  String get placeTagCozy => 'Samimi';
+
+  @override
+  String get placeStatWalk => 'yürüme';
+
+  @override
+  String get placeStatPrice => 'fiyat';
+
+  @override
+  String get placeStatLastVisit => 'son gidiş';
+
+  @override
+  String placeStatRatings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count değerlendirme',
+      zero: 'değerlendirme yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeRecentVisits => 'SON GİDİŞLER';
+
+  @override
+  String get placeNoVisits => 'Henüz gidilmedi.';
+
+  @override
+  String get placeProposeToday => 'Bugün öner';
+
+  @override
+  String get placeProposedToday => 'Bugün önerdin';
+
+  @override
+  String get placeProposalUsed => 'Bugünkü önerini kullandın';
+
+  @override
+  String placeProposedToast(String place) {
+    return '$place bugünkü listeye eklendi.';
+  }
+
+  @override
+  String get placeDirections => 'Yol tarifi';
+
+  @override
+  String get placeEditTitle => 'Mekânı düzenle';
+
+  @override
+  String get placeEditSubtitle => 'Gruptaki herkes düzenleyebilir';
+
+  @override
+  String get placeNewTitle => 'Yeni mekân';
+
+  @override
+  String get placeFieldName => 'Ad';
+
+  @override
+  String get placeFieldCuisine => 'Mutfak / kategori';
+
+  @override
+  String get placeFieldWalk => 'Yürüme süresi';
+
+  @override
+  String get placeWalkAuto => 'Google’dan otomatik hesaplandı';
+
+  @override
+  String get placeWalkManual => 'Elle ayarlandı';
+
+  @override
+  String get placeWalkLess => 'Bir dakika azalt';
+
+  @override
+  String get placeWalkMore => 'Bir dakika artır';
+
+  @override
+  String get placeFieldPrice => 'Fiyat';
+
+  @override
+  String get placeFieldTags => 'Etiketler';
+
+  @override
+  String get placeFieldNote => 'Not (grupta herkes görür)';
+
+  @override
+  String get placeLinkedToGoogle => 'Google’a bağlı';
+
+  @override
+  String get placeLinkedToGoogleHint => 'Konum ve yürüme süresi oradan gelir';
+
+  @override
+  String get placeArchive => 'Arşivle';
+
+  @override
+  String get placeUnarchive => 'Arşivden çıkar';
+
+  @override
+  String get placeSave => 'Kaydet';
+
+  @override
+  String placeArchivedToast(String place) {
+    return '$place arşivlendi.';
+  }
+
+  @override
+  String placeRestoredToast(String place) {
+    return '$place listeye geri döndü.';
+  }
+
+  @override
+  String get placeSavedToast => 'Kaydedildi.';
+
+  @override
+  String get placesSearchTitle => 'Mekân ekle';
+
+  @override
+  String get placesSearchSubtitle => 'Google’da ara';
+
+  @override
+  String get placesSearchHint => 'Mekân adı veya yemek (ör. köfte)';
+
+  @override
+  String placesSearchResults(String query, int count) {
+    return '“$query” için ofise yakın $count sonuç';
+  }
+
+  @override
+  String placesSearchNone(String query) {
+    return '“$query” için sonuç yok.';
+  }
+
+  @override
+  String get placesSearchFooter =>
+      'Sonuçlar: Google Places · ofisten yürüme mesafesi';
+
+  @override
+  String get placeInList => 'Listede';
+
+  @override
+  String placeAddToListLabel(String place) {
+    return '$place listeye ekle';
+  }
+
+  @override
+  String get placesSearchUnavailable =>
+      'Google araması şu an kullanılamıyor. Mekânı elle ekleyebilirsin.';
+
+  @override
+  String get placesAddManually => 'Elle ekle';
+
+  @override
+  String get placeImportFromGoogle => 'Google’dan';
+
+  @override
+  String get placeFactWalk => 'yürüme (otomatik)';
+
+  @override
+  String get placeFactPrice => 'fiyat (Google)';
+
+  @override
+  String get placeFactRating => 'Google puanı';
+
+  @override
+  String get placeAlsoPropose => 'Bugünkü ankete de öner';
+
+  @override
+  String get placeAlsoProposeHint => 'Günlük öneri hakkını kullanır';
+
+  @override
+  String get placeAddToList => 'Listeye ekle';
+
+  @override
+  String placeAddedToast(String place) {
+    return '$place listeye eklendi.';
+  }
+
+  @override
+  String get errorPlaceExists => 'Bu mekân zaten listede.';
+
+  @override
+  String get errorProposalUsed =>
+      'Bugünkü önerini kullandın. Yarın yeni hakkın olacak.';
+
+  @override
+  String get errorAlreadyOnShortlist => 'Bu mekân bugünkü listede zaten var.';
+
+  @override
+  String get settingsYouAreAdmin => 'Yöneticisin';
+
+  @override
+  String settingsAdminCount(int count) {
+    return '$count yönetici';
+  }
+
+  @override
+  String get settingsSectionGroup => 'GRUP';
+
+  @override
+  String get settingsSectionPoll => 'ANKET';
+
+  @override
+  String get settingsSectionMembers => 'ÜYELER';
+
+  @override
+  String get settingsSectionDanger => 'TEHLİKELİ BÖLGE';
+
+  @override
+  String get settingsOfficeRow => 'Ofis konumu';
+
+  @override
+  String get settingsOfficeNotSet => 'Ayarlanmadı';
+
+  @override
+  String get settingsPollTimesRow => 'Anket saatleri';
+
+  @override
+  String get settingsHolidaysRow => 'Tatil günleri';
+
+  @override
+  String settingsHolidayExceptions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count istisna',
+      zero: 'İstisna yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsBadWeatherRow => 'Kötü hava eşiği';
+
+  @override
+  String settingsBadWeatherValue(String degrees) {
+    return 'Yağmur / < $degrees°C';
+  }
+
+  @override
+  String get settingsMembersRow => 'Üyeler ve davet kodu';
+
+  @override
+  String settingsPeopleCount(int count) {
+    return '$count kişi';
+  }
+
+  @override
+  String get settingsDeleteGroup => 'Grubu sil';
+
+  @override
+  String get settingsDeleteGroupHint => 'Herkes için, geri alınamaz';
+
+  @override
+  String get settingsSave => 'Kaydet';
+
+  @override
+  String get settingsSaved => 'Kaydedildi.';
+
+  @override
+  String get settingsTimelineHeading => 'BİR İŞ GÜNÜ';
+
+  @override
+  String get settingsTimelineOpen => 'Anket açılır, herkese bildirim';
+
+  @override
+  String get settingsTimelineMenu => 'Menü yoksa yükleme hatırlatması';
+
+  @override
+  String get settingsTimelineNudge => 'Oy vermeyenlere hatırlatma';
+
+  @override
+  String get settingsTimelineClose => 'Anket kapanır, sonuç bildirilir';
+
+  @override
+  String get settingsTimelineRate => 'Dışarı gidildiyse değerlendirme';
+
+  @override
+  String settingsScheduleFootnote(String timezone) {
+    return 'Saat dilimi: $timezone. Bugünkü anket açıldıysa etkilenmez; değişiklik sonraki anketten itibaren geçerli olur.';
+  }
+
+  @override
+  String get settingsLoadFailed => 'Grup ayarları yüklenemedi.';
+
+  @override
+  String get errorInvalidGroupName => 'Grup adı 1–60 karakter olmalı.';
+
+  @override
+  String get step2Heading => '2 · DIŞARI ÇIKARSAK NEREYE?';
+
+  @override
+  String get step2Hint =>
+      'Uygun olan her yeri işaretle. Yalnızca Dışarı kazanırsa sayılır.';
+
+  @override
+  String get step2Empty =>
+      'Bugünkü listede henüz yer yok. Bir yer öner ya da Mekânlar’dan ekle.';
+
+  @override
+  String get superTokenAvailable => 'Süper beğeni · 1 hak';
+
+  @override
+  String get superTokenToday => 'Süper beğeni · bugün kullandın';
+
+  @override
+  String get superTokenWeek => 'Süper beğeni · bu hafta kullanıldı';
+
+  @override
+  String get superTokenTomorrow => 'Süper beğeni · yarın';
+
+  @override
+  String get vetoTokenAvailable => 'Veto · 1 hak';
+
+  @override
+  String get vetoTokenToday => 'Veto · bugün kullandın';
+
+  @override
+  String get vetoTokenWeek => 'Veto · bu hafta kullanıldı';
+
+  @override
+  String get vetoTokenTomorrow => 'Veto · yarın';
+
+  @override
+  String get leaderBadge => 'Önde';
+
+  @override
+  String get sourceFavourite => 'Favori';
+
+  @override
+  String get sourceRotation => 'Rotasyon';
+
+  @override
+  String sourceRotationAgo(String ago) {
+    return 'Rotasyon · $ago';
+  }
+
+  @override
+  String get sourceDiscovery => 'Keşif';
+
+  @override
+  String sourceProposedBy(String name) {
+    return '$name önerdi';
+  }
+
+  @override
+  String get pointsUnit => 'puan';
+
+  @override
+  String get noApprovalsYet => 'Henüz oy yok';
+
+  @override
+  String approvedByLabel(String names) {
+    return 'Uygun diyenler: $names';
+  }
+
+  @override
+  String get approve => 'Uygun';
+
+  @override
+  String approveLabel(String place) {
+    return '$place: uygun';
+  }
+
+  @override
+  String approveUndoLabel(String place) {
+    return '$place: uygun, geri al';
+  }
+
+  @override
+  String superLabel(String place) {
+    return '$place: süper beğen (+2)';
+  }
+
+  @override
+  String superUndoLabel(String place) {
+    return '$place: süper beğeniyi geri al';
+  }
+
+  @override
+  String vetoLabel(String place) {
+    return '$place: veto et';
+  }
+
+  @override
+  String get superBlockedVeto =>
+      'Aynı gün hem süper beğeni hem veto kullanılamaz.';
+
+  @override
+  String get superBlockedWeek =>
+      'Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.';
+
+  @override
+  String get vetoBlockedSuper =>
+      'Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu yarın kullanabilirsin.';
+
+  @override
+  String get vetoBlockedWeek =>
+      'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.';
+
+  @override
+  String get vetoBlockedLast => 'Son kalan yer veto edilemez.';
+
+  @override
+  String superLikedToast(String place) {
+    return '$place süper beğenildi: +2 puan. Bu haftalık hakkın bu.';
+  }
+
+  @override
+  String get superUndoneToast => 'Süper beğeni geri alındı. Hakkın duruyor.';
+
+  @override
+  String vetoTitle(String place) {
+    return '$place veto edilsin mi?';
+  }
+
+  @override
+  String vetoBody(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'Bugünkü listeden çıkar ve üzerindeki $points puan silinir.',
+      zero: 'Bugünkü listeden çıkar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vetoRuleWeekly =>
+      'Haftalık tek veto hakkın kullanılır (Pazartesi yenilenir)';
+
+  @override
+  String get vetoRuleNoSuper => 'Bugün süper beğeni kullanamazsın';
+
+  @override
+  String get vetoRuleFinal => 'Geri alınamaz';
+
+  @override
+  String get vetoConfirm => 'Veto et';
+
+  @override
+  String get vetoedToast => 'Veto edildi. Bugün süper beğeni kullanamazsın.';
+
+  @override
+  String vetoedByLine(String name) {
+    return '$name veto etti · oyları silindi';
+  }
+
+  @override
+  String get proposeButton => 'Yer öner';
+
+  @override
+  String get proposeDaily => '· günde 1';
+
+  @override
+  String get proposeTitle => 'Bugün için yer öner';
+
+  @override
+  String get proposeBody =>
+      'Günde 1 öneri hakkın var. Önerdiğin yer bugünkü listeye girer, herkes oylayabilir.';
+
+  @override
+  String proposeUsedNote(String place) {
+    return 'Bugünkü önerini kullandın: $place. Yarın yeni bir hakkın olacak.';
+  }
+
+  @override
+  String get proposeGroupLongAgo => 'UZUN SÜREDİR GİDİLMEYEN';
+
+  @override
+  String get proposeGroupOthers => 'DİĞERLERİ';
+
+  @override
+  String get proposeAction => 'Öner';
+
+  @override
+  String get proposedAction => 'Önerdin';
+
+  @override
+  String proposeRowLabel(String place) {
+    return '$place bugün öner';
+  }
+
+  @override
+  String get proposeSearchGoogle => 'Listede yok mu? Google’da ara';
+
+  @override
+  String get proposeNoPlaces => 'Grubun listesinde henüz mekân yok.';
+
+  @override
+  String get resultOutEyebrow => 'BUGÜN DIŞARIDAYIZ';
+
+  @override
+  String get resultCafEyebrow => 'BUGÜN YEMEKHANEDEYİZ';
+
+  @override
+  String resultPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'puan · $count kişi uygun',
+      zero: 'puan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultSuperNote(String name) {
+    return '$name süper beğendi';
+  }
+
+  @override
+  String resultPeopleNote(int count) {
+    return '$count kişi uygun dedi';
+  }
+
+  @override
+  String get resultNoneTitle => 'Karar çıkmadı';
+
+  @override
+  String get resultNoneBody =>
+      'Bugün kimse oy vermedi. Herkes kendi planını yapıyor.';
+
+  @override
+  String get resultNoneTokens => 'Süper beğeni ve veto hakların duruyor';
+
+  @override
+  String get resultNoneHistory => 'Bugün geçmişe ve istatistiklere yazılmıyor';
+
+  @override
+  String resultNoneNext(String day, String time) {
+    return 'Sonraki anket: $day $time';
+  }
+
+  @override
+  String get resultCafFallbackSub => 'Dışarı kazandı ama gidecek yer kalmadı';
+
+  @override
+  String get noticeForcedTitle => 'Anket erken kapatıldı';
+
+  @override
+  String noticeForcedBody(String name, String time) {
+    return '$name (yönetici) anketi erken kapattı ($time). O ana kadar verilen oylar sayıldı.';
+  }
+
+  @override
+  String noticeTieTitle(int a, int b) {
+    return 'Berabere: $a–$b';
+  }
+
+  @override
+  String get noticeTieBadWeather =>
+      'Hava kötü olduğu için eşitlikte yemekhane kazandı.';
+
+  @override
+  String get noticeTieGoodWeather =>
+      'Hava iyi olduğu için eşitlikte dışarı kazandı.';
+
+  @override
+  String noticePlaceTieLongest(String other) {
+    return '$other ile eşitti. En uzun süredir gidilmeyen yer kazandı.';
+  }
+
+  @override
+  String noticePlaceTieOther(String other) {
+    return '$other ile eşitti. Beğeni oranı ya da kura belirledi.';
+  }
+
+  @override
+  String get noticeFallbackTitle => 'Yemekhaneye dönüldü';
+
+  @override
+  String get noticeFallbackBody =>
+      'Dışarı kazandı ama listede gidilecek yer kalmadı. Liste boş kalınca kural gereği yemekhane seçilir.';
+
+  @override
+  String get breakdownHeading => 'NASIL KARAR VERİLDİ';
+
+  @override
+  String get breakdownStep1 => '1 · Yemekhane mi, dışarı mı?';
+
+  @override
+  String get breakdownStep2 => '2 · Dışarı çıkarsak nereye?';
+
+  @override
+  String get tieBadge => 'Berabere';
+
+  @override
+  String get breakdownNotCounted =>
+      'Dışarı kazanmadığı için yer oyları sayılmadı. Kullanılan süper beğeni ve vetolar bu hafta için harcandı.';
+
+  @override
+  String get breakdownEmpty => 'Bugünkü listede yer yoktu.';
+
+  @override
+  String pointsCount(int count) {
+    return '$count puan';
+  }
+
+  @override
+  String vetoByShort(String name) {
+    return 'veto · $name';
+  }
+
+  @override
+  String get winnerLabel => 'Kazanan';
+
+  @override
+  String directionsWithWalk(String duration) {
+    return 'Yol tarifi · $duration';
+  }
+
+  @override
+  String get enjoyMeal => 'Afiyet olsun!';
+
+  @override
+  String step1BarLabel(int caf, int out) {
+    return 'Yemekhane $caf, Dışarı $out';
+  }
+
+  @override
+  String get errorCandidateUnavailable => 'Bu yer artık bugünkü listede değil.';
+
+  @override
+  String get errorSuperUsedWeek =>
+      'Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.';
+
+  @override
+  String get errorVetoUsedWeek =>
+      'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.';
+
+  @override
+  String get errorSuperVetoSameDay =>
+      'Aynı gün hem süper beğeni hem veto kullanılamaz.';
+
+  @override
+  String get errorLastPlace => 'Son kalan yer veto edilemez.';
 }

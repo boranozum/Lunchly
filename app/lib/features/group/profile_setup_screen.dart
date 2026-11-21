@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_locale.dart';
-import '../../core/media_permissions.dart';
+import '../../core/app_permissions.dart';
 import '../../core/theme.dart';
+import '../../core/widgets.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/onboarding_widgets.dart';
@@ -132,11 +133,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 
   Future<void> _pick(ImageSource source) async {
-    final allowed = await ensureMediaPermission(
+    final allowed = await ensurePermission(
       context,
       source == ImageSource.camera
-          ? MediaPermission.camera
-          : MediaPermission.photos,
+          ? AppPermission.camera
+          : AppPermission.photos,
     );
     if (!allowed || !mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -299,7 +300,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                   ),
                 ),
               ),
-              _Segmented(
+              PillSegmented(
                 label: l10n.appLanguage,
                 options: [
                   ('tr', l10n.languageTurkish),
@@ -467,78 +468,6 @@ class _Swatch extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Segmented extends StatelessWidget {
-  const _Segmented({
-    required this.label,
-    required this.options,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final String label;
-  final List<(String, String)> options;
-  final String selected;
-  final ValueChanged<String>? onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = LunchlyColors.of(context);
-    return Semantics(
-      label: label,
-      container: true,
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: c.surface2,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (value, text) in options)
-              Semantics(
-                button: true,
-                inMutuallyExclusiveGroup: true,
-                selected: value == selected,
-                child: GestureDetector(
-                  onTap: onSelected == null ? null : () => onSelected!(value),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    height: 36,
-                    constraints: const BoxConstraints(minWidth: 72),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: value == selected ? c.surface : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: value == selected
-                          ? const [
-                              BoxShadow(
-                                color: Color(0x1F000000),
-                                offset: Offset(0, 1),
-                                blurRadius: 3,
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Text(
-                      text,
-                      style: TextStyle(
-                        color: value == selected ? c.ink : c.ink3,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
         ),
       ),
     );

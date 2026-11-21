@@ -67,14 +67,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
-  String homeGreeting(String name) {
-    return 'Hi, $name!';
-  }
-
-  @override
-  String get homeComingSoon => 'The daily poll will appear here soon.';
-
-  @override
   String get roleAdmin => 'Admin';
 
   @override
@@ -129,7 +121,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get switchGroup => 'Switch group';
+  String get done => 'Done';
 
   @override
   String get leaveGroup => 'Leave group';
@@ -322,4 +314,1376 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notNow => 'Not now';
+
+  @override
+  String groupChoiceTitle(String name) {
+    return 'Hi $name! Now you need a group.';
+  }
+
+  @override
+  String get groupChoiceSubtitle =>
+      'Each group has its own poll, places and menu. You can join as many groups as you like.';
+
+  @override
+  String get joinWithCode => 'Join with an invite code';
+
+  @override
+  String get createNewGroup => 'Create a new group';
+
+  @override
+  String get joinTitle => 'Enter the invite code';
+
+  @override
+  String get joinSubtitle =>
+      'Ask anyone in the group for the code. Everyone can see it in the group settings.';
+
+  @override
+  String get inviteCodeFieldLabel => 'Invite code · 10 characters';
+
+  @override
+  String get inviteCodeWrong =>
+      'That invite code is wrong. It may have been renewed; ask the group for the current one.';
+
+  @override
+  String get pasteFromClipboard => 'Paste from clipboard';
+
+  @override
+  String get clipboardNoCode => 'No invite code found on the clipboard.';
+
+  @override
+  String get joinCta => 'Join group';
+
+  @override
+  String newGroupStep(int step, int total) {
+    return 'New group · $step/$total';
+  }
+
+  @override
+  String get scheduleTitle => 'When\'s the poll?';
+
+  @override
+  String get scheduleSubtitle =>
+      'The defaults suit most offices. You can change all of them later in group settings.';
+
+  @override
+  String get workdaysLabel => 'Work days';
+
+  @override
+  String get pollOpenLabel => 'Poll opens';
+
+  @override
+  String get pollOpenHint => 'Everyone gets a notification';
+
+  @override
+  String get menuReminderLabel => 'Menu reminder';
+
+  @override
+  String get menuReminderHint => 'If no menu has been uploaded';
+
+  @override
+  String get pollCloseLabel => 'Poll closes';
+
+  @override
+  String get pollCloseHint => 'The result comes out at this time';
+
+  @override
+  String get scheduleNoWorkdays => 'Pick at least one work day.';
+
+  @override
+  String get errorInvalidSchedule =>
+      'Times must be in order: opens, menu reminder, closes.';
+
+  @override
+  String get createGroupCta => 'Create the group';
+
+  @override
+  String get createNameTitle => 'What\'s your group called?';
+
+  @override
+  String get createNameSubtitle =>
+      'Members will see this name. You can change it later.';
+
+  @override
+  String get groupNameHint => 'e.g. Kızılay Office Lunch';
+
+  @override
+  String get onboardingProgressGroup => 'Step 3/3: Group';
+
+  @override
+  String get permissionNotifications => 'Notifications';
+
+  @override
+  String get permissionNotificationsPurpose =>
+      'get poll, menu and decision notifications';
+
+  @override
+  String get groupReadyEyebrow => 'Your group is ready';
+
+  @override
+  String groupReadyBody(String time) {
+    return 'Now invite your team. The first poll opens at $time on the next workday.';
+  }
+
+  @override
+  String get inviteCodeCaption => 'INVITE CODE';
+
+  @override
+  String get copyCode => 'Copy code';
+
+  @override
+  String get inviteCodeCopied => 'Invite code copied.';
+
+  @override
+  String get groupReadyAdminNote =>
+      'You\'re the admin. The code is always in the group settings.';
+
+  @override
+  String get shareInviteCode => 'Share invite code';
+
+  @override
+  String get shareLater => 'I\'ll share it later';
+
+  @override
+  String shareInviteText(String group, String code) {
+    return 'Join our “$group” lunch group on Lunchly. Invite code: $code';
+  }
+
+  @override
+  String get notifyTitle => 'Don\'t miss the decision';
+
+  @override
+  String get notifyBody =>
+      'Lunchly works through notifications. You\'ll get a few a day, and you can turn each one off later.';
+
+  @override
+  String get notifySamplesLabel => 'Sample notifications';
+
+  @override
+  String get notifySamplePollTitle => 'Poll is open';
+
+  @override
+  String get notifySamplePollBody => 'Cafeteria or outside? Vote by 11:45.';
+
+  @override
+  String get notifySampleMenuTitle => 'No menu yet';
+
+  @override
+  String get notifySampleMenuBody => 'Has anyone seen today\'s menu?';
+
+  @override
+  String get notifySampleNudgeTitle => 'Waiting for your vote';
+
+  @override
+  String get notifySampleNudgeBody => '10 minutes until the poll closes.';
+
+  @override
+  String get notifySampleResultTitle => 'Today: Usta Dürüm';
+
+  @override
+  String get notifySampleResultBody => '6 min walk · 5 people going';
+
+  @override
+  String get allowNotifications => 'Allow notifications';
+
+  @override
+  String joinedGroup(String group) {
+    return 'You joined $group.';
+  }
+
+  @override
+  String get homeTitle => 'Lunch today?';
+
+  @override
+  String get historyTooltip => 'History and stats';
+
+  @override
+  String get profileTooltip => 'Profile and settings';
+
+  @override
+  String switchGroupTo(String group) {
+    return 'Switch group: $group';
+  }
+
+  @override
+  String get pillOpens => 'opens';
+
+  @override
+  String pillMinutesLeft(int minutes) {
+    return '· $minutes min';
+  }
+
+  @override
+  String get pillClosed => 'closed';
+
+  @override
+  String get pillNoPoll => 'No poll';
+
+  @override
+  String get statusNoPoll => 'No poll today';
+
+  @override
+  String get statusBeforeStrong => 'Poll closed ·';
+
+  @override
+  String statusBeforeText(String time) {
+    return 'opens at $time';
+  }
+
+  @override
+  String get statusOpenStrong => 'Poll open ·';
+
+  @override
+  String statusOpenText(int minutes) {
+    return '$minutes min until it closes';
+  }
+
+  @override
+  String get tomorrow => 'tomorrow';
+
+  @override
+  String get statusClosedStrong => 'Poll closed ·';
+
+  @override
+  String statusClosedText(String day, String time) {
+    return 'next poll $day at $time';
+  }
+
+  @override
+  String get pollPlaceholderTitle => 'The daily poll will appear here';
+
+  @override
+  String get pollPlaceholderBody => 'Cafeteria or outside? Voting comes next.';
+
+  @override
+  String get groupsHeading => 'YOUR GROUPS';
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get joinWithCodeShort => 'Join with code';
+
+  @override
+  String get roleInGroupAdmin => 'ADMIN IN THIS GROUP';
+
+  @override
+  String get roleInGroupMember => 'MEMBER IN THIS GROUP';
+
+  @override
+  String get absentToday => 'I\'m out today';
+
+  @override
+  String get absentTodayHint => 'Only for this group';
+
+  @override
+  String get absentMarked => 'Marked as out today.';
+
+  @override
+  String get absentCleared => 'You\'re in again.';
+
+  @override
+  String get membersRow => 'Members';
+
+  @override
+  String get placesRow => 'Places';
+
+  @override
+  String get groupSettings => 'Group settings';
+
+  @override
+  String get groupSettingsHint => 'times, office, rules';
+
+  @override
+  String get forceClosePoll => 'Close the poll now';
+
+  @override
+  String get forceClosePollHint => '“We\'re heading out!”';
+
+  @override
+  String get profileSectionHeading => 'YOUR PROFILE · ALL GROUPS';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get signOutConfirmBody =>
+      'To sign back in, we\'ll email you a new code.';
+
+  @override
+  String get comingSoon => 'This is coming soon.';
+
+  @override
+  String switchedToGroup(String group) {
+    return 'Switched to $group.';
+  }
+
+  @override
+  String get locationTitle => 'Where\'s the office?';
+
+  @override
+  String get locationSubtitle =>
+      'Walking times, weather and nearby places are calculated from this point.';
+
+  @override
+  String get locationSearchHint => 'Search for an address or building';
+
+  @override
+  String get locationUseMine => 'Use my location';
+
+  @override
+  String get locationMapLabel => 'Map: office location';
+
+  @override
+  String get locationPinned => 'Picked location';
+
+  @override
+  String get locationDragHint => 'Drag the pin to the building\'s entrance';
+
+  @override
+  String get locationNoPin => 'No location picked yet';
+
+  @override
+  String get locationNoPinHint =>
+      'Search for an address or tap the map to drop a pin';
+
+  @override
+  String get locationConfirm => 'Confirm location';
+
+  @override
+  String get locationNoResults => 'No results.';
+
+  @override
+  String get locationSearchFailed =>
+      'Search isn\'t working right now. You can tap the map to drop a pin.';
+
+  @override
+  String get locationUnavailable =>
+      'Couldn\'t get your location. Search for an address or tap the map.';
+
+  @override
+  String get errorInvalidLocation =>
+      'This location isn\'t valid. Pick another spot on the map.';
+
+  @override
+  String get permissionLocation => 'Location';
+
+  @override
+  String get permissionLocationPurpose =>
+      'find your office on the map when you create a group';
+
+  @override
+  String get step1Heading => '1 · CAFETERIA OR OUTSIDE?';
+
+  @override
+  String get choiceCafeteria => 'Cafeteria';
+
+  @override
+  String get choiceOutside => 'Outside';
+
+  @override
+  String votesUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'votes',
+      one: 'vote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String votedOf(int voted, int total) {
+    return '$voted/$total';
+  }
+
+  @override
+  String get votedSuffix => 'voted';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String nameAndName(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String awayNames(String names) {
+    return '$names out';
+  }
+
+  @override
+  String awayCount(int count) {
+    return '$count out';
+  }
+
+  @override
+  String get beforeEyebrow => 'Poll opens';
+
+  @override
+  String beforeIn(String duration, String time) {
+    return 'in $duration · $time';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get beforeBody => 'You can vote here once it opens.';
+
+  @override
+  String get openingTitle => 'Opening the poll…';
+
+  @override
+  String get openingBody => 'It\'ll be here in a few seconds.';
+
+  @override
+  String get absentBannerTitle => 'You\'re out today';
+
+  @override
+  String get absentBannerBody =>
+      'You\'re left out of the count and reminders. You can still follow the result live here.';
+
+  @override
+  String get imIn => 'I\'m in';
+
+  @override
+  String get imInToast => 'You\'re in again. Cast your vote!';
+
+  @override
+  String get absentBlocksVote =>
+      'You\'re marked as out today. Tap “I\'m in” to vote.';
+
+  @override
+  String get holidayEyebrow => 'Public holiday · no poll today';
+
+  @override
+  String get holidayFallbackTitle => 'Day off';
+
+  @override
+  String get notWorkdayEyebrow => 'Not a workday';
+
+  @override
+  String get nextPoll => 'Next poll';
+
+  @override
+  String nextPollAt(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get resultEyebrow => 'Poll closed';
+
+  @override
+  String get outcomeCafeteria => 'Cafeteria today';
+
+  @override
+  String get outcomeOutside => 'Eating out today';
+
+  @override
+  String get outcomeNoDecision => 'No decision';
+
+  @override
+  String get noVotesBody => 'Nobody voted.';
+
+  @override
+  String resultCounts(int cafeteria, int outside) {
+    return 'Cafeteria $cafeteria · Outside $outside';
+  }
+
+  @override
+  String get closedEarlyAllVoted => 'Everyone voted, so it closed early.';
+
+  @override
+  String get closedEarlyForced => 'An admin closed it early.';
+
+  @override
+  String get closingTitle => 'Closing the poll…';
+
+  @override
+  String get statusVotedStrong => 'Vote saved ·';
+
+  @override
+  String get statusVotedText => 'you can change it until it closes';
+
+  @override
+  String get statusNotVotedStrong => 'You haven\'t voted ·';
+
+  @override
+  String get statusWatchingStrong => 'Live ·';
+
+  @override
+  String get statusWatchingText => 'watching, your vote doesn\'t count';
+
+  @override
+  String get statusLoading => 'Connecting…';
+
+  @override
+  String get statusOpeningStrong => 'Opening the poll…';
+
+  @override
+  String get pillHoliday => 'Holiday';
+
+  @override
+  String get forceCloseTitle => 'Close the poll now?';
+
+  @override
+  String get forceCloseBody => 'Voting ends and everyone sees the result.';
+
+  @override
+  String get forceCloseConfirm => 'Close';
+
+  @override
+  String get pollClosedToast => 'Poll closed.';
+
+  @override
+  String get errorPollClosed => 'The poll has closed; your vote wasn\'t saved.';
+
+  @override
+  String get errorNotAdmin => 'Only admins can do this.';
+
+  @override
+  String get loadFailed => 'Couldn\'t load today\'s poll.';
+
+  @override
+  String get devAccountsHeading => 'TEST ACCOUNTS (DEBUG)';
+
+  @override
+  String get devAddAccount => 'Add account';
+
+  @override
+  String get devForgetAccount => 'Remove from list';
+
+  @override
+  String get devAccountSwitchFailed =>
+      'That account\'s session has ended, so it was removed from the list. Sign in again to add it back.';
+
+  @override
+  String get placesTitle => 'Places';
+
+  @override
+  String get placesSearchList => 'Search the list';
+
+  @override
+  String get placesFilterAll => 'All';
+
+  @override
+  String get placesFilterLongAgo => 'Not visited lately';
+
+  @override
+  String get placesFilterFavourites => 'Favourites';
+
+  @override
+  String get placesFilterNear => 'Within 5 min';
+
+  @override
+  String get placesSortWalk => 'Walk';
+
+  @override
+  String get placesSortLast => 'Last visit';
+
+  @override
+  String get placesSortLike => 'Likes';
+
+  @override
+  String placesSortTooltip(String label) {
+    return 'Sort: $label';
+  }
+
+  @override
+  String get placeOnTodaysList => 'On today\'s list';
+
+  @override
+  String get placeLikeNew => 'new';
+
+  @override
+  String placeLikePercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get placeNeverVisited => 'never visited';
+
+  @override
+  String get placeVisitedToday => 'today';
+
+  @override
+  String get placeVisitedYesterday => 'yesterday';
+
+  @override
+  String placeDaysAgo(int days) {
+    return '$days days ago';
+  }
+
+  @override
+  String placeWeeksAgo(int weeks) {
+    return '$weeks weeks ago';
+  }
+
+  @override
+  String placesShowArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count archived places',
+      one: 'Show 1 archived place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placesHideArchived => 'Hide archived';
+
+  @override
+  String get placeArchivedBadge => 'Archived';
+
+  @override
+  String get placesAdd => 'Add place';
+
+  @override
+  String get placesEmptyTitle => 'Add places to go';
+
+  @override
+  String get placesEmptyBody =>
+      'Each day the poll suggests 5 places from this list. We recommend adding at least 5 before the first poll.';
+
+  @override
+  String placesStarterProgress(int count) {
+    return '$count/5 added';
+  }
+
+  @override
+  String get placesStarterHeading => 'NEAR YOUR OFFICE · GOOGLE';
+
+  @override
+  String get placesSearchElsewhere => 'Search for another place';
+
+  @override
+  String get placesNoMatches => 'No places match this filter.';
+
+  @override
+  String get placeAdd => 'Add';
+
+  @override
+  String get placeAdded => 'Added';
+
+  @override
+  String get placeTagFast => 'Quick';
+
+  @override
+  String get placeTagVegetarian => 'Vegetarian-friendly';
+
+  @override
+  String get placeTagTakeaway => 'Takeaway';
+
+  @override
+  String get placeTagCozy => 'Cozy';
+
+  @override
+  String get placeStatWalk => 'walk';
+
+  @override
+  String get placeStatPrice => 'price';
+
+  @override
+  String get placeStatLastVisit => 'last visit';
+
+  @override
+  String placeStatRatings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ratings',
+      one: '1 rating',
+      zero: 'no ratings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeRecentVisits => 'RECENT VISITS';
+
+  @override
+  String get placeNoVisits => 'Not visited yet.';
+
+  @override
+  String get placeProposeToday => 'Propose for today';
+
+  @override
+  String get placeProposedToday => 'You proposed it today';
+
+  @override
+  String get placeProposalUsed => 'You used today\'s proposal';
+
+  @override
+  String placeProposedToast(String place) {
+    return '$place is on today\'s list.';
+  }
+
+  @override
+  String get placeDirections => 'Directions';
+
+  @override
+  String get placeEditTitle => 'Edit place';
+
+  @override
+  String get placeEditSubtitle => 'Anyone in the group can edit';
+
+  @override
+  String get placeNewTitle => 'New place';
+
+  @override
+  String get placeFieldName => 'Name';
+
+  @override
+  String get placeFieldCuisine => 'Cuisine / category';
+
+  @override
+  String get placeFieldWalk => 'Walking time';
+
+  @override
+  String get placeWalkAuto => 'Calculated from Google';
+
+  @override
+  String get placeWalkManual => 'Set by hand';
+
+  @override
+  String get placeWalkLess => 'One minute less';
+
+  @override
+  String get placeWalkMore => 'One minute more';
+
+  @override
+  String get placeFieldPrice => 'Price';
+
+  @override
+  String get placeFieldTags => 'Tags';
+
+  @override
+  String get placeFieldNote => 'Note (everyone in the group sees it)';
+
+  @override
+  String get placeLinkedToGoogle => 'Linked to Google';
+
+  @override
+  String get placeLinkedToGoogleHint =>
+      'Location and walking time come from there';
+
+  @override
+  String get placeArchive => 'Archive';
+
+  @override
+  String get placeUnarchive => 'Restore';
+
+  @override
+  String get placeSave => 'Save';
+
+  @override
+  String placeArchivedToast(String place) {
+    return '$place archived.';
+  }
+
+  @override
+  String placeRestoredToast(String place) {
+    return '$place is back on the list.';
+  }
+
+  @override
+  String get placeSavedToast => 'Saved.';
+
+  @override
+  String get placesSearchTitle => 'Add place';
+
+  @override
+  String get placesSearchSubtitle => 'Search Google';
+
+  @override
+  String get placesSearchHint => 'Place or dish (e.g. köfte)';
+
+  @override
+  String placesSearchResults(String query, int count) {
+    return '$count results near the office for “$query”';
+  }
+
+  @override
+  String placesSearchNone(String query) {
+    return 'No results for “$query”.';
+  }
+
+  @override
+  String get placesSearchFooter =>
+      'Results: Google Places · walking distance from the office';
+
+  @override
+  String get placeInList => 'In list';
+
+  @override
+  String placeAddToListLabel(String place) {
+    return 'Add $place to the list';
+  }
+
+  @override
+  String get placesSearchUnavailable =>
+      'Google search isn\'t available right now. You can add the place by hand.';
+
+  @override
+  String get placesAddManually => 'Add by hand';
+
+  @override
+  String get placeImportFromGoogle => 'From Google';
+
+  @override
+  String get placeFactWalk => 'walk (estimated)';
+
+  @override
+  String get placeFactPrice => 'price (Google)';
+
+  @override
+  String get placeFactRating => 'Google rating';
+
+  @override
+  String get placeAlsoPropose => 'Also propose for today';
+
+  @override
+  String get placeAlsoProposeHint => 'Uses your daily proposal';
+
+  @override
+  String get placeAddToList => 'Add to list';
+
+  @override
+  String placeAddedToast(String place) {
+    return '$place added to the list.';
+  }
+
+  @override
+  String get errorPlaceExists => 'This place is already on the list.';
+
+  @override
+  String get errorProposalUsed =>
+      'You\'ve used today\'s proposal. You\'ll get a new one tomorrow.';
+
+  @override
+  String get errorAlreadyOnShortlist =>
+      'This place is already on today\'s list.';
+
+  @override
+  String get settingsYouAreAdmin => 'You\'re an admin';
+
+  @override
+  String settingsAdminCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count admins',
+      one: '1 admin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSectionGroup => 'GROUP';
+
+  @override
+  String get settingsSectionPoll => 'POLL';
+
+  @override
+  String get settingsSectionMembers => 'MEMBERS';
+
+  @override
+  String get settingsSectionDanger => 'DANGER ZONE';
+
+  @override
+  String get settingsOfficeRow => 'Office location';
+
+  @override
+  String get settingsOfficeNotSet => 'Not set';
+
+  @override
+  String get settingsPollTimesRow => 'Poll times';
+
+  @override
+  String get settingsHolidaysRow => 'Holidays';
+
+  @override
+  String settingsHolidayExceptions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exceptions',
+      one: '1 exception',
+      zero: 'No exceptions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsBadWeatherRow => 'Bad-weather threshold';
+
+  @override
+  String settingsBadWeatherValue(String degrees) {
+    return 'Rain / < $degrees°C';
+  }
+
+  @override
+  String get settingsMembersRow => 'Members and invite code';
+
+  @override
+  String settingsPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDeleteGroup => 'Delete group';
+
+  @override
+  String get settingsDeleteGroupHint => 'For everyone, can\'t be undone';
+
+  @override
+  String get settingsSave => 'Save';
+
+  @override
+  String get settingsSaved => 'Saved.';
+
+  @override
+  String get settingsTimelineHeading => 'A WORKDAY';
+
+  @override
+  String get settingsTimelineOpen => 'Poll opens, everyone is notified';
+
+  @override
+  String get settingsTimelineMenu =>
+      'Reminder to upload the menu if there\'s none';
+
+  @override
+  String get settingsTimelineNudge => 'Reminder to those who haven\'t voted';
+
+  @override
+  String get settingsTimelineClose => 'Poll closes, the result is announced';
+
+  @override
+  String get settingsTimelineRate => 'Rating, if you ate out';
+
+  @override
+  String settingsScheduleFootnote(String timezone) {
+    return 'Time zone: $timezone. If today\'s poll has already opened, it isn\'t affected; changes apply from the next poll.';
+  }
+
+  @override
+  String get settingsLoadFailed => 'Couldn\'t load the group settings.';
+
+  @override
+  String get errorInvalidGroupName => 'The group name must be 1–60 characters.';
+
+  @override
+  String get step2Heading => '2 · IF WE GO OUT, WHERE?';
+
+  @override
+  String get step2Hint =>
+      'Tick every place you\'re OK with. It only counts if Outside wins.';
+
+  @override
+  String get step2Empty =>
+      'No places on today\'s list yet. Propose one, or add some in Places.';
+
+  @override
+  String get superTokenAvailable => 'Super-like · 1 left';
+
+  @override
+  String get superTokenToday => 'Super-like · used today';
+
+  @override
+  String get superTokenWeek => 'Super-like · used this week';
+
+  @override
+  String get superTokenTomorrow => 'Super-like · tomorrow';
+
+  @override
+  String get vetoTokenAvailable => 'Veto · 1 left';
+
+  @override
+  String get vetoTokenToday => 'Veto · used today';
+
+  @override
+  String get vetoTokenWeek => 'Veto · used this week';
+
+  @override
+  String get vetoTokenTomorrow => 'Veto · tomorrow';
+
+  @override
+  String get leaderBadge => 'Leading';
+
+  @override
+  String get sourceFavourite => 'Favourite';
+
+  @override
+  String get sourceRotation => 'Rotation';
+
+  @override
+  String sourceRotationAgo(String ago) {
+    return 'Rotation · $ago';
+  }
+
+  @override
+  String get sourceDiscovery => 'Discovery';
+
+  @override
+  String sourceProposedBy(String name) {
+    return 'Proposed by $name';
+  }
+
+  @override
+  String get pointsUnit => 'points';
+
+  @override
+  String get noApprovalsYet => 'No votes yet';
+
+  @override
+  String approvedByLabel(String names) {
+    return 'OK with it: $names';
+  }
+
+  @override
+  String get approve => 'OK';
+
+  @override
+  String approveLabel(String place) {
+    return '$place: OK';
+  }
+
+  @override
+  String approveUndoLabel(String place) {
+    return '$place: OK, undo';
+  }
+
+  @override
+  String superLabel(String place) {
+    return '$place: super-like (+2)';
+  }
+
+  @override
+  String superUndoLabel(String place) {
+    return '$place: undo super-like';
+  }
+
+  @override
+  String vetoLabel(String place) {
+    return '$place: veto';
+  }
+
+  @override
+  String get superBlockedVeto =>
+      'You can\'t use a super-like and a veto on the same day.';
+
+  @override
+  String get superBlockedWeek =>
+      'You\'ve used your super-like this week. It resets on Monday.';
+
+  @override
+  String get vetoBlockedSuper =>
+      'You can\'t use a super-like and a veto on the same day. You can veto tomorrow.';
+
+  @override
+  String get vetoBlockedWeek =>
+      'You\'ve used your veto this week. It resets on Monday.';
+
+  @override
+  String get vetoBlockedLast => 'The last place left can\'t be vetoed.';
+
+  @override
+  String superLikedToast(String place) {
+    return '$place super-liked: +2 points. That\'s your one for this week.';
+  }
+
+  @override
+  String get superUndoneToast => 'Super-like taken back. You still have it.';
+
+  @override
+  String vetoTitle(String place) {
+    return 'Veto $place?';
+  }
+
+  @override
+  String vetoBody(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'It leaves today\'s list and its $points points are discarded.',
+      one: 'It leaves today\'s list and its 1 point is discarded.',
+      zero: 'It leaves today\'s list.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vetoRuleWeekly =>
+      'Uses your one veto this week (resets on Monday)';
+
+  @override
+  String get vetoRuleNoSuper => 'You can\'t super-like today';
+
+  @override
+  String get vetoRuleFinal => 'Can\'t be undone';
+
+  @override
+  String get vetoConfirm => 'Veto';
+
+  @override
+  String get vetoedToast => 'Vetoed. You can\'t super-like today.';
+
+  @override
+  String vetoedByLine(String name) {
+    return 'Vetoed by $name · votes discarded';
+  }
+
+  @override
+  String get proposeButton => 'Propose a place';
+
+  @override
+  String get proposeDaily => '· 1 a day';
+
+  @override
+  String get proposeTitle => 'Propose a place for today';
+
+  @override
+  String get proposeBody =>
+      'You can propose one place a day. It goes on today\'s list and everyone can vote for it.';
+
+  @override
+  String proposeUsedNote(String place) {
+    return 'You\'ve used today\'s proposal: $place. You\'ll get a new one tomorrow.';
+  }
+
+  @override
+  String get proposeGroupLongAgo => 'NOT VISITED LATELY';
+
+  @override
+  String get proposeGroupOthers => 'OTHERS';
+
+  @override
+  String get proposeAction => 'Propose';
+
+  @override
+  String get proposedAction => 'Proposed';
+
+  @override
+  String proposeRowLabel(String place) {
+    return 'Propose $place for today';
+  }
+
+  @override
+  String get proposeSearchGoogle => 'Not on the list? Search Google';
+
+  @override
+  String get proposeNoPlaces => 'Your group has no places yet.';
+
+  @override
+  String get resultOutEyebrow => 'WE\'RE GOING OUT TODAY';
+
+  @override
+  String get resultCafEyebrow => 'CAFETERIA TODAY';
+
+  @override
+  String resultPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'points · $count people OK',
+      one: 'points · 1 person OK',
+      zero: 'points',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String resultSuperNote(String name) {
+    return 'Super-liked by $name';
+  }
+
+  @override
+  String resultPeopleNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people were OK with it',
+      one: '1 person was OK with it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultNoneTitle => 'No decision';
+
+  @override
+  String get resultNoneBody =>
+      'Nobody voted today. Everyone makes their own plans.';
+
+  @override
+  String get resultNoneTokens => 'Your super-like and veto are still available';
+
+  @override
+  String get resultNoneHistory => 'Today isn\'t recorded in history or stats';
+
+  @override
+  String resultNoneNext(String day, String time) {
+    return 'Next poll: $day $time';
+  }
+
+  @override
+  String get resultCafFallbackSub =>
+      'Outside won, but there was nowhere left to go';
+
+  @override
+  String get noticeForcedTitle => 'Poll closed early';
+
+  @override
+  String noticeForcedBody(String name, String time) {
+    return '$name (admin) closed the poll early ($time). Votes up to then were counted.';
+  }
+
+  @override
+  String noticeTieTitle(int a, int b) {
+    return 'Tie: $a–$b';
+  }
+
+  @override
+  String get noticeTieBadWeather =>
+      'The weather was bad, so the tie went to the cafeteria.';
+
+  @override
+  String get noticeTieGoodWeather =>
+      'The weather was fine, so the tie went outside.';
+
+  @override
+  String noticePlaceTieLongest(String other) {
+    return 'Tied with $other. The place not visited for longest won.';
+  }
+
+  @override
+  String noticePlaceTieOther(String other) {
+    return 'Tied with $other. Ratings or a random draw decided.';
+  }
+
+  @override
+  String get noticeFallbackTitle => 'Back to the cafeteria';
+
+  @override
+  String get noticeFallbackBody =>
+      'Outside won, but there was no place left on the list. When the list is empty, the cafeteria wins.';
+
+  @override
+  String get breakdownHeading => 'HOW IT WAS DECIDED';
+
+  @override
+  String get breakdownStep1 => '1 · Cafeteria or outside?';
+
+  @override
+  String get breakdownStep2 => '2 · If we go out, where?';
+
+  @override
+  String get tieBadge => 'Tie';
+
+  @override
+  String get breakdownNotCounted =>
+      'Outside didn\'t win, so place votes weren\'t counted. Super-likes and vetoes used are spent for this week.';
+
+  @override
+  String get breakdownEmpty => 'There were no places on today\'s list.';
+
+  @override
+  String pointsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vetoByShort(String name) {
+    return 'veto · $name';
+  }
+
+  @override
+  String get winnerLabel => 'Winner';
+
+  @override
+  String directionsWithWalk(String duration) {
+    return 'Directions · $duration';
+  }
+
+  @override
+  String get enjoyMeal => 'Enjoy your meal!';
+
+  @override
+  String step1BarLabel(int caf, int out) {
+    return 'Cafeteria $caf, Outside $out';
+  }
+
+  @override
+  String get errorCandidateUnavailable =>
+      'This place is no longer on today\'s list.';
+
+  @override
+  String get errorSuperUsedWeek =>
+      'You\'ve used your super-like this week. It resets on Monday.';
+
+  @override
+  String get errorVetoUsedWeek =>
+      'You\'ve used your veto this week. It resets on Monday.';
+
+  @override
+  String get errorSuperVetoSameDay =>
+      'You can\'t use a super-like and a veto on the same day.';
+
+  @override
+  String get errorLastPlace => 'The last place left can\'t be vetoed.';
 }

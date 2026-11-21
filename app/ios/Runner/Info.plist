@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Lunchly uses the camera to take your profile photo.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Lunchly uses your location to place your office on the map when you create a group.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Lunchly uses your photo library to choose a profile photo.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

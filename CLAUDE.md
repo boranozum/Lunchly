@@ -26,7 +26,7 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
   - A veto can't remove the last remaining place.
   - Super-likes and vetoes used on a `no_decision` day don't count toward the weekly limit.
   - Ties go to the least recently visited place, then the higher average rating, then random.
-- **Early close:** the poll closes early only when every available member has voted in Step 1 and the cafeteria has a strict majority.
+- **Closing:** a poll closes only at its closing time (the pg_cron schedule) or when an admin closes it with `force_close_poll`. There is no early close when everyone has voted.
 
 ## Supabase conventions
 - **Schema changes go through migrations only:** `supabase migration new <name>`, then edit `supabase/migrations/*.sql`. Never change the remote database by hand.
@@ -43,8 +43,9 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
 - **Dates:** `poll_date` and `menu_date` are local Europe/Istanbul dates. Timestamps are `timestamptz`.
 
 ## Flutter app (`app/`)
-- **Run:** use `flutter run --dart-define-from-file=config/prod.json` for the hosted project, or `config/local.json` for the local `supabase start` stack.
-  - Only the URL and publishable key go in these files.
+- **Run:** use `flutter run --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json` for the hosted project, or `config/local.json` instead of `prod.json` for the local `supabase start` stack.
+  - `config/maps.json` holds the CARTO basemaps key for map tiles. It is git-ignored; copy `config/maps.example.json` to create it.
+  - `prod.json`/`local.json` hold only the Supabase URL and publishable key.
   - `Env` (`lib/config/env.dart`) rewrites `127.0.0.1` to `10.0.2.2` on the Android emulator.
 - **Check:** `flutter analyze` and `flutter test`. Both must pass.
 - **Flutter 3.50 splits Material and Cupertino into packages.**
