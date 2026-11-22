@@ -9,6 +9,8 @@ import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../group/group_setup_flow.dart';
+import '../menu/menu_flow_screen.dart';
+import '../menu/menu_repository.dart';
 import '../places/places_repository.dart';
 import '../places/place_search_screen.dart';
 import '../places/place_widgets.dart';
@@ -33,6 +35,7 @@ class HomeScreen extends StatefulWidget {
     required this.repository,
     required this.pollRepository,
     required this.placesRepository,
+    required this.menuRepository,
     required this.onGroupSelected,
     required this.onGroupsChanged,
     this.clock = DateTime.now,
@@ -44,6 +47,7 @@ class HomeScreen extends StatefulWidget {
   final GroupRepository repository;
   final PollRepository pollRepository;
   final PlacesRepository placesRepository;
+  final MenuRepository menuRepository;
   final ValueChanged<Group> onGroupSelected;
   final VoidCallback onGroupsChanged;
 
@@ -92,6 +96,19 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e, st) {
       if (mounted) showError(context, e, st);
     }
+  }
+
+  Future<void> _addMenu() async {
+    await startMenuUpload(
+      context,
+      repository: widget.menuRepository,
+      memberships: widget.memberships,
+      groupId: widget.active.group.id,
+      myName: widget.profile.displayName,
+      clock: widget.clock,
+    );
+    // Realtime normally delivers the new menu; this covers a missed event.
+    if (mounted) unawaited(_today.load());
   }
 
   /// Step 2 needs the user to be joining today.
@@ -482,6 +499,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   repository: widget.repository,
                   onVote: _vote,
                   onSetAbsent: _setAbsent,
+                  onAddMenu: _addMenu,
                   step2: Step2Actions(
                     approve: _approve,
                     superLike: _superLike,

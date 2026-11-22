@@ -1760,4 +1760,253 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notifPhoneSection => 'TELEFON';
+
+  @override
+  String get menuCardTitle => 'Yemekhane menüsü';
+
+  @override
+  String menuCardBy(String name, String time) {
+    return '$name yükledi · $time';
+  }
+
+  @override
+  String get menuJustNow => 'şimdi';
+
+  @override
+  String get menuChange => 'Menüyü değiştir';
+
+  @override
+  String get menuEmptyTitle => 'Menü henüz yüklenmedi';
+
+  @override
+  String get menuEmptyBody =>
+      'Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.';
+
+  @override
+  String get menuAdd => 'Menüyü ekle';
+
+  @override
+  String get menuCatSoup => 'ÇORBA';
+
+  @override
+  String get menuCatMain => 'ANA YEMEK';
+
+  @override
+  String get menuCatSide => 'YAN YEMEK';
+
+  @override
+  String get menuCatDessert => 'TATLI';
+
+  @override
+  String get menuCatOther => 'DİĞER';
+
+  @override
+  String get menuAddSoup => 'Çorba ekle';
+
+  @override
+  String get menuAddMain => 'Ana yemek ekle';
+
+  @override
+  String get menuAddSide => 'Yan yemek ekle';
+
+  @override
+  String get menuAddDessert => 'Tatlı ekle';
+
+  @override
+  String get menuAddOther => 'Diğer ekle';
+
+  @override
+  String get menuSourceTitle => 'Bugünün menüsünü ekle';
+
+  @override
+  String get menuSourceBody =>
+      'Yemekhane menüyü Instagram hikâyesinde paylaşıyor. Ekran görüntüsünü ver, gerisini Lunchly halletsin.';
+
+  @override
+  String get menuHowTo1 => 'Instagram’da yemekhanenin hikâyesini aç';
+
+  @override
+  String get menuHowTo2 => 'Menü görünürken ekran görüntüsü al';
+
+  @override
+  String get menuHowTo3 => 'Ekran görüntüsünü buradan seç';
+
+  @override
+  String get menuPickGallery => 'Galeriden ekran görüntüsü seç';
+
+  @override
+  String get menuManual => 'Elle yaz';
+
+  @override
+  String get menuClose => 'Kapat';
+
+  @override
+  String get menuFlowAddTitle => 'Menü ekle';
+
+  @override
+  String get menuFlowReadingTitle => 'Menü okunuyor';
+
+  @override
+  String get menuFlowReviewTitle => 'Kontrol et ve yayınla';
+
+  @override
+  String get menuFlowManualTitle => 'Menüyü elle yaz';
+
+  @override
+  String get menuFlowFailedTitle => 'Menü okunamadı';
+
+  @override
+  String get menuIntakeTitle => 'Bugünün menüsü bu mu?';
+
+  @override
+  String get menuIntakeBody =>
+      'Yemekleri okuyup Türkçe ve İngilizce listeleriz. Yayınlamadan önce kontrol edersin.';
+
+  @override
+  String get menuForGroup => 'HANGİ GRUP İÇİN?';
+
+  @override
+  String menuGroupHasMenu(String name, String time) {
+    return 'Bugünün menüsü var · $name $time';
+  }
+
+  @override
+  String get menuGroupNoMenu => 'Bugün için henüz menü yok';
+
+  @override
+  String get menuReplaceWarnTitle => 'Bugünün menüsü zaten var';
+
+  @override
+  String menuReplaceWarnBody(String name, String time, int count) {
+    return '$name $time’de $count yemekle yükledi. Devam edersen yayınlamadan önce değiştirmek isteyip istemediğini soracağız.';
+  }
+
+  @override
+  String get menuRead => 'Menüyü oku';
+
+  @override
+  String get menuStageUploaded => 'Görsel yüklendi';
+
+  @override
+  String get menuStageReading => 'Yemekler okunuyor';
+
+  @override
+  String get menuStageTranslating => 'İngilizceye çevriliyor';
+
+  @override
+  String get menuReadingNote => 'Genelde 5–10 saniye sürer.';
+
+  @override
+  String get menuNotFoundTitle => 'Bu görselde menü bulamadık';
+
+  @override
+  String get menuNotFoundBody =>
+      'Görsel bulanık olabilir ya da menünün olduğu kısım kesilmiş olabilir. Hikâyenin tamamı görünecek şekilde yeni bir ekran görüntüsü dene.';
+
+  @override
+  String get menuReadErrorTitle => 'Menüyü şu an okuyamadık';
+
+  @override
+  String get menuReadErrorBody =>
+      'Bağlantı ya da okuma servisi yanıt vermedi. Biraz sonra tekrar dene ya da menüyü elle yaz.';
+
+  @override
+  String get menuReadLimitBody =>
+      'Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.';
+
+  @override
+  String get menuPickOther => 'Başka görsel seç';
+
+  @override
+  String menuFound(int count) {
+    return '$count yemek bulundu';
+  }
+
+  @override
+  String get menuReviewHint =>
+      'Yanlış okunan varsa düzelt. İngilizceleri otomatik çevirdik.';
+
+  @override
+  String menuUnsureCount(int count) {
+    return '$count tanesinden emin değiliz';
+  }
+
+  @override
+  String get menuManualHint =>
+      'Kategoriye göre ekle. İngilizce boş kalırsa yayınlarken otomatik çevrilir.';
+
+  @override
+  String get menuNameTrHint => 'Türkçe adı';
+
+  @override
+  String get menuNameEnHint => 'İngilizcesi (isteğe bağlı)';
+
+  @override
+  String get menuUnsureItem => 'Görselde net değil, kontrol et';
+
+  @override
+  String get menuItemOk => 'Doğru';
+
+  @override
+  String menuItemDelete(String name) {
+    return '$name sil';
+  }
+
+  @override
+  String get menuEmptyRow => 'Boş satır';
+
+  @override
+  String get menuZoom => 'Görseli büyüt';
+
+  @override
+  String get menuPublish => 'Menüyü yayınla';
+
+  @override
+  String get menuPublishNote =>
+      'Bu grubun bugünkü menü hatırlatması gönderilmez';
+
+  @override
+  String get menuReplaceNote => 'Mevcut menünün yerine geçer';
+
+  @override
+  String get menuReplaceSheetTitle => 'Bugünün menüsü değiştirilsin mi?';
+
+  @override
+  String get menuReplaceCurrent => 'ŞU ANKİ';
+
+  @override
+  String get menuReplaceNew => 'YENİ';
+
+  @override
+  String menuDishCount(int count) {
+    return '$count yemek';
+  }
+
+  @override
+  String get menuReplaceYou => 'Sen · şimdi';
+
+  @override
+  String get menuReplaceBody =>
+      'Gruba bildirim gitmez; menü kartı sessizce güncellenir.';
+
+  @override
+  String get menuReplaceConfirm => 'Değiştir';
+
+  @override
+  String get menuPublishedTitle => 'Menü yayınlandı';
+
+  @override
+  String menuPublishedBody(String group) {
+    return '$group için bugünün menüsü hazır. Teşekkürler, ekip sana bir çay borçlu.';
+  }
+
+  @override
+  String get menuBackToToday => 'Bugün’e dön';
+
+  @override
+  String get errorMenuReadLimit =>
+      'Bugün çok sayıda menü okuttun. Yarın tekrar dene.';
+
+  @override
+  String get errorMenuItemsRequired => 'En az bir yemek ekle.';
 }

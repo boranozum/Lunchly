@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../group/group_repository.dart';
+import '../menu/menu_repository.dart';
 import '../places/places_repository.dart';
 
 enum Step1Choice { cafeteria, outside }
@@ -194,6 +195,7 @@ class TodaySnapshot {
     this.lastVisits = const {},
     this.superUsedThisWeek = false,
     this.vetoUsedThisWeek = false,
+    this.menu,
   });
 
   /// Today's poll, or null if it hasn't opened (or won't today).
@@ -224,6 +226,9 @@ class TodaySnapshot {
   final bool superUsedThisWeek;
   final bool vetoUsedThisWeek;
 
+  /// Today's cafeteria menu, once someone publishes it (F-52).
+  final Menu? menu;
+
   TodaySnapshot copyWith({
     Map<String, Step1Choice>? votes,
     Set<String>? absent,
@@ -240,6 +245,7 @@ class TodaySnapshot {
     lastVisits: lastVisits,
     superUsedThisWeek: superUsedThisWeek,
     vetoUsedThisWeek: vetoUsedThisWeek,
+    menu: menu,
   );
 }
 
@@ -298,6 +304,13 @@ class PollRepository {
         .gte('holiday_date', day)
         .lte('holiday_date', until);
 
+    final menuRow = _client
+        .from('menus')
+        .select(Menu.columns)
+        .eq('group_id', groupId)
+        .eq('menu_date', day)
+        .maybeSingle();
+
     final pollJson = await pollRow;
     final poll = pollJson == null ? null : Poll.fromJson(pollJson);
     final votes = poll == null
@@ -337,6 +350,10 @@ class PollRepository {
       lastVisits: step2?.lastVisits ?? const {},
       superUsedThisWeek: step2?.superUsed ?? false,
       vetoUsedThisWeek: step2?.vetoUsed ?? false,
+      menu: switch (await menuRow) {
+        final Map<String, dynamic> row => Menu.fromJson(row),
+        null => null,
+      },
     );
   }
 
@@ -473,8 +490,8 @@ class PollRepository {
   Future<void> forceClose(int pollId) =>
       _client.rpc<void>('force_close_poll', params: {'p_poll_id': pollId});
 
-  /// Calls [onChange] when today's poll, its votes, shortlist or approvals, or
-  /// absences change.
+  /// Calls [onChange] when today's poll, its votes, shortlist or approvals,
+  /// absences, or the group's menu change.
   /// Returns a function that stops listening.
   VoidCallback watch(
     String groupId, {
@@ -540,6 +557,17 @@ class PollRepository {
             : payload.oldRecord;
         if (row['group_id'] == null || row['group_id'] == groupId) onChange();
       },
+    );
+    channel.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'menus',
+      filter: PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: 'group_id',
+        value: groupId,
+      ),
+      callback: (_) => onChange(),
     );
     channel.subscribe();
     return () => _client.removeChannel(channel);

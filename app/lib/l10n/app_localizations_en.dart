@@ -1794,4 +1794,265 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifPhoneSection => 'PHONE';
+
+  @override
+  String get menuCardTitle => 'Cafeteria menu';
+
+  @override
+  String menuCardBy(String name, String time) {
+    return 'Added by $name · $time';
+  }
+
+  @override
+  String get menuJustNow => 'just now';
+
+  @override
+  String get menuChange => 'Change menu';
+
+  @override
+  String get menuEmptyTitle => 'No menu yet';
+
+  @override
+  String get menuEmptyBody =>
+      'Share a screenshot of the Instagram story and Lunchly will pull out the menu.';
+
+  @override
+  String get menuAdd => 'Add menu';
+
+  @override
+  String get menuCatSoup => 'SOUP';
+
+  @override
+  String get menuCatMain => 'MAIN';
+
+  @override
+  String get menuCatSide => 'SIDE';
+
+  @override
+  String get menuCatDessert => 'DESSERT';
+
+  @override
+  String get menuCatOther => 'OTHER';
+
+  @override
+  String get menuAddSoup => 'Add soup';
+
+  @override
+  String get menuAddMain => 'Add main';
+
+  @override
+  String get menuAddSide => 'Add side';
+
+  @override
+  String get menuAddDessert => 'Add dessert';
+
+  @override
+  String get menuAddOther => 'Add other';
+
+  @override
+  String get menuSourceTitle => 'Add today\'s menu';
+
+  @override
+  String get menuSourceBody =>
+      'The cafeteria posts the menu in its Instagram story. Give us a screenshot and Lunchly does the rest.';
+
+  @override
+  String get menuHowTo1 => 'Open the cafeteria\'s story on Instagram';
+
+  @override
+  String get menuHowTo2 => 'Take a screenshot while the menu shows';
+
+  @override
+  String get menuHowTo3 => 'Pick the screenshot here';
+
+  @override
+  String get menuPickGallery => 'Pick a screenshot';
+
+  @override
+  String get menuManual => 'Type it in';
+
+  @override
+  String get menuClose => 'Close';
+
+  @override
+  String get menuFlowAddTitle => 'Add menu';
+
+  @override
+  String get menuFlowReadingTitle => 'Reading menu';
+
+  @override
+  String get menuFlowReviewTitle => 'Check and publish';
+
+  @override
+  String get menuFlowManualTitle => 'Type the menu';
+
+  @override
+  String get menuFlowFailedTitle => 'Couldn\'t read menu';
+
+  @override
+  String get menuIntakeTitle => 'Is this today\'s menu?';
+
+  @override
+  String get menuIntakeBody =>
+      'We\'ll read the dishes and list them in Turkish and English. You check them before publishing.';
+
+  @override
+  String get menuForGroup => 'FOR WHICH GROUP?';
+
+  @override
+  String menuGroupHasMenu(String name, String time) {
+    return 'Has today\'s menu · $name $time';
+  }
+
+  @override
+  String get menuGroupNoMenu => 'No menu for today yet';
+
+  @override
+  String get menuReplaceWarnTitle => 'Today\'s menu is already there';
+
+  @override
+  String menuReplaceWarnBody(String name, String time, int count) {
+    return '$name added it at $time with $count dishes. If you go on, we\'ll ask before replacing it.';
+  }
+
+  @override
+  String get menuRead => 'Read menu';
+
+  @override
+  String get menuStageUploaded => 'Image uploaded';
+
+  @override
+  String get menuStageReading => 'Reading the dishes';
+
+  @override
+  String get menuStageTranslating => 'Translating to English';
+
+  @override
+  String get menuReadingNote => 'Usually takes 5–10 seconds.';
+
+  @override
+  String get menuNotFoundTitle => 'No menu found in this image';
+
+  @override
+  String get menuNotFoundBody =>
+      'The image may be blurry, or the menu may be cut off. Try a new screenshot that shows the whole story.';
+
+  @override
+  String get menuReadErrorTitle => 'Couldn\'t read the menu right now';
+
+  @override
+  String get menuReadErrorBody =>
+      'The connection or the reading service didn\'t respond. Try again in a bit, or type the menu in.';
+
+  @override
+  String get menuReadLimitBody =>
+      'You\'ve read a lot of menus today. Try again tomorrow, or type the menu in.';
+
+  @override
+  String get menuPickOther => 'Pick another image';
+
+  @override
+  String menuFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes found',
+      one: '1 dish found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuReviewHint =>
+      'Fix anything read wrong. English names were translated automatically.';
+
+  @override
+  String menuUnsureCount(int count) {
+    return 'Not sure about $count';
+  }
+
+  @override
+  String get menuManualHint =>
+      'Add dishes by category. Empty English names are translated when you publish.';
+
+  @override
+  String get menuNameTrHint => 'Turkish name';
+
+  @override
+  String get menuNameEnHint => 'English name (optional)';
+
+  @override
+  String get menuUnsureItem => 'Unclear in the image, please check';
+
+  @override
+  String get menuItemOk => 'Correct';
+
+  @override
+  String menuItemDelete(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String get menuEmptyRow => 'Empty row';
+
+  @override
+  String get menuZoom => 'Enlarge image';
+
+  @override
+  String get menuPublish => 'Publish menu';
+
+  @override
+  String get menuPublishNote =>
+      'This group\'s menu reminder won\'t be sent today';
+
+  @override
+  String get menuReplaceNote => 'Replaces the current menu';
+
+  @override
+  String get menuReplaceSheetTitle => 'Replace today\'s menu?';
+
+  @override
+  String get menuReplaceCurrent => 'CURRENT';
+
+  @override
+  String get menuReplaceNew => 'NEW';
+
+  @override
+  String menuDishCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuReplaceYou => 'You · just now';
+
+  @override
+  String get menuReplaceBody =>
+      'No notification goes out; the menu card just updates.';
+
+  @override
+  String get menuReplaceConfirm => 'Replace';
+
+  @override
+  String get menuPublishedTitle => 'Menu published';
+
+  @override
+  String menuPublishedBody(String group) {
+    return 'Today\'s menu for $group is ready. Thanks, the team owes you a tea.';
+  }
+
+  @override
+  String get menuBackToToday => 'Back to Today';
+
+  @override
+  String get errorMenuReadLimit =>
+      'You\'ve read a lot of menus today. Try again tomorrow.';
+
+  @override
+  String get errorMenuItemsRequired => 'Add at least one dish.';
 }

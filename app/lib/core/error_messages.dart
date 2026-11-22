@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../features/menu/menu_repository.dart';
 import '../l10n/app_localizations.dart';
 
 /// Maps backend errors to localized, user-facing messages.
@@ -25,6 +26,9 @@ String errorMessage(AppLocalizations l10n, Object error) {
     return l10n.errorGeneric;
   }
   if (error is StorageException) return l10n.errorPhotoUpload;
+  if (error is MenuReadException && error.code == 'menu_read_limit') {
+    return l10n.errorMenuReadLimit;
+  }
   if (error is PostgrestException) {
     // Unique violation: the same Google place twice in a group.
     if (error.code == '23505' && error.message.contains('google_place_id')) {
@@ -67,6 +71,8 @@ String errorMessage(AppLocalizations l10n, Object error) {
         return l10n.errorPollClosed;
       case 'not_an_admin':
         return l10n.errorNotAdmin;
+      case 'menu_items_required':
+        return l10n.errorMenuItemsRequired;
     }
   }
   return l10n.errorGeneric;

@@ -11,7 +11,7 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
 - **Backend:** Supabase project `Lunchly`, ref `ppiimtutbsqflzgbwxne`, region eu-central-1 (Frankfurt). Uses Postgres, Auth, Realtime, Storage, Edge Functions, and pg_cron.
 - **Push notifications:** FCM, sent from Edge Functions.
 - **Auth email:** 6-digit email OTP codes sent via custom SMTP: Resend, from `noreply@lunchlyapp.fyi`. The domain `lunchlyapp.fyi` is registered at Cloudflare, which also hosts its DNS. The template is `supabase/templates/otp_code.html`. On the free plan, Supabase only accepts custom templates when custom SMTP is enabled. The SMTP credentials are set in the dashboard only, never in `config.toml`.
-- **External APIs (server-side only):** Google Places, Open-Meteo (weather), Anthropic (menu extraction from Instagram story screenshots), and a public holidays API for Turkey.
+- **External APIs (server-side only):** Google Places, Open-Meteo (weather), Gemini (menu extraction from Instagram story screenshots, `menu` Edge Function, secret `GEMINI_API_KEY`), and a public holidays API for Turkey.
 
 ## Product rules (summary; the spec is authoritative)
 - **Multiple groups.** Any user with a profile can create a group with `create_group` and becomes its admin. Others join with the group's 10-character invite code via `join_group`.

@@ -5,6 +5,7 @@ import '../../core/avatars.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
+import '../menu/menu_widgets.dart';
 import 'poll_repository.dart';
 import 'result_view.dart';
 import 'step2_view.dart';
@@ -154,6 +155,7 @@ class TodayBody extends StatelessWidget {
     required this.onVote,
     required this.onSetAbsent,
     required this.step2,
+    this.onAddMenu,
   });
 
   final TodayController controller;
@@ -161,6 +163,9 @@ class TodayBody extends StatelessWidget {
   final ValueChanged<Step1Choice> onVote;
   final ValueChanged<bool> onSetAbsent;
   final Step2Actions step2;
+
+  /// Opens the menu upload flow; null hides the menu cards.
+  final VoidCallback? onAddMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -172,6 +177,20 @@ class TodayBody extends StatelessWidget {
         (phase == TodayPhase.before ||
             phase == TodayPhase.opening ||
             phase == TodayPhase.open);
+
+    final menu = controller.snapshot?.menu;
+    final Widget? menuCard = onAddMenu == null
+        ? null
+        : menu != null
+        ? MenuCard(menu: menu, onChange: onAddMenu)
+        : MenuEmptyCard(onAdd: onAddMenu!);
+    final poll = controller.snapshot?.poll;
+    // After the decision the menu matters only for the cafeteria.
+    final showMenuAfterClose =
+        menu != null &&
+        poll != null &&
+        poll.isClosed &&
+        poll.outcome == PollOutcome.cafeteria;
 
     final children = <Widget>[
       if (phase == TodayPhase.loading && controller.error != null)
@@ -188,6 +207,9 @@ class TodayBody extends StatelessWidget {
           title: l10n.openingTitle,
           body: l10n.openingBody,
         ),
+      if ((phase == TodayPhase.before || phase == TodayPhase.opening) &&
+          menuCard != null)
+        menuCard,
       if (phase == TodayPhase.noPoll) _NoPollCard(controller: controller),
       if (phase == TodayPhase.open) ...[
         if (controller.snapshot!.poll!.weather?.lunch != null)
@@ -196,6 +218,7 @@ class TodayBody extends StatelessWidget {
             bad: controller.snapshot!.poll!.isBadWeather,
           ),
         _Step1(controller: controller, repository: repository, onVote: onVote),
+        ?menuCard,
         Step2Section(
           controller: controller,
           repository: repository,
@@ -207,6 +230,8 @@ class TodayBody extends StatelessWidget {
           ResultView(controller: controller, repository: repository)
         else
           _ResultCard(controller: controller),
+      if (phase == TodayPhase.closed && showMenuAfterClose)
+        MenuCard(menu: menu, onChange: onAddMenu),
       if (canMarkAway)
         Padding(
           padding: const EdgeInsets.only(top: 8),

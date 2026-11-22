@@ -71,11 +71,12 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 
 ### 2.6 Cafeteria menu (from the Instagram story)
 - **F-50 Share-to-app:** Lunchly appears in the iOS and Android share sheet. A member screenshots the story and shares it to Lunchly. Picking an image from the gallery inside the app also works.
-- **F-51 AI extraction:** the image goes to Supabase Storage, then to an Edge Function that uses Claude vision. It returns structured items `{category: soup|main|side|dessert|other, name_tr, name_en}`.
+- **F-51 AI extraction:** the image goes to Supabase Storage, then to the `menu` Edge Function, which reads it with Gemini (`gemini-3.5-flash-lite` by default). It returns structured items `{category: soup|main|side|dessert|other, name_tr, name_en}`.
 - **F-52 Confirm & publish:** the uploader reviews and edits the parsed items, then publishes them as today's menu. One menu per day; a later upload replaces the earlier one and shows a "Replace?" prompt.
 - **F-53 Manual entry:** a fallback form with the same structure.
 - **F-54 Menu reminder:** push notification at a configurable time (default 10:45) if there's no menu yet.
 - **F-55 Menu history:** past menus are stored, which feeds later dish-level insights (v1.1).
+- **Implementation note (F-50–F-53):** in-app gallery pick only for now; the share-sheet entry (F-50) comes later. The `menu` Edge Function has two actions: `read` (screenshot → dishes, with an `unsure` flag for text that's hard to read) and `translate` (fills in English names for manual entries when publishing). Each call first goes through `start_menu_read`, which allows members only and 20 calls per person per day (error `menu_read_limit`). The model can be changed with the `GEMINI_MODEL` secret. Publishing doesn't send a "menu added" push; the 10:45 reminder is skipped once a menu exists.
 
 ### 2.7 Weather
 - **F-60 Weather source:** Open-Meteo (free, no API key), queried for the office coordinates. It shows the current conditions and the 12:00 forecast.
@@ -106,7 +107,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 
 ### 2.11 Cross-cutting
 - **F-100 Localization:** all UI strings in ARB files for TR and EN. Menu items are stored in both languages.
-- **F-101 Security:** Supabase RLS restricts all data to group members. Edge functions hold the API keys (Google, Anthropic), never the app.
+- **F-101 Security:** Supabase RLS restricts all data to group members. Edge functions hold the API keys (Google Maps, Gemini), never the app.
 - **F-102 Light/dark theme** that follows the system setting.
 - **F-103 Offline tolerance:** the app shows the last known state and queues a vote if sent offline, with clear "not synced" feedback.
 
@@ -131,7 +132,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 | M1 | Foundation | Flutter project, Supabase project, auth, group join, profiles, i18n scaffold, theme (F-01–F-04, F-100–F-102) |
 | M2 | Places | Curated list, Google Places import, office location (F-40–F-43, F-90) |
 | M3 | Core poll | Scheduled poll, step 1 and step 2 voting, super-like/veto, resolution, realtime, result screen (F-05, F-10–F-34, F-91, F-93) |
-| M4 | Menu | Share-to-app, Claude extraction, confirm/publish, manual entry (F-50–F-55) |
+| M4 | Menu | Share-to-app, Gemini extraction, confirm/publish, manual entry (F-50–F-55) |
 | M5 | Weather & notifications | Open-Meteo, bad weather rule, FCM push (F-60–F-61, F-70–F-74, F-92) |
 | M6 | History & polish | History, ratings, stats, offline handling, member admin (F-80–F-82, F-94, F-103) |
 

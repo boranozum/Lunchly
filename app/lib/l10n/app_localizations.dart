@@ -3097,6 +3097,450 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'TELEFON'**
   String get notifPhoneSection;
+
+  /// No description provided for @menuCardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane menüsü'**
+  String get menuCardTitle;
+
+  /// No description provided for @menuCardBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} yükledi · {time}'**
+  String menuCardBy(String name, String time);
+
+  /// No description provided for @menuJustNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'şimdi'**
+  String get menuJustNow;
+
+  /// No description provided for @menuChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü değiştir'**
+  String get menuChange;
+
+  /// No description provided for @menuEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü henüz yüklenmedi'**
+  String get menuEmptyTitle;
+
+  /// No description provided for @menuEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.'**
+  String get menuEmptyBody;
+
+  /// No description provided for @menuAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü ekle'**
+  String get menuAdd;
+
+  /// No description provided for @menuCatSoup.
+  ///
+  /// In tr, this message translates to:
+  /// **'ÇORBA'**
+  String get menuCatSoup;
+
+  /// No description provided for @menuCatMain.
+  ///
+  /// In tr, this message translates to:
+  /// **'ANA YEMEK'**
+  String get menuCatMain;
+
+  /// No description provided for @menuCatSide.
+  ///
+  /// In tr, this message translates to:
+  /// **'YAN YEMEK'**
+  String get menuCatSide;
+
+  /// No description provided for @menuCatDessert.
+  ///
+  /// In tr, this message translates to:
+  /// **'TATLI'**
+  String get menuCatDessert;
+
+  /// No description provided for @menuCatOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'DİĞER'**
+  String get menuCatOther;
+
+  /// No description provided for @menuAddSoup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çorba ekle'**
+  String get menuAddSoup;
+
+  /// No description provided for @menuAddMain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana yemek ekle'**
+  String get menuAddMain;
+
+  /// No description provided for @menuAddSide.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yan yemek ekle'**
+  String get menuAddSide;
+
+  /// No description provided for @menuAddDessert.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatlı ekle'**
+  String get menuAddDessert;
+
+  /// No description provided for @menuAddOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer ekle'**
+  String get menuAddOther;
+
+  /// No description provided for @menuSourceTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün menüsünü ekle'**
+  String get menuSourceTitle;
+
+  /// No description provided for @menuSourceBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane menüyü Instagram hikâyesinde paylaşıyor. Ekran görüntüsünü ver, gerisini Lunchly halletsin.'**
+  String get menuSourceBody;
+
+  /// No description provided for @menuHowTo1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Instagram’da yemekhanenin hikâyesini aç'**
+  String get menuHowTo1;
+
+  /// No description provided for @menuHowTo2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü görünürken ekran görüntüsü al'**
+  String get menuHowTo2;
+
+  /// No description provided for @menuHowTo3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran görüntüsünü buradan seç'**
+  String get menuHowTo3;
+
+  /// No description provided for @menuPickGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden ekran görüntüsü seç'**
+  String get menuPickGallery;
+
+  /// No description provided for @menuManual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elle yaz'**
+  String get menuManual;
+
+  /// No description provided for @menuClose.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get menuClose;
+
+  /// No description provided for @menuFlowAddTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü ekle'**
+  String get menuFlowAddTitle;
+
+  /// No description provided for @menuFlowReadingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü okunuyor'**
+  String get menuFlowReadingTitle;
+
+  /// No description provided for @menuFlowReviewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrol et ve yayınla'**
+  String get menuFlowReviewTitle;
+
+  /// No description provided for @menuFlowManualTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü elle yaz'**
+  String get menuFlowManualTitle;
+
+  /// No description provided for @menuFlowFailedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü okunamadı'**
+  String get menuFlowFailedTitle;
+
+  /// No description provided for @menuIntakeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün menüsü bu mu?'**
+  String get menuIntakeTitle;
+
+  /// No description provided for @menuIntakeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekleri okuyup Türkçe ve İngilizce listeleriz. Yayınlamadan önce kontrol edersin.'**
+  String get menuIntakeBody;
+
+  /// No description provided for @menuForGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'HANGİ GRUP İÇİN?'**
+  String get menuForGroup;
+
+  /// No description provided for @menuGroupHasMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün menüsü var · {name} {time}'**
+  String menuGroupHasMenu(String name, String time);
+
+  /// No description provided for @menuGroupNoMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün için henüz menü yok'**
+  String get menuGroupNoMenu;
+
+  /// No description provided for @menuReplaceWarnTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün menüsü zaten var'**
+  String get menuReplaceWarnTitle;
+
+  /// No description provided for @menuReplaceWarnBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} {time}’de {count} yemekle yükledi. Devam edersen yayınlamadan önce değiştirmek isteyip istemediğini soracağız.'**
+  String menuReplaceWarnBody(String name, String time, int count);
+
+  /// No description provided for @menuRead.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü oku'**
+  String get menuRead;
+
+  /// No description provided for @menuStageUploaded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel yüklendi'**
+  String get menuStageUploaded;
+
+  /// No description provided for @menuStageReading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekler okunuyor'**
+  String get menuStageReading;
+
+  /// No description provided for @menuStageTranslating.
+  ///
+  /// In tr, this message translates to:
+  /// **'İngilizceye çevriliyor'**
+  String get menuStageTranslating;
+
+  /// No description provided for @menuReadingNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genelde 5–10 saniye sürer.'**
+  String get menuReadingNote;
+
+  /// No description provided for @menuNotFoundTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu görselde menü bulamadık'**
+  String get menuNotFoundTitle;
+
+  /// No description provided for @menuNotFoundBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel bulanık olabilir ya da menünün olduğu kısım kesilmiş olabilir. Hikâyenin tamamı görünecek şekilde yeni bir ekran görüntüsü dene.'**
+  String get menuNotFoundBody;
+
+  /// No description provided for @menuReadErrorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü şu an okuyamadık'**
+  String get menuReadErrorTitle;
+
+  /// No description provided for @menuReadErrorBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı ya da okuma servisi yanıt vermedi. Biraz sonra tekrar dene ya da menüyü elle yaz.'**
+  String get menuReadErrorBody;
+
+  /// No description provided for @menuReadLimitBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.'**
+  String get menuReadLimitBody;
+
+  /// No description provided for @menuPickOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka görsel seç'**
+  String get menuPickOther;
+
+  /// No description provided for @menuFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} yemek bulundu'**
+  String menuFound(int count);
+
+  /// No description provided for @menuReviewHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanlış okunan varsa düzelt. İngilizceleri otomatik çevirdik.'**
+  String get menuReviewHint;
+
+  /// No description provided for @menuUnsureCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} tanesinden emin değiliz'**
+  String menuUnsureCount(int count);
+
+  /// No description provided for @menuManualHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriye göre ekle. İngilizce boş kalırsa yayınlarken otomatik çevrilir.'**
+  String get menuManualHint;
+
+  /// No description provided for @menuNameTrHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe adı'**
+  String get menuNameTrHint;
+
+  /// No description provided for @menuNameEnHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'İngilizcesi (isteğe bağlı)'**
+  String get menuNameEnHint;
+
+  /// No description provided for @menuUnsureItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görselde net değil, kontrol et'**
+  String get menuUnsureItem;
+
+  /// No description provided for @menuItemOk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğru'**
+  String get menuItemOk;
+
+  /// No description provided for @menuItemDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} sil'**
+  String menuItemDelete(String name);
+
+  /// No description provided for @menuEmptyRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş satır'**
+  String get menuEmptyRow;
+
+  /// No description provided for @menuZoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görseli büyüt'**
+  String get menuZoom;
+
+  /// No description provided for @menuPublish.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü yayınla'**
+  String get menuPublish;
+
+  /// No description provided for @menuPublishNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grubun bugünkü menü hatırlatması gönderilmez'**
+  String get menuPublishNote;
+
+  /// No description provided for @menuReplaceNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut menünün yerine geçer'**
+  String get menuReplaceNote;
+
+  /// No description provided for @menuReplaceSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün menüsü değiştirilsin mi?'**
+  String get menuReplaceSheetTitle;
+
+  /// No description provided for @menuReplaceCurrent.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞU ANKİ'**
+  String get menuReplaceCurrent;
+
+  /// No description provided for @menuReplaceNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'YENİ'**
+  String get menuReplaceNew;
+
+  /// No description provided for @menuDishCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} yemek'**
+  String menuDishCount(int count);
+
+  /// No description provided for @menuReplaceYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen · şimdi'**
+  String get menuReplaceYou;
+
+  /// No description provided for @menuReplaceBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruba bildirim gitmez; menü kartı sessizce güncellenir.'**
+  String get menuReplaceBody;
+
+  /// No description provided for @menuReplaceConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get menuReplaceConfirm;
+
+  /// No description provided for @menuPublishedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü yayınlandı'**
+  String get menuPublishedTitle;
+
+  /// No description provided for @menuPublishedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{group} için bugünün menüsü hazır. Teşekkürler, ekip sana bir çay borçlu.'**
+  String menuPublishedBody(String group);
+
+  /// No description provided for @menuBackToToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün’e dön'**
+  String get menuBackToToday;
+
+  /// No description provided for @errorMenuReadLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün çok sayıda menü okuttun. Yarın tekrar dene.'**
+  String get errorMenuReadLimit;
+
+  /// No description provided for @errorMenuItemsRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir yemek ekle.'**
+  String get errorMenuItemsRequired;
 }
 
 class _AppLocalizationsDelegate

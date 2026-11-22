@@ -1083,5 +1083,147 @@
   "notifBlockedTitle": "Bildirimler kapalı",
   "notifBlockedBody": "Telefonun Lunchly bildirimlerini göstermiyor. Açarsan anket ve karar bildirimleri gelir.",
   "notifBlockedAction": "Aç",
-  "notifPhoneSection": "TELEFON"
+  "notifPhoneSection": "TELEFON",
+  "menuCardTitle": "Yemekhane menüsü",
+  "menuCardBy": "{name} yükledi · {time}",
+  "@menuCardBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "menuJustNow": "şimdi",
+  "menuChange": "Menüyü değiştir",
+  "menuEmptyTitle": "Menü henüz yüklenmedi",
+  "menuEmptyBody": "Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.",
+  "menuAdd": "Menüyü ekle",
+  "menuCatSoup": "ÇORBA",
+  "menuCatMain": "ANA YEMEK",
+  "menuCatSide": "YAN YEMEK",
+  "menuCatDessert": "TATLI",
+  "menuCatOther": "DİĞER",
+  "menuAddSoup": "Çorba ekle",
+  "menuAddMain": "Ana yemek ekle",
+  "menuAddSide": "Yan yemek ekle",
+  "menuAddDessert": "Tatlı ekle",
+  "menuAddOther": "Diğer ekle",
+  "menuSourceTitle": "Bugünün menüsünü ekle",
+  "menuSourceBody": "Yemekhane menüyü Instagram hikâyesinde paylaşıyor. Ekran görüntüsünü ver, gerisini Lunchly halletsin.",
+  "menuHowTo1": "Instagram’da yemekhanenin hikâyesini aç",
+  "menuHowTo2": "Menü görünürken ekran görüntüsü al",
+  "menuHowTo3": "Ekran görüntüsünü buradan seç",
+  "menuPickGallery": "Galeriden ekran görüntüsü seç",
+  "menuManual": "Elle yaz",
+  "menuClose": "Kapat",
+  "menuFlowAddTitle": "Menü ekle",
+  "menuFlowReadingTitle": "Menü okunuyor",
+  "menuFlowReviewTitle": "Kontrol et ve yayınla",
+  "menuFlowManualTitle": "Menüyü elle yaz",
+  "menuFlowFailedTitle": "Menü okunamadı",
+  "menuIntakeTitle": "Bugünün menüsü bu mu?",
+  "menuIntakeBody": "Yemekleri okuyup Türkçe ve İngilizce listeleriz. Yayınlamadan önce kontrol edersin.",
+  "menuForGroup": "HANGİ GRUP İÇİN?",
+  "menuGroupHasMenu": "Bugünün menüsü var · {name} {time}",
+  "@menuGroupHasMenu": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "menuGroupNoMenu": "Bugün için henüz menü yok",
+  "menuReplaceWarnTitle": "Bugünün menüsü zaten var",
+  "menuReplaceWarnBody": "{name} {time}’de {count} yemekle yükledi. Devam edersen yayınlamadan önce değiştirmek isteyip istemediğini soracağız.",
+  "@menuReplaceWarnBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuRead": "Menüyü oku",
+  "menuStageUploaded": "Görsel yüklendi",
+  "menuStageReading": "Yemekler okunuyor",
+  "menuStageTranslating": "İngilizceye çevriliyor",
+  "menuReadingNote": "Genelde 5–10 saniye sürer.",
+  "menuNotFoundTitle": "Bu görselde menü bulamadık",
+  "menuNotFoundBody": "Görsel bulanık olabilir ya da menünün olduğu kısım kesilmiş olabilir. Hikâyenin tamamı görünecek şekilde yeni bir ekran görüntüsü dene.",
+  "menuReadErrorTitle": "Menüyü şu an okuyamadık",
+  "menuReadErrorBody": "Bağlantı ya da okuma servisi yanıt vermedi. Biraz sonra tekrar dene ya da menüyü elle yaz.",
+  "menuReadLimitBody": "Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.",
+  "menuPickOther": "Başka görsel seç",
+  "menuFound": "{count} yemek bulundu",
+  "@menuFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuReviewHint": "Yanlış okunan varsa düzelt. İngilizceleri otomatik çevirdik.",
+  "menuUnsureCount": "{count} tanesinden emin değiliz",
+  "@menuUnsureCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuManualHint": "Kategoriye göre ekle. İngilizce boş kalırsa yayınlarken otomatik çevrilir.",
+  "menuNameTrHint": "Türkçe adı",
+  "menuNameEnHint": "İngilizcesi (isteğe bağlı)",
+  "menuUnsureItem": "Görselde net değil, kontrol et",
+  "menuItemOk": "Doğru",
+  "menuItemDelete": "{name} sil",
+  "@menuItemDelete": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "menuEmptyRow": "Boş satır",
+  "menuZoom": "Görseli büyüt",
+  "menuPublish": "Menüyü yayınla",
+  "menuPublishNote": "Bu grubun bugünkü menü hatırlatması gönderilmez",
+  "menuReplaceNote": "Mevcut menünün yerine geçer",
+  "menuReplaceSheetTitle": "Bugünün menüsü değiştirilsin mi?",
+  "menuReplaceCurrent": "ŞU ANKİ",
+  "menuReplaceNew": "YENİ",
+  "menuDishCount": "{count} yemek",
+  "@menuDishCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuReplaceYou": "Sen · şimdi",
+  "menuReplaceBody": "Gruba bildirim gitmez; menü kartı sessizce güncellenir.",
+  "menuReplaceConfirm": "Değiştir",
+  "menuPublishedTitle": "Menü yayınlandı",
+  "menuPublishedBody": "{group} için bugünün menüsü hazır. Teşekkürler, ekip sana bir çay borçlu.",
+  "@menuPublishedBody": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "menuBackToToday": "Bugün’e dön",
+  "errorMenuReadLimit": "Bugün çok sayıda menü okuttun. Yarın tekrar dene.",
+  "errorMenuItemsRequired": "En az bir yemek ekle."
 }
