@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
@@ -191,7 +192,7 @@ class _HolidaysPageState extends State<HolidaysPage> {
         padding: const EdgeInsets.only(top: 64),
         child: Center(
           child: _error == null
-              ? const CircularProgressIndicator()
+              ? const LunchlyLoader(size: 72)
               : TextButton(onPressed: _load, child: Text(l10n.retry)),
         ),
       );

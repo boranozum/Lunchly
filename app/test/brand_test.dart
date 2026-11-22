@@ -66,4 +66,21 @@ void main() {
     );
     expect(tester.hasRunningAnimations, isTrue);
   });
+
+  testWidgets('dots: half as tall as wide, looping, still without animations', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(const Center(child: LunchlyDots(width: 40))));
+    expect(tester.getSize(find.byType(LunchlyDots)), const Size(40, 20));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(tester.hasRunningAnimations, isTrue);
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: _app(const Center(child: LunchlyDots())),
+      ),
+    );
+    expect(tester.hasRunningAnimations, isFalse);
+  });
 }

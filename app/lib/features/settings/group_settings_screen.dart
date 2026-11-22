@@ -2,6 +2,7 @@ import 'package:flutter_map/flutter_map.dart' show TileProvider;
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/avatars.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
@@ -334,7 +335,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
             ? (_error == null
                   ? const Padding(
                       padding: EdgeInsets.only(top: 64),
-                      child: Center(child: CircularProgressIndicator()),
+                      child: Center(child: LunchlyLoader(size: 72)),
                     )
                   : _LoadError(onRetry: _load))
             : _buildBody(settings),

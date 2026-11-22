@@ -50,6 +50,7 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
   - `config/maps.json` holds the CARTO basemaps key for map tiles. It is git-ignored; copy `config/maps.example.json` to create it.
   - `prod.json`/`local.json` hold only the Supabase URL and publishable key.
   - `Env` (`lib/config/env.dart`) rewrites `127.0.0.1` to `10.0.2.2` on the Android emulator.
+  - To look at loading states, add `--dart-define=DEBUG_SLOW_NETWORK_MS=2000`: every Supabase request waits that long (debug builds only, `lib/core/debug_slow_network.dart`).
 - **Check:** `flutter analyze` and `flutter test`. Both must pass.
 - **Flutter 3.50 splits Material and Cupertino into packages.**
   - Import `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.

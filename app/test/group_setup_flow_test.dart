@@ -609,6 +609,10 @@ void main() {
     await tester.tap(find.text('Sonra paylaşırım'));
     await tester.pumpAndSettle();
     expect(done, [_group]);
+
+    // Location was granted, so the location step asked Geolocator for a fix;
+    // tests have no plugin, so let its 10 s time limit run out.
+    await tester.pump(const Duration(seconds: 10));
   });
 
   testWidgets('32: after joining, ask for notifications', (tester) async {

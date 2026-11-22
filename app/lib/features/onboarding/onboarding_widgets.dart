@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 
 /// Layout shared by the onboarding steps: optional top bar, scrolling body,
@@ -253,13 +254,7 @@ class PrimaryCtaButton extends StatelessWidget {
           // Kept enabled while busy so the colors don't flash; taps are ignored.
           onPressed: busy ? () {} : onPressed,
           child: busy
-              ? SizedBox.square(
-                  dimension: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: c.onAccent,
-                  ),
-                )
+              ? LunchlyDots(color: c.onAccent)
               : icon == null
               ? Text(label)
               : Row(

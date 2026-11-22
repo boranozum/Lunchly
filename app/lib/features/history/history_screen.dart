@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
@@ -129,7 +130,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (_days.isEmpty && _loading) {
       body = const Padding(
         padding: EdgeInsets.only(top: 64),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: LunchlyLoader(size: 72)),
       );
     } else if (_days.isEmpty && _error != null) {
       body = Padding(
@@ -218,8 +219,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Center(
               child: _loading
                   ? const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: CircularProgressIndicator(),
+                      padding: EdgeInsets.all(16),
+                      child: LunchlyDots(width: 32),
                     )
                   : TextButton(
                       onPressed: _loadMore,
@@ -672,7 +673,7 @@ class _DaySheet extends StatelessWidget {
               if (d == null) {
                 return const Padding(
                   padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: Center(child: LunchlyLoader(size: 72)),
                 );
               }
               return Column(

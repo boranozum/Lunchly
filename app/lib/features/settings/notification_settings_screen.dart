@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/app_permissions.dart';
 import '../../core/error_messages.dart';
 import '../../core/theme.dart';
@@ -128,7 +129,7 @@ class _NotificationSettingsScreenState
           : prefs == null
           ? const Padding(
               padding: EdgeInsets.only(top: 48),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: LunchlyLoader(size: 72)),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

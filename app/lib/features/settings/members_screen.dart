@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/brand.dart';
 import '../../core/avatars.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
@@ -168,7 +169,7 @@ class _MembersScreenState extends State<MembersScreen> {
               padding: const EdgeInsets.only(top: 64),
               child: Center(
                 child: _error == null
-                    ? const CircularProgressIndicator()
+                    ? const LunchlyLoader(size: 72)
                     : TextButton(onPressed: _load, child: Text(l10n.retry)),
               ),
             )

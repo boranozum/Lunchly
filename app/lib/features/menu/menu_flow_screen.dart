@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/avatars.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
@@ -498,14 +499,7 @@ class _MenuFlowScreenState extends State<MenuFlowScreen> {
                         child: i < _stage
                             ? Icon(Icons.check, size: 20, color: c.live)
                             : i == _stage
-                            ? SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: c.accent,
-                                ),
-                              )
+                            ? const LunchlyDots(width: 22)
                             : Container(
                                 width: 8,
                                 height: 8,

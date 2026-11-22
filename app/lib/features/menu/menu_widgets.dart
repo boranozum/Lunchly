@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/app_permissions.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
@@ -410,14 +411,7 @@ class AccentButton extends StatelessWidget {
               ),
             ),
             child: busy
-                ? SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: c.onAccent,
-                    ),
-                  )
+                ? LunchlyDots(color: c.onAccent)
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

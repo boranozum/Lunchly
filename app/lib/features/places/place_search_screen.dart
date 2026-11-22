@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
@@ -178,7 +179,7 @@ class _PlaceSearchScreenState extends State<PlaceSearchScreen> {
             if (_loading)
               const Padding(
                 padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: LunchlyLoader(size: 72)),
               )
             else if (_unavailable)
               Text(

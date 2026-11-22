@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
@@ -313,7 +314,7 @@ class _ProposeSheetState extends State<ProposeSheet> {
           else if (places == null)
             const Padding(
               padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: LunchlyLoader(size: 72)),
             )
           else if (places.isEmpty)
             Text(

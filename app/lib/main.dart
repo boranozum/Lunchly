@@ -9,6 +9,7 @@ import 'config/env.dart';
 import 'core/app_locale.dart';
 import 'core/app_theme_mode.dart';
 import 'core/brand.dart';
+import 'core/debug_slow_network.dart';
 import 'core/dev_accounts.dart';
 import 'core/push_notifications.dart';
 import 'core/theme.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
   await Supabase.initialize(
     url: Env.supabaseUrl,
     publishableKey: Env.supabasePublishableKey,
+    httpClient: debugSlowNetworkClient(), // debug builds only
   );
 
   // Back to the device language after signing out.

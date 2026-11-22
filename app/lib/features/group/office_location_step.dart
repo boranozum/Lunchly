@@ -9,6 +9,7 @@ import 'package:permission_handler/permission_handler.dart'
     show PermissionStatusGetters;
 
 import '../../config/env.dart';
+import '../../core/brand.dart';
 import '../../core/app_permissions.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
@@ -273,13 +274,7 @@ class _OfficeLocationStepState extends State<OfficeLocationStep> {
             suffixIcon: _searching
                 ? Padding(
                     padding: const EdgeInsets.all(16),
-                    child: SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: c.ink3,
-                      ),
-                    ),
+                    child: LunchlyDots(width: 20, color: c.ink3),
                   )
                 : null,
           ),
@@ -428,13 +423,7 @@ class _OfficeLocationStepState extends State<OfficeLocationStep> {
                         dimension: 44,
                         child: Center(
                           child: _locating
-                              ? SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: c.accent,
-                                  ),
-                                )
+                              ? const LunchlyDots(width: 22)
                               : Icon(
                                   Icons.near_me_outlined,
                                   size: 20,

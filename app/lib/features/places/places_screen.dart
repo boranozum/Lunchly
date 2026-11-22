@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
@@ -225,7 +226,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
     } else if (places == null) {
       body = const Padding(
         padding: EdgeInsets.only(top: 48),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: LunchlyLoader(size: 72)),
       );
     } else if (_starter) {
       body = _StarterView(
@@ -625,7 +626,7 @@ class _StarterView extends StatelessWidget {
           SectionLabel(l10n.placesStarterHeading),
           const SizedBox(height: 12),
           if (nearby == null)
-            const Center(child: CircularProgressIndicator())
+            const Center(child: LunchlyLoader(size: 72))
           else
             RowsCard(
               children: [

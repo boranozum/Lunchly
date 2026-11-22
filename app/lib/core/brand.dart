@@ -68,6 +68,29 @@ double _outBack(double t, double s) {
 double _interval(double t, double start, double length) =>
     ((t - start) / length).clamp(0.0, 1.0);
 
+/// Loading loop length; the dots rise, hold, then fade together.
+const _loop = Duration(milliseconds: 1200);
+
+/// The three dots at [value] (0–1) through the loading loop, or at rest when
+/// animations are off.
+List<_Dot> _loopDots(double value, {required bool still}) {
+  final t = value * _loop.inMilliseconds / 1000; // seconds into the cycle
+  final fade = _interval(t, 0.78, 0.3);
+  return [
+    for (var i = 0; i < 3; i++)
+      still ? _Dot.rest : _Dot(_interval(t, i * 0.12, 0.4), fade),
+  ];
+}
+
+/// Runs [controller] on the loading loop unless animations are disabled.
+void _syncLoop(BuildContext context, AnimationController controller) {
+  if (MediaQuery.disableAnimationsOf(context)) {
+    controller.stop();
+  } else if (!controller.isAnimating) {
+    controller.repeat();
+  }
+}
+
 class _MarkPainter extends CustomPainter {
   _MarkPainter({required this.color, required this.dots});
 
@@ -129,19 +152,12 @@ class LunchlyLoader extends StatefulWidget {
 
 class _LunchlyLoaderState extends State<LunchlyLoader>
     with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
+  late final _c = AnimationController(vsync: this, duration: _loop);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
+    _syncLoop(context, _c);
   }
 
   @override
@@ -158,22 +174,96 @@ class _LunchlyLoaderState extends State<LunchlyLoader>
       dimension: widget.size,
       child: AnimatedBuilder(
         animation: _c,
-        builder: (context, _) {
-          final t = _c.value * 1.2; // seconds into the cycle
-          final fade = _interval(t, 0.78, 0.3);
-          return CustomPaint(
-            painter: _MarkPainter(
-              color: color,
-              dots: [
-                for (var i = 0; i < 3; i++)
-                  still ? _Dot.rest : _Dot(_interval(t, i * 0.12, 0.4), fade),
-              ],
-            ),
-          );
-        },
+        builder: (context, _) => CustomPaint(
+          painter: _MarkPainter(
+            color: color,
+            dots: _loopDots(_c.value, still: still),
+          ),
+        ),
       ),
     );
   }
+}
+
+/// Small loading indicator: just the three steam dots on the same loop as
+/// [LunchlyLoader], for buttons and inline rows. [width] sets the size (the
+/// height is half of it); [color] defaults to the accent.
+class LunchlyDots extends StatefulWidget {
+  const LunchlyDots({super.key, this.width = 26, this.color});
+
+  final double width;
+  final Color? color;
+
+  @override
+  State<LunchlyDots> createState() => _LunchlyDotsState();
+}
+
+class _LunchlyDotsState extends State<LunchlyDots>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: _loop);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncLoop(context, _c);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.color ?? LunchlyColors.of(context).accent;
+    final still = MediaQuery.disableAnimationsOf(context);
+    return SizedBox(
+      width: widget.width,
+      height: widget.width / 2,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => CustomPaint(
+          painter: _DotsPainter(
+            color: color,
+            dots: _loopDots(_c.value, still: still),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The dots alone, in a 112 × 56 box: with no rim to hide behind, each one
+/// fades in while it rises a little.
+class _DotsPainter extends CustomPainter {
+  _DotsPainter({required this.color, required this.dots});
+
+  final Color color;
+  final List<_Dot> dots;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 112, size.height / 56);
+    for (var i = 0; i < dots.length; i++) {
+      final d = dots[i];
+      if (d.rise <= 0 || d.fade >= 1) continue;
+      final y = 44 - 16 * _outBack(d.rise, 1.4) - 6 * _outCubic(d.fade);
+      final r = LunchlyMark._dotR * (0.75 + 0.25 * _outCubic(d.rise));
+      final alpha = (d.rise * 2.2).clamp(0.0, 1.0) * (1 - _outCubic(d.fade));
+      canvas.drawCircle(
+        Offset(14.0 + i * LunchlyMark._dotGap, y),
+        r,
+        Paint()..color = color.withValues(alpha: color.a * alpha),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_DotsPainter old) =>
+      old.color != color || !_MarkPainter._sameDots(old.dots, dots);
 }
 
 /// Launch splash shown over [child] on a cold start. It takes over from the
