@@ -1,0 +1,33 @@
+{
+  "brand": "Lunchly",
+  "tagline": "Lunch, decided together",
+  "brief": "A mobile app that helps one office group decide lunch every workday: cafeteria or outside, then where, by approval voting. It should feel warm, quick and fair, like a friendly group chat, not a food-delivery app.",
+  "adjectives": ["warm", "quick", "fair", "communal", "playful"],
+  "criteria": "Success: says 'deciding lunch together' at a glance, avoids fork-and-knife and map-pin clichés, survives at 16 px, works in one colour and in the app's dark mode.",
+  "industry": "consumer-app",
+  "nav": ["How it works", "Groups", "Download"],
+  "brand_color": "#C2410C",
+  "greyscale": false,
+  "designer": "Lunchly",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Typing Bowl",
+      "symbol": "final/lunchly-symbol.svg",
+      "lockup": "final/lunchly-horizontal.svg",
+      "idea": "A steaming bowl whose steam is the '…' typing dots: lunch, being discussed.",
+      "rationale": [
+        "Two familiar signs (bowl, chat bubble) fused into one ownable shape",
+        "The dots can animate while a poll is open and settle when it closes",
+        "Burnt orange #C2410C and Plus Jakarta Sans match the app's existing UI",
+        "Dedicated small-size cut keeps the three dots separate at 16 px"
+      ]
+    }
+  ],
+  "recommendation": "Typing Bowl: the only direction that says 'decide lunch together', and it already belongs to the app's palette and type.",
+  "next_steps": [
+    "Replace the Flutter launcher icons (iOS + Android adaptive)",
+    "Use the horizontal lockup on the sign-in screen and the OTP email",
+    "Optional: animate the dots for the 'poll open' state"
+  ]
+}
