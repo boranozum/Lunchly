@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
@@ -499,11 +500,12 @@ class _NoDecisionHero extends StatelessWidget {
             child: Container(
               width: 56,
               height: 56,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: c.surface2,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.help_outline, size: 28, color: c.ink2),
+              child: const LunchlyBowl(size: 36),
             ),
           ),
           const SizedBox(height: 16),

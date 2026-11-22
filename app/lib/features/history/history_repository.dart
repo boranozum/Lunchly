@@ -4,8 +4,10 @@ import '../menu/menu_repository.dart';
 import '../poll/poll_repository.dart';
 import '../rating/rating_repository.dart';
 
-/// How a past day ended, for the list's icon and title.
-enum HistoryKind { outside, cafeteria, fallback, noDecision }
+/// How a past day ended, for the list's icon and title. [holiday] and
+/// [closed] are workdays with no poll: a public holiday, or a day the group
+/// marked as closed.
+enum HistoryKind { outside, cafeteria, fallback, noDecision, holiday, closed }
 
 /// One past day of a group (F-80), from `group_history`.
 class HistoryDay {
@@ -13,8 +15,8 @@ class HistoryDay {
     required this.pollId,
     required this.date,
     required this.kind,
-    required this.cafeteriaVotes,
-    required this.outsideVotes,
+    this.cafeteriaVotes = 0,
+    this.outsideVotes = 0,
     this.closeReason,
     this.tieBreak,
     this.isBadWeather = false,
@@ -23,9 +25,12 @@ class HistoryDay {
     this.mySuperWon = false,
     this.ratingUps = 0,
     this.ratingDowns = 0,
+    this.skipNameTr,
+    this.skipNameEn,
   });
 
-  final int pollId;
+  /// Null on a day with no poll ([isSkipped]).
+  final int? pollId;
 
   /// The poll's local date (midnight).
   final DateTime date;
@@ -43,18 +48,35 @@ class HistoryDay {
   final int ratingUps;
   final int ratingDowns;
 
+  /// The holiday's name, or the group's note for a closed day.
+  final String? skipNameTr;
+  final String? skipNameEn;
+
   bool get isCafeteria =>
       kind == HistoryKind.cafeteria || kind == HistoryKind.fallback;
+
+  /// No poll that day: nothing to open.
+  bool get isSkipped =>
+      kind == HistoryKind.holiday || kind == HistoryKind.closed;
+
+  String? skipName(String languageCode) => languageCode == 'tr'
+      ? skipNameTr ?? skipNameEn
+      : skipNameEn ?? skipNameTr;
 
   factory HistoryDay.fromJson(Map<String, dynamic> json) {
     final outcome = json['outcome'] as String?;
     return HistoryDay(
-      pollId: json['poll_id'] as int,
+      pollId: json['poll_id'] as int?,
       date: DateTime.parse(json['poll_date'] as String),
-      kind: switch (outcome) {
-        'outside' => HistoryKind.outside,
-        'cafeteria' when json['is_fallback'] == true => HistoryKind.fallback,
-        'cafeteria' => HistoryKind.cafeteria,
+      skipNameTr: json['skip_name_tr'] as String?,
+      skipNameEn: json['skip_name_en'] as String?,
+      kind: switch ((json['skip_kind'], outcome)) {
+        ('holiday', _) => HistoryKind.holiday,
+        ('closed', _) => HistoryKind.closed,
+        (_, 'outside') => HistoryKind.outside,
+        (_, 'cafeteria') when json['is_fallback'] == true =>
+          HistoryKind.fallback,
+        (_, 'cafeteria') => HistoryKind.cafeteria,
         _ => HistoryKind.noDecision,
       },
       cafeteriaVotes: json['cafeteria_votes'] as int? ?? 0,
@@ -154,11 +176,11 @@ class HistoryRepository {
           'place_id, vetoed_at, places(name), '
           'vetoer:profiles!poll_candidates_vetoed_by_fkey(display_name)',
         )
-        .eq('poll_id', day.pollId);
+        .eq('poll_id', day.pollId!);
     final approvalRows = _client
         .from('approvals')
         .select('place_id, is_super, profiles(display_name)')
-        .eq('poll_id', day.pollId);
+        .eq('poll_id', day.pollId!);
     final menuRow = day.isCafeteria
         ? _client
               .from('menus')
@@ -171,7 +193,7 @@ class HistoryRepository {
     final ratingRow = day.kind == HistoryKind.outside
         ? _client.rpc<Map<String, dynamic>>(
             'lunch_rating_summary',
-            params: {'p_poll_id': day.pollId},
+            params: {'p_poll_id': day.pollId!},
           )
         : Future<Map<String, dynamic>?>.value(null);
 

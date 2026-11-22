@@ -68,6 +68,47 @@ select is((select is_fallback from group_history('00000000-0000-0000-0000-000000
 select is((select array_agg(poll_id) from group_history('00000000-0000-0000-0000-0000000000a7', current_date - 2, 1)),
   array[982]::bigint[], 'pages with p_before and p_limit');
 
+select is((select count(*)::int from group_history('00000000-0000-0000-0000-0000000000a7') where skip_kind is not null), 0,
+  'no holiday rows without holidays');
+
+-- Holiday rows: a second group, started 20 days ago, polls every day of the
+-- week except the weekday of current_date - 6.
+reset role;
+insert into groups (id, name, invite_code, created_at, workdays)
+values ('00000000-0000-0000-0000-0000000000b7', 'Holidays', 'HOLIDAYSBB', now() - interval '20 days',
+        (select array_agg(d order by d) from generate_series(1, 7) d
+         where d <> extract(isodow from current_date - 6))::smallint[]);
+insert into group_members (group_id, user_id, role) values
+  ('00000000-0000-0000-0000-0000000000b7', '00000000-0000-0000-0000-00000000a701', 'admin');
+insert into holidays (holiday_date, name_tr, name_en) values
+  (current_date - 30, 'Önce', 'Before'),          -- before the group started
+  (current_date - 10, 'Bayram', 'Festival'),      -- a holiday row
+  (current_date - 9,  'Açık', 'Open'),            -- un-skipped by the group
+  (current_date - 7,  'Anketli', 'Polled'),       -- a poll was held anyway
+  (current_date - 6,  'Hafta', 'Off day'),        -- not one of the group's workdays
+  (current_date + 3,  'Sonra', 'Later');          -- still ahead
+insert into group_holiday_overrides (group_id, holiday_date, is_skipped, note) values
+  ('00000000-0000-0000-0000-0000000000b7', current_date - 9, false, null),
+  ('00000000-0000-0000-0000-0000000000b7', current_date - 8, true, 'Taşınma');
+insert into polls (id, group_id, poll_date, opens_at, closes_at, status, outcome)
+overriding system value values
+  (986, '00000000-0000-0000-0000-0000000000b7', current_date - 7, now() - interval '2 hours', now() - interval '1 hour', 'closed', 'no_decision');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000a701", "role": "authenticated"}';
+
+select results_eq(
+  $$ select poll_date, poll_id, skip_kind, skip_name_tr, skip_name_en
+     from group_history('00000000-0000-0000-0000-0000000000b7') $$,
+  $$ values (current_date - 7,  986::bigint, null::text, null::text, null::text),
+            (current_date - 8,  null, 'closed', 'Taşınma', 'Taşınma'),
+            (current_date - 10, null, 'holiday', 'Bayram', 'Festival') $$,
+  'skip days mixed in newest first; un-skipped, polled, non-workday, earlier and later days left out');
+select is((select array_agg(poll_date) from group_history('00000000-0000-0000-0000-0000000000b7', current_date - 8, 1)),
+  array[current_date - 10], 'holiday rows page with p_before and p_limit');
+select is((select count(*)::int from group_history('00000000-0000-0000-0000-0000000000a7') where skip_kind is not null), 0,
+  'another group''s closed days stay out');
+
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000a702", "role": "authenticated"}';
 select is((select my_super_won from group_history('00000000-0000-0000-0000-0000000000a7') where poll_id = 981), false,
   'my_super_won is per user');

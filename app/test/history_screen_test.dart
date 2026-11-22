@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lunchly/core/brand.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/group/group_repository.dart';
 import 'package:lunchly/features/history/history_repository.dart';
@@ -37,7 +38,7 @@ class _FakeHistory extends HistoryRepository {
 
   @override
   Future<HistoryDetail> fetchDetail(String groupId, HistoryDay day) async {
-    detailsFor.add(day.pollId);
+    detailsFor.add(day.pollId!);
     return HistoryDetail(
       candidates: const [
         HistoryCandidate(
@@ -217,6 +218,50 @@ void main() {
     );
     expect(find.text('⭐ Can'), findsNothing);
     expect(find.text('Yemekhane menüsü: Ezogelin, Tavuk sote'), findsOneWidget);
+  });
+
+  testWidgets('holiday and closed days: a grey bowl, no day sheet', (
+    tester,
+  ) async {
+    final repo = await _pump(
+      tester,
+      days: [
+        _days.first,
+        HistoryDay.fromJson({
+          'poll_id': null,
+          'poll_date': '2026-11-19',
+          'skip_kind': 'holiday',
+          'skip_name_tr': 'Cumhuriyet Bayramı',
+          'skip_name_en': 'Republic Day',
+        }),
+        HistoryDay.fromJson({
+          'poll_id': null,
+          'poll_date': '2026-11-18',
+          'skip_kind': 'closed',
+          'skip_name_tr': null,
+          'skip_name_en': null,
+        }),
+        _days.last,
+      ],
+    );
+    expect(find.text('Ulusal tatil'), findsOneWidget);
+    expect(find.text('Cumhuriyet Bayramı · Anket açılmadı'), findsOneWidget);
+    expect(find.text('Ofis kapalı'), findsOneWidget);
+    expect(find.text('Anket açılmadı'), findsOneWidget);
+    // Holiday, closed and no-decision rows show the logo at rest.
+    expect(find.byType(LunchlyBowl), findsNWidgets(3));
+
+    await tester.tap(find.text('Ulusal tatil'));
+    await tester.pump();
+    expect(find.text('Tatil günü: anket açılmadı.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(repo.detailsFor, isEmpty);
+    expect(find.text('1. ADIM · NEREDE?'), findsNothing);
+
+    await tester.tap(find.text('Dışarı').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Ulusal tatil'), findsNothing);
+    expect(find.text('Ofis kapalı'), findsNothing);
   });
 
   testWidgets('empty history', (tester) async {

@@ -138,6 +138,29 @@ class _MarkPainter extends CustomPainter {
   }
 }
 
+/// The logo at rest, in grey by default: for days when nothing was decided
+/// or no poll was held. The guidelines' minimum for this cut is 32 px; use it
+/// at that size or larger.
+class LunchlyBowl extends StatelessWidget {
+  const LunchlyBowl({super.key, this.size = 32, this.color});
+
+  final double size;
+
+  /// Defaults to the muted ink.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: CustomPaint(
+      painter: _MarkPainter(
+        color: color ?? LunchlyColors.of(context).ink3,
+        dots: const [_Dot.rest, _Dot.rest, _Dot.rest],
+      ),
+    ),
+  );
+}
+
 /// Loading indicator: the bowl with its dots rising, holding and fading on a
 /// 1.2 s loop. Centred at the default [size], it lines up with the launch
 /// screen and the splash.

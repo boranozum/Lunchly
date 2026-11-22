@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/brand.dart';
 import '../../core/theme.dart';
+import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
@@ -194,7 +195,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       Divider(height: 1, thickness: 1, color: c.border),
                     _DayRow(
                       day: entry.value[i],
-                      onTap: () => _openDay(entry.value[i]),
+                      onTap: entry.value[i].isSkipped
+                          ? () => showMessage(context, l10n.historySkippedToast)
+                          : () => _openDay(entry.value[i]),
                     ),
                   ],
                 ],
@@ -333,6 +336,10 @@ String historyMeta(AppLocalizations l10n, HistoryDay d) {
       parts.add(l10n.historyMetaFallback);
     case HistoryKind.noDecision:
       parts.add(l10n.historyMetaNoVotes);
+    case HistoryKind.holiday || HistoryKind.closed:
+      final name = d.skipName(l10n.localeName);
+      if (name != null && name.isNotEmpty) parts.add(name);
+      parts.add(l10n.historyMetaSkipped);
   }
   if (d.closeReason == CloseReason.forced) parts.add(l10n.historyMetaForced);
   return parts.join(' · ');
@@ -342,12 +349,18 @@ String _title(AppLocalizations l10n, HistoryDay d) => switch (d.kind) {
   HistoryKind.outside => d.winnerName ?? l10n.choiceOutside,
   HistoryKind.cafeteria || HistoryKind.fallback => l10n.choiceCafeteria,
   HistoryKind.noDecision => l10n.historyNoDecisionTitle,
+  HistoryKind.holiday => l10n.historyHolidayTitle,
+  HistoryKind.closed => l10n.historyClosedTitle,
 };
 
-String _icon(HistoryDay d) => switch (d.kind) {
-  HistoryKind.outside => '🚶',
-  HistoryKind.cafeteria || HistoryKind.fallback => '🍲',
-  HistoryKind.noDecision => '—',
+/// Nothing was decided or no poll was held: the logo at rest, in grey.
+bool _quiet(HistoryDay d) => d.kind == HistoryKind.noDecision || d.isSkipped;
+
+Widget _icon(HistoryDay d) => switch (d.kind) {
+  HistoryKind.outside => const Text('🚶', style: TextStyle(fontSize: 16)),
+  HistoryKind.cafeteria ||
+  HistoryKind.fallback => const Text('🍲', style: TextStyle(fontSize: 16)),
+  _ => const LunchlyBowl(),
 };
 
 class _DayRow extends StatelessWidget {
@@ -415,10 +428,7 @@ class _DayRow extends StatelessWidget {
                       : c.surface2,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  _icon(day),
-                  style: TextStyle(fontSize: 16, color: c.ink3),
-                ),
+                child: _icon(day),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -430,9 +440,7 @@ class _DayRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: day.kind == HistoryKind.noDecision
-                            ? c.ink3
-                            : c.ink,
+                        color: _quiet(day) ? c.ink3 : c.ink,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),

@@ -2193,6 +2193,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get historyMetaNoVotes => 'Kimse oy vermedi';
 
   @override
+  String get historyHolidayTitle => 'Ulusal tatil';
+
+  @override
+  String get historyClosedTitle => 'Ofis kapalı';
+
+  @override
+  String get historyMetaSkipped => 'Anket açılmadı';
+
+  @override
+  String get historySkippedToast => 'Tatil günü: anket açılmadı.';
+
+  @override
   String get historyMySuperWon => 'Senin süper beğenin kazandı';
 
   @override

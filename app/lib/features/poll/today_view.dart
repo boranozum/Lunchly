@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/avatars.dart';
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
@@ -594,16 +595,20 @@ class _AbsentBanner extends StatelessWidget {
 /// Big card with an icon, a small line, a title, and optional body/extra.
 class _InfoCard extends StatelessWidget {
   const _InfoCard({
-    required this.icon,
+    this.icon,
+    this.mark = false,
     required this.eyebrow,
     required this.title,
     this.body,
     this.extra,
     this.iconColor,
     this.iconBg,
-  });
+  }) : assert(mark != (icon != null), 'an icon or the mark');
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Shows the grey logo at rest in place of [icon].
+  final bool mark;
   final String eyebrow;
   final String title;
   final String? body;
@@ -628,11 +633,14 @@ class _InfoCard extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: iconBg ?? c.accentSoft,
+              color: mark ? c.surface2 : iconBg ?? c.accentSoft,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: iconColor ?? c.accent),
+            child: mark
+                ? const LunchlyBowl()
+                : Icon(icon, color: iconColor ?? c.accent),
           ),
           const SizedBox(height: 12),
           Text(
@@ -710,9 +718,10 @@ class _NoPollCard extends StatelessWidget {
     final next = controller.nextPollAt;
 
     return _InfoCard(
-      icon: skip != null ? Icons.flag_outlined : Icons.weekend_outlined,
-      iconColor: c.gold,
-      iconBg: c.gold.withValues(alpha: 0.14),
+      icon: skip != null ? null : Icons.weekend_outlined,
+      mark: skip != null,
+      iconColor: skip != null ? null : c.gold,
+      iconBg: skip != null ? null : c.gold.withValues(alpha: 0.14),
       eyebrow: skip != null ? l10n.holidayEyebrow : l10n.notWorkdayEyebrow,
       title: skip != null
           ? (skip.name(languageCode) ?? l10n.holidayFallbackTitle)
@@ -770,7 +779,6 @@ class _ResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
     final poll = controller.snapshot!.poll!;
     final caf = controller.votersFor(Step1Choice.cafeteria).length;
@@ -788,7 +796,7 @@ class _ResultCard extends StatelessWidget {
     final (icon, title) = switch (poll.outcome) {
       PollOutcome.cafeteria => (Icons.restaurant, l10n.outcomeCafeteria),
       PollOutcome.outside => (Icons.directions_walk, l10n.outcomeOutside),
-      _ => (Icons.help_outline, l10n.outcomeNoDecision),
+      _ => (null, l10n.outcomeNoDecision),
     };
     final reason = switch (poll.closeReason) {
       CloseReason.allVoted => l10n.closedEarlyAllVoted,
@@ -801,8 +809,7 @@ class _ResultCard extends StatelessWidget {
 
     return _InfoCard(
       icon: icon,
-      iconColor: poll.outcome == PollOutcome.noDecision ? c.ink2 : null,
-      iconBg: poll.outcome == PollOutcome.noDecision ? c.surface2 : null,
+      mark: icon == null,
       eyebrow: l10n.resultEyebrow,
       title: title,
       body: reason == null ? counts : '$counts\n$reason',

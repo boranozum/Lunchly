@@ -2257,6 +2257,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyMetaNoVotes => 'Nobody voted';
 
   @override
+  String get historyHolidayTitle => 'Public holiday';
+
+  @override
+  String get historyClosedTitle => 'Office closed';
+
+  @override
+  String get historyMetaSkipped => 'No poll';
+
+  @override
+  String get historySkippedToast => 'Day off: no poll was held.';
+
+  @override
   String get historyMySuperWon => 'Your super-like won';
 
   @override

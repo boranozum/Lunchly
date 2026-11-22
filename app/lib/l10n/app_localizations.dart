@@ -3830,6 +3830,30 @@ abstract class AppLocalizations {
   /// **'Kimse oy vermedi'**
   String get historyMetaNoVotes;
 
+  /// No description provided for @historyHolidayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ulusal tatil'**
+  String get historyHolidayTitle;
+
+  /// No description provided for @historyClosedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ofis kapalı'**
+  String get historyClosedTitle;
+
+  /// No description provided for @historyMetaSkipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açılmadı'**
+  String get historyMetaSkipped;
+
+  /// No description provided for @historySkippedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatil günü: anket açılmadı.'**
+  String get historySkippedToast;
+
   /// No description provided for @historyMySuperWon.
   ///
   /// In tr, this message translates to:
