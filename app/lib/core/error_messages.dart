@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../features/group/group_repository.dart';
 import '../features/menu/menu_repository.dart';
 import '../l10n/app_localizations.dart';
 
@@ -25,6 +26,7 @@ String errorMessage(AppLocalizations l10n, Object error) {
     if (error is AuthRetryableFetchException) return l10n.errorNetwork;
     return l10n.errorGeneric;
   }
+  if (error is AccountDeletionBlocked) return l10n.errorAccountLastAdmin;
   if (error is StorageException) return l10n.errorPhotoUpload;
   if (error is MenuReadException && error.code == 'menu_read_limit') {
     return l10n.errorMenuReadLimit;

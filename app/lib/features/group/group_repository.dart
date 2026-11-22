@@ -175,6 +175,28 @@ class Membership {
   bool get isAdmin => role == 'admin';
 }
 
+/// See [GroupRepository.checkAccountDeletion].
+class AccountDeletionCheck {
+  const AccountDeletionCheck({required this.handOver, required this.deleted});
+
+  /// Groups where the user is the only admin and others remain.
+  final List<Membership> handOver;
+
+  /// Groups the user is alone in; they're deleted with the account.
+  final List<Membership> deleted;
+}
+
+/// The account can't be deleted yet: the user is the only admin of these
+/// groups, which still have other members (server code `last_admin`).
+class AccountDeletionBlocked implements Exception {
+  const AccountDeletionBlocked(this.groupIds);
+
+  final List<String> groupIds;
+
+  @override
+  String toString() => 'AccountDeletionBlocked($groupIds)';
+}
+
 /// Profile and group membership calls. Writes go through RPCs (see
 /// supabase/migrations/*_multi_group.sql); errors carry snake_case codes.
 class GroupRepository {
@@ -459,6 +481,54 @@ class GroupRepository {
   Future<void> handOverAndLeave(String groupId, String heirId) async {
     await setMemberRole(groupId, heirId, 'admin');
     await leaveGroup(groupId);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Account deletion (App Store 5.1.1(v)). The `delete-account` Edge Function
+  // applies the same rules as leaving: see the account_deletion migration.
+  // ---------------------------------------------------------------------------
+
+  /// What deleting the account would mean right now: groups to hand over
+  /// first (the user is their only admin and others remain), and groups that
+  /// are deleted with the account (nobody else is in them).
+  Future<AccountDeletionCheck> checkAccountDeletion() async {
+    final mine = await fetchMyGroups();
+    if (mine.isEmpty) {
+      return const AccountDeletionCheck(handOver: [], deleted: []);
+    }
+    final counts = await fetchMemberCounts([for (final m in mine) m.group.id]);
+    final handOver = <Membership>[];
+    final deleted = <Membership>[];
+    for (final m in mine) {
+      if ((counts[m.group.id] ?? 1) <= 1) {
+        deleted.add(m);
+      } else if (m.isAdmin) {
+        final members = await fetchMembers(m.group.id);
+        if (!members.any((x) => x.isAdmin && x.profile.id != myId)) {
+          handOver.add(m);
+        }
+      }
+    }
+    return AccountDeletionCheck(handOver: handOver, deleted: deleted);
+  }
+
+  /// Deletes the signed-in user's account: profile, memberships, votes,
+  /// ratings, push tokens, profile photos and the sign-in itself. Throws
+  /// [AccountDeletionBlocked] while the user is the only admin of a group
+  /// with other members. The caller signs out afterwards.
+  Future<void> deleteMyAccount() async {
+    try {
+      await _client.functions.invoke('delete-account');
+    } on FunctionException catch (e) {
+      final details = e.details;
+      if (details is Map && details['error'] == 'last_admin') {
+        throw AccountDeletionBlocked([
+          for (final id in (details['group_ids'] as List? ?? const []))
+            id as String,
+        ]);
+      }
+      rethrow;
+    }
   }
 
   // Active group is remembered per device.

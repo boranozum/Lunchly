@@ -4669,6 +4669,78 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yenileniyor'**
   String get refreshing;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı sil'**
+  String get deleteAccount;
+
+  /// Subtitle under 'Delete account' in the profile sheet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilin ve oyların silinir'**
+  String get deleteAccountHint;
+
+  /// No description provided for @deleteAccountHandOverTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce yöneticiliği devret'**
+  String get deleteAccountHandOverTitle;
+
+  /// No description provided for @deleteAccountHandOverBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grupların tek yöneticisi sensin. Hesabını silmeden önce her biri için yeni bir yönetici seç ya da grubu sil.'**
+  String get deleteAccountHandOverBody;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın silinsin mi?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountPersonal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilin, fotoğrafın, oyların ve değerlendirmelerin silinir'**
+  String get deleteAccountPersonal;
+
+  /// No description provided for @deleteAccountShared.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm gruplarından çıkarsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır'**
+  String get deleteAccountShared;
+
+  /// Comma-separated names of the groups deleted with the account.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız olduğun gruplar da silinir: {names}'**
+  String deleteAccountSoloGroups(String names);
+
+  /// The word the user types to confirm account deletion.
+  ///
+  /// In tr, this message translates to:
+  /// **'SİL'**
+  String get deleteAccountWord;
+
+  /// No description provided for @deleteAccountTypeWord.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylamak için {word} yaz'**
+  String deleteAccountTypeWord(String word);
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabımı kalıcı olarak sil'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @errorAccountLastAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabını silmeden önce tek yöneticisi olduğun gruplara yeni bir yönetici seç.'**
+  String get errorAccountLastAdmin;
 }
 
 class _AppLocalizationsDelegate

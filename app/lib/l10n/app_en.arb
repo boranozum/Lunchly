@@ -761,5 +761,17 @@
   "travelSettingsDriveHint": "At most, to make the list",
   "travelSettingsFootnote": "Places beyond the driving limit don't join the list on their own, but can still be proposed. Bad weather only limits places you walk to (Bad weather); places you drive to stay on the list.",
   "errorTravelSettings": "These values aren't valid.",
-  "refreshing": "Refreshing"
+  "refreshing": "Refreshing",
+  "deleteAccount": "Delete account",
+  "deleteAccountHint": "Your profile and votes are deleted",
+  "deleteAccountHandOverTitle": "Hand over admin first",
+  "deleteAccountHandOverBody": "You're the only admin of these groups. Before you delete your account, pick a new admin for each one or delete the group.",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountPersonal": "Your profile, photo, votes and ratings are deleted",
+  "deleteAccountShared": "You leave all your groups; their history and the places and menus you added stay",
+  "deleteAccountSoloGroups": "Groups you're alone in are deleted too: {names}",
+  "deleteAccountWord": "DELETE",
+  "deleteAccountTypeWord": "Type {word} to confirm",
+  "deleteAccountConfirm": "Delete my account permanently",
+  "errorAccountLastAdmin": "Before deleting your account, pick a new admin for the groups you're the only admin of."
 }
