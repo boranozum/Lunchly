@@ -3817,6 +3817,192 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu kişi artık grupta değil.'**
   String get errorMemberNotFound;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş'**
+  String get historyTitle;
+
+  /// No description provided for @historyFilterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get historyFilterAll;
+
+  /// No description provided for @historyFilterMine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğenim kazandı'**
+  String get historyFilterMine;
+
+  /// No description provided for @historyThisWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'BU HAFTA'**
+  String get historyThisWeek;
+
+  /// No description provided for @historyLastWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'GEÇEN HAFTA · {range}'**
+  String historyLastWeek(String range);
+
+  /// No description provided for @historyNoDecisionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karar çıkmadı'**
+  String get historyNoDecisionTitle;
+
+  /// No description provided for @historyMetaOutside.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı {out}–{caf}'**
+  String historyMetaOutside(int out, int caf);
+
+  /// No description provided for @historyMetaCafeteria.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane {caf}–{out}'**
+  String historyMetaCafeteria(int caf, int out);
+
+  /// No description provided for @historyMetaBadWeather.
+  ///
+  /// In tr, this message translates to:
+  /// **'kötü hava'**
+  String get historyMetaBadWeather;
+
+  /// No description provided for @historyMetaForced.
+  ///
+  /// In tr, this message translates to:
+  /// **'erken kapandı'**
+  String get historyMetaForced;
+
+  /// No description provided for @historyMetaTieLastVisit.
+  ///
+  /// In tr, this message translates to:
+  /// **'eşitlik: en uzun süredir gidilmeyen'**
+  String get historyMetaTieLastVisit;
+
+  /// No description provided for @historyMetaTieRating.
+  ///
+  /// In tr, this message translates to:
+  /// **'eşitlik: beğeni oranı'**
+  String get historyMetaTieRating;
+
+  /// No description provided for @historyMetaTieSuper.
+  ///
+  /// In tr, this message translates to:
+  /// **'eşitlik: süper beğeni'**
+  String get historyMetaTieSuper;
+
+  /// No description provided for @historyMetaTieRandom.
+  ///
+  /// In tr, this message translates to:
+  /// **'eşitlik: kura'**
+  String get historyMetaTieRandom;
+
+  /// No description provided for @historyMetaFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı kazandı, yer yoktu → yemekhane'**
+  String get historyMetaFallback;
+
+  /// No description provided for @historyMetaNoVotes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimse oy vermedi'**
+  String get historyMetaNoVotes;
+
+  /// No description provided for @historyMySuperWon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senin süper beğenin kazandı'**
+  String get historyMySuperWon;
+
+  /// No description provided for @historyNoMatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu filtreye uyan gün yok.'**
+  String get historyNoMatch;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz geçmiş yok'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk anket kapandığında sonuç burada görünür.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @historyLoadMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha eski günler'**
+  String get historyLoadMore;
+
+  /// No description provided for @historyStep1Heading.
+  ///
+  /// In tr, this message translates to:
+  /// **'1. ADIM · NEREDE?'**
+  String get historyStep1Heading;
+
+  /// No description provided for @historyStep2Heading.
+  ///
+  /// In tr, this message translates to:
+  /// **'2. ADIM · PUANLAR'**
+  String get historyStep2Heading;
+
+  /// No description provided for @historyNoStep2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı kazanmadığı için yer oyları sayılmadı.'**
+  String get historyNoStep2;
+
+  /// No description provided for @historyVetoNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'veto · {name}'**
+  String historyVetoNote(String name);
+
+  /// No description provided for @historyWeather.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğle havası: {temp}°, {condition}'**
+  String historyWeather(int temp, String condition);
+
+  /// No description provided for @historyRatingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değerlendirme'**
+  String get historyRatingTitle;
+
+  /// No description provided for @historyRatingCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi değerlendirdi'**
+  String historyRatingCount(int count);
+
+  /// No description provided for @historyRatingNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz değerlendirme yok'**
+  String get historyRatingNone;
+
+  /// No description provided for @historyMenuLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane menüsü: {items}'**
+  String historyMenuLine(String items);
+
+  /// No description provided for @historyDetailError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu günün ayrıntıları yüklenemedi.'**
+  String get historyDetailError;
 }
 
 class _AppLocalizationsDelegate

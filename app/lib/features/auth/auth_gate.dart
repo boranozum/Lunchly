@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../group/profile_setup_screen.dart';
 import '../group/group_setup_flow.dart';
+import '../history/history_repository.dart';
 import '../home/home_screen.dart';
 import '../menu/menu_repository.dart';
 import '../places/places_repository.dart';
@@ -63,6 +64,7 @@ class _UserGateState extends State<_UserGate> {
   final _polls = PollRepository(Supabase.instance.client);
   final _places = PlacesRepository(Supabase.instance.client);
   final _menus = MenuRepository(Supabase.instance.client);
+  final _history = HistoryRepository(Supabase.instance.client);
   late Future<_UserData> _data = _load();
   StreamSubscription<String>? _opened;
 
@@ -169,6 +171,7 @@ class _UserGateState extends State<_UserGate> {
           pollRepository: _polls,
           placesRepository: _places,
           menuRepository: _menus,
+          historyRepository: _history,
           onGroupSelected: _select,
           onGroupsChanged: _reload,
         );

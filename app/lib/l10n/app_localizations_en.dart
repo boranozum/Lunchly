@@ -2247,4 +2247,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorMemberNotFound => 'This person isn\'t in the group anymore.';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyFilterAll => 'All';
+
+  @override
+  String get historyFilterMine => 'My super-like won';
+
+  @override
+  String get historyThisWeek => 'THIS WEEK';
+
+  @override
+  String historyLastWeek(String range) {
+    return 'LAST WEEK · $range';
+  }
+
+  @override
+  String get historyNoDecisionTitle => 'No decision';
+
+  @override
+  String historyMetaOutside(int out, int caf) {
+    return 'Outside $out–$caf';
+  }
+
+  @override
+  String historyMetaCafeteria(int caf, int out) {
+    return 'Cafeteria $caf–$out';
+  }
+
+  @override
+  String get historyMetaBadWeather => 'bad weather';
+
+  @override
+  String get historyMetaForced => 'closed early';
+
+  @override
+  String get historyMetaTieLastVisit => 'tie: longest since last visit';
+
+  @override
+  String get historyMetaTieRating => 'tie: rating';
+
+  @override
+  String get historyMetaTieSuper => 'tie: super-like';
+
+  @override
+  String get historyMetaTieRandom => 'tie: random draw';
+
+  @override
+  String get historyMetaFallback => 'Outside won, no place left → cafeteria';
+
+  @override
+  String get historyMetaNoVotes => 'Nobody voted';
+
+  @override
+  String get historyMySuperWon => 'Your super-like won';
+
+  @override
+  String get historyNoMatch => 'No days match this filter.';
+
+  @override
+  String get historyEmptyTitle => 'No history yet';
+
+  @override
+  String get historyEmptyBody =>
+      'Results show up here once the first poll closes.';
+
+  @override
+  String get historyLoadMore => 'Older days';
+
+  @override
+  String get historyStep1Heading => 'STEP 1 · WHERE?';
+
+  @override
+  String get historyStep2Heading => 'STEP 2 · SCORES';
+
+  @override
+  String get historyNoStep2 =>
+      'Outside didn\'t win, so place votes didn\'t count.';
+
+  @override
+  String historyVetoNote(String name) {
+    return 'veto · $name';
+  }
+
+  @override
+  String historyWeather(int temp, String condition) {
+    return 'Lunchtime weather: $temp°, $condition';
+  }
+
+  @override
+  String get historyRatingTitle => 'Ratings';
+
+  @override
+  String historyRatingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people rated',
+      one: '1 person rated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyRatingNone => 'No ratings yet';
+
+  @override
+  String historyMenuLine(String items) {
+    return 'Cafeteria menu: $items';
+  }
+
+  @override
+  String get historyDetailError => 'Couldn\'t load this day\'s details.';
 }

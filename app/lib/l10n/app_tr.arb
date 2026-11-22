@@ -1379,5 +1379,94 @@
   "deleteGroupTypeName": "Onaylamak için grubun adını yaz",
   "deleteGroupConfirm": "Grubu kalıcı olarak sil",
   "groupDeleted": "Grup silindi.",
-  "errorMemberNotFound": "Bu kişi artık grupta değil."
+  "errorMemberNotFound": "Bu kişi artık grupta değil.",
+  "historyTitle": "Geçmiş",
+  "historyFilterAll": "Tümü",
+  "historyFilterMine": "Süper beğenim kazandı",
+  "historyThisWeek": "BU HAFTA",
+  "historyLastWeek": "GEÇEN HAFTA · {range}",
+  "@historyLastWeek": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "historyNoDecisionTitle": "Karar çıkmadı",
+  "historyMetaOutside": "Dışarı {out}–{caf}",
+  "@historyMetaOutside": {
+    "placeholders": {
+      "out": {
+        "type": "int"
+      },
+      "caf": {
+        "type": "int"
+      }
+    }
+  },
+  "historyMetaCafeteria": "Yemekhane {caf}–{out}",
+  "@historyMetaCafeteria": {
+    "placeholders": {
+      "caf": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
+  "historyMetaBadWeather": "kötü hava",
+  "historyMetaForced": "erken kapandı",
+  "historyMetaTieLastVisit": "eşitlik: en uzun süredir gidilmeyen",
+  "historyMetaTieRating": "eşitlik: beğeni oranı",
+  "historyMetaTieSuper": "eşitlik: süper beğeni",
+  "historyMetaTieRandom": "eşitlik: kura",
+  "historyMetaFallback": "Dışarı kazandı, yer yoktu → yemekhane",
+  "historyMetaNoVotes": "Kimse oy vermedi",
+  "historyMySuperWon": "Senin süper beğenin kazandı",
+  "historyNoMatch": "Bu filtreye uyan gün yok.",
+  "historyEmptyTitle": "Henüz geçmiş yok",
+  "historyEmptyBody": "İlk anket kapandığında sonuç burada görünür.",
+  "historyLoadMore": "Daha eski günler",
+  "historyStep1Heading": "1. ADIM · NEREDE?",
+  "historyStep2Heading": "2. ADIM · PUANLAR",
+  "historyNoStep2": "Dışarı kazanmadığı için yer oyları sayılmadı.",
+  "historyVetoNote": "veto · {name}",
+  "@historyVetoNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyWeather": "Öğle havası: {temp}°, {condition}",
+  "@historyWeather": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      },
+      "condition": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRatingTitle": "Değerlendirme",
+  "historyRatingCount": "{count} kişi değerlendirdi",
+  "@historyRatingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyRatingNone": "Henüz değerlendirme yok",
+  "historyMenuLine": "Yemekhane menüsü: {items}",
+  "@historyMenuLine": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDetailError": "Bu günün ayrıntıları yüklenemedi."
 }

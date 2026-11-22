@@ -92,6 +92,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 
 ### 2.9 History & stats
 - **F-80 History:** a list of past days showing the winner, the vote breakdown, and the menu if the cafeteria won.
+- **Implementation note (F-80):** the header's history button opens the day list. Days are grouped by week and can be filtered by all, outside, cafeteria, or "my super-like won". The list comes from the `group_history` RPC, which pages by date. Tapping a day opens a sheet with the Step 1 counts, lunchtime weather, Step 2 scores (super-likers, vetoes), ratings, and the cafeteria menu. Not built yet: the stats tab (F-82) and rows for holidays.
 - **F-81 Post-lunch rating:** optional 👍/👎 after lunch (push at 13:30, can be turned off). It feeds the favourites (F-40) and the tie-breaks (F-25).
 - **F-82 Stats:** cafeteria vs. outside ratio, top places, longest cafeteria streak, and each member's super-likes and vetoes used.
 

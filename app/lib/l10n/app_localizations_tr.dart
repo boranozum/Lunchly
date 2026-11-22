@@ -2183,4 +2183,111 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorMemberNotFound => 'Bu kişi artık grupta değil.';
+
+  @override
+  String get historyTitle => 'Geçmiş';
+
+  @override
+  String get historyFilterAll => 'Tümü';
+
+  @override
+  String get historyFilterMine => 'Süper beğenim kazandı';
+
+  @override
+  String get historyThisWeek => 'BU HAFTA';
+
+  @override
+  String historyLastWeek(String range) {
+    return 'GEÇEN HAFTA · $range';
+  }
+
+  @override
+  String get historyNoDecisionTitle => 'Karar çıkmadı';
+
+  @override
+  String historyMetaOutside(int out, int caf) {
+    return 'Dışarı $out–$caf';
+  }
+
+  @override
+  String historyMetaCafeteria(int caf, int out) {
+    return 'Yemekhane $caf–$out';
+  }
+
+  @override
+  String get historyMetaBadWeather => 'kötü hava';
+
+  @override
+  String get historyMetaForced => 'erken kapandı';
+
+  @override
+  String get historyMetaTieLastVisit => 'eşitlik: en uzun süredir gidilmeyen';
+
+  @override
+  String get historyMetaTieRating => 'eşitlik: beğeni oranı';
+
+  @override
+  String get historyMetaTieSuper => 'eşitlik: süper beğeni';
+
+  @override
+  String get historyMetaTieRandom => 'eşitlik: kura';
+
+  @override
+  String get historyMetaFallback => 'Dışarı kazandı, yer yoktu → yemekhane';
+
+  @override
+  String get historyMetaNoVotes => 'Kimse oy vermedi';
+
+  @override
+  String get historyMySuperWon => 'Senin süper beğenin kazandı';
+
+  @override
+  String get historyNoMatch => 'Bu filtreye uyan gün yok.';
+
+  @override
+  String get historyEmptyTitle => 'Henüz geçmiş yok';
+
+  @override
+  String get historyEmptyBody => 'İlk anket kapandığında sonuç burada görünür.';
+
+  @override
+  String get historyLoadMore => 'Daha eski günler';
+
+  @override
+  String get historyStep1Heading => '1. ADIM · NEREDE?';
+
+  @override
+  String get historyStep2Heading => '2. ADIM · PUANLAR';
+
+  @override
+  String get historyNoStep2 => 'Dışarı kazanmadığı için yer oyları sayılmadı.';
+
+  @override
+  String historyVetoNote(String name) {
+    return 'veto · $name';
+  }
+
+  @override
+  String historyWeather(int temp, String condition) {
+    return 'Öğle havası: $temp°, $condition';
+  }
+
+  @override
+  String get historyRatingTitle => 'Değerlendirme';
+
+  @override
+  String historyRatingCount(int count) {
+    return '$count kişi değerlendirdi';
+  }
+
+  @override
+  String get historyRatingNone => 'Henüz değerlendirme yok';
+
+  @override
+  String historyMenuLine(String items) {
+    return 'Yemekhane menüsü: $items';
+  }
+
+  @override
+  String get historyDetailError => 'Bu günün ayrıntıları yüklenemedi.';
 }

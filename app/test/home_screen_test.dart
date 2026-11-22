@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lunchly/core/app_theme_mode.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/group/group_repository.dart';
+import 'package:lunchly/features/history/history_repository.dart';
 import 'package:lunchly/features/menu/menu_repository.dart';
 import 'package:lunchly/features/home/home_screen.dart';
 import 'package:lunchly/features/places/places_repository.dart';
@@ -273,6 +274,7 @@ Future<List<Group>> _pump(
         pollRepository: _FakePolls(server),
         placesRepository: _FakePlaces(server),
         menuRepository: MenuRepository(_client()),
+        historyRepository: HistoryRepository(_client()),
         onGroupSelected: selected.add,
         onGroupsChanged: () {},
         clock: () => now ?? _at(11, 7),

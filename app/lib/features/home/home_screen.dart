@@ -9,6 +9,8 @@ import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../group/group_setup_flow.dart';
+import '../history/history_repository.dart';
+import '../history/history_screen.dart';
 import '../menu/menu_flow_screen.dart';
 import '../menu/menu_repository.dart';
 import '../places/places_repository.dart';
@@ -36,6 +38,7 @@ class HomeScreen extends StatefulWidget {
     required this.pollRepository,
     required this.placesRepository,
     required this.menuRepository,
+    required this.historyRepository,
     required this.onGroupSelected,
     required this.onGroupsChanged,
     this.clock = DateTime.now,
@@ -48,6 +51,7 @@ class HomeScreen extends StatefulWidget {
   final PollRepository pollRepository;
   final PlacesRepository placesRepository;
   final MenuRepository menuRepository;
+  final HistoryRepository historyRepository;
   final ValueChanged<Group> onGroupSelected;
   final VoidCallback onGroupsChanged;
 
@@ -417,7 +421,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   IconButton(
                     tooltip: l10n.historyTooltip,
-                    onPressed: () => showMessage(context, l10n.comingSoon),
+                    onPressed: () => HistoryScreen.push(
+                      context,
+                      group: widget.active.group,
+                      repository: widget.historyRepository,
+                    ),
                     icon: Icon(Icons.history, color: c.ink2),
                   ),
                   const SizedBox(width: 4),
