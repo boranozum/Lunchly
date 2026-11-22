@@ -995,13 +995,13 @@ abstract class AppLocalizations {
   /// No description provided for @profileTooltip.
   ///
   /// In tr, this message translates to:
-  /// **'Profil ve ayarlar'**
+  /// **'Profil'**
   String get profileTooltip;
 
   /// No description provided for @switchGroupTo.
   ///
   /// In tr, this message translates to:
-  /// **'Grup değiştir: {group}'**
+  /// **'{group}: grup ayarları ve grup değiştirme'**
   String switchGroupTo(String group);
 
   /// No description provided for @pillOpens.
@@ -1070,17 +1070,17 @@ abstract class AppLocalizations {
   /// **'Kodla katıl'**
   String get joinWithCodeShort;
 
-  /// No description provided for @roleInGroupAdmin.
+  /// No description provided for @groupPickerTitle.
   ///
   /// In tr, this message translates to:
-  /// **'BU GRUPTA YÖNETİCİ'**
-  String get roleInGroupAdmin;
+  /// **'Grup seç'**
+  String get groupPickerTitle;
 
-  /// No description provided for @roleInGroupMember.
+  /// No description provided for @groupSelectorLabel.
   ///
   /// In tr, this message translates to:
-  /// **'BU GRUPTA ÜYE'**
-  String get roleInGroupMember;
+  /// **'{group}, {meta}. Grubu değiştir'**
+  String groupSelectorLabel(String group, String meta);
 
   /// No description provided for @absentToday.
   ///
@@ -1145,7 +1145,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSectionHeading.
   ///
   /// In tr, this message translates to:
-  /// **'PROFİLİN · TÜM GRUPLARDA'**
+  /// **'PROFİLİN'**
   String get profileSectionHeading;
 
   /// No description provided for @edit.

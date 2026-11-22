@@ -497,11 +497,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get historyTooltip => 'Geçmiş ve istatistikler';
 
   @override
-  String get profileTooltip => 'Profil ve ayarlar';
+  String get profileTooltip => 'Profil';
 
   @override
   String switchGroupTo(String group) {
-    return 'Grup değiştir: $group';
+    return '$group: grup ayarları ve grup değiştirme';
   }
 
   @override
@@ -557,10 +557,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get joinWithCodeShort => 'Kodla katıl';
 
   @override
-  String get roleInGroupAdmin => 'BU GRUPTA YÖNETİCİ';
+  String get groupPickerTitle => 'Grup seç';
 
   @override
-  String get roleInGroupMember => 'BU GRUPTA ÜYE';
+  String groupSelectorLabel(String group, String meta) {
+    return '$group, $meta. Grubu değiştir';
+  }
 
   @override
   String get absentToday => 'Bugün katılmıyorum';
@@ -593,7 +595,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get forceClosePollHint => '“Çıkıyoruz!”';
 
   @override
-  String get profileSectionHeading => 'PROFİLİN · TÜM GRUPLARDA';
+  String get profileSectionHeading => 'PROFİLİN';
 
   @override
   String get edit => 'Düzenle';

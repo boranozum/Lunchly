@@ -24,11 +24,11 @@ import '../poll/step2_view.dart';
 import '../poll/today_controller.dart';
 import '../poll/today_view.dart';
 import '../settings/group_settings_screen.dart';
-import 'group_switcher_sheet.dart';
+import 'group_sheet.dart';
 import 'profile_sheet.dart';
 import 'schedule_sheet.dart';
 
-/// App shell for the active group (design boards 1/14): header with the group
+/// App shell for the active group (design boards 1/33): header with the group
 /// switcher, date, the poll time pill (opens the schedule) and who voted;
 /// today's poll; and, once it's decided, the result footer.
 class HomeScreen extends StatefulWidget {
@@ -45,6 +45,8 @@ class HomeScreen extends StatefulWidget {
     required this.ratingRepository,
     required this.onGroupSelected,
     required this.onGroupsChanged,
+    this.onGroupSwitchedInSheet,
+    this.openGroupSheet = false,
     this.clock = DateTime.now,
   });
 
@@ -59,6 +61,14 @@ class HomeScreen extends StatefulWidget {
   final RatingRepository ratingRepository;
   final ValueChanged<Group> onGroupSelected;
   final VoidCallback onGroupsChanged;
+
+  /// Switches to a group picked in the group sheet; the next home screen is
+  /// expected to reopen the sheet (see [openGroupSheet]). Defaults to
+  /// [onGroupSelected].
+  final ValueChanged<Group>? onGroupSwitchedInSheet;
+
+  /// Opens the group sheet on start: the user just switched groups in it.
+  final bool openGroupSheet;
 
   /// Injectable for tests.
   final DateTime Function() clock;
@@ -85,6 +95,11 @@ class _HomeScreenState extends State<HomeScreen> {
     )..load();
     // Keeps the countdown current, and picks up the poll opening/closing.
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) => _today.tick());
+    if (widget.openGroupSheet) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openGroups();
+      });
+    }
   }
 
   @override
@@ -262,24 +277,38 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// The group sheet (boards 33/34/88): the active group's settings, and
+  /// switching to another group.
   Future<void> _openGroups() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _groupsOpen = true);
-    final result = await GroupSwitcherSheet.show(
+    final result = await GroupSheet.show(
       context,
       memberships: widget.memberships,
       active: widget.active,
       repository: widget.repository,
+      onLeftGroup: widget.onGroupsChanged,
+      onGroupChanged: widget.onGroupsChanged,
+      absent: _today.snapshot == null ? null : _today.isAbsent,
+      onSetAbsent: _today.snapshot == null ? null : _today.setAbsent,
+      onOpenPlaces: () => PlacesScreen.push(
+        context,
+        group: widget.active.group,
+        repository: widget.placesRepository,
+      ),
+      onForceClose: _today.phase == TodayPhase.open
+          ? () async {
+              await _today.forceClose();
+              if (mounted) showMessage(context, l10n.pollClosedToast);
+            }
+          : null,
     );
     if (!mounted) return;
     setState(() => _groupsOpen = false);
     switch (result) {
       case SwitchTo(:final group):
         if (group.id == widget.active.group.id) return;
-        showMessage(
-          context,
-          AppLocalizations.of(context).switchedToGroup(group.name),
-        );
-        widget.onGroupSelected(group);
+        (widget.onGroupSwitchedInSheet ?? widget.onGroupSelected)(group);
       case OpenSetup(:final step):
         final group = await GroupSetupFlow.push(
           context,
@@ -322,28 +351,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openProfile() async {
-    final l10n = AppLocalizations.of(context);
     setState(() => _profileOpen = true);
     await ProfileSheet.show(
       context,
       profile: widget.profile,
-      active: widget.active,
       repository: widget.repository,
-      onLeftGroup: widget.onGroupsChanged,
-      onGroupChanged: widget.onGroupsChanged,
-      absent: _today.snapshot == null ? null : _today.isAbsent,
-      onSetAbsent: _today.snapshot == null ? null : _today.setAbsent,
-      onOpenPlaces: () => PlacesScreen.push(
-        context,
-        group: widget.active.group,
-        repository: widget.placesRepository,
-      ),
-      onForceClose: _today.phase == TodayPhase.open
-          ? () async {
-              await _today.forceClose();
-              if (mounted) showMessage(context, l10n.pollClosedToast);
-            }
-          : null,
+      onProfileChanged: widget.onGroupsChanged,
     );
     if (mounted) setState(() => _profileOpen = false);
   }

@@ -497,11 +497,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTooltip => 'History and stats';
 
   @override
-  String get profileTooltip => 'Profile and settings';
+  String get profileTooltip => 'Profile';
 
   @override
   String switchGroupTo(String group) {
-    return 'Switch group: $group';
+    return '$group: group settings and switching groups';
   }
 
   @override
@@ -556,10 +556,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinWithCodeShort => 'Join with code';
 
   @override
-  String get roleInGroupAdmin => 'ADMIN IN THIS GROUP';
+  String get groupPickerTitle => 'Choose a group';
 
   @override
-  String get roleInGroupMember => 'MEMBER IN THIS GROUP';
+  String groupSelectorLabel(String group, String meta) {
+    return '$group, $meta. Change group';
+  }
 
   @override
   String get absentToday => 'I\'m out today';
@@ -592,7 +594,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forceClosePollHint => '“We\'re heading out!”';
 
   @override
-  String get profileSectionHeading => 'YOUR PROFILE · ALL GROUPS';
+  String get profileSectionHeading => 'YOUR PROFILE';
 
   @override
   String get edit => 'Edit';

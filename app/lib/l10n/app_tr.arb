@@ -225,8 +225,8 @@
   },
   "homeTitle": "Bugün öğlen?",
   "historyTooltip": "Geçmiş ve istatistikler",
-  "profileTooltip": "Profil ve ayarlar",
-  "switchGroupTo": "Grup değiştir: {group}",
+  "profileTooltip": "Profil",
+  "switchGroupTo": "{group}: grup ayarları ve grup değiştirme",
   "@switchGroupTo": {
     "placeholders": {
       "group": {
@@ -266,8 +266,18 @@
     }
   },
   "joinWithCodeShort": "Kodla katıl",
-  "roleInGroupAdmin": "BU GRUPTA YÖNETİCİ",
-  "roleInGroupMember": "BU GRUPTA ÜYE",
+  "groupPickerTitle": "Grup seç",
+  "groupSelectorLabel": "{group}, {meta}. Grubu değiştir",
+  "@groupSelectorLabel": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "meta": {
+        "type": "String"
+      }
+    }
+  },
   "absentToday": "Bugün katılmıyorum",
   "absentTodayHint": "Yalnızca bu grup için geçerli",
   "absentMarked": "Bugün katılmıyorsun olarak işaretlendi.",
@@ -278,7 +288,7 @@
   "groupSettingsHint": "saatler, ofis, kurallar",
   "forceClosePoll": "Anketi şimdi kapat",
   "forceClosePollHint": "“Çıkıyoruz!”",
-  "profileSectionHeading": "PROFİLİN · TÜM GRUPLARDA",
+  "profileSectionHeading": "PROFİLİN",
   "edit": "Düzenle",
   "language": "Dil",
   "theme": "Tema",

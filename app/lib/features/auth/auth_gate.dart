@@ -110,10 +110,25 @@ class _UserGateState extends State<_UserGate> {
     }
   }
 
+  bool _takeReopenGroupSheet() {
+    final reopen = _reopenGroupSheet;
+    _reopenGroupSheet = false;
+    return reopen;
+  }
+
   // Block body: setState must not return the Future that _load() produces.
   void _reload() => setState(() {
     _data = _load();
   });
+
+  /// Set when the user switched groups inside the group sheet, so the new
+  /// home screen reopens it. Read once, by the next home screen.
+  bool _reopenGroupSheet = false;
+
+  void _switchInSheet(Group group) {
+    _reopenGroupSheet = true;
+    _select(group);
+  }
 
   Future<void> _select(Group group) async {
     await _repo.saveActiveGroupId(group.id);
@@ -176,6 +191,8 @@ class _UserGateState extends State<_UserGate> {
           historyRepository: _history,
           ratingRepository: _ratings,
           onGroupSelected: _select,
+          onGroupSwitchedInSheet: _switchInSheet,
+          openGroupSheet: _takeReopenGroupSheet(),
           onGroupsChanged: _reload,
         );
       },

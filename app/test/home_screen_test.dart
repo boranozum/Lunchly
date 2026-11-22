@@ -262,6 +262,7 @@ Future<List<Group>> _pump(
   _Server server, {
   DateTime? now,
   String role = 'admin',
+  bool openGroupSheet = false,
 }) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
@@ -295,12 +296,21 @@ Future<List<Group>> _pump(
         ratingRepository: RatingRepository(_client()),
         onGroupSelected: selected.add,
         onGroupsChanged: () {},
+        openGroupSheet: openGroupSheet,
         clock: () => now ?? _at(11, 7),
       ),
     ),
   );
   await tester.pumpAndSettle();
   return selected;
+}
+
+/// Opens the group sheet from the header pill.
+Future<void> _openGroupSheet(WidgetTester tester) async {
+  await tester.tap(
+    find.bySemanticsLabel('Kızılay Ofis: grup ayarları ve grup değiştirme'),
+  );
+  await tester.pumpAndSettle();
 }
 
 /// Lets the controller's debounced reload run.
@@ -376,12 +386,11 @@ void main() {
       expect(find.text('Bugün katılmıyorsun'), findsNothing);
     });
 
-    testWidgets('admin closes the poll from the profile sheet', (tester) async {
+    testWidgets('admin closes the poll from the group sheet', (tester) async {
       final server = _Server()..poll = _openPoll();
       await _pump(tester, server);
 
-      await tester.tap(find.byTooltip('Profil ve ayarlar'));
-      await tester.pumpAndSettle();
+      await _openGroupSheet(tester);
       await tester.tap(find.text('Anketi şimdi kapat'));
       await tester.pumpAndSettle();
       expect(find.text('Anket şimdi kapansın mı?'), findsOneWidget);
@@ -558,17 +567,21 @@ void main() {
     });
   });
 
-  testWidgets('14: profile sheet for an admin', (tester) async {
+  testWidgets('33: group sheet for an admin', (tester) async {
     final server = _Server()..poll = _openPoll();
     await _pump(tester, server);
-    await tester.tap(find.byTooltip('Profil ve ayarlar'));
-    await tester.pumpAndSettle();
+    await _openGroupSheet(tester);
 
-    expect(find.text('BU GRUPTA YÖNETİCİ'), findsOneWidget);
+    // Selector for the active group, then its settings.
+    expect(find.text('4 üye · Yönetici'), findsOneWidget);
+    expect(find.text('Yazılım Ekibi'), findsNothing);
     expect(find.text('K7XP4 MNZ3Q'), findsOneWidget);
     expect(find.text('4 üye'), findsOneWidget);
     expect(find.text('24 mekân'), findsOneWidget);
     expect(find.text('Grup ayarları'), findsOneWidget);
+    expect(find.text('Gruptan ayrıl'), findsOneWidget);
+    // Global settings stay in the profile sheet.
+    expect(find.text('Tema'), findsNothing);
 
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
@@ -579,6 +592,17 @@ void main() {
       findsOneWidget,
     );
     await _settle(tester);
+  });
+
+  testWidgets('14: profile sheet holds only global settings', (tester) async {
+    await _pump(tester, _Server()..poll = _openPoll());
+    await tester.tap(find.byTooltip('Profil'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PROFİLİN'), findsOneWidget);
+    expect(find.text('Davet kodu'), findsNothing);
+    expect(find.byType(Switch), findsNothing);
+    expect(find.text('Grup ayarları'), findsNothing);
 
     await tester.ensureVisible(find.text('Koyu'));
     await tester.tap(find.text('Koyu'));
@@ -590,7 +614,7 @@ void main() {
   testWidgets('edit my name from the profile sheet', (tester) async {
     final server = _Server()..poll = _openPoll();
     await _pump(tester, server);
-    await tester.tap(find.byTooltip('Profil ve ayarlar'));
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Düzenle'));
@@ -606,32 +630,52 @@ void main() {
 
   testWidgets('34: members do not see the admin rows', (tester) async {
     await _pump(tester, _Server()..poll = _openPoll(), role: 'member');
-    await tester.tap(find.byTooltip('Profil ve ayarlar'));
-    await tester.pumpAndSettle();
-    expect(find.text('BU GRUPTA ÜYE'), findsOneWidget);
+    await _openGroupSheet(tester);
+    expect(find.text('4 üye · Üye'), findsOneWidget);
     expect(find.text('Grup ayarları'), findsNothing);
     expect(find.text('Anketi şimdi kapat'), findsNothing);
   });
 
   testWidgets('no "close now" without an open poll', (tester) async {
     await _pump(tester, _Server(), now: _at(9, 0));
-    await tester.tap(find.byTooltip('Profil ve ayarlar'));
-    await tester.pumpAndSettle();
+    await _openGroupSheet(tester);
     expect(find.text('Grup ayarları'), findsOneWidget);
     expect(find.text('Anketi şimdi kapat'), findsNothing);
   });
 
-  testWidgets('33: switch to another group', (tester) async {
+  testWidgets('88: switch groups with the selector', (tester) async {
     final selected = await _pump(tester, _Server());
-    await tester.tap(find.bySemanticsLabel('Grup değiştir: Kızılay Ofis'));
-    await tester.pumpAndSettle();
+    await _openGroupSheet(tester);
 
-    expect(find.text('GRUPLARIN'), findsOneWidget);
+    await tester.tap(
+      find.bySemanticsLabel(RegExp('^Kızılay Ofis, .*Grubu değiştir')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Grup seç'), findsOneWidget);
     expect(find.text('14 üye · Üye'), findsOneWidget);
+    expect(find.text('Davet kodu'), findsNothing);
+
+    // The active group goes back to its settings.
+    await tester.tap(find.text('Kızılay Ofis').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Grup seç'), findsNothing);
+    expect(find.text('Davet kodu'), findsOneWidget);
+    expect(selected, isEmpty);
+
+    await tester.tap(
+      find.bySemanticsLabel(RegExp('^Kızılay Ofis, .*Grubu değiştir')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Yazılım Ekibi'));
     await tester.pumpAndSettle();
     expect(selected, [_team]);
-    expect(find.text('Yazılım Ekibi grubuna geçildi.'), findsOneWidget);
+    expect(find.text('Grup seç'), findsNothing);
+  });
+
+  testWidgets('reopens the group sheet after switching in it', (tester) async {
+    await _pump(tester, _Server(), openGroupSheet: true);
+    expect(find.text('4 üye · Yönetici'), findsOneWidget);
+    expect(find.text('Davet kodu'), findsOneWidget);
   });
 
   group('step 2', () {
