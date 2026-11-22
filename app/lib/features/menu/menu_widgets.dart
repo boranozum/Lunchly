@@ -68,29 +68,35 @@ class MenuCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              // Title with who uploaded it underneath.
               Expanded(
-                child: Text(
-                  l10n.menuCardTitle,
-                  style: TextStyle(
-                    color: c.ink,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.menuCardTitle,
+                      style: TextStyle(
+                        color: c.ink,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      by,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: c.ink3,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Flexible(
-                child: Text(
-                  by,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: c.ink3,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              if (onChange != null)
+              if (onChange != null) ...[
+                const SizedBox(width: 8),
                 SizedBox(
                   width: 32,
                   height: 32,
@@ -102,6 +108,7 @@ class MenuCard extends StatelessWidget {
                     icon: Icon(Icons.edit_outlined, color: c.ink3),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: 12),
