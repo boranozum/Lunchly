@@ -83,4 +83,42 @@ void main() {
     );
     expect(tester.hasRunningAnimations, isFalse);
   });
+
+  testWidgets('decided: the dots settle, then hand over to the icon', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const Center(
+          child: LunchlyDecided(icon: Icons.restaurant, color: Colors.white),
+        ),
+      ),
+    );
+    // While the dots settle, only the mark shows.
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(find.byIcon(Icons.restaurant), findsNothing);
+    expect(tester.hasRunningAnimations, isTrue);
+
+    // It plays once and ends on the icon.
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.restaurant), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('decided: the icon straight away without animations', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: _app(
+          const Center(
+            child: LunchlyDecided(icon: Icons.restaurant, color: Colors.white),
+          ),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.restaurant), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
 }

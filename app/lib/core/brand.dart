@@ -56,9 +56,11 @@ abstract final class LunchlyMark {
 /// [fade] 0 → 1 lets it drift up and disappear.
 @immutable
 class _Dot {
-  const _Dot(this.rise, [this.fade = 0]);
+  const _Dot(this.rise, [this.fade = 0, this.back = 1.4, this.nod = 0]);
 
-  final double rise, fade;
+  /// [back] is the overshoot of the rise; [nod] 0 → 1 dips the dot down a
+  /// little and squashes it (the "decided" nod).
+  final double rise, fade, back, nod;
   static const rest = _Dot(1);
 }
 
@@ -112,11 +114,15 @@ class _MarkPainter extends CustomPainter {
       const rest = LunchlyMark._cy - LunchlyMark._dotLift;
       final y =
           start +
-          (rest - start) * _outBack(d.rise, 1.4) -
-          8 * _outCubic(d.fade);
+          (rest - start) * _outBack(d.rise, d.back) -
+          8 * _outCubic(d.fade) +
+          6 * d.nod;
       final sway = math.sin(d.rise * math.pi * 2.2) * 5 * (1 - d.rise);
       final x = LunchlyMark._cx + (i - 1) * LunchlyMark._dotGap + sway;
-      final r = LunchlyMark._dotR * (0.75 + 0.25 * _outCubic(d.rise));
+      final r =
+          LunchlyMark._dotR *
+          (0.75 + 0.25 * _outCubic(d.rise)) *
+          (1 - 0.06 * d.nod);
       final alpha = (d.rise * 2.2).clamp(0.0, 1.0) * (1 - _outCubic(d.fade));
       canvas.drawCircle(
         Offset(x, y),
@@ -135,7 +141,12 @@ class _MarkPainter extends CustomPainter {
   static bool _sameDots(List<_Dot> a, List<_Dot> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
-      if (a[i].rise != b[i].rise || a[i].fade != b[i].fade) return false;
+      if (a[i].rise != b[i].rise ||
+          a[i].fade != b[i].fade ||
+          a[i].back != b[i].back ||
+          a[i].nod != b[i].nod) {
+        return false;
+      }
     }
     return true;
   }
@@ -413,4 +424,100 @@ class _LunchlySplashState extends State<LunchlySplash>
       },
     );
   }
+}
+
+/// Result badge (logo placement 10): when a poll has decided, the steam dots
+/// rise one last time with a firm overshoot, land, nod once together, then
+/// the mark hands over to [icon]. Plays once; shows [icon] straight away
+/// when animations are off.
+class LunchlyDecided extends StatefulWidget {
+  const LunchlyDecided({
+    super.key,
+    required this.icon,
+    required this.color,
+    this.iconSize = 28,
+    this.markSize = 40,
+  });
+
+  final IconData icon;
+  final Color color;
+  final double iconSize, markSize;
+
+  static const duration = Duration(milliseconds: 2300);
+
+  @override
+  State<LunchlyDecided> createState() => _LunchlyDecidedState();
+}
+
+class _LunchlyDecidedState extends State<LunchlyDecided>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: LunchlyDecided.duration,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.value = 1;
+    } else if (_c.value == 0 && !_c.isAnimating) {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (context, _) {
+      final t = _c.value * LunchlyDecided.duration.inMilliseconds / 1000;
+      final k = _interval(t, 0.95, 0.42);
+      final nod = k > 0 && k < 1 ? math.sin(k * math.pi) * (1 - k * 0.35) : 0.0;
+      final hand = _interval(t, 1.75, 0.4);
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          if (hand < 1)
+            ExcludeSemantics(
+              child: Opacity(
+                opacity: 1 - _outCubic(hand),
+                child: Transform.scale(
+                  scale: 1 - 0.25 * _outCubic(hand),
+                  child: SizedBox.square(
+                    dimension: widget.markSize,
+                    child: CustomPaint(
+                      painter: _MarkPainter(
+                        color: widget.color,
+                        dots: [
+                          for (var i = 0; i < 3; i++)
+                            _Dot(_interval(t, i * 0.14, 0.55), 0, 2.2, nod),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (hand > 0)
+            Opacity(
+              opacity: _outCubic(hand),
+              child: Transform.scale(
+                scale: 0.6 + 0.4 * _outBack(hand, 1.8),
+                child: Icon(
+                  widget.icon,
+                  size: widget.iconSize,
+                  color: widget.color,
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }

@@ -251,7 +251,7 @@ class _Hero extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: Icon(icon, size: 28, color: c.onAccent),
+                      child: LunchlyDecided(icon: icon, color: c.onAccent),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
