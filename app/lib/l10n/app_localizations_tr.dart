@@ -2677,4 +2677,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorTravelSettings => 'Bu değerler geçerli değil.';
+
+  @override
+  String get refreshing => 'Yenileniyor';
 }

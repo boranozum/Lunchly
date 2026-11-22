@@ -1750,5 +1750,9 @@
   "travelSettingsDrive": "Araba sınırı",
   "travelSettingsDriveHint": "Listeye girmek için en fazla",
   "travelSettingsFootnote": "Araba sınırını aşan yerler listeye kendiliğinden girmez ama önerilebilir. Kötü havada yalnızca yürünen yerler kısıtlanır (Kötü hava eşiği); arabayla gidilenler listede kalır.",
-  "errorTravelSettings": "Bu değerler geçerli değil."
+  "errorTravelSettings": "Bu değerler geçerli değil.",
+  "refreshing": "Yenileniyor",
+  "@refreshing": {
+    "description": "Screen-reader label for the pull-to-refresh indicator while the list reloads."
+  }
 }

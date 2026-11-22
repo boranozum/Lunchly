@@ -2754,4 +2754,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorTravelSettings => 'These values aren\'t valid.';
+
+  @override
+  String get refreshing => 'Refreshing';
 }
