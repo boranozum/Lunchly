@@ -10,6 +10,10 @@ enum PollOutcome { cafeteria, outside, noDecision }
 
 enum CloseReason { deadline, allVoted, forced }
 
+/// What picked the Step 2 winner over a place with the same score, in the
+/// order the rules apply.
+enum TieBreak { lastVisit, rating, superLike, random }
+
 class Poll {
   const Poll({
     required this.id,
@@ -20,6 +24,7 @@ class Poll {
     this.outcome,
     this.closeReason,
     this.winnerPlaceId,
+    this.tieBreak,
     this.closedBy,
     this.isBadWeather = false,
     this.weather,
@@ -41,6 +46,9 @@ class Poll {
 
   /// The Step 2 winner when [outcome] is outside.
   final int? winnerPlaceId;
+
+  /// Set when the winner tied on score with another place.
+  final TieBreak? tieBreak;
 
   /// The admin who closed it early.
   final String? closedBy;
@@ -75,6 +83,13 @@ class Poll {
       _ => null,
     },
     winnerPlaceId: json['winner_place_id'] as int?,
+    tieBreak: switch (json['tie_break']) {
+      'last_visit' => TieBreak.lastVisit,
+      'rating' => TieBreak.rating,
+      'super_like' => TieBreak.superLike,
+      'random' => TieBreak.random,
+      _ => null,
+    },
     closedBy: json['closed_by'] as String?,
     isBadWeather: json['is_bad_weather'] as bool? ?? false,
     weather: switch (json['weather']) {
@@ -192,6 +207,7 @@ class TodaySnapshot {
     this.candidates = const [],
     this.approvals = const {},
     this.lastVisits = const {},
+    this.ratings = const {},
     this.superUsedThisWeek = false,
     this.vetoUsedThisWeek = false,
   });
@@ -219,6 +235,10 @@ class TodaySnapshot {
   /// Last time the group went to each place (before today), by place id.
   final Map<int, DateTime> lastVisits;
 
+  /// Average lunch rating (-1 to 1) of each place, by place id; only places
+  /// someone has rated.
+  final Map<int, double> ratings;
+
   /// The user spent their super-like / veto on an earlier day this week (a
   /// "no decision" day doesn't count).
   final bool superUsedThisWeek;
@@ -238,6 +258,7 @@ class TodaySnapshot {
     candidates: candidates ?? this.candidates,
     approvals: approvals ?? this.approvals,
     lastVisits: lastVisits,
+    ratings: ratings,
     superUsedThisWeek: superUsedThisWeek,
     vetoUsedThisWeek: vetoUsedThisWeek,
   );
@@ -269,7 +290,7 @@ class PollRepository {
         .from('polls')
         .select(
           'id, status, opens_at, closes_at, closed_at, outcome, close_reason, '
-          'winner_place_id, closed_by, is_bad_weather, weather',
+          'winner_place_id, tie_break, closed_by, is_bad_weather, weather',
         )
         .eq('group_id', groupId)
         .eq('poll_date', day)
@@ -335,6 +356,7 @@ class PollRepository {
       candidates: step2?.candidates ?? const [],
       approvals: step2?.approvals ?? const {},
       lastVisits: step2?.lastVisits ?? const {},
+      ratings: step2?.ratings ?? const {},
       superUsedThisWeek: step2?.superUsed ?? false,
       vetoUsedThisWeek: step2?.vetoUsed ?? false,
     );
@@ -345,6 +367,7 @@ class PollRepository {
       List<Candidate> candidates,
       Approvals approvals,
       Map<int, DateTime> lastVisits,
+      Map<int, double> ratings,
       bool superUsed,
       bool vetoUsed,
     })
@@ -366,6 +389,11 @@ class PollRepository {
         .eq('status', 'closed')
         .not('winner_place_id', 'is', null)
         .lt('poll_date', dateKey(today));
+    // Lunch ratings, for the tie-break after the last visit.
+    final ratingRows = _client
+        .from('lunch_ratings')
+        .select('rating, polls!inner(winner_place_id, group_id)')
+        .eq('polls.group_id', groupId);
     // Earlier polls this week that count toward the weekly limits.
     final weekRows = await _client
         .from('polls')
@@ -405,6 +433,13 @@ class PollRepository {
         lastVisits[id] = day;
       }
     }
+    final ratingSums = <int, (int, int)>{};
+    for (final row in await ratingRows) {
+      final id = (row['polls'] as Map<String, dynamic>?)?['winner_place_id'];
+      if (id is! int) continue;
+      final (sum, count) = ratingSums[id] ?? (0, 0);
+      ratingSums[id] = (sum + (row['rating'] as int), count + 1);
+    }
     return (
       candidates: [
         for (final row in await candidateRows)
@@ -412,6 +447,10 @@ class PollRepository {
       ],
       approvals: await approvalsFuture,
       lastVisits: lastVisits,
+      ratings: {
+        for (final MapEntry(key: id, value: (sum, count)) in ratingSums.entries)
+          id: sum / count,
+      },
       superUsed: superUsed,
       vetoUsed: vetoUsed,
     );

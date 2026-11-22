@@ -748,6 +748,9 @@
   "vetoTokenWeek": "Veto · bu hafta kullanıldı",
   "vetoTokenTomorrow": "Veto · yarın",
   "leaderBadge": "Önde",
+  "leadByLastVisit": "Puanlar eşit · daha uzun süredir gidilmedi",
+  "leadByRating": "Puanlar eşit · beğeni oranı daha yüksek",
+  "leadBySuperLike": "Puanlar eşit · süper beğeni aldı",
   "sourceFavourite": "Favori",
   "sourceRotation": "Rotasyon",
   "sourceRotationAgo": "Rotasyon · {ago}",
@@ -962,8 +965,24 @@
       }
     }
   },
-  "noticePlaceTieOther": "{other} ile eşitti. Beğeni oranı ya da kura belirledi.",
-  "@noticePlaceTieOther": {
+  "noticePlaceTieRating": "{other} ile eşitti. Beğeni oranı daha yüksek olan yer kazandı.",
+  "@noticePlaceTieRating": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "noticePlaceTieSuper": "{other} ile eşitti. Süper beğeni alan yer kazandı.",
+  "@noticePlaceTieSuper": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "noticePlaceTieRandom": "{other} ile eşitti. Diğer kurallar eşitliği bozmadığı için yer kura ile seçildi.",
+  "@noticePlaceTieRandom": {
     "placeholders": {
       "other": {
         "type": "String"

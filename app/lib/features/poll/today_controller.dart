@@ -1,10 +1,22 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart'
     show ChangeNotifier, TimeOfDay, VoidCallback;
 
 import '../group/group_repository.dart';
 import 'poll_repository.dart';
+
+/// The Step 2 lead while the poll is open: one [leaderId] (and the rule that
+/// put it ahead of a place with the same score, if any), or places [tied]
+/// until closing draws one of them, or neither before any approval.
+class Step2Standing {
+  const Step2Standing({this.leaderId, this.decidedBy, this.tied = const {}});
+
+  final int? leaderId;
+  final TieBreak? decidedBy;
+  final Set<int> tied;
+}
 
 /// Where today stands for the active group.
 enum TodayPhase {
@@ -202,19 +214,48 @@ class TodayController extends ChangeNotifier {
       ? null
       : _snapshot?.members.where((m) => m.id == id).firstOrNull;
 
-  /// The place in the lead while open (highest score; the first such place
-  /// on the list), or null before anyone approves anything.
-  int? get leaderId {
-    int? leader;
-    var top = 0;
-    for (final c in candidates) {
-      final score = scoreOf(c.place.id);
-      if (score > top) {
-        top = score;
-        leader = c.place.id;
+  /// Who leads while the poll is open, ranked the way closing ranks: score,
+  /// then least recently visited, higher average rating, a super-like. The
+  /// random draw that ends a tie at closing is left out, so places still level
+  /// after those rules are shown as tied. Nothing leads before anyone
+  /// approves anything.
+  Step2Standing get standing {
+    final top = candidates.fold(
+      0,
+      (best, c) => math.max(best, scoreOf(c.place.id)),
+    );
+    if (top == 0) return const Step2Standing();
+    var level = [
+      for (final c in candidates)
+        if (scoreOf(c.place.id) == top) c.place.id,
+    ];
+    if (level.length == 1) return Step2Standing(leaderId: level.single);
+
+    final visits = _snapshot?.lastVisits ?? const <int, DateTime>{};
+    final ratings = _snapshot?.ratings ?? const <int, double>{};
+    // Higher is better for each key.
+    final rules = <(TieBreak, double Function(int))>[
+      (
+        TieBreak.lastVisit,
+        (id) => switch (visits[id]) {
+          final DateTime d => -d.millisecondsSinceEpoch.toDouble(),
+          null => double.infinity,
+        },
+      ),
+      (TieBreak.rating, (id) => ratings[id] ?? double.negativeInfinity),
+      (TieBreak.superLike, (id) => superLikerOf(id) == null ? 0 : 1),
+    ];
+    for (final (rule, key) in rules) {
+      final best = level.map(key).reduce(math.max);
+      level = [
+        for (final id in level)
+          if (key(id) == best) id,
+      ];
+      if (level.length == 1) {
+        return Step2Standing(leaderId: level.single, decidedBy: rule);
       }
     }
-    return leader;
+    return Step2Standing(tied: level.toSet());
   }
 
   bool approvedByMe(int placeId) => _approvalsOf(placeId).containsKey(myId);

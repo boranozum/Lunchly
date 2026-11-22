@@ -48,7 +48,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 - **F-22 Propose a place:** any member can add one place per day to today's shortlist, from the curated list or from a Google Places search.
 - **F-23 Super-like ⭐:** **1 per member per week** (resets Monday 00:00). It counts as **+2** instead of +1 on one place.
 - **F-24 Veto 🚫:** **1 per member per week**. It removes a place from today's shortlist, and any votes already on it are discarded. You cannot veto the last remaining place. You **can't use a super-like and a veto on the same day**.
-- **F-25 Resolution:** highest score wins. **Tie-breaks, in order:** least recently visited → higher average 👍 rating → random.
+- **F-25 Resolution:** highest score wins. **Tie-breaks, in order:** least recently visited → higher average 👍 rating → has a super-like → random. While the poll is open, the leader is shown using the same order without the random draw: places still level are shown as tied, and closing picks one of them at random. The result names the rule that decided (`polls.tie_break`).
 - **F-26 Live results:** vote counts and who voted for what update in real time (Supabase Realtime). Votes are **visible, not anonymous**, because this is a small group of friends.
 
 ### 2.4 Poll lifecycle

@@ -41,11 +41,12 @@ class PollResult {
         if (c.isVetoed) c,
     ];
     final w = winner;
-    tiedWith = w == null
-        ? null
-        : live
-              .where((c) => c != w && score(c) == score(w) && score(w) > 0)
-              .firstOrNull;
+    tiedWith = w == null || poll.tieBreak == null
+        ? const []
+        : [
+            for (final c in live)
+              if (c != w && score(c) == score(w)) c,
+          ];
   }
 
   final TodayController controller;
@@ -58,8 +59,8 @@ class PollResult {
   /// Step 2 rows for the breakdown: best first, vetoed places last.
   late final List<Candidate> rows;
 
-  /// Another place with the winner's score, when a tie-break decided.
-  late final Candidate? tiedWith;
+  /// The other places with the winner's score, when a tie-break decided.
+  late final List<Candidate> tiedWith;
 
   int score(Candidate c) => controller.scoreOf(c.place.id);
 
@@ -155,25 +156,32 @@ class ResultView extends StatelessWidget {
           bg: poll.isBadWeather ? c.warnSoft : c.accentSoft,
           fg: poll.isBadWeather ? c.warn : c.accentInk,
         ),
-      if (r.outcome == PollOutcome.outside && r.tiedWith != null)
+      if (r.outcome == PollOutcome.outside &&
+          r.tiedWith.isNotEmpty &&
+          poll.tieBreak != null)
         _Notice(
-          title: l10n.noticeTieTitle(r.score(r.winner!), r.score(r.tiedWith!)),
-          body: _longestAgoWon(r)
-              ? l10n.noticePlaceTieLongest(r.tiedWith!.place.name)
-              : l10n.noticePlaceTieOther(r.tiedWith!.place.name),
+          title: l10n.noticeTieTitle(
+            r.score(r.winner!),
+            r.score(r.tiedWith.first),
+          ),
+          body: _tieBody(
+            l10n,
+            poll.tieBreak!,
+            r.tiedWith.map((c) => c.place.name).join(', '),
+          ),
           bg: c.accentSoft,
           fg: c.accentInk,
         ),
     ];
   }
 
-  /// Whether the "least recently visited" rule is what broke the tie.
-  bool _longestAgoWon(PollResult r) {
-    final visits = controller.snapshot!.lastVisits;
-    final w = visits[r.winner!.place.id];
-    final o = visits[r.tiedWith!.place.id];
-    return (w == null && o != null) || (w != null && o != null && w != o);
-  }
+  static String _tieBody(AppLocalizations l10n, TieBreak rule, String other) =>
+      switch (rule) {
+        TieBreak.lastVisit => l10n.noticePlaceTieLongest(other),
+        TieBreak.rating => l10n.noticePlaceTieRating(other),
+        TieBreak.superLike => l10n.noticePlaceTieSuper(other),
+        TieBreak.random => l10n.noticePlaceTieRandom(other),
+      };
 
   String _nameOf(AppLocalizations l10n, String? id) => id == controller.myId
       ? l10n.you

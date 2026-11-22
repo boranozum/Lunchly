@@ -1342,6 +1342,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get leaderBadge => 'Önde';
 
   @override
+  String get leadByLastVisit => 'Puanlar eşit · daha uzun süredir gidilmedi';
+
+  @override
+  String get leadByRating => 'Puanlar eşit · beğeni oranı daha yüksek';
+
+  @override
+  String get leadBySuperLike => 'Puanlar eşit · süper beğeni aldı';
+
+  @override
   String get sourceFavourite => 'Favori';
 
   @override
@@ -1579,8 +1588,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String noticePlaceTieOther(String other) {
-    return '$other ile eşitti. Beğeni oranı ya da kura belirledi.';
+  String noticePlaceTieRating(String other) {
+    return '$other ile eşitti. Beğeni oranı daha yüksek olan yer kazandı.';
+  }
+
+  @override
+  String noticePlaceTieSuper(String other) {
+    return '$other ile eşitti. Süper beğeni alan yer kazandı.';
+  }
+
+  @override
+  String noticePlaceTieRandom(String other) {
+    return '$other ile eşitti. Diğer kurallar eşitliği bozmadığı için yer kura ile seçildi.';
   }
 
   @override
