@@ -145,12 +145,16 @@ class _MarkPainter extends CustomPainter {
 /// or no poll was held. The guidelines' minimum for this cut is 32 px; use it
 /// at that size or larger.
 class LunchlyBowl extends StatelessWidget {
-  const LunchlyBowl({super.key, this.size = 32, this.color});
+  const LunchlyBowl({super.key, this.size = 32, this.color, this.rise = 1});
 
   final double size;
 
   /// Defaults to the muted ink.
   final Color? color;
+
+  /// 0 → 1 brings the dots up out of the bowl one after another, once, like
+  /// the splash; 1 (the default) is at rest. For one-time entrances.
+  final double rise;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
@@ -158,7 +162,9 @@ class LunchlyBowl extends StatelessWidget {
     child: CustomPaint(
       painter: _MarkPainter(
         color: color ?? LunchlyColors.of(context).ink3,
-        dots: const [_Dot.rest, _Dot.rest, _Dot.rest],
+        dots: rise >= 1
+            ? const [_Dot.rest, _Dot.rest, _Dot.rest]
+            : [for (var i = 0; i < 3; i++) _Dot(_interval(rise, i * 0.2, 0.6))],
       ),
     ),
   );

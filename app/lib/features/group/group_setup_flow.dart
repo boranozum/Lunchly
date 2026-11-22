@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_permissions.dart';
+import '../../core/brand_badge.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
@@ -620,11 +621,20 @@ extension on _GroupSetupFlowState {
         ? '${code.substring(0, 5)} ${code.substring(5)}'
         : code;
 
+    // On short phones the badge sits closer to the top and loses its outer
+    // margin, so the invite code stays above the pinned share button.
+    final compact = MediaQuery.sizeOf(context).height < 700;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 48),
-        const Center(child: _SuccessBadge()),
+        SizedBox(height: compact ? 16 : 48),
+        Center(
+          child: Padding(
+            padding: EdgeInsets.all(compact ? 0 : 12),
+            child: const LunchlyBadge(),
+          ),
+        ),
         const SizedBox(height: 24),
         Text(
           l10n.groupReadyEyebrow,
@@ -758,119 +768,6 @@ extension on _GroupSetupFlowState {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Check mark that pops in, with a soft glow and two twinkling sparkles.
-class _SuccessBadge extends StatefulWidget {
-  const _SuccessBadge();
-
-  @override
-  State<_SuccessBadge> createState() => _SuccessBadgeState();
-}
-
-class _SuccessBadgeState extends State<_SuccessBadge>
-    with TickerProviderStateMixin {
-  late final _pop = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 600),
-  );
-  late final _spark = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
-      _pop.value = 1;
-      _spark.stop();
-    } else {
-      if (_pop.value == 0) _pop.forward();
-      if (!_spark.isAnimating) _spark.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _pop.dispose();
-    _spark.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = LunchlyColors.of(context);
-    // Overshoots to 1.08 then settles, like the design's pop.
-    final scale = TweenSequence([
-      TweenSequenceItem(tween: Tween(begin: 0.6, end: 1.08), weight: 60),
-      TweenSequenceItem(tween: Tween(begin: 1.08, end: 1.0), weight: 40),
-    ]).animate(CurvedAnimation(parent: _pop, curve: Curves.easeOut));
-
-    Widget sparkle(double size, Color color, double phase) => AnimatedBuilder(
-      animation: _spark,
-      builder: (context, child) {
-        final t = (math.sin((_spark.value + phase) * 2 * math.pi) + 1) / 2;
-        return Opacity(
-          opacity: 0.2 + 0.8 * t,
-          child: Transform.scale(scale: 0.8 + 0.3 * t, child: child),
-        );
-      },
-      child: Icon(Icons.auto_awesome, size: size, color: color),
-    );
-
-    return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: 120,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: c.accent.withValues(alpha: 0.16),
-                      blurRadius: 64,
-                      spreadRadius: 24,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: FadeTransition(
-                  opacity: _pop,
-                  child: ScaleTransition(
-                    scale: scale,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: c.accent,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: c.accentGlow,
-                            offset: const Offset(0, 12),
-                            blurRadius: 32,
-                          ),
-                        ],
-                      ),
-                      child: Icon(Icons.check, size: 48, color: c.onAccent),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(right: -8, top: 0, child: sparkle(24, c.gold, 0)),
-            Positioned(left: -8, bottom: 16, child: sparkle(16, c.accent, 0.5)),
-          ],
-        ),
-      ),
     );
   }
 }

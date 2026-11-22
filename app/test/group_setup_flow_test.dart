@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDatePicker, GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -5,9 +7,12 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lunchly/core/brand.dart';
+import 'package:lunchly/core/brand_badge.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/group/group_repository.dart';
 import 'package:lunchly/features/group/group_setup_flow.dart';
+import 'package:lunchly/features/onboarding/onboarding_widgets.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lunchly/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -258,7 +263,10 @@ Future<void> _pickTime(WidgetTester tester, int hour, int minute) async {
   await tester.pumpAndSettle();
 }
 
-Future<(_FakeRepo, List<Group>)> _pump(WidgetTester tester) async {
+Future<(_FakeRepo, List<Group>)> _pump(
+  WidgetTester tester, {
+  bool reduceMotion = true,
+}) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
   addTearDown(tester.view.reset);
@@ -275,9 +283,9 @@ Future<(_FakeRepo, List<Group>)> _pump(WidgetTester tester) async {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      // Reduced motion: the success badge's sparkles would otherwise loop.
+      // Reduced motion, like most tests: the badge and pickers stay still.
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
         child: child!,
       ),
       home: GroupSetupFlow(
@@ -292,6 +300,21 @@ Future<(_FakeRepo, List<Group>)> _pump(WidgetTester tester) async {
 }
 
 void main() {
+  // Real text widths, so layout checks hold: the test font's square glyphs
+  // wrap far more than the app's. The invite code's monospace face is close
+  // enough in Jakarta Bold.
+  setUpAll(() async {
+    for (final family in [fontFamily, 'monospace']) {
+      final loader = FontLoader(family);
+      for (final weight in ['Medium', 'Bold']) {
+        final bytes = File('assets/fonts/PlusJakartaSans-$weight.ttf')
+            .readAsBytesSync();
+        loader.addFont(Future.value(ByteData.sublistView(bytes)));
+      }
+      await loader.load();
+    }
+  });
+
   testWidgets('25 → 26: choose, then join with a cleaned-up code', (
     tester,
   ) async {
@@ -503,6 +526,75 @@ void main() {
     expect(repo.offices, [_kizilay]);
     expect(find.text('Grubun hazır'), findsOneWidget, reason: 'goes to 31');
     expect(done, isEmpty);
+  });
+
+  testWidgets('31: the logo badge celebrates the new group, at rest', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+    await _toSchedule(tester);
+    await tester.tap(find.text('Grubu oluştur'));
+    // Reduced motion: nothing to wait for, so this settles at once.
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LunchlyBadge), findsOneWidget);
+    final bowl = find.descendant(
+      of: find.byType(LunchlyBadge),
+      matching: find.byType(LunchlyBowl),
+    );
+    expect(tester.widget<LunchlyBowl>(bowl).rise, 1, reason: 'dots at rest');
+    expect(tester.getSize(bowl), const Size.square(72));
+    // Decorative: the group name is the heading.
+    expect(
+      find.descendant(
+        of: find.byType(LunchlyBadge),
+        matching: find.byWidgetPredicate((w) => w is ExcludeSemantics),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSemantics(find.text('Kızılay Ofis')),
+      isSemantics(label: 'Kızılay Ofis', isHeader: true),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('31: with motion the badge plays once, then rests', (
+    tester,
+  ) async {
+    await _pump(tester, reduceMotion: false);
+    await _toSchedule(tester);
+    await tester.tap(find.text('Grubu oluştur'));
+    await tester.pump();
+    await tester.pump();
+    final bowl = find.byType(LunchlyBowl);
+    expect(tester.widget<LunchlyBowl>(bowl).rise, lessThan(1));
+
+    // No endless loop: this would time out otherwise.
+    await tester.pumpAndSettle();
+    expect(tester.widget<LunchlyBowl>(bowl).rise, 1);
+  });
+
+  testWidgets('31: on a small phone the code stays above the share button', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _toSchedule(tester);
+    await tester.tap(find.text('Grubu oluştur'));
+    await tester.pumpAndSettle();
+    // Only this step is checked at the small size.
+    tester.view.physicalSize =
+        const Size(360, 640) * tester.view.devicePixelRatio;
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LunchlyBadge), findsOneWidget);
+    final code = tester.getRect(find.text('ABCDE FGHJK'));
+    final share = tester.getRect(
+      find.widgetWithText(PrimaryCtaButton, 'Davet kodunu paylaş'),
+    );
+    // The scrolling body ends where the footer starts, 16 px above the button.
+    expect(code.bottom, lessThanOrEqualTo(share.top - 16));
   });
 
   testWidgets('30: toggle work days and change a time', (tester) async {
