@@ -1,0 +1,294 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'theme.dart';
+
+/// The Lunchly logo (a bowl whose steam is the "…" typing dots), its loading
+/// loop and the launch splash.
+///
+/// Geometry matches `design/logo/build_final.py`, in a 256-unit square. The
+/// native launch screens draw only the bowl on a [LunchlyMark.canvasSize]
+/// square centred on screen, so the splash and the full-screen loader centre
+/// the same square and the dots rise out of the native bowl without a jump.
+abstract final class LunchlyMark {
+  /// Logo square on the launch screen, in logical pixels. Must match
+  /// `SPLASH_DP` in `design/logo/app_assets.py`.
+  static const double canvasSize = 160;
+
+  static const _cx = 128.0, _cy = 106.0, _r = 86.0;
+  static const _dotR = 14.0, _dotGap = 42.0, _dotLift = 40.0;
+
+  /// The bowl and its speech-bubble tail.
+  static final Path bowl = _bowl();
+
+  static Path _bowl() {
+    Offset on(double deg) {
+      final a = deg * math.pi / 180;
+      return Offset(_cx + _r * math.cos(a), _cy + _r * math.sin(a));
+    }
+
+    final a1 = on(112), a2 = on(138);
+    const tip = Offset(46, _cy + _r + 12);
+    Offset toward(Offset from, Offset to, double d) {
+      final v = to - from;
+      return from + v / v.distance * d;
+    }
+
+    final t1 = toward(tip, a1, 9), t2 = toward(tip, a2, 9);
+    final circle = Rect.fromCircle(center: const Offset(_cx, _cy), radius: _r);
+    return Path()
+      ..moveTo(_cx - _r, _cy)
+      ..lineTo(_cx + _r, _cy)
+      ..arcTo(circle, 0, 112 * math.pi / 180, false)
+      ..lineTo(t1.dx, t1.dy)
+      ..quadraticBezierTo(tip.dx, tip.dy, t2.dx, t2.dy)
+      ..lineTo(a2.dx, a2.dy)
+      ..arcTo(circle, 138 * math.pi / 180, 42 * math.pi / 180, false)
+      ..close();
+  }
+}
+
+/// One steam dot. [rise] 0 → 1 brings it from behind the rim to its place;
+/// [fade] 0 → 1 lets it drift up and disappear.
+@immutable
+class _Dot {
+  const _Dot(this.rise, [this.fade = 0]);
+
+  final double rise, fade;
+  static const rest = _Dot(1);
+}
+
+double _outCubic(double t) => 1 - math.pow(1 - t, 3).toDouble();
+double _outBack(double t, double s) {
+  final u = t - 1;
+  return 1 + (s + 1) * u * u * u + s * u * u;
+}
+
+double _interval(double t, double start, double length) =>
+    ((t - start) / length).clamp(0.0, 1.0);
+
+class _MarkPainter extends CustomPainter {
+  _MarkPainter({required this.color, required this.dots});
+
+  final Color color;
+  final List<_Dot> dots;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 256, size.height / 256);
+    // Dots first: they come out from behind the bowl's rim.
+    for (var i = 0; i < dots.length; i++) {
+      final d = dots[i];
+      if (d.rise <= 0 || d.fade >= 1) continue;
+      const start = LunchlyMark._cy + LunchlyMark._dotR + 4;
+      const rest = LunchlyMark._cy - LunchlyMark._dotLift;
+      final y =
+          start +
+          (rest - start) * _outBack(d.rise, 1.4) -
+          8 * _outCubic(d.fade);
+      final sway = math.sin(d.rise * math.pi * 2.2) * 5 * (1 - d.rise);
+      final x = LunchlyMark._cx + (i - 1) * LunchlyMark._dotGap + sway;
+      final r = LunchlyMark._dotR * (0.75 + 0.25 * _outCubic(d.rise));
+      final alpha = (d.rise * 2.2).clamp(0.0, 1.0) * (1 - _outCubic(d.fade));
+      canvas.drawCircle(
+        Offset(x, y),
+        r,
+        Paint()..color = color.withValues(alpha: color.a * alpha),
+      );
+    }
+    canvas.drawPath(LunchlyMark.bowl, Paint()..color = color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) =>
+      old.color != color || !_sameDots(old.dots, dots);
+
+  static bool _sameDots(List<_Dot> a, List<_Dot> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].rise != b[i].rise || a[i].fade != b[i].fade) return false;
+    }
+    return true;
+  }
+}
+
+/// Loading indicator: the bowl with its dots rising, holding and fading on a
+/// 1.2 s loop. Centred at the default [size], it lines up with the launch
+/// screen and the splash.
+class LunchlyLoader extends StatefulWidget {
+  const LunchlyLoader({super.key, this.size = LunchlyMark.canvasSize});
+
+  final double size;
+
+  @override
+  State<LunchlyLoader> createState() => _LunchlyLoaderState();
+}
+
+class _LunchlyLoaderState extends State<LunchlyLoader>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = LunchlyColors.of(context).accent;
+    final still = MediaQuery.disableAnimationsOf(context);
+    return SizedBox.square(
+      dimension: widget.size,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final t = _c.value * 1.2; // seconds into the cycle
+          final fade = _interval(t, 0.78, 0.3);
+          return CustomPaint(
+            painter: _MarkPainter(
+              color: color,
+              dots: [
+                for (var i = 0; i < 3; i++)
+                  still ? _Dot.rest : _Dot(_interval(t, i * 0.12, 0.4), fade),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Launch splash shown over [child] on a cold start. It takes over from the
+/// native launch screen's bowl, lets the dots rise and the wordmark arrive,
+/// then fades out, revealing [child], which has been building underneath.
+class LunchlySplash extends StatefulWidget {
+  const LunchlySplash({super.key, required this.child});
+
+  final Widget child;
+
+  /// Total length, including the fade-out.
+  static const duration = Duration(milliseconds: 1400);
+
+  @override
+  State<LunchlySplash> createState() => _LunchlySplashState();
+}
+
+class _LunchlySplashState extends State<LunchlySplash>
+    with SingleTickerProviderStateMixin {
+  late final _c =
+      AnimationController(vsync: this, duration: LunchlySplash.duration)
+        ..addStatusListener((status) {
+          if (status == AnimationStatus.completed) setState(() => _done = true);
+        });
+  var _done = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_done || _c.status != AnimationStatus.dismissed) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _done = true;
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        if (!_done) AbsorbPointer(child: _overlay(context)),
+      ],
+    );
+  }
+
+  Widget _overlay(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = _c.value * LunchlySplash.duration.inMilliseconds / 1000;
+        final word = _outCubic(_interval(t, 0.45, 0.45));
+        final out = _interval(t, 1.1, 0.3);
+        return Opacity(
+          opacity: 1 - out,
+          // Material: the overlay sits above the app's Scaffold, so the
+          // wordmark needs its own text defaults.
+          child: Material(
+            color: c.bg,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final mid = box.maxHeight / 2;
+                return Stack(
+                  children: [
+                    Center(
+                      child: SizedBox.square(
+                        dimension: LunchlyMark.canvasSize,
+                        child: CustomPaint(
+                          painter: _MarkPainter(
+                            color: c.accent,
+                            dots: [
+                              for (var i = 0; i < 3; i++)
+                                _Dot(_interval(t, 0.05 + i * 0.12, 0.5)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      // Below the bowl's tail (y 204 of 256), one dot-gap down.
+                      top: mid + 64 + (1 - word) * 16,
+                      child: Opacity(
+                        opacity: word,
+                        child: Text(
+                          'Lunchly',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: fontFamily,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 56,
+                            height: 1,
+                            letterSpacing: -0.84,
+                            color: c.ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

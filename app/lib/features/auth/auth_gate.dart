@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:async';
 
 import '../../core/app_locale.dart';
+import '../../core/brand.dart';
 import '../../core/push_notifications.dart';
 import '../../core/dev_accounts.dart';
 import '../../core/error_messages.dart';
@@ -141,9 +142,8 @@ class _UserGateState extends State<_UserGate> {
       future: _data,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          // Same spot and size as the launch screen's bowl.
+          return const Scaffold(body: Center(child: LunchlyLoader()));
         }
         if (snapshot.hasError) {
           final l10n = AppLocalizations.of(context);

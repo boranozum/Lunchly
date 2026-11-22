@@ -1,0 +1,69 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lunchly/core/brand.dart';
+import 'package:lunchly/core/theme.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget _app(Widget home, {Brightness brightness = Brightness.light}) =>
+    MaterialApp(theme: buildTheme(brightness), home: home);
+
+void main() {
+  for (final brightness in Brightness.values) {
+    testWidgets('splash plays over the app, then reveals it ($brightness)', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        _app(
+          brightness: brightness,
+          LunchlySplash(
+            child: Center(
+              child: TextButton(
+                onPressed: () => taps++,
+                child: const Text('app'),
+              ),
+            ),
+          ),
+        ),
+      );
+      // The app builds underneath from the start; the splash blocks taps.
+      expect(find.text('app'), findsOneWidget);
+      expect(find.text('Lunchly'), findsOneWidget);
+      await tester.tap(find.text('app'), warnIfMissed: false);
+      expect(taps, 0);
+
+      await tester.pump(LunchlySplash.duration ~/ 2);
+      expect(find.text('Lunchly'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Lunchly'), findsNothing);
+      await tester.tap(find.text('app'));
+      expect(taps, 1);
+    });
+  }
+
+  testWidgets('no splash when animations are disabled', (tester) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: _app(const LunchlySplash(child: Text('app'))),
+      ),
+    );
+    expect(find.text('Lunchly'), findsNothing);
+    expect(find.text('app'), findsOneWidget);
+  });
+
+  testWidgets('loader keeps looping and sits at the launch-screen size', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(const Scaffold(body: Center(child: LunchlyLoader()))),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(
+      tester.getSize(find.byType(LunchlyLoader)),
+      const Size.square(LunchlyMark.canvasSize),
+    );
+    expect(tester.hasRunningAnimations, isTrue);
+  });
+}

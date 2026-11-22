@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'config/env.dart';
 import 'core/app_locale.dart';
 import 'core/app_theme_mode.dart';
+import 'core/brand.dart';
 import 'core/dev_accounts.dart';
 import 'core/push_notifications.dart';
 import 'core/theme.dart';
@@ -54,7 +55,7 @@ class LunchlyApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const AuthGate(),
+        home: const LunchlySplash(child: AuthGate()),
       ),
     );
   }

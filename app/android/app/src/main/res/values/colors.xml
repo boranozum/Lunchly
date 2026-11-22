@@ -2,4 +2,8 @@
 <resources>
     <!-- Accent (design token "accent", light theme). -->
     <color name="notification_accent">#C2410C</color>
+    <!-- Logo: launcher tile and launch screen (dark values in values-night). -->
+    <color name="ic_launcher_background">#C2410C</color>
+    <color name="splash_background">#F7F5F0</color>
+    <color name="splash_mark">#C2410C</color>
 </resources>
