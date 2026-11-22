@@ -1394,6 +1394,18 @@ abstract class AppLocalizations {
   /// **'{names} izinli'**
   String awayNames(String names);
 
+  /// No description provided for @awayYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen izinlisin'**
+  String get awayYou;
+
+  /// No description provided for @awayYouAnd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen ve {name} izinlisiniz'**
+  String awayYouAnd(String name);
+
   /// No description provided for @awayCount.
   ///
   /// In tr, this message translates to:
@@ -2624,6 +2636,12 @@ abstract class AppLocalizations {
   /// **'{name} veto etti · oyları silindi'**
   String vetoedByLine(String name);
 
+  /// No description provided for @vetoedByLineYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veto ettin · oyları silindi'**
+  String get vetoedByLineYou;
+
   /// No description provided for @proposeButton.
   ///
   /// In tr, this message translates to:
@@ -2720,6 +2738,12 @@ abstract class AppLocalizations {
   /// **'{name} süper beğendi'**
   String resultSuperNote(String name);
 
+  /// No description provided for @resultSuperNoteYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süper beğendin'**
+  String get resultSuperNoteYou;
+
   /// No description provided for @resultPeopleNote.
   ///
   /// In tr, this message translates to:
@@ -2773,6 +2797,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{name} (yönetici) anketi erken kapattı ({time}). O ana kadar verilen oylar sayıldı.'**
   String noticeForcedBody(String name, String time);
+
+  /// No description provided for @noticeForcedBodyYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anketi erken kapattın ({time}). O ana kadar verilen oylar sayıldı.'**
+  String noticeForcedBodyYou(String time);
 
   /// No description provided for @noticeTieTitle.
   ///

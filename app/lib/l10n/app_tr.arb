@@ -385,6 +385,15 @@
       }
     }
   },
+  "awayYou": "Sen izinlisin",
+  "awayYouAnd": "Sen ve {name} izinlisiniz",
+  "@awayYouAnd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "awayCount": "{count} kişi izinli",
   "@awayCount": {
     "placeholders": {
@@ -864,6 +873,7 @@
       }
     }
   },
+  "vetoedByLineYou": "Veto ettin · oyları silindi",
   "proposeButton": "Yer öner",
   "proposeDaily": "· günde 1",
   "proposeTitle": "Bugün için yer öner",
@@ -908,6 +918,7 @@
       }
     }
   },
+  "resultSuperNoteYou": "Süper beğendin",
   "resultPeopleNote": "{count} kişi uygun dedi",
   "@resultPeopleNote": {
     "placeholders": {
@@ -939,6 +950,14 @@
       "name": {
         "type": "String"
       },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeForcedBodyYou": "Anketi erken kapattın ({time}). O ana kadar verilen oylar sayıldı.",
+  "@noticeForcedBodyYou": {
+    "placeholders": {
       "time": {
         "type": "String"
       }

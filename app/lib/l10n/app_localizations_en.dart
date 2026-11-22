@@ -747,6 +747,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get awayYou => 'You\'re out';
+
+  @override
+  String awayYouAnd(String name) {
+    return 'You and $name are out';
+  }
+
+  @override
   String awayCount(int count) {
     return '$count out';
   }
@@ -1492,6 +1500,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get vetoedByLineYou => 'Vetoed by you · votes discarded';
+
+  @override
   String get proposeButton => 'Propose a place';
 
   @override
@@ -1556,6 +1567,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get resultSuperNoteYou => 'Super-liked by you';
+
+  @override
   String resultPeopleNote(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1594,6 +1608,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String noticeForcedBody(String name, String time) {
     return '$name (admin) closed the poll early ($time). Votes up to then were counted.';
+  }
+
+  @override
+  String noticeForcedBodyYou(String time) {
+    return 'You closed the poll early ($time). Votes up to then were counted.';
   }
 
   @override

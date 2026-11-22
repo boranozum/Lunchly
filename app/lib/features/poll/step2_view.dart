@@ -629,9 +629,11 @@ class _VetoedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final by = candidate.vetoedBy == controller.myId
-        ? l10n.you
-        : controller.memberById(candidate.vetoedBy)?.displayName ?? '—';
+    final line = candidate.vetoedBy == controller.myId
+        ? l10n.vetoedByLineYou
+        : l10n.vetoedByLine(
+            controller.memberById(candidate.vetoedBy)?.displayName ?? '—',
+          );
     return DecoratedBox(
       decoration: ShapeDecoration(
         shape: RoundedRectangleBorder(
@@ -660,7 +662,7 @@ class _VetoedRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    l10n.vetoedByLine(by),
+                    line,
                     style: TextStyle(
                       color: c.ink3,
                       fontSize: 13,

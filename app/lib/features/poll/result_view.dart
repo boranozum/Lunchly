@@ -133,10 +133,12 @@ class ResultView extends StatelessWidget {
       if (poll.closeReason == CloseReason.forced)
         _Notice(
           title: l10n.noticeForcedTitle,
-          body: l10n.noticeForcedBody(
-            _nameOf(l10n, poll.closedBy),
-            hhmmOf(poll.closedAt ?? poll.closesAt),
-          ),
+          body: poll.closedBy == controller.myId
+              ? l10n.noticeForcedBodyYou(hhmmOf(poll.closedAt ?? poll.closesAt))
+              : l10n.noticeForcedBody(
+                  controller.memberById(poll.closedBy)?.displayName ?? '—',
+                  hhmmOf(poll.closedAt ?? poll.closesAt),
+                ),
           bg: c.surface2,
           fg: c.ink,
         ),
@@ -182,10 +184,6 @@ class ResultView extends StatelessWidget {
         TieBreak.superLike => l10n.noticePlaceTieSuper(other),
         TieBreak.random => l10n.noticePlaceTieRandom(other),
       };
-
-  String _nameOf(AppLocalizations l10n, String? id) => id == controller.myId
-      ? l10n.you
-      : controller.memberById(id)?.displayName ?? '—';
 }
 
 class _Hero extends StatelessWidget {
@@ -409,13 +407,11 @@ class _OutsideHero extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  superBy != null
-                      ? l10n.resultSuperNote(
-                          superBy.id == controller.myId
-                              ? l10n.you
-                              : superBy.displayName,
-                        )
-                      : l10n.resultPeopleNote(approvers.length),
+                  superBy == null
+                      ? l10n.resultPeopleNote(approvers.length)
+                      : superBy.id == controller.myId
+                      ? l10n.resultSuperNoteYou
+                      : l10n.resultSuperNote(superBy.displayName),
                   style: TextStyle(
                     color: c.ink2,
                     fontSize: 13,

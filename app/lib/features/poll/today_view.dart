@@ -130,12 +130,18 @@ class VotersRow extends StatelessWidget {
     final available = controller.available;
     final voted = available.where((m) => snapshot.votes.containsKey(m.id));
     final away = controller.absentMembers;
-    String nameOf(Profile p) =>
-        p.id == controller.myId ? l10n.you : p.displayName;
+    // The user's own absence takes the second-person verb ("izinlisin").
+    final others = [
+      for (final p in away)
+        if (p.id != controller.myId) p.displayName,
+    ];
+    final meAway = others.length < away.length;
     final awayText = switch (away.length) {
       0 => null,
-      1 => l10n.awayNames(nameOf(away.first)),
-      2 => l10n.awayNames(l10n.nameAndName(nameOf(away[0]), nameOf(away[1]))),
+      1 when meAway => l10n.awayYou,
+      1 => l10n.awayNames(others.single),
+      2 when meAway => l10n.awayYouAnd(others.single),
+      2 => l10n.awayNames(l10n.nameAndName(others[0], others[1])),
       _ => l10n.awayCount(away.length),
     };
 

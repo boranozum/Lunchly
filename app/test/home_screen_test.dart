@@ -159,6 +159,8 @@ class _FakePolls extends PollRepository {
       isClosed: true,
       outcome: PollOutcome.cafeteria,
       closeReason: CloseReason.forced,
+      closedAt: _at(11, 0),
+      closedBy: 'u1',
     );
   }
 
@@ -343,7 +345,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Katılıyorum'), -200);
       expect(find.text('Bugün katılmıyorsun'), findsOneWidget);
       expect(_rich('Canlı · izliyorsun'), findsOneWidget);
-      expect(_rich('Sen ve Selin izinli'), findsOneWidget);
+      expect(_rich('Sen ve Selin izinlisiniz'), findsOneWidget);
 
       // Voting is blocked while out.
       await tester.tap(find.text('Yemekhane'));
@@ -372,6 +374,12 @@ void main() {
       expect(server.forceCloses, 1);
       expect(find.text('BUGÜN YEMEKHANEDEYİZ'), findsOneWidget);
       expect(find.text('Anket erken kapatıldı'), findsOneWidget);
+      expect(
+        find.text(
+          'Anketi erken kapattın (11:00). O ana kadar verilen oylar sayıldı.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Afiyet olsun!'), findsOneWidget);
     });
   });
@@ -671,7 +679,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(server.vetoes, [2]);
-      expect(find.text('Sen veto etti · oyları silindi'), findsOneWidget);
+      expect(find.text('Veto ettin · oyları silindi'), findsOneWidget);
       expect(find.text('Veto · bugün kullandın'), findsOneWidget);
       expect(find.text('Süper beğeni · yarın'), findsOneWidget);
     });
@@ -766,6 +774,16 @@ void main() {
       expect(find.text('Dışarı 2'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Pide Fırını'), 200);
       expect(find.bySemanticsLabel('Kazanan'), findsOneWidget);
+    });
+
+    testWidgets('your own super-like on the winner', (tester) async {
+      final server = _withShortlist(_Server())
+        ..votes.addAll({'u1': Step1Choice.outside, 'u3': Step1Choice.outside})
+        ..poll = closed(PollOutcome.outside, winner: 2);
+      server.approvals[2] = {'u1': true};
+      await _pump(tester, server, now: _at(12, 0));
+      expect(find.text('Süper beğendin'), findsOneWidget);
+      expect(find.textContaining('Sen süper'), findsNothing);
     });
 
     testWidgets('tie between two places', (tester) async {

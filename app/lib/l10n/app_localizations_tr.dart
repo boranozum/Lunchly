@@ -746,6 +746,14 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get awayYou => 'Sen izinlisin';
+
+  @override
+  String awayYouAnd(String name) {
+    return 'Sen ve $name izinlisiniz';
+  }
+
+  @override
   String awayCount(int count) {
     return '$count kişi izinli';
   }
@@ -1473,6 +1481,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get vetoedByLineYou => 'Veto ettin · oyları silindi';
+
+  @override
   String get proposeButton => 'Yer öner';
 
   @override
@@ -1536,6 +1547,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get resultSuperNoteYou => 'Süper beğendin';
+
+  @override
   String resultPeopleNote(int count) {
     return '$count kişi uygun dedi';
   }
@@ -1567,6 +1581,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String noticeForcedBody(String name, String time) {
     return '$name (yönetici) anketi erken kapattı ($time). O ana kadar verilen oylar sayıldı.';
+  }
+
+  @override
+  String noticeForcedBodyYou(String time) {
+    return 'Anketi erken kapattın ($time). O ana kadar verilen oylar sayıldı.';
   }
 
   @override
