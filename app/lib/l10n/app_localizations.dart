@@ -4669,6 +4669,36 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yenileniyor'**
   String get refreshing;
+
+  /// Bold start of the offline bar at the bottom of the home screen (F-103).
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı ·'**
+  String get offlineLabel;
+
+  /// Rest of the offline bar: how many changes wait to be sent, or that the last known state is shown.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Son bilinen durum gösteriliyor} other{{count} değişiklik bağlanınca gönderilecek}}'**
+  String offlinePending(int count);
+
+  /// Label of the marker on a vote or approval made offline that hasn't reached the server yet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senkronize edilmedi'**
+  String get notSynced;
+
+  /// Header time pill while offline: when today's state was last fetched.
+  ///
+  /// In tr, this message translates to:
+  /// **'· son veri {time}'**
+  String pillLastSync(String time);
+
+  /// Toast when an action that can't be queued offline (super-like, veto, proposal, absence) is tried offline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışısın. Bunun için bağlantı gerekiyor.'**
+  String get offlineNeedsConnection;
 }
 
 class _AppLocalizationsDelegate

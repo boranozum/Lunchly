@@ -114,6 +114,24 @@ class Place {
     notes: json['notes'] as String?,
     isArchived: json['is_archived'] as bool? ?? false,
   );
+
+  /// The shape [Place.fromJson] reads (for the offline cache).
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'cuisine': cuisine,
+    'walk_minutes': walkMinutes,
+    'drive_minutes': driveMinutes,
+    'fixed_travel_mode': fixedTravelMode?.key,
+    'travel_mode': travelMode?.key,
+    'price_level': priceLevel,
+    'tags': [for (final t in tags) t.key],
+    'google_place_id': googlePlaceId,
+    'lat': lat,
+    'lng': lng,
+    'notes': notes,
+    'is_archived': isArchived,
+  };
 }
 
 /// What the user can change on a place (edit form, manual add, import).

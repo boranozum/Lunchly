@@ -32,6 +32,15 @@ class Profile {
     avatarColor: json['avatar_color'] as String? ?? 'terracotta',
     avatarPath: json['avatar_url'] as String?,
   );
+
+  /// The shape [Profile.fromJson] reads (for the offline cache).
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'display_name': displayName,
+    'locale': locale,
+    'avatar_color': avatarColor,
+    'avatar_url': avatarPath,
+  };
 }
 
 class Group {

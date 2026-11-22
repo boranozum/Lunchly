@@ -68,6 +68,26 @@ class Menu {
       items: [for (final r in rows) MenuItem.fromJson(r)],
     );
   }
+
+  /// The shape [Menu.fromJson] reads (for the offline cache).
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'group_id': groupId,
+    'image_path': imagePath,
+    'published_at': publishedAt.toUtc().toIso8601String(),
+    'publisher': publishedByName == null
+        ? null
+        : {'display_name': publishedByName},
+    'menu_items': [
+      for (final (i, item) in items.indexed)
+        {
+          'category': item.category.name,
+          'name_tr': item.nameTr,
+          'name_en': item.nameEn,
+          'position': i,
+        },
+    ],
+  };
 }
 
 /// A dish as read from the screenshot, before the uploader checks it.

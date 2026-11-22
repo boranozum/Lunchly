@@ -2685,4 +2685,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get refreshing => 'Yenileniyor';
+
+  @override
+  String get offlineLabel => 'Çevrimdışı ·';
+
+  @override
+  String offlinePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count değişiklik bağlanınca gönderilecek',
+      zero: 'Son bilinen durum gösteriliyor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notSynced => 'Senkronize edilmedi';
+
+  @override
+  String pillLastSync(String time) {
+    return '· son veri $time';
+  }
+
+  @override
+  String get offlineNeedsConnection =>
+      'Çevrimdışısın. Bunun için bağlantı gerekiyor.';
 }

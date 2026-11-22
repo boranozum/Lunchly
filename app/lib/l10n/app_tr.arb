@@ -1762,5 +1762,35 @@
   "refreshing": "Yenileniyor",
   "@refreshing": {
     "description": "Screen-reader label for the pull-to-refresh indicator while the list reloads."
+  },
+  "offlineLabel": "Çevrimdışı ·",
+  "@offlineLabel": {
+    "description": "Bold start of the offline bar at the bottom of the home screen (F-103)."
+  },
+  "offlinePending": "{count, plural, =0{Son bilinen durum gösteriliyor} other{{count} değişiklik bağlanınca gönderilecek}}",
+  "@offlinePending": {
+    "description": "Rest of the offline bar: how many changes wait to be sent, or that the last known state is shown.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notSynced": "Senkronize edilmedi",
+  "@notSynced": {
+    "description": "Label of the marker on a vote or approval made offline that hasn't reached the server yet."
+  },
+  "pillLastSync": "· son veri {time}",
+  "@pillLastSync": {
+    "description": "Header time pill while offline: when today's state was last fetched.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineNeedsConnection": "Çevrimdışısın. Bunun için bağlantı gerekiyor.",
+  "@offlineNeedsConnection": {
+    "description": "Toast when an action that can't be queued offline (super-like, veto, proposal, absence) is tried offline."
   }
 }

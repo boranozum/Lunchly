@@ -761,5 +761,10 @@
   "travelSettingsDriveHint": "At most, to make the list",
   "travelSettingsFootnote": "Places beyond the driving limit don't join the list on their own, but can still be proposed. Bad weather only limits places you walk to (Bad weather); places you drive to stay on the list.",
   "errorTravelSettings": "These values aren't valid.",
-  "refreshing": "Refreshing"
+  "refreshing": "Refreshing",
+  "offlineLabel": "Offline ·",
+  "offlinePending": "{count, plural, =0{Showing the last known state} =1{1 change will be sent when you're back online} other{{count} changes will be sent when you're back online}}",
+  "notSynced": "Not synced",
+  "pillLastSync": "· updated {time}",
+  "offlineNeedsConnection": "You're offline. This needs a connection."
 }

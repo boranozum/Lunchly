@@ -28,6 +28,24 @@ String formatDuration(AppLocalizations l10n, int minutes) => minutes < 60
     ? l10n.durationMinutes(minutes)
     : l10n.durationHoursMinutes(minutes ~/ 60, minutes % 60);
 
+/// Marks a vote or approval made offline that hasn't reached the server yet
+/// (F-103; design board 8).
+class NotSyncedMark extends StatelessWidget {
+  const NotSyncedMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    return Semantics(
+      label: AppLocalizations.of(context).notSynced,
+      child: Tooltip(
+        message: AppLocalizations.of(context).notSynced,
+        child: Icon(Icons.refresh, size: 16, color: c.warn),
+      ),
+    );
+  }
+}
+
 /// Overlapping small avatars, ringed in [ring] so they read as separate.
 class AvatarStack extends StatelessWidget {
   const AvatarStack({
@@ -362,6 +380,7 @@ class _Step1 extends StatelessWidget {
                     child: _ChoiceTile(
                       choice: choice,
                       selected: mine == choice,
+                      pending: mine == choice && controller.step1Pending,
                       voters: controller.votersFor(choice),
                       repository: repository,
                       onTap: () => onVote(choice),
@@ -384,10 +403,14 @@ class _ChoiceTile extends StatelessWidget {
     required this.voters,
     required this.repository,
     required this.onTap,
+    this.pending = false,
   });
 
   final Step1Choice choice;
   final bool selected;
+
+  /// The vote was made offline and hasn't reached the server yet.
+  final bool pending;
   final List<Profile> voters;
   final GroupRepository repository;
   final VoidCallback onTap;
@@ -405,7 +428,9 @@ class _ChoiceTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '$label, ${voters.length} ${l10n.votesUnit(voters.length)}',
+      label:
+          '$label, ${voters.length} ${l10n.votesUnit(voters.length)}'
+          '${pending ? ', ${l10n.notSynced}' : ''}',
       excludeSemantics: true,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
@@ -445,6 +470,7 @@ class _ChoiceTile extends StatelessWidget {
                           color: selected ? c.onAccent : c.ink,
                         ),
                       ),
+                      if (pending) const NotSyncedMark(),
                       if (selected)
                         Container(
                           width: 24,
