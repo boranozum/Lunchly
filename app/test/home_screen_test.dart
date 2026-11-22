@@ -377,15 +377,15 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isTrue);
     });
 
-    testWidgets('no dots while I am out today', (tester) async {
+    testWidgets('the dots stay while I am out today', (tester) async {
       final server = _Server()
         ..poll = _openPoll()
         ..absent.add('u1');
       await _pump(tester, server);
 
       expect(find.text('Bugün katılmıyorsun'), findsOneWidget);
-      expect(_liveDots, findsNothing);
-      expect(find.byIcon(Icons.schedule), findsOneWidget);
+      expect(_liveDots, findsOneWidget);
+      expect(find.byIcon(Icons.schedule), findsNothing);
     });
 
     testWidgets('voting shows right away and is saved', (tester) async {
@@ -424,7 +424,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Katılıyorum'), -200);
       expect(find.text('Bugün katılmıyorsun'), findsOneWidget);
       expect(_rich('Sen ve Selin izinlisiniz'), findsOneWidget);
-      expect(_liveDots, findsNothing);
+      expect(_liveDots, findsOneWidget);
 
       // Voting is blocked while out.
       await tester.tap(find.text('Yemekhane'));

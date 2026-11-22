@@ -499,9 +499,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       _TimePill(
                         time: pillTime,
                         sub: pillSub,
-                        // Steam dots while others are still deciding; the
-                        // clock otherwise (and when I'm out today).
-                        live: phase == TodayPhase.open && !_today.isAbsent,
+                        // Steam dots while the group is still deciding (also
+                        // when I'm out today); the clock otherwise.
+                        live: phase == TodayPhase.open,
                         pressed: _scheduleOpen,
                         onTap: _openSchedule,
                       ),
