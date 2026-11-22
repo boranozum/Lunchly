@@ -3212,6 +3212,18 @@ abstract class AppLocalizations {
   /// **'Ekran görüntüsünü buradan seç'**
   String get menuHowTo3;
 
+  /// No description provided for @menuHowTo3Share.
+  ///
+  /// In tr, this message translates to:
+  /// **'Buradan seç ya da Paylaş → Lunchly'**
+  String get menuHowTo3Share;
+
+  /// No description provided for @menuShareUnusable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşılan görseli açamadık. 10 MB’tan küçük bir PNG, JPG ya da WebP ekran görüntüsü paylaş.'**
+  String get menuShareUnusable;
+
   /// No description provided for @menuPickGallery.
   ///
   /// In tr, this message translates to:

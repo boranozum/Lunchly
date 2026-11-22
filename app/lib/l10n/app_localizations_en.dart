@@ -1863,6 +1863,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuHowTo3 => 'Pick the screenshot here';
 
   @override
+  String get menuHowTo3Share => 'Pick it here, or Share → Lunchly';
+
+  @override
+  String get menuShareUnusable =>
+      'We couldn\'t open the shared image. Share a PNG, JPG or WebP screenshot under 10 MB.';
+
+  @override
   String get menuPickGallery => 'Pick a screenshot';
 
   @override

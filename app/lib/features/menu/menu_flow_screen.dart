@@ -30,20 +30,41 @@ Future<void> startMenuUpload(
     image = await pickMenuScreenshot(context);
     if (image == null || !context.mounted) return;
   }
-  await Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (_) => MenuFlowScreen(
-        repository: repository,
-        memberships: memberships,
-        groupId: groupId,
-        myName: myName,
-        image: image,
-        clock: clock,
-      ),
-    ),
+  await openMenuFlow(
+    context,
+    repository: repository,
+    memberships: memberships,
+    groupId: groupId,
+    myName: myName,
+    image: image,
+    clock: clock,
   );
 }
+
+/// Opens the menu flow on [image] (or manual entry when null). Starts on
+/// [groupId]; with several groups the intake step lets the user pick another
+/// one, and warns when that group already has today's menu.
+Future<void> openMenuFlow(
+  BuildContext context, {
+  required MenuRepository repository,
+  required List<Membership> memberships,
+  required String groupId,
+  required String myName,
+  required MenuImage? image,
+  DateTime Function() clock = DateTime.now,
+}) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    fullscreenDialog: true,
+    builder: (_) => MenuFlowScreen(
+      repository: repository,
+      memberships: memberships,
+      groupId: groupId,
+      myName: myName,
+      image: image,
+      clock: clock,
+    ),
+  ),
+);
 
 enum _Step { intake, reading, failed, review, manual, published }
 

@@ -14,6 +14,7 @@ import 'core/dev_accounts.dart';
 import 'core/push_notifications.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_gate.dart';
+import 'features/menu/share_intake.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -34,6 +35,8 @@ Future<void> main() async {
   await PushNotifications.init(); // Android only for now
   await loadThemeMode();
   await DevAccounts.init(Env.supabaseUrl); // debug builds only
+  // Images shared from other apps (F-50); kept until the home screen opens.
+  await ShareIntake.instance.init();
   runApp(const LunchlyApp());
 }
 
