@@ -768,5 +768,17 @@
   "offlinePending": "{count, plural, =0{Showing the last known state} =1{1 change will be sent when you're back online} other{{count} changes will be sent when you're back online}}",
   "notSynced": "Not synced",
   "pillLastSync": "· updated {time}",
-  "offlineNeedsConnection": "You're offline. This needs a connection."
+  "offlineNeedsConnection": "You're offline. This needs a connection.",
+  "deleteAccount": "Delete account",
+  "deleteAccountHint": "Your profile and votes are deleted",
+  "deleteAccountHandOverTitle": "Hand over admin first",
+  "deleteAccountHandOverBody": "You're the only admin of these groups. Before you delete your account, pick a new admin for each one or delete the group.",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountPersonal": "Your profile, photo, votes and ratings are deleted",
+  "deleteAccountShared": "You leave all your groups; their history and the places and menus you added stay",
+  "deleteAccountSoloGroups": "Groups you're alone in are deleted too: {names}",
+  "deleteAccountWord": "DELETE",
+  "deleteAccountTypeWord": "Type {word} to confirm",
+  "deleteAccountConfirm": "Delete my account permanently",
+  "errorAccountLastAdmin": "Before deleting your account, pick a new admin for the groups you're the only admin of."
 }

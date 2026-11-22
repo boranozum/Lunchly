@@ -2796,4 +2796,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offlineNeedsConnection =>
       'You\'re offline. This needs a connection.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountHint => 'Your profile and votes are deleted';
+
+  @override
+  String get deleteAccountHandOverTitle => 'Hand over admin first';
+
+  @override
+  String get deleteAccountHandOverBody =>
+      'You\'re the only admin of these groups. Before you delete your account, pick a new admin for each one or delete the group.';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountPersonal =>
+      'Your profile, photo, votes and ratings are deleted';
+
+  @override
+  String get deleteAccountShared =>
+      'You leave all your groups; their history and the places and menus you added stay';
+
+  @override
+  String deleteAccountSoloGroups(String names) {
+    return 'Groups you\'re alone in are deleted too: $names';
+  }
+
+  @override
+  String get deleteAccountWord => 'DELETE';
+
+  @override
+  String deleteAccountTypeWord(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String get deleteAccountConfirm => 'Delete my account permanently';
+
+  @override
+  String get errorAccountLastAdmin =>
+      'Before deleting your account, pick a new admin for the groups you\'re the only admin of.';
 }

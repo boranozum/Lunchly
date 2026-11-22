@@ -14,6 +14,7 @@ import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/dev_account_switcher.dart';
 import '../group/group_repository.dart';
+import '../settings/account_deletion.dart';
 import '../settings/group_settings_screen.dart' show TextEntrySheet;
 import '../settings/notification_prefs.dart';
 import '../settings/notification_settings_screen.dart';
@@ -21,32 +22,41 @@ import 'version_footer.dart';
 
 /// Profile sheet behind the avatar (design board 14): the user's global
 /// settings, the same in every group. Name, language, theme, notifications,
-/// sign out. Group settings live in the group sheet.
+/// sign out, delete account. Group settings live in the group sheet.
 class ProfileSheet extends StatefulWidget {
   const ProfileSheet({
     super.key,
     required this.profile,
     required this.repository,
     this.onProfileChanged,
+    this.onAccountDeleted,
   });
 
   final Profile profile;
   final GroupRepository repository;
 
-  /// After the user renames themselves; defaults to doing nothing.
+  /// After the user renames themselves, or leaves a group on the way to
+  /// deleting the account; defaults to doing nothing.
   final VoidCallback? onProfileChanged;
+
+  /// After the account is deleted and the sheet has closed. Defaults to
+  /// unregistering push and signing out locally, which returns the app to
+  /// the welcome screen.
+  final Future<void> Function()? onAccountDeleted;
 
   static Future<void> show(
     BuildContext context, {
     required Profile profile,
     required GroupRepository repository,
     VoidCallback? onProfileChanged,
+    Future<void> Function()? onAccountDeleted,
   }) => showLunchlySheet<void>(
     context,
     builder: (_) => ProfileSheet(
       profile: profile,
       repository: repository,
       onProfileChanged: onProfileChanged,
+      onAccountDeleted: onAccountDeleted,
     ),
   );
 
@@ -149,6 +159,24 @@ class _ProfileSheetState extends State<ProfileSheet> {
     final client = Supabase.instance.client;
     await PushNotifications.instance.unregister(client);
     await client.auth.signOut();
+  }
+
+  Future<void> _deleteAccount() async {
+    final deleted = await deleteAccountFlow(
+      context,
+      repository: _repo,
+      onLeftGroup: widget.onProfileChanged,
+    );
+    if (!deleted || !mounted) return;
+    Navigator.pop(context);
+    await (widget.onAccountDeleted ?? _signOutDeleted)();
+  }
+
+  /// The session's user no longer exists, so sign out on this device only.
+  static Future<void> _signOutDeleted() async {
+    final client = Supabase.instance.client;
+    await PushNotifications.instance.unregister(client);
+    await client.auth.signOut(scope: SignOutScope.local);
   }
 
   @override
@@ -296,6 +324,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
             ),
             child: Text(l10n.signOut),
           ),
+          _DeleteAccountRow(onTap: _deleteAccount),
           const VersionFooter(),
         ],
       ),
@@ -326,6 +355,54 @@ class _SettingRow extends StatelessWidget {
         ),
         child,
       ],
+    );
+  }
+}
+
+/// "Hesabı sil" with its hint (design board 77, HESAP), in the danger colour.
+class _DeleteAccountRow extends StatelessWidget {
+  const _DeleteAccountRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  l10n.deleteAccount,
+                  style: TextStyle(
+                    color: c.veto,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.deleteAccountHint,
+                  style: TextStyle(
+                    color: c.ink3,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -2718,4 +2718,48 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get offlineNeedsConnection =>
       'Çevrimdışısın. Bunun için bağlantı gerekiyor.';
+
+  @override
+  String get deleteAccount => 'Hesabı sil';
+
+  @override
+  String get deleteAccountHint => 'Profilin ve oyların silinir';
+
+  @override
+  String get deleteAccountHandOverTitle => 'Önce yöneticiliği devret';
+
+  @override
+  String get deleteAccountHandOverBody =>
+      'Bu grupların tek yöneticisi sensin. Hesabını silmeden önce her biri için yeni bir yönetici seç ya da grubu sil.';
+
+  @override
+  String get deleteAccountTitle => 'Hesabın silinsin mi?';
+
+  @override
+  String get deleteAccountPersonal =>
+      'Profilin, fotoğrafın, oyların ve değerlendirmelerin silinir';
+
+  @override
+  String get deleteAccountShared =>
+      'Tüm gruplarından çıkarsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır';
+
+  @override
+  String deleteAccountSoloGroups(String names) {
+    return 'Yalnız olduğun gruplar da silinir: $names';
+  }
+
+  @override
+  String get deleteAccountWord => 'SİL';
+
+  @override
+  String deleteAccountTypeWord(String word) {
+    return 'Onaylamak için $word yaz';
+  }
+
+  @override
+  String get deleteAccountConfirm => 'Hesabımı kalıcı olarak sil';
+
+  @override
+  String get errorAccountLastAdmin =>
+      'Hesabını silmeden önce tek yöneticisi olduğun gruplara yeni bir yönetici seç.';
 }

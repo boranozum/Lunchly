@@ -29,8 +29,12 @@
   "@appVersion": {
     "description": "Profile footer under the logo: the app version and build number.",
     "placeholders": {
-      "version": {"type": "String"},
-      "build": {"type": "String"}
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
     }
   },
   "roleAdmin": "Yönetici",
@@ -1794,5 +1798,40 @@
   "offlineNeedsConnection": "Çevrimdışısın. Bunun için bağlantı gerekiyor.",
   "@offlineNeedsConnection": {
     "description": "Toast when an action that can't be queued offline (super-like, veto, proposal, absence) is tried offline."
-  }
+  },
+  "deleteAccount": "Hesabı sil",
+  "deleteAccountHint": "Profilin ve oyların silinir",
+  "@deleteAccountHint": {
+    "description": "Subtitle under 'Delete account' in the profile sheet."
+  },
+  "deleteAccountHandOverTitle": "Önce yöneticiliği devret",
+  "deleteAccountHandOverBody": "Bu grupların tek yöneticisi sensin. Hesabını silmeden önce her biri için yeni bir yönetici seç ya da grubu sil.",
+  "deleteAccountTitle": "Hesabın silinsin mi?",
+  "deleteAccountPersonal": "Profilin, fotoğrafın, oyların ve değerlendirmelerin silinir",
+  "deleteAccountShared": "Tüm gruplarından çıkarsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır",
+  "deleteAccountSoloGroups": "Yalnız olduğun gruplar da silinir: {names}",
+  "@deleteAccountSoloGroups": {
+    "description": "Comma-separated names of the groups deleted with the account.",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "Kızılay Ofis, Ev"
+      }
+    }
+  },
+  "deleteAccountWord": "SİL",
+  "@deleteAccountWord": {
+    "description": "The word the user types to confirm account deletion."
+  },
+  "deleteAccountTypeWord": "Onaylamak için {word} yaz",
+  "@deleteAccountTypeWord": {
+    "placeholders": {
+      "word": {
+        "type": "String",
+        "example": "SİL"
+      }
+    }
+  },
+  "deleteAccountConfirm": "Hesabımı kalıcı olarak sil",
+  "errorAccountLastAdmin": "Hesabını silmeden önce tek yöneticisi olduğun gruplara yeni bir yönetici seç."
 }
