@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lunchly/core/brand.dart';
+import 'package:lunchly/core/brand_app_icon.dart';
 import 'package:lunchly/core/brand_badge.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/group/group_repository.dart';
@@ -716,6 +717,9 @@ void main() {
     expect(find.text('Anket açıldı'), findsOneWidget);
     expect(find.text('Kızılay Ofis grubuna katıldın.'), findsOneWidget);
     expect(done, isEmpty);
+    // Each sample notification carries the real app icon.
+    expect(find.byType(LunchlyAppIcon), findsNWidgets(4));
+    expect(find.byIcon(Icons.restaurant), findsNothing);
 
     await tester.tap(find.text('Bildirimlere izin ver'));
     await tester.pumpAndSettle();

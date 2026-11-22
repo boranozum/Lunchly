@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_permissions.dart';
+import '../../core/brand_app_icon.dart';
 import '../../core/brand_badge.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
@@ -796,15 +797,7 @@ class _SampleNotification extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: c.accent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(Icons.restaurant, size: 20, color: c.onAccent),
-          ),
+          const LunchlyAppIcon(),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
