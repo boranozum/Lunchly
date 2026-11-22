@@ -1652,4 +1652,112 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorLastPlace => 'Son kalan yer veto edilemez.';
+
+  @override
+  String get weatherNoon => '12:00';
+
+  @override
+  String get weatherNow => 'Şimdi';
+
+  @override
+  String weatherTitle(String time, int temp) {
+    return '$time · $temp°';
+  }
+
+  @override
+  String weatherFeels(int temp) {
+    return 'hissedilen $temp°';
+  }
+
+  @override
+  String weatherPrecip(String mm) {
+    return '$mm mm/sa';
+  }
+
+  @override
+  String get weatherBadBadge => 'Kötü hava';
+
+  @override
+  String weatherBadRule(int minutes) {
+    return 'Eşitlikte yemekhane · en fazla $minutes dk yürüyüş';
+  }
+
+  @override
+  String get weatherClear => 'Açık';
+
+  @override
+  String get weatherMainlyClear => 'Az bulutlu';
+
+  @override
+  String get weatherPartlyCloudy => 'Parçalı bulutlu';
+
+  @override
+  String get weatherOvercast => 'Kapalı';
+
+  @override
+  String get weatherFog => 'Sisli';
+
+  @override
+  String get weatherDrizzle => 'Çiseleyen yağmur';
+
+  @override
+  String get weatherRain => 'Yağmurlu';
+
+  @override
+  String get weatherSnow => 'Karlı';
+
+  @override
+  String get weatherShowers => 'Sağanak yağışlı';
+
+  @override
+  String get weatherThunder => 'Fırtınalı';
+
+  @override
+  String get notifSettingsTitle => 'Bildirimler';
+
+  @override
+  String get notifSettingsSub => 'Tüm gruplarında geçerli';
+
+  @override
+  String get notifSection => 'BİLDİRİMLER';
+
+  @override
+  String get notifPollOpen => 'Anket açıldı';
+
+  @override
+  String get notifPollOpenHint => 'Her grubun açılış saatinde';
+
+  @override
+  String get notifMenuReminder => 'Menü hatırlatması';
+
+  @override
+  String get notifMenuReminderHint => 'Menü henüz eklenmediyse';
+
+  @override
+  String get notifVoteNudge => 'Oy vermediysen hatırlat';
+
+  @override
+  String get notifVoteNudgeHint => 'Kapanıştan önce';
+
+  @override
+  String get notifResult => 'Sonuç';
+
+  @override
+  String get notifResultHint => 'Anket kapanınca';
+
+  @override
+  String get notifFoot => 'İzinli olduğun günlerde bildirim gelmez.';
+
+  @override
+  String get notifBlockedTitle => 'Bildirimler kapalı';
+
+  @override
+  String get notifBlockedBody =>
+      'Telefonun Lunchly bildirimlerini göstermiyor. Açarsan anket ve karar bildirimleri gelir.';
+
+  @override
+  String get notifBlockedAction => 'Aç';
+
+  @override
+  String get notifPhoneSection => 'TELEFON';
 }

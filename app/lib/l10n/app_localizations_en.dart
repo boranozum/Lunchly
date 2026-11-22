@@ -1686,4 +1686,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLastPlace => 'The last place left can\'t be vetoed.';
+
+  @override
+  String get weatherNoon => '12:00';
+
+  @override
+  String get weatherNow => 'Now';
+
+  @override
+  String weatherTitle(String time, int temp) {
+    return '$time · $temp°';
+  }
+
+  @override
+  String weatherFeels(int temp) {
+    return 'feels like $temp°';
+  }
+
+  @override
+  String weatherPrecip(String mm) {
+    return '$mm mm/h';
+  }
+
+  @override
+  String get weatherBadBadge => 'Bad weather';
+
+  @override
+  String weatherBadRule(int minutes) {
+    return 'Ties go to the cafeteria · walks up to $minutes min';
+  }
+
+  @override
+  String get weatherClear => 'Clear';
+
+  @override
+  String get weatherMainlyClear => 'Mostly clear';
+
+  @override
+  String get weatherPartlyCloudy => 'Partly cloudy';
+
+  @override
+  String get weatherOvercast => 'Overcast';
+
+  @override
+  String get weatherFog => 'Foggy';
+
+  @override
+  String get weatherDrizzle => 'Drizzle';
+
+  @override
+  String get weatherRain => 'Rainy';
+
+  @override
+  String get weatherSnow => 'Snowy';
+
+  @override
+  String get weatherShowers => 'Showers';
+
+  @override
+  String get weatherThunder => 'Thunderstorms';
+
+  @override
+  String get notifSettingsTitle => 'Notifications';
+
+  @override
+  String get notifSettingsSub => 'For all your groups';
+
+  @override
+  String get notifSection => 'NOTIFICATIONS';
+
+  @override
+  String get notifPollOpen => 'Poll opened';
+
+  @override
+  String get notifPollOpenHint => 'At each group\'s opening time';
+
+  @override
+  String get notifMenuReminder => 'Menu reminder';
+
+  @override
+  String get notifMenuReminderHint => 'If no menu has been added yet';
+
+  @override
+  String get notifVoteNudge => 'Remind me if I haven\'t voted';
+
+  @override
+  String get notifVoteNudgeHint => 'Before the poll closes';
+
+  @override
+  String get notifResult => 'Result';
+
+  @override
+  String get notifResultHint => 'When the poll closes';
+
+  @override
+  String get notifFoot => 'No notifications on days you\'re out.';
+
+  @override
+  String get notifBlockedTitle => 'Notifications are off';
+
+  @override
+  String get notifBlockedBody =>
+      'Your phone isn\'t showing Lunchly notifications. Turn them on to get poll and decision alerts.';
+
+  @override
+  String get notifBlockedAction => 'Turn on';
+
+  @override
+  String get notifPhoneSection => 'PHONE';
 }

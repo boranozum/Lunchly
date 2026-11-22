@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "378407854517",
+    "project_id": "lunchly-app-75a48",
+    "storage_bucket": "lunchly-app-75a48.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:378407854517:android:3f8c24825b3d5e7c0c79fc",
+        "android_client_info": {
+          "package_name": "com.boranozum.lunchly"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4opYNGRJa8b4lvqW97UGimEbH86Ksf5E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

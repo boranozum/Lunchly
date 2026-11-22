@@ -716,4 +716,35 @@ void main() {
       expect(find.text('NASIL KARAR VERİLDİ'), findsNothing);
     });
   });
+
+  testWidgets('weather card; bad weather explains what changes', (
+    tester,
+  ) async {
+    final server = _Server()
+      ..poll = Poll(
+        id: 7,
+        opensAt: _at(10, 30),
+        closesAt: _at(11, 45),
+        isClosed: false,
+        isBadWeather: true,
+        weather: PollWeather.fromJson({
+          'current': {
+            'temp': 3.2,
+            'feels_like': 0.4,
+            'precip': 1.5,
+            'code': 63,
+          },
+          'noon': {'temp': 4.4, 'feels_like': 1.2, 'precip': 2, 'code': 63},
+          'max_walk_bad': 5,
+        }),
+      );
+    await _pump(tester, server);
+    expect(find.text('12:00 · 4°'), findsOneWidget);
+    expect(find.text('Yağmurlu · 2 mm/sa · hissedilen 1°'), findsOneWidget);
+    expect(find.text('Kötü hava'), findsOneWidget);
+    expect(
+      find.text('Eşitlikte yemekhane · en fazla 5 dk yürüyüş'),
+      findsOneWidget,
+    );
+  });
 }

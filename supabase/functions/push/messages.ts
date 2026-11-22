@@ -1,0 +1,69 @@
+// Notification texts (TR/EN), matching the samples on the onboarding screen.
+
+export type Job = {
+  id: number;
+  kind: "poll_open" | "menu_reminder" | "vote_nudge" | "result";
+  poll_id: number;
+  group_id: string;
+  group_name: string;
+  outcome: "cafeteria" | "outside" | "no_decision" | null;
+  place_name: string | null;
+  walk_minutes: number | null;
+  going: number;
+  closes_local: string;
+  nudge_minutes: number;
+  recipients: { token: string; platform: "android" | "ios"; locale: string }[];
+};
+
+export type Text = { title: string; body: string };
+
+/// The title carries the group name too: someone can be in several groups.
+export function messageFor(job: Job, locale: string): Text {
+  const en = locale === "en";
+  const t = (title: string, body: string): Text => ({
+    title: `${title} · ${job.group_name}`,
+    body,
+  });
+
+  switch (job.kind) {
+    case "poll_open":
+      return en
+        ? t("Poll is open", `Cafeteria or outside? Vote by ${job.closes_local}.`)
+        : t("Anket açıldı", `Yemekhane mi, dışarı mı? ${job.closes_local}’e kadar oy ver.`);
+    case "menu_reminder":
+      return en
+        ? t("No menu yet", "Has anyone seen today's menu?")
+        : t("Menü henüz yok", "Bugünkü menüyü gören var mı?");
+    case "vote_nudge":
+      return en
+        ? t("Waiting for your vote", `${job.nudge_minutes} minutes until the poll closes.`)
+        : t("Oyunu bekliyoruz", `Kapanışa ${job.nudge_minutes} dakika kaldı.`);
+    case "result": {
+      if (job.outcome === "outside" && job.place_name) {
+        const walk = job.walk_minutes == null
+          ? []
+          : [en ? `${job.walk_minutes} min walk` : `${job.walk_minutes} dk yürüme`];
+        const going = job.going > 0
+          ? [en ? `${job.going} going` : `${job.going} kişi gidiyor`]
+          : [];
+        return t(
+          en ? `Today: ${job.place_name}` : `Bugün: ${job.place_name}`,
+          [...walk, ...going].join(" · ") || (en ? "Enjoy!" : "Afiyet olsun!"),
+        );
+      }
+      if (job.outcome === "outside") {
+        return en
+          ? t("Today: outside", "Enjoy!")
+          : t("Bugün: dışarı", "Afiyet olsun!");
+      }
+      if (job.outcome === "cafeteria") {
+        return en
+          ? t("Today: cafeteria", "Enjoy!")
+          : t("Bugün: yemekhane", "Afiyet olsun!");
+      }
+      return en
+        ? t("No decision today", "Nobody voted.")
+        : t("Bugün karar çıkmadı", "Kimse oy vermedi.");
+    }
+  }
+}

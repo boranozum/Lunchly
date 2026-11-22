@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'dart:async';
+
 import '../../core/app_locale.dart';
+import '../../core/push_notifications.dart';
 import '../../core/dev_accounts.dart';
 import '../../core/error_messages.dart';
 import '../../l10n/app_localizations.dart';
@@ -59,14 +62,46 @@ class _UserGateState extends State<_UserGate> {
   final _polls = PollRepository(Supabase.instance.client);
   final _places = PlacesRepository(Supabase.instance.client);
   late Future<_UserData> _data = _load();
+  StreamSubscription<String>? _opened;
+
+  @override
+  void initState() {
+    super.initState();
+    // A tapped notification opens its group.
+    _opened = PushNotifications.instance.openedGroup.listen(_openGroup);
+  }
+
+  @override
+  void dispose() {
+    _opened?.cancel();
+    super.dispose();
+  }
 
   Future<_UserData> _load() async {
     final profile = await _repo.fetchMyProfile();
     if (profile == null) return const _UserData(null, [], null);
     appLocale.value = Locale(profile.locale);
     final memberships = await _repo.fetchMyGroups();
-    final saved = await _repo.loadActiveGroupId();
+    var saved = await _repo.loadActiveGroupId();
+    if (memberships.isNotEmpty) {
+      unawaited(PushNotifications.instance.register(Supabase.instance.client));
+      final launch = PushNotifications.instance.takeLaunchGroupId();
+      if (launch != null && memberships.any((m) => m.group.id == launch)) {
+        await _repo.saveActiveGroupId(launch);
+        saved = launch;
+      }
+    }
     return _UserData(profile, memberships, saved);
+  }
+
+  Future<void> _openGroup(String groupId) async {
+    final data = await _data;
+    for (final m in data.memberships) {
+      if (m.group.id == groupId) {
+        if (data.activeGroupId != groupId && mounted) await _select(m.group);
+        return;
+      }
+    }
   }
 
   // Block body: setState must not return the Future that _load() produces.

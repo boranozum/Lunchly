@@ -9,6 +9,7 @@ import 'config/env.dart';
 import 'core/app_locale.dart';
 import 'core/app_theme_mode.dart';
 import 'core/dev_accounts.dart';
+import 'core/push_notifications.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_gate.dart';
 import 'l10n/app_localizations.dart';
@@ -27,6 +28,7 @@ Future<void> main() async {
     if (state.event == AuthChangeEvent.signedOut) appLocale.value = null;
   });
 
+  await PushNotifications.init(); // Android only for now
   await loadThemeMode();
   await DevAccounts.init(Env.supabaseUrl); // debug builds only
   runApp(const LunchlyApp());

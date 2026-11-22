@@ -8,6 +8,7 @@ import '../../core/app_permissions.dart';
 import '../../core/app_theme_mode.dart';
 import '../../core/avatars.dart';
 import '../../core/dev_accounts.dart';
+import '../../core/push_notifications.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
@@ -15,7 +16,8 @@ import '../../l10n/app_localizations.dart';
 import '../auth/dev_account_switcher.dart';
 import '../group/group_repository.dart';
 import '../settings/group_settings_screen.dart';
-import '../settings/permissions_screen.dart';
+import '../settings/notification_prefs.dart';
+import '../settings/notification_settings_screen.dart';
 
 /// Profile and settings sheet (design boards 14 admin / 34 member).
 ///
@@ -242,9 +244,15 @@ class _ProfileSheetState extends State<ProfileSheet> {
   }
 
   Future<void> _openNotifications() async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const PermissionsScreen()));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationSettingsScreen(
+          store: SupabaseNotificationPrefs(Supabase.instance.client),
+          onPermissionGranted: () =>
+              PushNotifications.instance.register(Supabase.instance.client),
+        ),
+      ),
+    );
     await _refreshNotifications();
   }
 
@@ -258,7 +266,9 @@ class _ProfileSheetState extends State<ProfileSheet> {
     );
     if (!ok || !mounted) return;
     Navigator.pop(context);
-    await Supabase.instance.client.auth.signOut();
+    final client = Supabase.instance.client;
+    await PushNotifications.instance.unregister(client);
+    await client.auth.signOut();
   }
 
   @override

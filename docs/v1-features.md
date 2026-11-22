@@ -80,6 +80,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 ### 2.7 Weather
 - **F-60 Weather source:** Open-Meteo (free, no API key), queried for the office coordinates. It shows the current conditions and the 12:00 forecast.
 - **F-61 Bad weather rule:** configurable thresholds (defaults: feels-like < 5 °C, or precipitation ≥ 1 mm/h, or snow, or feels-like > 35 °C). The rule affects the badge (F-12), the step 1 tie-break (F-13), and the walking limit (F-40).
+  - *Implemented (2026-11-22):* the `weather` Edge Function runs every 5 minutes and refreshes open polls every 30 minutes. It judges the 12:00 forecast against the group's thresholds. When a day turns bad, generated places beyond the bad-weather walking limit leave the shortlist, unless someone already approved them, and nearer ones fill in.
 
 ### 2.8 Notifications (FCM)
 - **F-70 Poll opened**

@@ -2899,6 +2899,204 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Son kalan yer veto edilemez.'**
   String get errorLastPlace;
+
+  /// No description provided for @weatherNoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'12:00'**
+  String get weatherNoon;
+
+  /// No description provided for @weatherNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi'**
+  String get weatherNow;
+
+  /// No description provided for @weatherTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} · {temp}°'**
+  String weatherTitle(String time, int temp);
+
+  /// No description provided for @weatherFeels.
+  ///
+  /// In tr, this message translates to:
+  /// **'hissedilen {temp}°'**
+  String weatherFeels(int temp);
+
+  /// No description provided for @weatherPrecip.
+  ///
+  /// In tr, this message translates to:
+  /// **'{mm} mm/sa'**
+  String weatherPrecip(String mm);
+
+  /// No description provided for @weatherBadBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kötü hava'**
+  String get weatherBadBadge;
+
+  /// No description provided for @weatherBadRule.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşitlikte yemekhane · en fazla {minutes} dk yürüyüş'**
+  String weatherBadRule(int minutes);
+
+  /// No description provided for @weatherClear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get weatherClear;
+
+  /// No description provided for @weatherMainlyClear.
+  ///
+  /// In tr, this message translates to:
+  /// **'Az bulutlu'**
+  String get weatherMainlyClear;
+
+  /// No description provided for @weatherPartlyCloudy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parçalı bulutlu'**
+  String get weatherPartlyCloudy;
+
+  /// No description provided for @weatherOvercast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get weatherOvercast;
+
+  /// No description provided for @weatherFog.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sisli'**
+  String get weatherFog;
+
+  /// No description provided for @weatherDrizzle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çiseleyen yağmur'**
+  String get weatherDrizzle;
+
+  /// No description provided for @weatherRain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yağmurlu'**
+  String get weatherRain;
+
+  /// No description provided for @weatherSnow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karlı'**
+  String get weatherSnow;
+
+  /// No description provided for @weatherShowers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağanak yağışlı'**
+  String get weatherShowers;
+
+  /// No description provided for @weatherThunder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fırtınalı'**
+  String get weatherThunder;
+
+  /// No description provided for @notifSettingsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get notifSettingsTitle;
+
+  /// No description provided for @notifSettingsSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm gruplarında geçerli'**
+  String get notifSettingsSub;
+
+  /// No description provided for @notifSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'BİLDİRİMLER'**
+  String get notifSection;
+
+  /// No description provided for @notifPollOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açıldı'**
+  String get notifPollOpen;
+
+  /// No description provided for @notifPollOpenHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her grubun açılış saatinde'**
+  String get notifPollOpenHint;
+
+  /// No description provided for @notifMenuReminder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü hatırlatması'**
+  String get notifMenuReminder;
+
+  /// No description provided for @notifMenuReminderHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü henüz eklenmediyse'**
+  String get notifMenuReminderHint;
+
+  /// No description provided for @notifVoteNudge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oy vermediysen hatırlat'**
+  String get notifVoteNudge;
+
+  /// No description provided for @notifVoteNudgeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapanıştan önce'**
+  String get notifVoteNudgeHint;
+
+  /// No description provided for @notifResult.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç'**
+  String get notifResult;
+
+  /// No description provided for @notifResultHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapanınca'**
+  String get notifResultHint;
+
+  /// No description provided for @notifFoot.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinli olduğun günlerde bildirim gelmez.'**
+  String get notifFoot;
+
+  /// No description provided for @notifBlockedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler kapalı'**
+  String get notifBlockedTitle;
+
+  /// No description provided for @notifBlockedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun Lunchly bildirimlerini göstermiyor. Açarsan anket ve karar bildirimleri gelir.'**
+  String get notifBlockedBody;
+
+  /// No description provided for @notifBlockedAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get notifBlockedAction;
+
+  /// No description provided for @notifPhoneSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'TELEFON'**
+  String get notifPhoneSection;
 }
 
 class _AppLocalizationsDelegate

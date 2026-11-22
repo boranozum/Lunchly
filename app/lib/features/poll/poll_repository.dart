@@ -22,6 +22,7 @@ class Poll {
     this.winnerPlaceId,
     this.closedBy,
     this.isBadWeather = false,
+    this.weather,
   });
 
   final int id;
@@ -46,6 +47,9 @@ class Poll {
 
   /// Decides a Step 1 tie (cafeteria in bad weather).
   final bool isBadWeather;
+
+  /// Set by the weather job a few minutes after the poll opens.
+  final PollWeather? weather;
 
   bool isOpenAt(DateTime now) => !isClosed && now.isBefore(closesAt);
 
@@ -73,6 +77,59 @@ class Poll {
     winnerPlaceId: json['winner_place_id'] as int?,
     closedBy: json['closed_by'] as String?,
     isBadWeather: json['is_bad_weather'] as bool? ?? false,
+    weather: switch (json['weather']) {
+      final Map<String, dynamic> w => PollWeather.fromJson(w),
+      _ => null,
+    },
+  );
+}
+
+/// One weather reading (Open-Meteo).
+class WeatherSample {
+  const WeatherSample({
+    required this.temp,
+    required this.feelsLike,
+    required this.precip,
+    required this.code,
+  });
+
+  final double temp;
+  final double feelsLike;
+
+  /// mm per hour.
+  final double precip;
+
+  /// WMO weather code.
+  final int code;
+
+  static WeatherSample? fromJson(Object? json) => switch (json) {
+    final Map<String, dynamic> j => WeatherSample(
+      temp: (j['temp'] as num?)?.toDouble() ?? 0,
+      feelsLike: (j['feels_like'] as num?)?.toDouble() ?? 0,
+      precip: (j['precip'] as num?)?.toDouble() ?? 0,
+      code: (j['code'] as num?)?.toInt() ?? 0,
+    ),
+    _ => null,
+  };
+}
+
+/// The weather stored on a poll: now, and the 12:00 forecast.
+class PollWeather {
+  const PollWeather({this.current, this.noon, this.maxWalkBad});
+
+  final WeatherSample? current;
+  final WeatherSample? noon;
+
+  /// The group's walking limit on bad-weather days, in minutes.
+  final int? maxWalkBad;
+
+  /// Lunchtime if known, else now.
+  WeatherSample? get lunch => noon ?? current;
+
+  factory PollWeather.fromJson(Map<String, dynamic> json) => PollWeather(
+    current: WeatherSample.fromJson(json['current']),
+    noon: WeatherSample.fromJson(json['noon']),
+    maxWalkBad: (json['max_walk_bad'] as num?)?.toInt(),
   );
 }
 
@@ -212,7 +269,7 @@ class PollRepository {
         .from('polls')
         .select(
           'id, status, opens_at, closes_at, closed_at, outcome, close_reason, '
-          'winner_place_id, closed_by, is_bad_weather',
+          'winner_place_id, closed_by, is_bad_weather, weather',
         )
         .eq('group_id', groupId)
         .eq('poll_date', day)

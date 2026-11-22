@@ -9,6 +9,7 @@ import 'poll_repository.dart';
 import 'result_view.dart';
 import 'step2_view.dart';
 import 'today_controller.dart';
+import 'weather_view.dart';
 
 String hhmm(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -189,6 +190,11 @@ class TodayBody extends StatelessWidget {
         ),
       if (phase == TodayPhase.noPoll) _NoPollCard(controller: controller),
       if (phase == TodayPhase.open) ...[
+        if (controller.snapshot!.poll!.weather?.lunch != null)
+          WeatherCard(
+            weather: controller.snapshot!.poll!.weather!,
+            bad: controller.snapshot!.poll!.isBadWeather,
+          ),
         _Step1(controller: controller, repository: repository, onVote: onVote),
         Step2Section(
           controller: controller,

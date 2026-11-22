@@ -11,6 +11,7 @@ import 'poll_repository.dart';
 import 'step2_view.dart' show sourceLabel;
 import 'today_controller.dart';
 import 'today_view.dart' show AvatarStack, hhmmOf;
+import 'weather_view.dart';
 
 /// What a closed poll decided, worked out from the snapshot.
 class PollResult {
@@ -97,7 +98,7 @@ class ResultView extends StatelessWidget {
             repository: repository,
           ),
           PollOutcome.noDecision => _NoDecisionHero(controller: controller),
-          _ => _CafeteriaHero(fellBack: r.fellBack),
+          _ => _CafeteriaHero(fellBack: r.fellBack, weather: r.poll.weather),
         },
         for (final n in notices) ...[const SizedBox(height: 16), n],
         if (r.outcome != PollOutcome.noDecision) ...[
@@ -423,9 +424,10 @@ class _OutsideHero extends StatelessWidget {
 }
 
 class _CafeteriaHero extends StatelessWidget {
-  const _CafeteriaHero({required this.fellBack});
+  const _CafeteriaHero({required this.fellBack, this.weather});
 
   final bool fellBack;
+  final PollWeather? weather;
 
   @override
   Widget build(BuildContext context) {
@@ -436,7 +438,12 @@ class _CafeteriaHero extends StatelessWidget {
       children: [
         _HeroTitle(
           l10n.choiceCafeteria,
-          sub: fellBack ? l10n.resultCafFallbackSub : null,
+          sub: fellBack
+              ? l10n.resultCafFallbackSub
+              : weather?.lunch == null
+              ? null
+              : '${weatherTitle(l10n, weather!)} · '
+                    '${weatherCondition(l10n, weather!.lunch!.code)}',
         ),
       ],
     );

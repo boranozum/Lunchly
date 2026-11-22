@@ -39,6 +39,9 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
   - Internal helpers live in the `private` schema, which is not exposed through the Data API. Examples: `private.my_group_ids()`, `private.require_group_member()`, `private.close_poll()`, `private.close_due_polls()`.
   - Every function sets `search_path = ''` and uses fully qualified names. RLS policies wrap auth calls as `(select auth.uid())` and scope rows with `group_id in (select private.my_group_ids())`. Non-members get `poll_not_found` rather than a hint that a poll exists.
   - New client-callable functions must explicitly `revoke execute ... from public, anon` and `grant execute ... to authenticated`.
+- **Scheduled jobs:** pg_cron runs the poll schedule every minute (in SQL). It also calls the `holidays` (monthly) and `weather` (every 5 min) Edge Functions through `private.call_edge_function` and pg_net.
+  - Those calls need two Vault secrets in each project, `project_url` and `cron_secret`, plus the function secret `CRON_SECRET` with the same value. Without them (e.g. locally) the jobs do nothing.
+  - The functions have `verify_jwt = false` and check the `x-cron-secret` header instead. They write only through service-role RPCs (`import_holidays`, `apply_weather`).
 - **RPC errors** are raised as stable snake_case messages (`poll_closed`, `veto_used_this_week`, ...). The app maps them to TR/EN strings, so don't change existing codes casually.
 - **Dates:** `poll_date` and `menu_date` are local Europe/Istanbul dates. Timestamps are `timestamptz`.
 

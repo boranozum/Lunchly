@@ -1019,5 +1019,69 @@
   "errorSuperUsedWeek": "Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.",
   "errorVetoUsedWeek": "Veto hakkını bu hafta kullandın. Pazartesi yenilenir.",
   "errorSuperVetoSameDay": "Aynı gün hem süper beğeni hem veto kullanılamaz.",
-  "errorLastPlace": "Son kalan yer veto edilemez."
+  "errorLastPlace": "Son kalan yer veto edilemez.",
+  "weatherNoon": "12:00",
+  "weatherNow": "Şimdi",
+  "weatherTitle": "{time} · {temp}°",
+  "@weatherTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherFeels": "hissedilen {temp}°",
+  "@weatherFeels": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherPrecip": "{mm} mm/sa",
+  "@weatherPrecip": {
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherBadBadge": "Kötü hava",
+  "weatherBadRule": "Eşitlikte yemekhane · en fazla {minutes} dk yürüyüş",
+  "@weatherBadRule": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherClear": "Açık",
+  "weatherMainlyClear": "Az bulutlu",
+  "weatherPartlyCloudy": "Parçalı bulutlu",
+  "weatherOvercast": "Kapalı",
+  "weatherFog": "Sisli",
+  "weatherDrizzle": "Çiseleyen yağmur",
+  "weatherRain": "Yağmurlu",
+  "weatherSnow": "Karlı",
+  "weatherShowers": "Sağanak yağışlı",
+  "weatherThunder": "Fırtınalı",
+  "notifSettingsTitle": "Bildirimler",
+  "notifSettingsSub": "Tüm gruplarında geçerli",
+  "notifSection": "BİLDİRİMLER",
+  "notifPollOpen": "Anket açıldı",
+  "notifPollOpenHint": "Her grubun açılış saatinde",
+  "notifMenuReminder": "Menü hatırlatması",
+  "notifMenuReminderHint": "Menü henüz eklenmediyse",
+  "notifVoteNudge": "Oy vermediysen hatırlat",
+  "notifVoteNudgeHint": "Kapanıştan önce",
+  "notifResult": "Sonuç",
+  "notifResultHint": "Anket kapanınca",
+  "notifFoot": "İzinli olduğun günlerde bildirim gelmez.",
+  "notifBlockedTitle": "Bildirimler kapalı",
+  "notifBlockedBody": "Telefonun Lunchly bildirimlerini göstermiyor. Açarsan anket ve karar bildirimleri gelir.",
+  "notifBlockedAction": "Aç",
+  "notifPhoneSection": "TELEFON"
 }
