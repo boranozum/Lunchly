@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/avatars.dart';
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
@@ -514,7 +515,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Expanded(
-              child: RefreshIndicator(
+              child: LunchlyRefreshIndicator(
                 onRefresh: _today.load,
                 child: TodayBody(
                   controller: _today,

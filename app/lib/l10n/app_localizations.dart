@@ -4657,6 +4657,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu değerler geçerli değil.'**
   String get errorTravelSettings;
+
+  /// Screen-reader label for the pull-to-refresh indicator while the list reloads.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenileniyor'**
+  String get refreshing;
 }
 
 class _AppLocalizationsDelegate

@@ -759,5 +759,6 @@
   "travelSettingsDrive": "Driving limit",
   "travelSettingsDriveHint": "At most, to make the list",
   "travelSettingsFootnote": "Places beyond the driving limit don't join the list on their own, but can still be proposed. Bad weather only limits places you walk to (Bad weather); places you drive to stay on the list.",
-  "errorTravelSettings": "These values aren't valid."
+  "errorTravelSettings": "These values aren't valid.",
+  "refreshing": "Refreshing"
 }

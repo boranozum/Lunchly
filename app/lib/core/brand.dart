@@ -2,7 +2,10 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_localizations.dart';
 import 'theme.dart';
+
+part 'brand_refresh.dart';
 
 /// The Lunchly logo (a bowl whose steam is the "…" typing dots), its loading
 /// loop and the launch splash.
