@@ -255,7 +255,7 @@ select results_eq($$ select outcome, winner_place_id, close_reason from public.p
 select tests.login(tests.a());
 select throws_like($$ select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-11-20'), 'cafeteria') $$,
   '%poll_closed%', 'cannot vote after close');
-select lives_ok($$ insert into public.lunch_ratings (poll_id, user_id, rating) values ((select v from tests.ids where k = 'A-2026-11-20'), tests.a(), 1) $$,
+select lives_ok($$ select public.rate_lunch((select v from tests.ids where k = 'A-2026-11-20'), 1) $$,
   'can rate a decided lunch');
 
 -- No early close: the poll stays open after everyone in group A voted, and

@@ -29,6 +29,10 @@ class PushNotifications {
   /// Group ids of notifications tapped while the app was running.
   Stream<String> get openedGroup => _openedGroup.stream;
 
+  /// The poll of a tapped "how was lunch?" notification (F-81), until the
+  /// Today card opens its rating sheet and clears it.
+  final pendingRating = ValueNotifier<int?>(null);
+
   static Future<void> init() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     try {
@@ -36,8 +40,11 @@ class PushNotifications {
         options: DefaultFirebaseOptions.currentPlatform,
       );
       final messaging = FirebaseMessaging.instance;
-      instance._launchGroupId = _groupOf(await messaging.getInitialMessage());
+      final launch = await messaging.getInitialMessage();
+      instance._launchGroupId = _groupOf(launch);
+      instance._noteRating(launch);
       FirebaseMessaging.onMessageOpenedApp.listen((message) {
+        instance._noteRating(message);
         final group = _groupOf(message);
         if (group != null) instance._openedGroup.add(group);
       });
@@ -52,6 +59,11 @@ class PushNotifications {
         final String id when id.isNotEmpty => id,
         _ => null,
       };
+
+  void _noteRating(RemoteMessage? message) {
+    if (message?.data['kind'] != 'rating') return;
+    pendingRating.value = int.tryParse('${message?.data['poll_id']}');
+  }
 
   /// The group of the notification that launched the app, once.
   String? takeLaunchGroupId() {

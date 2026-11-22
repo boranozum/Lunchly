@@ -180,6 +180,7 @@ class _NotificationSettingsScreenState
         NotificationType.menuReminder => l10n.notifMenuReminder,
         NotificationType.voteNudge => l10n.notifVoteNudge,
         NotificationType.result => l10n.notifResult,
+        NotificationType.rating => l10n.notifRating,
       };
 
   static String _hint(AppLocalizations l10n, NotificationType type) =>
@@ -188,6 +189,7 @@ class _NotificationSettingsScreenState
         NotificationType.menuReminder => l10n.notifMenuReminderHint,
         NotificationType.voteNudge => l10n.notifVoteNudgeHint,
         NotificationType.result => l10n.notifResultHint,
+        NotificationType.rating => l10n.notifRatingHint,
       };
 }
 

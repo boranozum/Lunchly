@@ -11,6 +11,7 @@ import '../group/group_repository.dart';
 import '../group/group_setup_flow.dart';
 import '../history/history_repository.dart';
 import '../history/history_screen.dart';
+import '../rating/rating_repository.dart';
 import '../menu/menu_flow_screen.dart';
 import '../menu/menu_repository.dart';
 import '../places/places_repository.dart';
@@ -22,12 +23,14 @@ import '../poll/step2_sheets.dart';
 import '../poll/step2_view.dart';
 import '../poll/today_controller.dart';
 import '../poll/today_view.dart';
+import '../settings/group_settings_screen.dart';
 import 'group_switcher_sheet.dart';
 import 'profile_sheet.dart';
+import 'schedule_sheet.dart';
 
 /// App shell for the active group (design boards 1/14): header with the group
-/// switcher, date, poll time and who voted; today's poll; and the status bar
-/// at the bottom.
+/// switcher, date, the poll time pill (opens the schedule) and who voted;
+/// today's poll; and, once it's decided, the result footer.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -39,6 +42,7 @@ class HomeScreen extends StatefulWidget {
     required this.placesRepository,
     required this.menuRepository,
     required this.historyRepository,
+    required this.ratingRepository,
     required this.onGroupSelected,
     required this.onGroupsChanged,
     this.clock = DateTime.now,
@@ -52,6 +56,7 @@ class HomeScreen extends StatefulWidget {
   final PlacesRepository placesRepository;
   final MenuRepository menuRepository;
   final HistoryRepository historyRepository;
+  final RatingRepository ratingRepository;
   final ValueChanged<Group> onGroupSelected;
   final VoidCallback onGroupsChanged;
 
@@ -67,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _ticker;
   bool _profileOpen = false;
   bool _groupsOpen = false;
+  bool _scheduleOpen = false;
 
   @override
   void initState() {
@@ -286,6 +292,35 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// The time pill's sheet (boards 86/87): today's window and the next polls.
+  Future<void> _openSchedule() async {
+    setState(() => _scheduleOpen = true);
+    await ScheduleSheet.show(
+      context,
+      controller: _today,
+      clock: widget.clock,
+      onEditTimes: widget.active.isAdmin ? _openGroupSettings : null,
+    );
+    if (mounted) setState(() => _scheduleOpen = false);
+  }
+
+  /// Closes the schedule sheet and opens group settings in its place.
+  void _openGroupSettings() {
+    Navigator.of(context).pop();
+    GroupSettingsScreen.push(
+      context,
+      group: widget.active.group,
+      repository: widget.repository,
+      onChanged: widget.onGroupsChanged,
+      onLeft: widget.onGroupsChanged,
+      onOpenPlaces: () => PlacesScreen.push(
+        context,
+        group: widget.active.group,
+        repository: widget.placesRepository,
+      ),
+    );
+  }
+
   Future<void> _openProfile() async {
     final l10n = AppLocalizations.of(context);
     setState(() => _profileOpen = true);
@@ -338,7 +373,6 @@ class _HomeScreenState extends State<HomeScreen> {
           group.pollClose.minute,
         );
     final minutesLeft = minutesUntil(now, closesAt);
-    final next = _today.nextPollAt;
 
     final (pillTime, pillSub) = switch (phase) {
       TodayPhase.loading => (hhmmOf(closesAt), '· …'),
@@ -352,44 +386,6 @@ class _HomeScreenState extends State<HomeScreen> {
       TodayPhase.closed => (
         hhmmOf(poll?.closedAt ?? closesAt),
         l10n.pillClosed,
-      ),
-    };
-
-    final (barStrong, barText, barDot, barGlow) = switch (phase) {
-      TodayPhase.loading => (l10n.statusLoading, '', c.ink3, null),
-      TodayPhase.noPoll => (l10n.statusNoPoll, '', c.gold, null),
-      TodayPhase.before => (
-        l10n.statusBeforeStrong,
-        l10n.statusBeforeText(hhmm(group.pollOpen)),
-        c.ink3,
-        null,
-      ),
-      TodayPhase.opening => (l10n.statusOpeningStrong, '', c.accent, null),
-      TodayPhase.open when _today.isAbsent => (
-        l10n.statusWatchingStrong,
-        l10n.statusWatchingText,
-        c.live,
-        c.live,
-      ),
-      TodayPhase.open when _today.myVote != null => (
-        l10n.statusVotedStrong,
-        l10n.statusVotedText,
-        c.live,
-        c.live,
-      ),
-      TodayPhase.open => (
-        l10n.statusNotVotedStrong,
-        l10n.statusOpenText(minutesLeft),
-        c.accent,
-        c.accent,
-      ),
-      TodayPhase.closed => (
-        l10n.statusClosedStrong,
-        next == null
-            ? ''
-            : l10n.statusClosedText(_dayLabel(l10n, now, next), hhmmOf(next)),
-        c.ink3,
-        null,
       ),
     };
 
@@ -486,7 +482,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                      _TimePill(time: pillTime, sub: pillSub),
+                      _TimePill(
+                        time: pillTime,
+                        sub: pillSub,
+                        pressed: _scheduleOpen,
+                        onTap: _openSchedule,
+                      ),
                     ],
                   ),
                   if (showVoters) ...[
@@ -508,6 +509,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onVote: _vote,
                   onSetAbsent: _setAbsent,
                   onAddMenu: _addMenu,
+                  ratings: widget.ratingRepository,
                   step2: Step2Actions(
                     approve: _approve,
                     superLike: _superLike,
@@ -520,22 +522,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: switch (_resultFooter(phase, poll)) {
-        final Widget footer => footer,
-        null => _StatusBar(
-          strong: barStrong,
-          text: barText,
-          dot: barDot,
-          glow: barGlow,
-        ),
-      },
+      bottomNavigationBar: _resultFooter(phase, poll),
     );
   }
 }
 
 extension on _HomeScreenState {
   /// After the poll closes: directions to the winner, or "enjoy your meal"
-  /// for the cafeteria (design: Result footer). Null keeps the status bar.
+  /// for the cafeteria (design: Result footer). Null for no footer.
   Widget? _resultFooter(TodayPhase phase, Poll? poll) {
     if (phase != TodayPhase.closed || poll == null || !poll.isClosed) {
       return null;
@@ -657,132 +651,71 @@ class _GroupPill extends StatelessWidget {
   }
 }
 
+/// Today's poll time; tapping it opens the schedule sheet.
 class _TimePill extends StatelessWidget {
-  const _TimePill({required this.time, required this.sub});
+  const _TimePill({
+    required this.time,
+    required this.sub,
+    required this.pressed,
+    required this.onTap,
+  });
 
   final String time;
   final String sub;
+  final bool pressed;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = LunchlyColors.of(context);
-    return Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border.all(color: c.border),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.schedule, size: 16, color: c.accent),
-          const SizedBox(width: 6),
-          Text(
-            time,
-            style: TextStyle(
-              color: c.ink,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (sub.isNotEmpty) ...[
-            const SizedBox(width: 4),
-            Text(
-              sub,
-              style: TextStyle(
-                color: c.ink3,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusBar extends StatelessWidget {
-  const _StatusBar({
-    required this.strong,
-    required this.text,
-    required this.dot,
-    this.glow,
-  });
-
-  final String strong;
-  final String text;
-  final Color dot;
-
-  /// Halo color around the dot; none when null.
-  final Color? glow;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = LunchlyColors.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border(top: BorderSide(color: c.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          child: Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: dot,
-                  shape: BoxShape.circle,
-                  boxShadow: glow == null
-                      ? null
-                      : [
-                          BoxShadow(
-                            color: glow!.withValues(alpha: 0.15),
-                            spreadRadius: 4,
-                          ),
-                        ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: strong,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      if (text.isNotEmpty) TextSpan(text: ' $text'),
-                    ],
-                  ),
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: l10n.scheduleTitle,
+      value: sub.isEmpty ? time : '$time $sub',
+      excludeSemantics: true,
+      child: Material(
+        color: pressed ? c.accentSoft : c.surface,
+        shape: StadiumBorder(
+          side: BorderSide(color: pressed ? c.accent : c.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.fromLTRB(14, 0, 10, 0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.schedule, size: 16, color: c.accent),
+                const SizedBox(width: 6),
+                Text(
+                  time,
                   style: TextStyle(
-                    color: c.ink2,
+                    color: c.ink,
                     fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-            ],
+                if (sub.isNotEmpty) ...[
+                  const SizedBox(width: 4),
+                  Text(
+                    sub,
+                    style: TextStyle(
+                      color: c.ink3,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+                const SizedBox(width: 4),
+                Icon(Icons.keyboard_arrow_down, size: 16, color: c.ink3),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
-
-/// "yarın" for tomorrow, the weekday within the coming week, else the date.
-String _dayLabel(AppLocalizations l10n, DateTime now, DateTime day) {
-  final today = DateTime(now.year, now.month, now.day);
-  // Rounded, so a day shortened by a clock change still counts as one.
-  final days =
-      (DateTime(day.year, day.month, day.day).difference(today).inHours / 24)
-          .round();
-  if (days == 1) return l10n.tomorrow;
-  return DateFormat(days < 7 ? 'EEEE' : 'd MMMM', l10n.localeName).format(day);
 }

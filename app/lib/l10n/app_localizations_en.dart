@@ -359,7 +359,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get scheduleTitle => 'When\'s the poll?';
+  String get scheduleTitle => 'Poll times';
 
   @override
   String get scheduleSubtitle =>
@@ -520,33 +520,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusNoPoll => 'No poll today';
-
-  @override
-  String get statusBeforeStrong => 'Poll closed ·';
-
-  @override
-  String statusBeforeText(String time) {
-    return 'opens at $time';
-  }
-
-  @override
-  String get statusOpenStrong => 'Poll open ·';
-
-  @override
-  String statusOpenText(int minutes) {
-    return '$minutes min until it closes';
-  }
-
-  @override
-  String get tomorrow => 'tomorrow';
-
-  @override
-  String get statusClosedStrong => 'Poll closed ·';
-
-  @override
-  String statusClosedText(String day, String time) {
-    return 'next poll $day at $time';
-  }
 
   @override
   String get pollPlaceholderTitle => 'The daily poll will appear here';
@@ -848,27 +821,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get closingTitle => 'Closing the poll…';
-
-  @override
-  String get statusVotedStrong => 'Vote saved ·';
-
-  @override
-  String get statusVotedText => 'you can change it until it closes';
-
-  @override
-  String get statusNotVotedStrong => 'You haven\'t voted ·';
-
-  @override
-  String get statusWatchingStrong => 'Live ·';
-
-  @override
-  String get statusWatchingText => 'watching, your vote doesn\'t count';
-
-  @override
-  String get statusLoading => 'Connecting…';
-
-  @override
-  String get statusOpeningStrong => 'Opening the poll…';
 
   @override
   String get pillHoliday => 'Holiday';
@@ -2362,4 +2314,225 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyDetailError => 'Couldn\'t load this day\'s details.';
+
+  @override
+  String get scheduleHeading => 'POLL TIMES';
+
+  @override
+  String scheduleChipOpen(String duration) {
+    return 'Open · $duration left';
+  }
+
+  @override
+  String scheduleChipOpensIn(String duration) {
+    return 'Opens in $duration';
+  }
+
+  @override
+  String get scheduleChipOpening => 'Opening…';
+
+  @override
+  String get scheduleChipClosed => 'Closed';
+
+  @override
+  String get scheduleOpensLabel => 'OPENS';
+
+  @override
+  String get scheduleOpenedLabel => 'OPENED';
+
+  @override
+  String get scheduleClosesLabel => 'CLOSES';
+
+  @override
+  String get scheduleClosedLabel => 'CLOSED';
+
+  @override
+  String scheduleProgressLabel(String open, String close) {
+    return 'Poll times: $open–$close';
+  }
+
+  @override
+  String get scheduleLineBefore => 'You\'ll get a notification when it opens';
+
+  @override
+  String get scheduleLineNotVoted => 'You haven\'t voted yet';
+
+  @override
+  String get scheduleLineVoted => 'You can change your votes until it closes';
+
+  @override
+  String get scheduleLineAbsent =>
+      'You\'re out today; you can follow the result live';
+
+  @override
+  String get scheduleLineClosed => 'Today\'s poll is over';
+
+  @override
+  String get scheduleNoPoll => 'No poll today.';
+
+  @override
+  String scheduleNoPollHoliday(String name) {
+    return 'Public holiday: $name.';
+  }
+
+  @override
+  String get scheduleUpcomingHeading => 'NEXT POLLS';
+
+  @override
+  String get scheduleTomorrow => 'Tomorrow';
+
+  @override
+  String get scheduleFootnote => 'No poll on public holidays.';
+
+  @override
+  String get scheduleEdit => 'Edit times';
+
+  @override
+  String get ratingEyebrow => 'HOW WAS LUNCH?';
+
+  @override
+  String ratingQuestion(String place) {
+    return 'How was $place?';
+  }
+
+  @override
+  String ratingWentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of you went today',
+      one: '1 person went today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ratingUp => 'Liked it';
+
+  @override
+  String get ratingDown => 'Didn\'t like it';
+
+  @override
+  String get ratingNotWent => 'I didn\'t go';
+
+  @override
+  String get ratingLater => 'Later';
+
+  @override
+  String get ratingSheetLabel => 'Rate lunch';
+
+  @override
+  String ratingSaved(String place) {
+    return '$place · saved';
+  }
+
+  @override
+  String get ratingReasonsTitle => 'What went wrong?';
+
+  @override
+  String get ratingReasonsHint =>
+      'Optional. The group sees an anonymous summary, never who said what.';
+
+  @override
+  String get ratingReasonSlow => 'Slow service';
+
+  @override
+  String get ratingReasonTaste => 'Taste';
+
+  @override
+  String get ratingReasonPortion => 'Small portions';
+
+  @override
+  String get ratingReasonPrice => 'Expensive';
+
+  @override
+  String get ratingReasonCrowded => 'Too crowded';
+
+  @override
+  String get ratingReasonClean => 'Cleanliness';
+
+  @override
+  String get ratingNoteHint => 'Add a note (optional)';
+
+  @override
+  String get ratingSend => 'Send';
+
+  @override
+  String get ratingSkip => 'Skip';
+
+  @override
+  String get ratingDoneUpTitle => 'Thanks!';
+
+  @override
+  String ratingDoneUpBody(String place) {
+    return 'Your vote affects how $place ranks and breaks ties.';
+  }
+
+  @override
+  String get ratingDoneDownTitle => 'Noted';
+
+  @override
+  String get ratingDoneDownBody =>
+      'This place will come up on the daily list less often for a while. You can always change your mind.';
+
+  @override
+  String get ratingDoneNotWentTitle => 'Got it';
+
+  @override
+  String get ratingDoneNotWentBody =>
+      'You didn\'t go today, so your vote doesn\'t count. See you tomorrow.';
+
+  @override
+  String get ratingGroupVotes => 'Group votes · so far';
+
+  @override
+  String ratingVotedOf(int voted, int going) {
+    return '$voted/$going voted';
+  }
+
+  @override
+  String ratingBarLabel(int ups, int downs) {
+    return '$ups liked it, $downs didn\'t';
+  }
+
+  @override
+  String ratingPlaceScore(String place) {
+    return '$place overall';
+  }
+
+  @override
+  String get ratingOk => 'OK';
+
+  @override
+  String get ratingChangeMine => 'Change my vote';
+
+  @override
+  String get ratingChange => 'Change';
+
+  @override
+  String ratingCardLiked(String place) {
+    return 'You liked $place';
+  }
+
+  @override
+  String ratingCardDisliked(String place) {
+    return 'You didn\'t like $place';
+  }
+
+  @override
+  String get ratingCardNotWent => 'You didn\'t go today';
+
+  @override
+  String get notifRating => 'After-lunch rating';
+
+  @override
+  String get notifRatingHint => 'On days out, in the afternoon';
+
+  @override
+  String get errorNotRateable => 'This day can\'t be rated.';
+
+  @override
+  String historyReasons(String reasons) {
+    return '👎 reasons: $reasons';
+  }
 }

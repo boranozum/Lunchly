@@ -6,6 +6,8 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../menu/menu_widgets.dart';
+import '../rating/rating_repository.dart';
+import '../rating/rating_sheet.dart';
 import 'poll_repository.dart';
 import 'result_view.dart';
 import 'step2_view.dart';
@@ -195,6 +197,7 @@ class TodayBody extends StatelessWidget {
     required this.onSetAbsent,
     required this.step2,
     this.onAddMenu,
+    this.ratings,
   });
 
   final TodayController controller;
@@ -205,6 +208,9 @@ class TodayBody extends StatelessWidget {
 
   /// Opens the menu upload flow; null hides the menu cards.
   final VoidCallback? onAddMenu;
+
+  /// Post-lunch rating (F-81); null hides the rating card.
+  final RatingRepository? ratings;
 
   @override
   Widget build(BuildContext context) {
@@ -230,6 +236,21 @@ class TodayBody extends StatelessWidget {
         poll != null &&
         poll.isClosed &&
         poll.outcome == PollOutcome.cafeteria;
+
+    // After an outside lunch, from the group's rating time on.
+    final prompt = controller.group.ratingPrompt;
+    final now = controller.clock();
+    final askRating =
+        ratings != null &&
+        !absent &&
+        phase == TodayPhase.closed &&
+        poll != null &&
+        poll.isClosed &&
+        poll.outcome == PollOutcome.outside &&
+        poll.winnerPlaceId != null &&
+        !now.isBefore(
+          DateTime(now.year, now.month, now.day, prompt.hour, prompt.minute),
+        );
 
     final children = <Widget>[
       if (phase == TodayPhase.loading && controller.error != null)
@@ -269,6 +290,12 @@ class TodayBody extends StatelessWidget {
           ResultView(controller: controller, repository: repository)
         else
           _ResultCard(controller: controller),
+      if (askRating)
+        RatingCard(
+          key: ValueKey(poll.id),
+          pollId: poll.id,
+          repository: ratings!,
+        ),
       if (phase == TodayPhase.closed && showMenuAfterClose)
         MenuCard(menu: menu, onChange: onAddMenu),
       if (canMarkAway)

@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../poll/poll_repository.dart';
 import '../poll/weather_view.dart';
+import '../rating/rating_sheet.dart';
 import 'history_repository.dart';
 
 enum _Filter { all, outside, cafeteria, mine }
@@ -684,9 +685,7 @@ class _DaySheet extends StatelessWidget {
                   else
                     for (final cand in d.candidates.where(
                       (c) =>
-                          c.score > 0 ||
-                          c.vetoed ||
-                          c.name == day.winnerName,
+                          c.score > 0 || c.vetoed || c.name == day.winnerName,
                     ))
                       ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 40),
@@ -800,6 +799,26 @@ class _DaySheet extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (d.reasons.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.historyReasons(
+                          [
+                            for (final e
+                                in (d.reasons.entries.toList()
+                                  ..sort((a, b) => b.value.compareTo(a.value))))
+                              e.value > 1
+                                  ? '${ratingReasonLabel(l10n, e.key)} ×${e.value}'
+                                  : ratingReasonLabel(l10n, e.key),
+                          ].join(', '),
+                        ),
+                        style: small,
+                      ),
+                    ],
+                    for (final note in d.notes) ...[
+                      const SizedBox(height: 4),
+                      Text('“$note”', style: small.copyWith(color: c.ink2)),
+                    ],
                   ],
                   if (d.menu != null) ...[
                     const SizedBox(height: 16),

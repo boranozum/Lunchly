@@ -2,7 +2,7 @@
 
 export type Job = {
   id: number;
-  kind: "poll_open" | "menu_reminder" | "vote_nudge" | "result";
+  kind: "poll_open" | "menu_reminder" | "vote_nudge" | "result" | "rating";
   poll_id: number;
   group_id: string;
   group_name: string;
@@ -38,6 +38,10 @@ export function messageFor(job: Job, locale: string): Text {
       return en
         ? t("Waiting for your vote", `${job.nudge_minutes} minutes until the poll closes.`)
         : t("Oyunu bekliyoruz", `Kapanışa ${job.nudge_minutes} dakika kaldı.`);
+    case "rating":
+      return en
+        ? t(`How was ${job.place_name ?? "lunch"}?`, "Tap to rate it 👍 or 👎.")
+        : t(`${job.place_name ?? "Öğle yemeği"} nasıldı?`, "Dokun, 👍 ya da 👎 ile oyla.");
     case "result": {
       if (job.outcome === "outside" && job.place_name) {
         const walk = job.walk_minutes == null

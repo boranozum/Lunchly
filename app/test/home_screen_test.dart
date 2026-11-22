@@ -8,6 +8,7 @@ import 'package:lunchly/core/app_theme_mode.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/group/group_repository.dart';
 import 'package:lunchly/features/history/history_repository.dart';
+import 'package:lunchly/features/rating/rating_repository.dart';
 import 'package:lunchly/features/menu/menu_repository.dart';
 import 'package:lunchly/features/home/home_screen.dart';
 import 'package:lunchly/features/places/places_repository.dart';
@@ -275,6 +276,7 @@ Future<List<Group>> _pump(
         placesRepository: _FakePlaces(server),
         menuRepository: MenuRepository(_client()),
         historyRepository: HistoryRepository(_client()),
+        ratingRepository: RatingRepository(_client()),
         onGroupSelected: selected.add,
         onGroupsChanged: () {},
         clock: () => now ?? _at(11, 7),
@@ -307,7 +309,6 @@ void main() {
       expect(find.text('1 · YEMEKHANE Mİ, DIŞARI MI?'), findsOneWidget);
       expect(find.bySemanticsLabel('Yemekhane, 1 oy'), findsOneWidget);
       expect(find.bySemanticsLabel('Dışarı, 0 oy'), findsOneWidget);
-      expect(_rich('Henüz oy vermedin · kapanışa 38 dk'), findsOneWidget);
     });
 
     testWidgets('voting shows right away and is saved', (tester) async {
@@ -319,7 +320,6 @@ void main() {
       expect(find.bySemanticsLabel('Dışarı, 1 oy'), findsOneWidget);
       expect(server.cast, [Step1Choice.outside]);
       await _settle(tester);
-      expect(_rich('Oyun kaydedildi'), findsOneWidget);
       expect(_rich('2/3 oy verdi'), findsOneWidget);
     });
 
@@ -346,7 +346,6 @@ void main() {
       expect(server.absentCalls, [true]);
       await tester.scrollUntilVisible(find.text('Katılıyorum'), -200);
       expect(find.text('Bugün katılmıyorsun'), findsOneWidget);
-      expect(_rich('Canlı · izliyorsun'), findsOneWidget);
       expect(_rich('Sen ve Selin izinlisiniz'), findsOneWidget);
 
       // Voting is blocked while out.
@@ -392,7 +391,6 @@ void main() {
     expect(find.text('açılış'), findsOneWidget);
     expect(find.text('1 sa 30 dk sonra · 10:30'), findsOneWidget);
     expect(find.text('Bugün katılmıyorum'), findsOneWidget);
-    expect(_rich('Anket kapalı · açılış 10:30'), findsOneWidget);
   });
 
   testWidgets('open time passed, poll not there yet', (tester) async {
@@ -452,7 +450,96 @@ void main() {
     server.votes.clear();
     await _pump(tester, server, now: _at(12, 0, day: 27));
     expect(find.text('11:45'), findsOneWidget);
-    expect(_rich('sonraki anket Pazartesi 10:30'), findsOneWidget);
+    await tester.tap(find.text('11:45'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kapandı'), findsOneWidget);
+    expect(find.text('KAPANDI'), findsOneWidget);
+    expect(find.text('Cumartesi–Pazar'), findsOneWidget);
+    expect(find.text('Pazartesi, 30 Kasım'), findsOneWidget);
+    // Monday is three days away, so it isn't tagged as tomorrow.
+    expect(find.text('Yarın'), findsNothing);
+  });
+
+  group('schedule sheet from the time pill', () {
+    testWidgets('open poll: window, next polls and edit for admins', (
+      tester,
+    ) async {
+      await _pump(tester, _Server()..poll = _openPoll());
+      // No status bar at the bottom any more.
+      expect(_rich('kapanışa'), findsNothing);
+
+      await tester.tap(find.text('· 38 dk'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ANKET SAATLERİ'), findsOneWidget);
+      expect(find.text('Açık · 38 dk kaldı'), findsOneWidget);
+      expect(find.text('AÇILDI'), findsOneWidget);
+      expect(find.text('KAPANIŞ'), findsOneWidget);
+      expect(find.text('Henüz oy vermedin'), findsOneWidget);
+      expect(find.text('SONRAKİ ANKETLER'), findsOneWidget);
+      expect(find.text('Çarşamba, 25 Kasım'), findsOneWidget);
+      expect(find.text('Yarın'), findsOneWidget);
+      expect(find.text('Cumartesi–Pazar'), findsOneWidget);
+      expect(find.text('Anket yok'), findsOneWidget);
+      // Wed, Thu, Fri, Mon.
+      expect(find.text('10:30–11:45'), findsNWidgets(4));
+      expect(find.text('Saatleri düzenle'), findsOneWidget);
+    });
+
+    testWidgets('after voting it says votes can still change', (tester) async {
+      await _pump(tester, _Server()..poll = _openPoll());
+      await tester.tap(find.text('Dışarı'));
+      await _settle(tester);
+      await tester.tap(find.text('· 38 dk'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Oylarını kapanışa kadar değiştirebilirsin'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('members cannot edit the times', (tester) async {
+      await _pump(tester, _Server()..poll = _openPoll(), role: 'member');
+      await tester.tap(find.text('· 38 dk'));
+      await tester.pumpAndSettle();
+      expect(find.text('ANKET SAATLERİ'), findsOneWidget);
+      expect(find.text('Saatleri düzenle'), findsNothing);
+    });
+
+    testWidgets('before opening, with a holiday ahead', (tester) async {
+      final server = _Server()
+        ..skipDays[DateTime(2026, 11, 26)] = const SkipDay(
+          nameTr: 'Test Bayramı',
+          nameEn: 'Test Holiday',
+        );
+      await _pump(tester, server, now: _at(9, 0));
+      await tester.tap(find.text('açılış'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 sa 30 dk sonra açılıyor'), findsOneWidget);
+      expect(find.text('AÇILIŞ'), findsOneWidget);
+      expect(find.text('Açılınca bildirim gelecek'), findsOneWidget);
+      expect(find.text('Perşembe, 26 Kasım'), findsOneWidget);
+      expect(find.text('Test Bayramı'), findsOneWidget);
+    });
+
+    testWidgets('holiday today', (tester) async {
+      final server = _Server()
+        ..skipDays[DateTime(2026, 11, 24)] = const SkipDay(
+          nameTr: 'Test Bayramı',
+          nameEn: 'Test Holiday',
+        );
+      await _pump(tester, server);
+      await tester.tap(find.text('Tatil'));
+      await tester.pumpAndSettle();
+
+      expect(
+        _rich('Bugün anket yok. Resmî tatil: Test Bayramı.'),
+        findsOneWidget,
+      );
+      expect(find.text('AÇILIŞ'), findsNothing);
+      expect(find.text('Çarşamba, 25 Kasım'), findsOneWidget);
+    });
   });
 
   testWidgets('14: profile sheet for an admin', (tester) async {

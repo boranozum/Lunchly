@@ -69,6 +69,8 @@ String errorMessage(AppLocalizations l10n, Object error) {
         return l10n.errorLastPlace;
       case 'poll_closed':
         return l10n.errorPollClosed;
+      case 'poll_not_rateable':
+        return l10n.errorNotRateable;
       case 'not_an_admin':
         return l10n.errorNotAdmin;
       case 'member_not_found':

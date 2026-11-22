@@ -159,7 +159,7 @@
       }
     }
   },
-  "scheduleTitle": "Anket ne zaman?",
+  "scheduleTitle": "Anket saatleri",
   "scheduleSubtitle": "Varsayılanlar çoğu ofise uyar. Hepsini sonra grup ayarlarından değiştirebilirsin.",
   "workdaysLabel": "İş günleri",
   "pollOpenLabel": "Anket açılışı",
@@ -246,37 +246,6 @@
   "pillClosed": "kapandı",
   "pillNoPoll": "Anket yok",
   "statusNoPoll": "Bugün anket yok",
-  "statusBeforeStrong": "Anket kapalı ·",
-  "statusBeforeText": "açılış {time}",
-  "@statusBeforeText": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "statusOpenStrong": "Anket açık ·",
-  "statusOpenText": "kapanışa {minutes} dk",
-  "@statusOpenText": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "tomorrow": "yarın",
-  "statusClosedStrong": "Anket kapandı ·",
-  "statusClosedText": "sonraki anket {day} {time}",
-  "@statusClosedText": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "pollPlaceholderTitle": "Günlük anket burada olacak",
   "pollPlaceholderBody": "Yemekhane mi, dışarı mı? Oylama ekranı sıradaki adım.",
   "groupsHeading": "GRUPLARIN",
@@ -475,13 +444,6 @@
   "closedEarlyAllVoted": "Herkes oy verdi, erken kapandı.",
   "closedEarlyForced": "Bir yönetici erken kapattı.",
   "closingTitle": "Anket kapanıyor…",
-  "statusVotedStrong": "Oyun kaydedildi ·",
-  "statusVotedText": "kapanışa kadar değiştirebilirsin",
-  "statusNotVotedStrong": "Henüz oy vermedin ·",
-  "statusWatchingStrong": "Canlı ·",
-  "statusWatchingText": "izliyorsun, oyun sayılmıyor",
-  "statusLoading": "Bağlanıyor…",
-  "statusOpeningStrong": "Anket açılıyor…",
   "pillHoliday": "Tatil",
   "forceCloseTitle": "Anket şimdi kapansın mı?",
   "forceCloseBody": "Oylama biter ve sonuç herkese gösterilir.",
@@ -1468,5 +1430,173 @@
       }
     }
   },
-  "historyDetailError": "Bu günün ayrıntıları yüklenemedi."
+  "historyDetailError": "Bu günün ayrıntıları yüklenemedi.",
+  "scheduleHeading": "ANKET SAATLERİ",
+  "scheduleChipOpen": "Açık · {duration} kaldı",
+  "@scheduleChipOpen": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleChipOpensIn": "{duration} sonra açılıyor",
+  "@scheduleChipOpensIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleChipOpening": "Açılıyor…",
+  "scheduleChipClosed": "Kapandı",
+  "scheduleOpensLabel": "AÇILIŞ",
+  "scheduleOpenedLabel": "AÇILDI",
+  "scheduleClosesLabel": "KAPANIŞ",
+  "scheduleClosedLabel": "KAPANDI",
+  "scheduleProgressLabel": "Anket saatleri: {open}–{close}",
+  "@scheduleProgressLabel": {
+    "placeholders": {
+      "open": {
+        "type": "String"
+      },
+      "close": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleLineBefore": "Açılınca bildirim gelecek",
+  "scheduleLineNotVoted": "Henüz oy vermedin",
+  "scheduleLineVoted": "Oylarını kapanışa kadar değiştirebilirsin",
+  "scheduleLineAbsent": "Bugün katılmıyorsun; sonucu canlı izleyebilirsin",
+  "scheduleLineClosed": "Bugünkü anket bitti",
+  "scheduleNoPoll": "Bugün anket yok.",
+  "scheduleNoPollHoliday": "Resmî tatil: {name}.",
+  "@scheduleNoPollHoliday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleUpcomingHeading": "SONRAKİ ANKETLER",
+  "scheduleTomorrow": "Yarın",
+  "scheduleFootnote": "Resmî tatillerde anket açılmaz.",
+  "scheduleEdit": "Saatleri düzenle",
+  "ratingEyebrow": "ÖĞLE NASILDI?",
+  "ratingQuestion": "{place} nasıldı?",
+  "@ratingQuestion": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingWentCount": "Bugün {count} kişi gittiniz",
+  "@ratingWentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingUp": "Beğendim",
+  "ratingDown": "Beğenmedim",
+  "ratingNotWent": "Gitmedim",
+  "ratingLater": "Sonra",
+  "ratingSheetLabel": "Öğle yemeğini değerlendir",
+  "ratingSaved": "{place} · kaydedildi",
+  "@ratingSaved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingReasonsTitle": "Ne olmadı?",
+  "ratingReasonsHint": "İsteğe bağlı. Gruba isimsiz özet olarak görünür, kim ne dedi gösterilmez.",
+  "ratingReasonSlow": "Servis yavaştı",
+  "ratingReasonTaste": "Lezzet",
+  "ratingReasonPortion": "Porsiyon küçük",
+  "ratingReasonPrice": "Pahalı",
+  "ratingReasonCrowded": "Çok kalabalık",
+  "ratingReasonClean": "Temizlik",
+  "ratingNoteHint": "Not ekle (isteğe bağlı)",
+  "ratingSend": "Gönder",
+  "ratingSkip": "Geç",
+  "ratingDoneUpTitle": "Teşekkürler!",
+  "ratingDoneUpBody": "Oyun, {place} yerinin sıralamasını ve beraberlik bozmayı etkiler.",
+  "@ratingDoneUpBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingDoneDownTitle": "Not aldık",
+  "ratingDoneDownBody": "Bir süre bu yer günlük listeye daha seyrek girer. Fikrini her zaman değiştirebilirsin.",
+  "ratingDoneNotWentTitle": "Anlaşıldı",
+  "ratingDoneNotWentBody": "Bugün gitmediğin için oyun sayılmaz. Yarın görüşürüz.",
+  "ratingGroupVotes": "Grubun oyları · şimdiye kadar",
+  "ratingVotedOf": "{voted}/{going} kişi oy verdi",
+  "@ratingVotedOf": {
+    "placeholders": {
+      "voted": {
+        "type": "int"
+      },
+      "going": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingBarLabel": "{ups} kişi beğendi, {downs} kişi beğenmedi",
+  "@ratingBarLabel": {
+    "placeholders": {
+      "ups": {
+        "type": "int"
+      },
+      "downs": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingPlaceScore": "{place} genel beğeni",
+  "@ratingPlaceScore": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingOk": "Tamam",
+  "ratingChangeMine": "Oyumu değiştir",
+  "ratingChange": "Değiştir",
+  "ratingCardLiked": "{place} yerini beğendin",
+  "@ratingCardLiked": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingCardDisliked": "{place} yerini beğenmedin",
+  "@ratingCardDisliked": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingCardNotWent": "Bugün gitmedin",
+  "notifRating": "Öğle sonrası değerlendirme",
+  "notifRatingHint": "Dışarı çıkılan günlerde, öğleden sonra",
+  "errorNotRateable": "Bu gün değerlendirilemez.",
+  "historyReasons": "👎 nedenleri: {reasons}",
+  "@historyReasons": {
+    "placeholders": {
+      "reasons": {
+        "type": "String"
+      }
+    }
+  }
 }

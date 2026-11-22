@@ -1,4 +1,4 @@
-// Sends queued push notifications (F-70 – F-73) through FCM HTTP v1.
+// Sends queued push notifications (F-70 – F-73, F-81) through FCM HTTP v1.
 //
 // Called by pg_cron (job "lunchly-push", every minute, only when something is
 // queued) through private.call_edge_function with the x-cron-secret header.

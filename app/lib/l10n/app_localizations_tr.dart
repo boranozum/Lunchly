@@ -358,7 +358,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get scheduleTitle => 'Anket ne zaman?';
+  String get scheduleTitle => 'Anket saatleri';
 
   @override
   String get scheduleSubtitle =>
@@ -520,33 +520,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get statusNoPoll => 'Bugün anket yok';
-
-  @override
-  String get statusBeforeStrong => 'Anket kapalı ·';
-
-  @override
-  String statusBeforeText(String time) {
-    return 'açılış $time';
-  }
-
-  @override
-  String get statusOpenStrong => 'Anket açık ·';
-
-  @override
-  String statusOpenText(int minutes) {
-    return 'kapanışa $minutes dk';
-  }
-
-  @override
-  String get tomorrow => 'yarın';
-
-  @override
-  String get statusClosedStrong => 'Anket kapandı ·';
-
-  @override
-  String statusClosedText(String day, String time) {
-    return 'sonraki anket $day $time';
-  }
 
   @override
   String get pollPlaceholderTitle => 'Günlük anket burada olacak';
@@ -847,27 +820,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get closingTitle => 'Anket kapanıyor…';
-
-  @override
-  String get statusVotedStrong => 'Oyun kaydedildi ·';
-
-  @override
-  String get statusVotedText => 'kapanışa kadar değiştirebilirsin';
-
-  @override
-  String get statusNotVotedStrong => 'Henüz oy vermedin ·';
-
-  @override
-  String get statusWatchingStrong => 'Canlı ·';
-
-  @override
-  String get statusWatchingText => 'izliyorsun, oyun sayılmıyor';
-
-  @override
-  String get statusLoading => 'Bağlanıyor…';
-
-  @override
-  String get statusOpeningStrong => 'Anket açılıyor…';
 
   @override
   String get pillHoliday => 'Tatil';
@@ -2290,4 +2242,219 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get historyDetailError => 'Bu günün ayrıntıları yüklenemedi.';
+
+  @override
+  String get scheduleHeading => 'ANKET SAATLERİ';
+
+  @override
+  String scheduleChipOpen(String duration) {
+    return 'Açık · $duration kaldı';
+  }
+
+  @override
+  String scheduleChipOpensIn(String duration) {
+    return '$duration sonra açılıyor';
+  }
+
+  @override
+  String get scheduleChipOpening => 'Açılıyor…';
+
+  @override
+  String get scheduleChipClosed => 'Kapandı';
+
+  @override
+  String get scheduleOpensLabel => 'AÇILIŞ';
+
+  @override
+  String get scheduleOpenedLabel => 'AÇILDI';
+
+  @override
+  String get scheduleClosesLabel => 'KAPANIŞ';
+
+  @override
+  String get scheduleClosedLabel => 'KAPANDI';
+
+  @override
+  String scheduleProgressLabel(String open, String close) {
+    return 'Anket saatleri: $open–$close';
+  }
+
+  @override
+  String get scheduleLineBefore => 'Açılınca bildirim gelecek';
+
+  @override
+  String get scheduleLineNotVoted => 'Henüz oy vermedin';
+
+  @override
+  String get scheduleLineVoted => 'Oylarını kapanışa kadar değiştirebilirsin';
+
+  @override
+  String get scheduleLineAbsent =>
+      'Bugün katılmıyorsun; sonucu canlı izleyebilirsin';
+
+  @override
+  String get scheduleLineClosed => 'Bugünkü anket bitti';
+
+  @override
+  String get scheduleNoPoll => 'Bugün anket yok.';
+
+  @override
+  String scheduleNoPollHoliday(String name) {
+    return 'Resmî tatil: $name.';
+  }
+
+  @override
+  String get scheduleUpcomingHeading => 'SONRAKİ ANKETLER';
+
+  @override
+  String get scheduleTomorrow => 'Yarın';
+
+  @override
+  String get scheduleFootnote => 'Resmî tatillerde anket açılmaz.';
+
+  @override
+  String get scheduleEdit => 'Saatleri düzenle';
+
+  @override
+  String get ratingEyebrow => 'ÖĞLE NASILDI?';
+
+  @override
+  String ratingQuestion(String place) {
+    return '$place nasıldı?';
+  }
+
+  @override
+  String ratingWentCount(int count) {
+    return 'Bugün $count kişi gittiniz';
+  }
+
+  @override
+  String get ratingUp => 'Beğendim';
+
+  @override
+  String get ratingDown => 'Beğenmedim';
+
+  @override
+  String get ratingNotWent => 'Gitmedim';
+
+  @override
+  String get ratingLater => 'Sonra';
+
+  @override
+  String get ratingSheetLabel => 'Öğle yemeğini değerlendir';
+
+  @override
+  String ratingSaved(String place) {
+    return '$place · kaydedildi';
+  }
+
+  @override
+  String get ratingReasonsTitle => 'Ne olmadı?';
+
+  @override
+  String get ratingReasonsHint =>
+      'İsteğe bağlı. Gruba isimsiz özet olarak görünür, kim ne dedi gösterilmez.';
+
+  @override
+  String get ratingReasonSlow => 'Servis yavaştı';
+
+  @override
+  String get ratingReasonTaste => 'Lezzet';
+
+  @override
+  String get ratingReasonPortion => 'Porsiyon küçük';
+
+  @override
+  String get ratingReasonPrice => 'Pahalı';
+
+  @override
+  String get ratingReasonCrowded => 'Çok kalabalık';
+
+  @override
+  String get ratingReasonClean => 'Temizlik';
+
+  @override
+  String get ratingNoteHint => 'Not ekle (isteğe bağlı)';
+
+  @override
+  String get ratingSend => 'Gönder';
+
+  @override
+  String get ratingSkip => 'Geç';
+
+  @override
+  String get ratingDoneUpTitle => 'Teşekkürler!';
+
+  @override
+  String ratingDoneUpBody(String place) {
+    return 'Oyun, $place yerinin sıralamasını ve beraberlik bozmayı etkiler.';
+  }
+
+  @override
+  String get ratingDoneDownTitle => 'Not aldık';
+
+  @override
+  String get ratingDoneDownBody =>
+      'Bir süre bu yer günlük listeye daha seyrek girer. Fikrini her zaman değiştirebilirsin.';
+
+  @override
+  String get ratingDoneNotWentTitle => 'Anlaşıldı';
+
+  @override
+  String get ratingDoneNotWentBody =>
+      'Bugün gitmediğin için oyun sayılmaz. Yarın görüşürüz.';
+
+  @override
+  String get ratingGroupVotes => 'Grubun oyları · şimdiye kadar';
+
+  @override
+  String ratingVotedOf(int voted, int going) {
+    return '$voted/$going kişi oy verdi';
+  }
+
+  @override
+  String ratingBarLabel(int ups, int downs) {
+    return '$ups kişi beğendi, $downs kişi beğenmedi';
+  }
+
+  @override
+  String ratingPlaceScore(String place) {
+    return '$place genel beğeni';
+  }
+
+  @override
+  String get ratingOk => 'Tamam';
+
+  @override
+  String get ratingChangeMine => 'Oyumu değiştir';
+
+  @override
+  String get ratingChange => 'Değiştir';
+
+  @override
+  String ratingCardLiked(String place) {
+    return '$place yerini beğendin';
+  }
+
+  @override
+  String ratingCardDisliked(String place) {
+    return '$place yerini beğenmedin';
+  }
+
+  @override
+  String get ratingCardNotWent => 'Bugün gitmedin';
+
+  @override
+  String get notifRating => 'Öğle sonrası değerlendirme';
+
+  @override
+  String get notifRatingHint => 'Dışarı çıkılan günlerde, öğleden sonra';
+
+  @override
+  String get errorNotRateable => 'Bu gün değerlendirilemez.';
+
+  @override
+  String historyReasons(String reasons) {
+    return '👎 nedenleri: $reasons';
+  }
 }

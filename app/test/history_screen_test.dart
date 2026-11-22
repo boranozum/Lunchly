@@ -9,6 +9,7 @@ import 'package:lunchly/features/history/history_repository.dart';
 import 'package:lunchly/features/history/history_screen.dart';
 import 'package:lunchly/features/menu/menu_repository.dart';
 import 'package:lunchly/features/poll/poll_repository.dart';
+import 'package:lunchly/features/rating/rating_repository.dart';
 import 'package:lunchly/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -66,6 +67,8 @@ class _FakeHistory extends HistoryRepository {
               ],
             )
           : null,
+      reasons: const {RatingReason.slow: 2, RatingReason.price: 1},
+      notes: const ['Çok bekledik'],
     );
   }
 }
@@ -194,6 +197,11 @@ void main() {
     expect(find.text('Kebapçı Sıfır'), findsNothing);
     expect(find.text('Değerlendirme'), findsOneWidget);
     expect(find.text('4 kişi değerlendirdi'), findsOneWidget);
+    expect(
+      find.text('👎 nedenleri: Servis yavaştı ×2, Pahalı'),
+      findsOneWidget,
+    );
+    expect(find.text('“Çok bekledik”'), findsOneWidget);
   });
 
   testWidgets('a cafeteria day shows the menu, not place scores', (

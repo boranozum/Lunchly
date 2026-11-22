@@ -6,7 +6,8 @@ enum NotificationType {
   pollOpen('notify_poll_open'),
   menuReminder('notify_menu_reminder'),
   voteNudge('notify_vote_nudge'),
-  result('notify_result');
+  result('notify_result'),
+  rating('notify_rating');
 
   const NotificationType(this.column);
 

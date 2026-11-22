@@ -42,6 +42,7 @@ class Group {
     this.pollOpen = const TimeOfDay(hour: 10, minute: 30),
     this.pollClose = const TimeOfDay(hour: 11, minute: 45),
     this.workdays = const {1, 2, 3, 4, 5},
+    this.ratingPrompt = const TimeOfDay(hour: 13, minute: 30),
   });
 
   final String id;
@@ -52,6 +53,9 @@ class Group {
 
   /// ISO weekdays with a poll (1 = Monday), like [DateTime.weekday].
   final Set<int> workdays;
+
+  /// When members are asked how lunch was (F-81).
+  final TimeOfDay ratingPrompt;
 
   factory Group.fromJson(Map<String, dynamic> json) => Group(
     id: json['id'] as String,
@@ -64,6 +68,9 @@ class Group {
     workdays:
         (json['workdays'] as List?)?.cast<int>().toSet() ??
         const {1, 2, 3, 4, 5},
+    ratingPrompt:
+        _time(json['rating_prompt_time']) ??
+        const TimeOfDay(hour: 13, minute: 30),
   );
 
   /// Postgres `time` comes as "HH:MM:SS".
@@ -253,7 +260,8 @@ class GroupRepository {
         .from('group_members')
         .select(
           'role, joined_at, '
-          'groups(id, name, invite_code, poll_open_time, poll_close_time, workdays)',
+          'groups(id, name, invite_code, poll_open_time, poll_close_time, '
+          'workdays, rating_prompt_time)',
         )
         .eq('user_id', _uid)
         .order('joined_at');

@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../menu/menu_repository.dart';
 import '../poll/poll_repository.dart';
+import '../rating/rating_repository.dart';
 
 /// How a past day ended, for the list's icon and title.
 enum HistoryKind { outside, cafeteria, fallback, noDecision }
@@ -105,13 +106,22 @@ class HistoryCandidate {
 
 /// What the day sheet shows beyond the list row.
 class HistoryDetail {
-  const HistoryDetail({required this.candidates, this.menu});
+  const HistoryDetail({
+    required this.candidates,
+    this.menu,
+    this.reasons = const {},
+    this.notes = const [],
+  });
 
   /// Highest score first; vetoed places last.
   final List<HistoryCandidate> candidates;
 
   /// The cafeteria menu that day, if one was published.
   final Menu? menu;
+
+  /// 👎 reasons and notes of an outside day, without names (F-81).
+  final Map<RatingReason, int> reasons;
+  final List<String> notes;
 }
 
 class HistoryRepository {
@@ -158,6 +168,13 @@ class HistoryRepository {
               .maybeSingle()
         : Future<Map<String, dynamic>?>.value(null);
 
+    final ratingRow = day.kind == HistoryKind.outside
+        ? _client.rpc<Map<String, dynamic>>(
+            'lunch_rating_summary',
+            params: {'p_poll_id': day.pollId},
+          )
+        : Future<Map<String, dynamic>?>.value(null);
+
     final scores = <int, int>{};
     final supers = <int, List<String>>{};
     for (final a in await approvalRows) {
@@ -191,9 +208,15 @@ class HistoryRepository {
           return b.score.compareTo(a.score);
         });
     final menu = await menuRow;
+    final rating = switch (await ratingRow) {
+      final Map<String, dynamic> r => RatingSummary.fromJson(r),
+      _ => null,
+    };
     return HistoryDetail(
       candidates: candidates,
       menu: menu == null ? null : Menu.fromJson(menu),
+      reasons: rating?.reasons ?? const {},
+      notes: rating?.notes ?? const [],
     );
   }
 }

@@ -18,6 +18,18 @@ class Step2Standing {
   final Set<int> tied;
 }
 
+/// One entry in the schedule sheet's list: a poll day, a holiday, or a run of
+/// days off from [from] to [until].
+class ScheduleDay {
+  const ScheduleDay(this.from, {this.until, this.holiday});
+
+  final DateTime from;
+  final DateTime? until;
+  final SkipDay? holiday;
+
+  bool get isDayOff => until != null || holiday != null;
+}
+
 /// Where today stands for the active group.
 enum TodayPhase {
   /// First load.
@@ -150,6 +162,34 @@ class TodayController extends ChangeNotifier {
       if (_isWorkday(d)) return _at(d, open);
     }
     return null;
+  }
+
+  /// The days after today for the schedule sheet, up to [polls] poll days.
+  /// Consecutive days off (e.g. a weekend) share one entry; a holiday gets
+  /// its own, with its name.
+  List<ScheduleDay> upcoming({int polls = 4}) {
+    final result = <ScheduleDay>[];
+    var found = 0;
+    for (var i = 1; i <= PollRepository.lookahead && found < polls; i++) {
+      final d = DateTime(_today.year, _today.month, _today.day + i);
+      final skip = _snapshot?.skipDays[d];
+      if (_isWorkday(d)) {
+        result.add(ScheduleDay(d));
+        found++;
+      } else if (skip != null && group.workdays.contains(d.weekday)) {
+        result.add(ScheduleDay(d, holiday: skip));
+      } else if (result.lastOrNull case final last?
+          when last.isDayOff && last.holiday == null) {
+        result[result.length - 1] = ScheduleDay(last.from, until: d);
+      } else {
+        result.add(ScheduleDay(d, until: d));
+      }
+    }
+    // Trailing days off after the last poll day add nothing.
+    while (result.isNotEmpty && result.last.isDayOff) {
+      result.removeLast();
+    }
+    return result;
   }
 
   bool get isAbsent => _snapshot?.absent.contains(myId) ?? false;
