@@ -105,6 +105,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
   - Half-day *arife* days still get a poll, because the half-day off starts after lunch.
   - Admins can override in either direction: add skip days (bridge days, office closures) or un-skip an imported day.
   - _Check during implementation:_ that the API's TR data includes the religious holidays. Fall back to the Google public Turkish holidays calendar (ICS) if it doesn't.
+- **Implementation note (F-92, F-93):** group settings → Kötü hava eşiği edits the feels-like range, the rain per hour, and the walking limit on bad days (`update_weather_settings`); the weather job uses them on its next run. Tatil günleri lists the next year's imported holidays that fall on poll days (multi-day ones as one row) with a switch to open the poll anyway, and lets admins add days the office is closed, with an optional note (`set_holiday_override`). Half-day arife entries from the design aren't shown, since arife days already get a poll.
 - **F-94 Members:** invite, remove, change role, and regenerate the invite code.
 - **Implementation note (F-94):** every member can see the member list and share the invite code (profile sheet → Üyeler, or group settings). Only admins can change roles, remove people, and regenerate the code. When someone leaves or is removed, their Step 1 vote and Step 2 approvals in the group's open poll are deleted; closed polls keep them. The only admin can't leave until they pick someone to make admin (or delete the group). Deleting a group requires typing its name.
 

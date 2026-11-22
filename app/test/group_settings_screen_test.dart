@@ -97,6 +97,58 @@ class _FakeRepo extends GroupRepository {
 
   @override
   Future<void> deleteGroup(String groupId) async => deleted.add(groupId);
+
+  final weather = <WeatherThresholds>[];
+  final overrides = <(DateTime, bool?, String?)>[];
+
+  @override
+  Future<void> updateWeatherSettings(
+    String groupId,
+    WeatherThresholds w,
+  ) async => weather.add(w);
+
+  @override
+  Future<HolidayCalendar> fetchHolidayCalendar(
+    String groupId, {
+    required Set<int> workdays,
+    DateTime? today,
+  }) async {
+    final opened = {
+      for (final o in overrides)
+        if (o.$2 == false) o.$1,
+    };
+    final bayram = [
+      DateTime(2027, 3, 9),
+      DateTime(2027, 3, 10),
+      DateTime(2027, 3, 11),
+    ];
+    final closed = [
+      ClosedDay(date: DateTime(2026, 12, 11), note: 'Ofis taşınması'),
+    ].where((d) => !overrides.any((o) => o.$1 == d.date && o.$2 == null));
+    return HolidayCalendar(
+      holidays: [
+        UpcomingHoliday(
+          dates: [DateTime(2027, 1, 1)],
+          nameTr: 'Yılbaşı',
+          pollOpen: opened.contains(DateTime(2027, 1, 1)),
+        ),
+        UpcomingHoliday(
+          dates: bayram,
+          nameTr: 'Ramazan Bayramı',
+          pollOpen: bayram.every(opened.contains),
+        ),
+      ],
+      closedDays: [...closed],
+    );
+  }
+
+  @override
+  Future<void> setHolidayOverride(
+    String groupId,
+    DateTime date, {
+    required bool? skipped,
+    String? note,
+  }) async => overrides.add((date, skipped, note));
 }
 
 GroupMember _member(String id, String name, {bool admin = false}) =>
@@ -205,13 +257,68 @@ void main() {
 
   testWidgets('68: rows not built yet say so', (tester) async {
     final (repo, _) = await _pump(tester);
-    for (final row in ['Mekânlar', 'Tatil günleri', 'Grubu sil']) {
+    for (final row in ['Mekânlar']) {
       await tester.ensureVisible(find.text(row));
       await tester.tap(find.text(row));
       await tester.pumpAndSettle();
       expect(find.text('Bu bölüm yakında geliyor.'), findsOneWidget);
     }
     expect(repo.saved, isEmpty);
+  });
+
+  testWidgets('bad weather: step the thresholds and save', (tester) async {
+    final (repo, _) = await _pump(tester);
+    await tester.ensureVisible(find.text('Kötü hava eşiği'));
+    await tester.tap(find.text('Kötü hava eşiği'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('5°'), findsOneWidget);
+    expect(find.text('35°'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Soğuk değerini artır'));
+    await tester.tap(find.bySemanticsLabel('Yağış değerini azalt'));
+    await tester.pumpAndSettle();
+    expect(find.text('6°'), findsOneWidget);
+    expect(find.text('0.5 mm'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Yağış değerini azalt'));
+    await tester.pumpAndSettle();
+    expect(find.text('0.5 mm'), findsOneWidget, reason: 'no lower than 0.5');
+
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(repo.weather.single.feelsLikeMin, 6);
+    expect(repo.weather.single.precipMmH, 0.5);
+    expect(find.text('Yağmur / < 6°C'), findsOneWidget);
+  });
+
+  testWidgets('holidays: open the poll on a Bayram, remove a closed day', (
+    tester,
+  ) async {
+    final (repo, _) = await _pump(tester);
+    await tester.ensureVisible(find.text('Tatil günleri'));
+    await tester.tap(find.text('Tatil günleri'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ramazan Bayramı'), findsOneWidget);
+    expect(find.text('9–11 Mart · anket yok'), findsOneWidget);
+    expect(find.text('Ofis taşınması'), findsOneWidget);
+    expect(find.text('Cuma, 11 Aralık · grup için kapalı'), findsOneWidget);
+
+    await tester.tap(find.byType(Switch).at(1));
+    await tester.pumpAndSettle();
+    expect(repo.overrides.map((o) => (o.$1.day, o.$2)), [
+      (9, false),
+      (10, false),
+      (11, false),
+    ]);
+    expect(find.text('9–11 Mart · anket açılacak'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ofis taşınması gününü kaldır'));
+    await tester.pumpAndSettle();
+    expect(repo.overrides.last, (DateTime(2026, 12, 11), null, null));
+    expect(find.text('Ofis taşınması'), findsNothing);
+
+    await _back(tester);
+    expect(find.text('3 istisna'), findsOneWidget);
   });
 
   testWidgets('68: rename trims, saves, and tells home on the way back', (

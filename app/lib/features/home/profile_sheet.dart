@@ -104,6 +104,9 @@ class _ProfileSheetState extends State<ProfileSheet> {
   Group get _group => widget.active.group;
   GroupRepository get _repo => widget.repository;
 
+  /// The profile as edited here (the name can change).
+  late Profile _profile = widget.profile;
+
   @override
   void initState() {
     super.initState();
@@ -224,13 +227,48 @@ class _ProfileSheetState extends State<ProfileSheet> {
     );
   }
 
+  Future<void> _editName() async {
+    final l10n = AppLocalizations.of(context);
+    final name = await showLunchlySheet<String>(
+      context,
+      builder: (_) => TextEntrySheet(
+        label: l10n.displayNameLabel,
+        hint: l10n.displayNameHint,
+        maxLength: 40,
+        initial: _profile.displayName,
+      ),
+    );
+    if (name == null || name == _profile.displayName || !mounted) return;
+    try {
+      await _repo.saveMyProfile(
+        displayName: name,
+        locale: Localizations.localeOf(context).languageCode,
+        avatarColor: _profile.avatarColor,
+      );
+      if (!mounted) return;
+      setState(
+        () => _profile = Profile(
+          id: _profile.id,
+          displayName: name,
+          locale: _profile.locale,
+          avatarColor: _profile.avatarColor,
+          avatarPath: _profile.avatarPath,
+        ),
+      );
+      showMessage(context, l10n.profileNameSaved);
+      widget.onGroupChanged?.call();
+    } catch (e, st) {
+      if (mounted) showError(context, e, st);
+    }
+  }
+
   Future<void> _setLanguage(String code) async {
     appLocale.value = Locale(code);
     try {
       await _repo.saveMyProfile(
-        displayName: widget.profile.displayName,
+        displayName: _profile.displayName,
         locale: code,
-        avatarColor: widget.profile.avatarColor,
+        avatarColor: _profile.avatarColor,
       );
     } catch (e, st) {
       if (mounted) showError(context, e, st);
@@ -467,15 +505,11 @@ class _ProfileSheetState extends State<ProfileSheet> {
           const SizedBox(height: 12),
           Row(
             children: [
-              ProfileAvatar(
-                profile: widget.profile,
-                repository: _repo,
-                size: 44,
-              ),
+              ProfileAvatar(profile: _profile, repository: _repo, size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  widget.profile.displayName,
+                  _profile.displayName,
                   style: TextStyle(
                     color: c.ink,
                     fontSize: 16,
@@ -484,7 +518,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
                 ),
               ),
               OutlinedButton(
-                onPressed: _soon,
+                onPressed: _editName,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 16),

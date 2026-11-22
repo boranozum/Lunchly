@@ -2535,4 +2535,132 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyReasons(String reasons) {
     return '👎 reasons: $reasons';
   }
+
+  @override
+  String get profileNameSaved => 'Your name was updated.';
+
+  @override
+  String get weatherSettingsIntro =>
+      'On bad-weather days a tie goes to the cafeteria and only nearby places make the list. A day counts as bad weather when the lunchtime forecast crosses one of these thresholds.';
+
+  @override
+  String get weatherSettingsCold => 'Cold';
+
+  @override
+  String get weatherSettingsColdHint => 'Feels-like below this';
+
+  @override
+  String get weatherSettingsHot => 'Hot';
+
+  @override
+  String get weatherSettingsHotHint => 'Feels-like above this';
+
+  @override
+  String get weatherSettingsRain => 'Rain';
+
+  @override
+  String get weatherSettingsRainHint => 'At least this much per hour';
+
+  @override
+  String weatherSettingsRainValue(String mm) {
+    return '$mm mm';
+  }
+
+  @override
+  String get weatherSettingsWalk => 'Walking limit';
+
+  @override
+  String get weatherSettingsWalkHint => 'At most, in bad weather';
+
+  @override
+  String weatherSettingsWalkValue(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String weatherSettingsLower(String label) {
+    return 'Lower $label';
+  }
+
+  @override
+  String weatherSettingsRaise(String label) {
+    return 'Raise $label';
+  }
+
+  @override
+  String get weatherSettingsFootnote =>
+      'Snow always counts as bad weather. Changes apply from the next weather check.';
+
+  @override
+  String get holidaysIntro =>
+      'On public holidays the poll doesn\'t open. If your office works that day you can open it, or add an extra day the office is closed.';
+
+  @override
+  String get holidaysUpcoming => 'UPCOMING HOLIDAYS';
+
+  @override
+  String get holidaysNone =>
+      'No holidays fall on your poll days in the next year.';
+
+  @override
+  String holidaysMetaOpen(String dates) {
+    return '$dates · poll will open';
+  }
+
+  @override
+  String holidaysMetaSkipped(String dates) {
+    return '$dates · no poll';
+  }
+
+  @override
+  String holidaysMetaClosed(String dates) {
+    return '$dates · closed for the group';
+  }
+
+  @override
+  String get holidaysClosedDefault => 'Office closed';
+
+  @override
+  String holidaysOpenPoll(String name) {
+    return 'Open the poll on $name';
+  }
+
+  @override
+  String holidaysRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get holidaysSwitchHint =>
+      'With the switch on, the poll opens that day as usual.';
+
+  @override
+  String get holidaysAddClosed => 'Add a day the office is closed';
+
+  @override
+  String get holidaysPickDate => 'Day the office is closed';
+
+  @override
+  String get holidaysNoteLabel => 'Why is it closed?';
+
+  @override
+  String get holidaysNoteHint => 'e.g. Office move (optional)';
+
+  @override
+  String get holidaysOpened => 'The poll will open that day.';
+
+  @override
+  String get holidaysSkipped => 'No poll that day.';
+
+  @override
+  String get holidaysRemoved => 'Removed. The poll opens that day.';
+
+  @override
+  String get holidaysClosedAdded => 'Added. No poll that day for this group.';
+
+  @override
+  String get errorDateInPast => 'You can\'t pick a day in the past.';
+
+  @override
+  String get errorWeatherSettings => 'These values aren\'t valid.';
 }

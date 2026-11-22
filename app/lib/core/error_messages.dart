@@ -69,6 +69,10 @@ String errorMessage(AppLocalizations l10n, Object error) {
         return l10n.errorLastPlace;
       case 'poll_closed':
         return l10n.errorPollClosed;
+      case 'date_in_past':
+        return l10n.errorDateInPast;
+      case 'invalid_weather_settings':
+        return l10n.errorWeatherSettings;
       case 'poll_not_rateable':
         return l10n.errorNotRateable;
       case 'not_an_admin':

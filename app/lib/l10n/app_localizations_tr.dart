@@ -2457,4 +2457,133 @@ class AppLocalizationsTr extends AppLocalizations {
   String historyReasons(String reasons) {
     return '👎 nedenleri: $reasons';
   }
+
+  @override
+  String get profileNameSaved => 'Adın güncellendi.';
+
+  @override
+  String get weatherSettingsIntro =>
+      'Kötü hava günlerinde eşitlikte yemekhane kazanır ve listeye yalnızca yakın yerler girer. Öğle saatinin tahmini bu eşiklerden birini geçerse gün kötü hava sayılır.';
+
+  @override
+  String get weatherSettingsCold => 'Soğuk';
+
+  @override
+  String get weatherSettingsColdHint => 'Hissedilen bunun altındaysa';
+
+  @override
+  String get weatherSettingsHot => 'Sıcak';
+
+  @override
+  String get weatherSettingsHotHint => 'Hissedilen bunun üstündeyse';
+
+  @override
+  String get weatherSettingsRain => 'Yağış';
+
+  @override
+  String get weatherSettingsRainHint => 'Saatte en az bu kadar yağarsa';
+
+  @override
+  String weatherSettingsRainValue(String mm) {
+    return '$mm mm';
+  }
+
+  @override
+  String get weatherSettingsWalk => 'Yürüme sınırı';
+
+  @override
+  String get weatherSettingsWalkHint => 'Kötü havada en fazla';
+
+  @override
+  String weatherSettingsWalkValue(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String weatherSettingsLower(String label) {
+    return '$label değerini azalt';
+  }
+
+  @override
+  String weatherSettingsRaise(String label) {
+    return '$label değerini artır';
+  }
+
+  @override
+  String get weatherSettingsFootnote =>
+      'Kar her zaman kötü hava sayılır. Değişiklik bir sonraki hava kontrolünden itibaren geçerli olur.';
+
+  @override
+  String get holidaysIntro =>
+      'Resmî tatillerde anket otomatik açılmaz. Ofisiniz o gün çalışıyorsa anketi açabilirsin; ya da ofisin kapalı olduğu ekstra bir gün ekle.';
+
+  @override
+  String get holidaysUpcoming => 'YAKLAŞAN TATİLLER';
+
+  @override
+  String get holidaysNone =>
+      'Önümüzdeki yıl iş günlerine denk gelen tatil yok.';
+
+  @override
+  String holidaysMetaOpen(String dates) {
+    return '$dates · anket açılacak';
+  }
+
+  @override
+  String holidaysMetaSkipped(String dates) {
+    return '$dates · anket yok';
+  }
+
+  @override
+  String holidaysMetaClosed(String dates) {
+    return '$dates · grup için kapalı';
+  }
+
+  @override
+  String get holidaysClosedDefault => 'Ofis kapalı';
+
+  @override
+  String holidaysOpenPoll(String name) {
+    return '$name günü anketi aç';
+  }
+
+  @override
+  String holidaysRemove(String name) {
+    return '$name gününü kaldır';
+  }
+
+  @override
+  String get holidaysSwitchHint =>
+      'Anahtar açıksa o gün anket her zamanki gibi açılır.';
+
+  @override
+  String get holidaysAddClosed => 'Ofisin kapalı olduğu gün ekle';
+
+  @override
+  String get holidaysPickDate => 'Ofisin kapalı olduğu gün';
+
+  @override
+  String get holidaysNoteLabel => 'Neden kapalı?';
+
+  @override
+  String get holidaysNoteHint => 'ör. Ofis taşınması (isteğe bağlı)';
+
+  @override
+  String get holidaysOpened => 'O gün anket açılacak.';
+
+  @override
+  String get holidaysSkipped => 'O gün anket açılmayacak.';
+
+  @override
+  String get holidaysRemoved => 'Kaldırıldı. O gün anket açılır.';
+
+  @override
+  String get holidaysClosedAdded =>
+      'Eklendi. O gün bu grup için anket açılmaz.';
+
+  @override
+  String get errorDateInPast => 'Geçmiş bir gün seçilemez.';
+
+  @override
+  String get errorWeatherSettings => 'Bu değerler geçerli değil.';
 }

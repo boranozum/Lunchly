@@ -12,7 +12,9 @@ import '../group/office_location_step.dart';
 import '../group/schedule_editor.dart';
 import '../onboarding/onboarding_widgets.dart';
 import 'group_exit.dart';
+import 'holidays_screen.dart';
 import 'members_screen.dart';
+import 'weather_settings_screen.dart';
 
 String _hhmm(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -154,7 +156,12 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
     final settings = _settings!;
     final name = await showLunchlySheet<String>(
       context,
-      builder: (_) => _NameSheet(initial: settings.name),
+      builder: (_) => TextEntrySheet(
+        label: AppLocalizations.of(context).groupNameLabel,
+        hint: AppLocalizations.of(context).groupNameHint,
+        maxLength: 60,
+        initial: settings.name,
+      ),
     );
     if (name == null || name == settings.name || !mounted) return;
     await _save(settings.copyWith(name: name));
@@ -167,6 +174,54 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
         builder: (_) => _SchedulePage(
           settings: settings,
           onSave: (schedule) => _save(_settings!.copyWith(schedule: schedule)),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editWeather() async {
+    final settings = _settings!;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WeatherSettingsPage(
+          groupName: settings.name,
+          initial: settings.weather,
+          onSave: (w) async {
+            try {
+              await _repo.updateWeatherSettings(settings.id, w);
+              if (!mounted) return true;
+              setState(() {
+                _settings = _settings!.copyWith(weather: w);
+                _changed = true;
+              });
+              showMessage(context, AppLocalizations.of(context).settingsSaved);
+              return true;
+            } catch (e, st) {
+              if (mounted) showError(context, e, st);
+              return false;
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editHolidays() async {
+    final settings = _settings!;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HolidaysPage(
+          groupId: settings.id,
+          groupName: settings.name,
+          workdays: settings.schedule.workdays,
+          repository: _repo,
+          onChanged: (count) {
+            if (!mounted) return;
+            setState(() {
+              _settings = _settings!.copyWith(holidayExceptions: count);
+              _changed = true;
+            });
+          },
         ),
       ),
     );
@@ -268,10 +323,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
       l10n.memberCount(s.memberCount),
       l10n.settingsAdminCount(s.adminCount),
     ].join(' · ');
-    final degrees =
-        s.badWeatherFeelsLikeMin.truncateToDouble() == s.badWeatherFeelsLikeMin
-        ? s.badWeatherFeelsLikeMin.toInt().toString()
-        : s.badWeatherFeelsLikeMin.toString();
+    final degrees = formatThreshold(s.weather.feelsLikeMin);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -339,12 +391,12 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
             SettingsRow(
               label: l10n.settingsHolidaysRow,
               value: l10n.settingsHolidayExceptions(s.holidayExceptions),
-              onTap: _soon,
+              onTap: _editHolidays,
             ),
             SettingsRow(
               label: l10n.settingsBadWeatherRow,
               value: l10n.settingsBadWeatherValue(degrees),
-              onTap: _soon,
+              onTap: _editWeather,
             ),
           ],
         ),
@@ -633,16 +685,29 @@ class _OfficePageState extends State<_OfficePage> {
 // Rename
 // -----------------------------------------------------------------------------
 
-class _NameSheet extends StatefulWidget {
-  const _NameSheet({required this.initial});
+/// A one-field sheet (a name, a note). Pops the trimmed text; with
+/// [optional] an empty answer pops "".
+class TextEntrySheet extends StatefulWidget {
+  const TextEntrySheet({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.maxLength,
+    this.initial = '',
+    this.optional = false,
+  });
 
+  final String label;
+  final String hint;
+  final int maxLength;
   final String initial;
+  final bool optional;
 
   @override
-  State<_NameSheet> createState() => _NameSheetState();
+  State<TextEntrySheet> createState() => _TextEntrySheetState();
 }
 
-class _NameSheetState extends State<_NameSheet> {
+class _TextEntrySheetState extends State<TextEntrySheet> {
   late final _controller = TextEditingController(text: widget.initial);
   String? _error;
 
@@ -653,12 +718,12 @@ class _NameSheetState extends State<_NameSheet> {
   }
 
   void _submit() {
-    final name = _controller.text.trim();
-    if (name.isEmpty) {
+    final text = _controller.text.trim();
+    if (text.isEmpty && !widget.optional) {
       setState(() => _error = AppLocalizations.of(context).fieldRequired);
       return;
     }
-    Navigator.of(context).pop(name);
+    Navigator.of(context).pop(text);
   }
 
   @override
@@ -673,12 +738,12 @@ class _NameSheetState extends State<_NameSheet> {
           children: [
             const SheetHandle(),
             const SizedBox(height: 16),
-            FieldLabel(l10n.groupNameLabel),
+            FieldLabel(widget.label),
             const SizedBox(height: 8),
             TextField(
               controller: _controller,
               autofocus: true,
-              maxLength: 60,
+              maxLength: widget.maxLength,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.done,
               onChanged: (_) {
@@ -686,7 +751,7 @@ class _NameSheetState extends State<_NameSheet> {
               },
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
-                hintText: l10n.groupNameHint,
+                hintText: widget.hint,
                 errorText: _error,
                 counterText: '',
               ),

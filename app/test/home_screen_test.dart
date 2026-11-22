@@ -44,6 +44,7 @@ SupabaseClient _client() => SupabaseClient(
 
 /// What the "server" holds for today. Both fake repositories share it.
 class _Server {
+  final savedNames = <String>[];
   Poll? poll;
   final votes = <String, Step1Choice>{'u2': Step1Choice.cafeteria};
   final absent = <String>{'u4'};
@@ -214,6 +215,21 @@ class _FakeGroups extends GroupRepository {
 
   @override
   Future<int> countPlaces(String groupId) async => 24;
+
+  @override
+  Future<Profile> saveMyProfile({
+    required String displayName,
+    required String locale,
+    required String avatarColor,
+  }) async {
+    server.savedNames.add(displayName);
+    return Profile(
+      id: 'u1',
+      displayName: displayName,
+      locale: locale,
+      avatarColor: avatarColor,
+    );
+  }
 
   @override
   Future<bool> isAbsent(String groupId, DateTime day) async =>
@@ -569,6 +585,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(appThemeMode.value, ThemeMode.dark);
     await setThemeMode(ThemeMode.system);
+  });
+
+  testWidgets('edit my name from the profile sheet', (tester) async {
+    final server = _Server()..poll = _openPoll();
+    await _pump(tester, server);
+    await tester.tap(find.byTooltip('Profil ve ayarlar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Düzenle'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '  Boran Ö ');
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+
+    expect(server.savedNames, ['Boran Ö']);
+    expect(find.text('Boran Ö'), findsOneWidget);
+    expect(find.text('Adın güncellendi.'), findsOneWidget);
   });
 
   testWidgets('34: members do not see the admin rows', (tester) async {

@@ -4285,6 +4285,216 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'👎 nedenleri: {reasons}'**
   String historyReasons(String reasons);
+
+  /// No description provided for @profileNameSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adın güncellendi.'**
+  String get profileNameSaved;
+
+  /// No description provided for @weatherSettingsIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kötü hava günlerinde eşitlikte yemekhane kazanır ve listeye yalnızca yakın yerler girer. Öğle saatinin tahmini bu eşiklerden birini geçerse gün kötü hava sayılır.'**
+  String get weatherSettingsIntro;
+
+  /// No description provided for @weatherSettingsCold.
+  ///
+  /// In tr, this message translates to:
+  /// **'Soğuk'**
+  String get weatherSettingsCold;
+
+  /// No description provided for @weatherSettingsColdHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hissedilen bunun altındaysa'**
+  String get weatherSettingsColdHint;
+
+  /// No description provided for @weatherSettingsHot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıcak'**
+  String get weatherSettingsHot;
+
+  /// No description provided for @weatherSettingsHotHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hissedilen bunun üstündeyse'**
+  String get weatherSettingsHotHint;
+
+  /// No description provided for @weatherSettingsRain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yağış'**
+  String get weatherSettingsRain;
+
+  /// No description provided for @weatherSettingsRainHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saatte en az bu kadar yağarsa'**
+  String get weatherSettingsRainHint;
+
+  /// No description provided for @weatherSettingsRainValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{mm} mm'**
+  String weatherSettingsRainValue(String mm);
+
+  /// No description provided for @weatherSettingsWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme sınırı'**
+  String get weatherSettingsWalk;
+
+  /// No description provided for @weatherSettingsWalkHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kötü havada en fazla'**
+  String get weatherSettingsWalkHint;
+
+  /// No description provided for @weatherSettingsWalkValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String weatherSettingsWalkValue(int minutes);
+
+  /// No description provided for @weatherSettingsLower.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} değerini azalt'**
+  String weatherSettingsLower(String label);
+
+  /// No description provided for @weatherSettingsRaise.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} değerini artır'**
+  String weatherSettingsRaise(String label);
+
+  /// No description provided for @weatherSettingsFootnote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kar her zaman kötü hava sayılır. Değişiklik bir sonraki hava kontrolünden itibaren geçerli olur.'**
+  String get weatherSettingsFootnote;
+
+  /// No description provided for @holidaysIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Resmî tatillerde anket otomatik açılmaz. Ofisiniz o gün çalışıyorsa anketi açabilirsin; ya da ofisin kapalı olduğu ekstra bir gün ekle.'**
+  String get holidaysIntro;
+
+  /// No description provided for @holidaysUpcoming.
+  ///
+  /// In tr, this message translates to:
+  /// **'YAKLAŞAN TATİLLER'**
+  String get holidaysUpcoming;
+
+  /// No description provided for @holidaysNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önümüzdeki yıl iş günlerine denk gelen tatil yok.'**
+  String get holidaysNone;
+
+  /// No description provided for @holidaysMetaOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'{dates} · anket açılacak'**
+  String holidaysMetaOpen(String dates);
+
+  /// No description provided for @holidaysMetaSkipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'{dates} · anket yok'**
+  String holidaysMetaSkipped(String dates);
+
+  /// No description provided for @holidaysMetaClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'{dates} · grup için kapalı'**
+  String holidaysMetaClosed(String dates);
+
+  /// No description provided for @holidaysClosedDefault.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ofis kapalı'**
+  String get holidaysClosedDefault;
+
+  /// No description provided for @holidaysOpenPoll.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} günü anketi aç'**
+  String holidaysOpenPoll(String name);
+
+  /// No description provided for @holidaysRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} gününü kaldır'**
+  String holidaysRemove(String name);
+
+  /// No description provided for @holidaysSwitchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anahtar açıksa o gün anket her zamanki gibi açılır.'**
+  String get holidaysSwitchHint;
+
+  /// No description provided for @holidaysAddClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ofisin kapalı olduğu gün ekle'**
+  String get holidaysAddClosed;
+
+  /// No description provided for @holidaysPickDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ofisin kapalı olduğu gün'**
+  String get holidaysPickDate;
+
+  /// No description provided for @holidaysNoteLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Neden kapalı?'**
+  String get holidaysNoteLabel;
+
+  /// No description provided for @holidaysNoteHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'ör. Ofis taşınması (isteğe bağlı)'**
+  String get holidaysNoteHint;
+
+  /// No description provided for @holidaysOpened.
+  ///
+  /// In tr, this message translates to:
+  /// **'O gün anket açılacak.'**
+  String get holidaysOpened;
+
+  /// No description provided for @holidaysSkipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'O gün anket açılmayacak.'**
+  String get holidaysSkipped;
+
+  /// No description provided for @holidaysRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldırıldı. O gün anket açılır.'**
+  String get holidaysRemoved;
+
+  /// No description provided for @holidaysClosedAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklendi. O gün bu grup için anket açılmaz.'**
+  String get holidaysClosedAdded;
+
+  /// No description provided for @errorDateInPast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş bir gün seçilemez.'**
+  String get errorDateInPast;
+
+  /// No description provided for @errorWeatherSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu değerler geçerli değil.'**
+  String get errorWeatherSettings;
 }
 
 class _AppLocalizationsDelegate

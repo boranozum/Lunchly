@@ -1598,5 +1598,103 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profileNameSaved": "Adın güncellendi.",
+  "weatherSettingsIntro": "Kötü hava günlerinde eşitlikte yemekhane kazanır ve listeye yalnızca yakın yerler girer. Öğle saatinin tahmini bu eşiklerden birini geçerse gün kötü hava sayılır.",
+  "weatherSettingsCold": "Soğuk",
+  "weatherSettingsColdHint": "Hissedilen bunun altındaysa",
+  "weatherSettingsHot": "Sıcak",
+  "weatherSettingsHotHint": "Hissedilen bunun üstündeyse",
+  "weatherSettingsRain": "Yağış",
+  "weatherSettingsRainHint": "Saatte en az bu kadar yağarsa",
+  "weatherSettingsRainValue": "{mm} mm",
+  "@weatherSettingsRainValue": {
+    "placeholders": {
+      "mm": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherSettingsWalk": "Yürüme sınırı",
+  "weatherSettingsWalkHint": "Kötü havada en fazla",
+  "weatherSettingsWalkValue": "{minutes} dk",
+  "@weatherSettingsWalkValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherSettingsLower": "{label} değerini azalt",
+  "@weatherSettingsLower": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherSettingsRaise": "{label} değerini artır",
+  "@weatherSettingsRaise": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherSettingsFootnote": "Kar her zaman kötü hava sayılır. Değişiklik bir sonraki hava kontrolünden itibaren geçerli olur.",
+  "holidaysIntro": "Resmî tatillerde anket otomatik açılmaz. Ofisiniz o gün çalışıyorsa anketi açabilirsin; ya da ofisin kapalı olduğu ekstra bir gün ekle.",
+  "holidaysUpcoming": "YAKLAŞAN TATİLLER",
+  "holidaysNone": "Önümüzdeki yıl iş günlerine denk gelen tatil yok.",
+  "holidaysMetaOpen": "{dates} · anket açılacak",
+  "@holidaysMetaOpen": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "holidaysMetaSkipped": "{dates} · anket yok",
+  "@holidaysMetaSkipped": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "holidaysMetaClosed": "{dates} · grup için kapalı",
+  "@holidaysMetaClosed": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "holidaysClosedDefault": "Ofis kapalı",
+  "holidaysOpenPoll": "{name} günü anketi aç",
+  "@holidaysOpenPoll": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holidaysRemove": "{name} gününü kaldır",
+  "@holidaysRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "holidaysSwitchHint": "Anahtar açıksa o gün anket her zamanki gibi açılır.",
+  "holidaysAddClosed": "Ofisin kapalı olduğu gün ekle",
+  "holidaysPickDate": "Ofisin kapalı olduğu gün",
+  "holidaysNoteLabel": "Neden kapalı?",
+  "holidaysNoteHint": "ör. Ofis taşınması (isteğe bağlı)",
+  "holidaysOpened": "O gün anket açılacak.",
+  "holidaysSkipped": "O gün anket açılmayacak.",
+  "holidaysRemoved": "Kaldırıldı. O gün anket açılır.",
+  "holidaysClosedAdded": "Eklendi. O gün bu grup için anket açılmaz.",
+  "errorDateInPast": "Geçmiş bir gün seçilemez.",
+  "errorWeatherSettings": "Bu değerler geçerli değil."
 }

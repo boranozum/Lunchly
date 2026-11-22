@@ -489,7 +489,8 @@ class GroupRepository {
           'id, name, invite_code, timezone, workdays, poll_open_time, '
           'menu_reminder_time, poll_close_time, vote_nudge_minutes, '
           'rating_prompt_time, office_lat, office_lng, '
-          'bad_weather_feels_like_min, bad_weather_precip_mm_h',
+          'bad_weather_feels_like_min, bad_weather_feels_like_max, '
+          'bad_weather_precip_mm_h, bad_weather_max_walk_minutes',
         )
         .eq('id', groupId)
         .single();
@@ -510,6 +511,113 @@ class GroupRepository {
       holidayExceptions: (await overrides).length,
     );
   }
+
+  /// Saves the bad-weather thresholds (admins only). Raises `not_an_admin`
+  /// or `invalid_weather_settings`.
+  Future<void> updateWeatherSettings(String groupId, WeatherThresholds w) =>
+      _client.rpc<void>(
+        'update_weather_settings',
+        params: {
+          'p_group_id': groupId,
+          'p_feels_like_min': w.feelsLikeMin,
+          'p_feels_like_max': w.feelsLikeMax,
+          'p_precip_mm_h': w.precipMmH,
+          'p_max_walk_bad': w.maxWalkMinutes,
+        },
+      );
+
+  /// Imported holidays on the group's poll days for the next year, and the
+  /// days the group added as closed.
+  Future<HolidayCalendar> fetchHolidayCalendar(
+    String groupId, {
+    required Set<int> workdays,
+    DateTime? today,
+  }) async {
+    final from = today ?? DateTime.now();
+    final until = DateTime(from.year + 1, from.month, from.day);
+    String key(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-'
+        '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+    final holidayRows = _client
+        .from('holidays')
+        .select('holiday_date, name_tr, name_en')
+        .gte('holiday_date', key(from))
+        .lte('holiday_date', key(until))
+        .order('holiday_date');
+    final overrideRows = await _client
+        .from('group_holiday_overrides')
+        .select('holiday_date, is_skipped, note')
+        .eq('group_id', groupId)
+        .gte('holiday_date', key(from))
+        .order('holiday_date');
+
+    final opened = {
+      for (final o in overrideRows)
+        if (o['is_skipped'] == false)
+          DateTime.parse(o['holiday_date'] as String),
+    };
+    final holidays = <UpcomingHoliday>[];
+    for (final h in await holidayRows) {
+      final date = DateTime.parse(h['holiday_date'] as String);
+      if (!workdays.contains(date.weekday)) continue;
+      final nameTr = h['name_tr'] as String?;
+      final last = holidays.lastOrNull;
+      // The next poll day after the previous entry's last day, same name.
+      if (last != null &&
+          last.nameTr == nameTr &&
+          date.difference(last.dates.last).inDays <= 3 &&
+          last.pollOpen == opened.contains(date)) {
+        holidays[holidays.length - 1] = UpcomingHoliday(
+          dates: [...last.dates, date],
+          nameTr: last.nameTr,
+          nameEn: last.nameEn,
+          pollOpen: last.pollOpen,
+        );
+        continue;
+      }
+      holidays.add(
+        UpcomingHoliday(
+          dates: [date],
+          nameTr: nameTr,
+          nameEn: h['name_en'] as String?,
+          pollOpen: opened.contains(date),
+        ),
+      );
+    }
+    return HolidayCalendar(
+      holidays: holidays,
+      closedDays: [
+        for (final o in overrideRows)
+          if (o['is_skipped'] == true)
+            ClosedDay(
+              date: DateTime.parse(o['holiday_date'] as String),
+              note: o['note'] as String?,
+            ),
+      ],
+    );
+  }
+
+  /// [skipped] true closes a day, false opens the poll on a holiday, null
+  /// removes the exception (admins only). Raises `date_in_past`,
+  /// `not_a_holiday` or `invalid_note`.
+  Future<void> setHolidayOverride(
+    String groupId,
+    DateTime date, {
+    required bool? skipped,
+    String? note,
+  }) => _client.rpc<void>(
+    'set_holiday_override',
+    params: {
+      'p_group_id': groupId,
+      'p_date':
+          '${date.year.toString().padLeft(4, '0')}-'
+          '${date.month.toString().padLeft(2, '0')}-'
+          '${date.day.toString().padLeft(2, '0')}',
+      'p_skipped': skipped,
+      'p_note': note,
+    },
+  );
 
   /// Saves the group's name, poll schedule and office (admins only). Raises
   /// `not_an_admin`, `invalid_group_name`, `invalid_schedule` or
@@ -545,8 +653,7 @@ class GroupSettings {
     this.timezone = 'Europe/Istanbul',
     this.voteNudgeMinutes = 10,
     this.ratingPrompt = const TimeOfDay(hour: 13, minute: 30),
-    this.badWeatherFeelsLikeMin = 5,
-    this.badWeatherPrecipMmH = 1,
+    this.weather = const WeatherThresholds(),
     this.memberCount = 1,
     this.adminCount = 1,
     this.holidayExceptions = 0,
@@ -564,8 +671,7 @@ class GroupSettings {
   /// Minutes before closing that non-voters get a reminder.
   final int voteNudgeMinutes;
   final TimeOfDay ratingPrompt;
-  final double badWeatherFeelsLikeMin;
-  final double badWeatherPrecipMmH;
+  final WeatherThresholds weather;
   final int memberCount;
   final int adminCount;
 
@@ -605,10 +711,15 @@ class GroupSettings {
       ratingPrompt:
           Group._time(json['rating_prompt_time']) ??
           const TimeOfDay(hour: 13, minute: 30),
-      badWeatherFeelsLikeMin:
-          (json['bad_weather_feels_like_min'] as num?)?.toDouble() ?? 5,
-      badWeatherPrecipMmH:
-          (json['bad_weather_precip_mm_h'] as num?)?.toDouble() ?? 1,
+      weather: WeatherThresholds(
+        feelsLikeMin:
+            (json['bad_weather_feels_like_min'] as num?)?.toDouble() ?? 5,
+        feelsLikeMax:
+            (json['bad_weather_feels_like_max'] as num?)?.toDouble() ?? 35,
+        precipMmH: (json['bad_weather_precip_mm_h'] as num?)?.toDouble() ?? 1,
+        maxWalkMinutes:
+            (json['bad_weather_max_walk_minutes'] as num?)?.toInt() ?? 5,
+      ),
       memberCount: memberCount,
       adminCount: adminCount,
       holidayExceptions: holidayExceptions,
@@ -619,6 +730,8 @@ class GroupSettings {
     String? name,
     GroupSchedule? schedule,
     LatLng? office,
+    WeatherThresholds? weather,
+    int? holidayExceptions,
   }) => GroupSettings(
     id: id,
     name: name ?? this.name,
@@ -628,10 +741,99 @@ class GroupSettings {
     timezone: timezone,
     voteNudgeMinutes: voteNudgeMinutes,
     ratingPrompt: ratingPrompt,
-    badWeatherFeelsLikeMin: badWeatherFeelsLikeMin,
-    badWeatherPrecipMmH: badWeatherPrecipMmH,
+    weather: weather ?? this.weather,
     memberCount: memberCount,
     adminCount: adminCount,
-    holidayExceptions: holidayExceptions,
+    holidayExceptions: holidayExceptions ?? this.holidayExceptions,
   );
+}
+
+/// When a day counts as bad weather (F-61, F-92): feels-like outside
+/// [feelsLikeMin, feelsLikeMax], at least [precipMmH] of rain, or snow. On
+/// such days only places within [maxWalkMinutes] make the list.
+class WeatherThresholds {
+  const WeatherThresholds({
+    this.feelsLikeMin = 5,
+    this.feelsLikeMax = 35,
+    this.precipMmH = 1,
+    this.maxWalkMinutes = 5,
+  });
+
+  final double feelsLikeMin;
+  final double feelsLikeMax;
+  final double precipMmH;
+  final int maxWalkMinutes;
+
+  /// Mirrors the server check.
+  bool get isValid =>
+      feelsLikeMin >= -30 &&
+      feelsLikeMin <= 30 &&
+      feelsLikeMax >= 15 &&
+      feelsLikeMax <= 50 &&
+      feelsLikeMin < feelsLikeMax &&
+      precipMmH >= 0.1 &&
+      precipMmH <= 20 &&
+      maxWalkMinutes >= 1 &&
+      maxWalkMinutes <= 120;
+
+  WeatherThresholds copyWith({
+    double? feelsLikeMin,
+    double? feelsLikeMax,
+    double? precipMmH,
+    int? maxWalkMinutes,
+  }) => WeatherThresholds(
+    feelsLikeMin: feelsLikeMin ?? this.feelsLikeMin,
+    feelsLikeMax: feelsLikeMax ?? this.feelsLikeMax,
+    precipMmH: precipMmH ?? this.precipMmH,
+    maxWalkMinutes: maxWalkMinutes ?? this.maxWalkMinutes,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is WeatherThresholds &&
+      other.feelsLikeMin == feelsLikeMin &&
+      other.feelsLikeMax == feelsLikeMax &&
+      other.precipMmH == precipMmH &&
+      other.maxWalkMinutes == maxWalkMinutes;
+
+  @override
+  int get hashCode =>
+      Object.hash(feelsLikeMin, feelsLikeMax, precipMmH, maxWalkMinutes);
+}
+
+/// An imported public holiday on one of the group's poll days; a holiday
+/// spanning several days (Bayram) is one entry.
+class UpcomingHoliday {
+  const UpcomingHoliday({
+    required this.dates,
+    this.nameTr,
+    this.nameEn,
+    this.pollOpen = false,
+  });
+
+  final List<DateTime> dates;
+  final String? nameTr;
+  final String? nameEn;
+
+  /// The group opens the poll anyway (an un-skip override).
+  final bool pollOpen;
+
+  String name(String lang) =>
+      (lang == 'en' ? nameEn ?? nameTr : nameTr ?? nameEn) ?? '';
+}
+
+/// A day the group added as closed.
+class ClosedDay {
+  const ClosedDay({required this.date, this.note});
+
+  final DateTime date;
+  final String? note;
+}
+
+/// What the holidays screen shows.
+class HolidayCalendar {
+  const HolidayCalendar({required this.holidays, required this.closedDays});
+
+  final List<UpcomingHoliday> holidays;
+  final List<ClosedDay> closedDays;
 }
