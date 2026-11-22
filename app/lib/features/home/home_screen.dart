@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/avatars.dart';
+import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
@@ -498,6 +499,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       _TimePill(
                         time: pillTime,
                         sub: pillSub,
+                        // Steam dots while others are still deciding; the
+                        // clock otherwise (and when I'm out today).
+                        live: phase == TodayPhase.open && !_today.isAbsent,
                         pressed: _scheduleOpen,
                         onTap: _openSchedule,
                       ),
@@ -671,10 +675,15 @@ class _TimePill extends StatelessWidget {
     required this.sub,
     required this.pressed,
     required this.onTap,
+    this.live = false,
   });
 
   final String time;
   final String sub;
+
+  /// The poll is open and taking votes: the clock gives way to the logo's
+  /// looping steam dots (still under reduced motion).
+  final bool live;
   final bool pressed;
   final VoidCallback onTap;
 
@@ -701,7 +710,10 @@ class _TimePill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.schedule, size: 16, color: c.accent),
+                if (live)
+                  const LunchlyDots(width: 20)
+                else
+                  Icon(Icons.schedule, size: 16, color: c.accent),
                 const SizedBox(width: 6),
                 Text(
                   time,

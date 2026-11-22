@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lunchly/core/app_theme_mode.dart';
+import 'package:lunchly/core/brand.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/group/group_repository.dart';
 import 'package:lunchly/features/history/history_repository.dart';
@@ -263,6 +264,9 @@ Future<List<Group>> _pump(
   DateTime? now,
   String role = 'admin',
   bool openGroupSheet = false,
+  // On by default: the open poll's steam dots loop forever otherwise, and
+  // pumpAndSettle would never return. They still show, at rest.
+  bool reduceMotion = true,
 }) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
@@ -281,6 +285,10 @@ Future<List<Group>> _pump(
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+        child: child!,
+      ),
       home: HomeScreen(
         profile: _me,
         memberships: [
@@ -301,7 +309,12 @@ Future<List<Group>> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (reduceMotion) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
   return selected;
 }
 
@@ -321,6 +334,9 @@ Future<void> _settle(WidgetTester tester) async {
 
 Finder _rich(String text) => find.textContaining(text, findRichText: true);
 
+/// The logo's steam dots in the time pill: the open-poll indicator.
+Finder get _liveDots => find.byType(LunchlyDots);
+
 void main() {
   group('open poll', () {
     testWidgets('header, voters and tiles', (tester) async {
@@ -335,6 +351,41 @@ void main() {
       expect(find.text('1 · YEMEKHANE Mİ, DIŞARI MI?'), findsOneWidget);
       expect(find.bySemanticsLabel('Yemekhane, 1 oy'), findsOneWidget);
       expect(find.bySemanticsLabel('Dışarı, 0 oy'), findsOneWidget);
+    });
+
+    testWidgets('steam dots stand in for the clock while voting', (
+      tester,
+    ) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+
+      expect(_liveDots, findsOneWidget);
+      expect(find.byIcon(Icons.schedule), findsNothing);
+      // The pill still reads its status; the dots add nothing to it.
+      final pill = tester.getSemantics(find.bySemanticsLabel('Anket saatleri'));
+      expect(pill.value, '11:45 · 38 dk');
+      expect(pill.childrenCount, 0);
+    });
+
+    testWidgets('the dots loop unless motion is reduced', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server, reduceMotion: false);
+
+      expect(_liveDots, findsOneWidget);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pump(const Duration(seconds: 5));
+      expect(tester.binding.hasScheduledFrame, isTrue);
+    });
+
+    testWidgets('no dots while I am out today', (tester) async {
+      final server = _Server()
+        ..poll = _openPoll()
+        ..absent.add('u1');
+      await _pump(tester, server);
+
+      expect(find.text('Bugün katılmıyorsun'), findsOneWidget);
+      expect(_liveDots, findsNothing);
+      expect(find.byIcon(Icons.schedule), findsOneWidget);
     });
 
     testWidgets('voting shows right away and is saved', (tester) async {
@@ -373,6 +424,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Katılıyorum'), -200);
       expect(find.text('Bugün katılmıyorsun'), findsOneWidget);
       expect(_rich('Sen ve Selin izinlisiniz'), findsOneWidget);
+      expect(_liveDots, findsNothing);
 
       // Voting is blocked while out.
       await tester.tap(find.text('Yemekhane'));
@@ -384,6 +436,7 @@ void main() {
       await _settle(tester);
       expect(server.absentCalls, [true, false]);
       expect(find.text('Bugün katılmıyorsun'), findsNothing);
+      expect(_liveDots, findsOneWidget);
     });
 
     testWidgets('admin closes the poll from the group sheet', (tester) async {
@@ -399,6 +452,7 @@ void main() {
 
       expect(server.forceCloses, 1);
       expect(find.text('BUGÜN YEMEKHANEDEYİZ'), findsOneWidget);
+      expect(_liveDots, findsNothing);
       expect(find.text('Anket erken kapatıldı'), findsOneWidget);
       expect(
         find.text(
@@ -416,11 +470,13 @@ void main() {
     expect(find.text('açılış'), findsOneWidget);
     expect(find.text('1 sa 30 dk sonra · 10:30'), findsOneWidget);
     expect(find.text('Bugün katılmıyorum'), findsOneWidget);
+    expect(_liveDots, findsNothing);
   });
 
   testWidgets('open time passed, poll not there yet', (tester) async {
     await _pump(tester, _Server(), now: _at(10, 31));
     expect(find.text('Anket açılıyor…'), findsWidgets);
+    expect(_liveDots, findsNothing);
   });
 
   testWidgets('public holiday', (tester) async {
@@ -432,6 +488,7 @@ void main() {
     await _pump(tester, server);
     expect(find.text('Test Bayramı'), findsOneWidget);
     expect(find.text('Tatil'), findsOneWidget);
+    expect(_liveDots, findsNothing);
     expect(_rich('Çarşamba 25 Kasım, 10:30'), findsOneWidget);
   });
 
@@ -459,6 +516,7 @@ void main() {
     // The pill shows when it actually closed, not the scheduled 11:45.
     expect(find.text('11:05'), findsOneWidget);
     expect(find.text('kapandı'), findsOneWidget);
+    expect(_liveDots, findsNothing);
   });
 
   testWidgets('closed on Friday: next poll names the day', (tester) async {
