@@ -499,6 +499,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       _TimePill(
                         time: pillTime,
                         sub: pillSub,
+                        // Steam dots while the group is still deciding (also
+                        // when I'm out today); the clock otherwise.
+                        live: phase == TodayPhase.open,
                         pressed: _scheduleOpen,
                         onTap: _openSchedule,
                       ),
@@ -672,10 +675,15 @@ class _TimePill extends StatelessWidget {
     required this.sub,
     required this.pressed,
     required this.onTap,
+    this.live = false,
   });
 
   final String time;
   final String sub;
+
+  /// The poll is open and taking votes: the clock gives way to the logo's
+  /// looping steam dots (still under reduced motion).
+  final bool live;
   final bool pressed;
   final VoidCallback onTap;
 
@@ -702,7 +710,10 @@ class _TimePill extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.schedule, size: 16, color: c.accent),
+                if (live)
+                  const LunchlyDots(width: 20)
+                else
+                  Icon(Icons.schedule, size: 16, color: c.accent),
                 const SizedBox(width: 6),
                 Text(
                   time,
