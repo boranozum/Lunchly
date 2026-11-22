@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -320,17 +321,43 @@ class LunchlySplash extends StatefulWidget {
   /// Total length, including the fade-out.
   static const duration = Duration(milliseconds: 1400);
 
+  /// When the overlay starts fading out, in seconds into [duration].
+  static const _fadeStart = 1.1;
+
+  /// Whether the splash above [context] has started revealing the app (or
+  /// there is none). Entrances in the first screen wait for it, or they
+  /// would play out unseen under the overlay. Read once; it doesn't rebuild.
+  static ValueListenable<bool> revealedOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_SplashScope>()?.revealed ??
+      _alwaysRevealed;
+
+  static final _alwaysRevealed = ValueNotifier(true);
+
   @override
   State<LunchlySplash> createState() => _LunchlySplashState();
 }
 
+class _SplashScope extends InheritedWidget {
+  const _SplashScope({required this.revealed, required super.child});
+
+  final ValueListenable<bool> revealed;
+
+  @override
+  bool updateShouldNotify(_SplashScope old) => old.revealed != revealed;
+}
+
 class _LunchlySplashState extends State<LunchlySplash>
     with SingleTickerProviderStateMixin {
-  late final _c =
+  late final AnimationController _c =
       AnimationController(vsync: this, duration: LunchlySplash.duration)
         ..addStatusListener((status) {
           if (status == AnimationStatus.completed) setState(() => _done = true);
+        })
+        ..addListener(() {
+          final t = _c.value * LunchlySplash.duration.inMilliseconds / 1000;
+          if (t >= LunchlySplash._fadeStart) _revealed.value = true;
         });
+  final _revealed = ValueNotifier(false);
   var _done = false;
 
   @override
@@ -339,6 +366,7 @@ class _LunchlySplashState extends State<LunchlySplash>
     if (_done || _c.status != AnimationStatus.dismissed) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _done = true;
+      _revealed.value = true;
     } else {
       _c.forward();
     }
@@ -347,6 +375,7 @@ class _LunchlySplashState extends State<LunchlySplash>
   @override
   void dispose() {
     _c.dispose();
+    _revealed.dispose();
     super.dispose();
   }
 
@@ -355,7 +384,7 @@ class _LunchlySplashState extends State<LunchlySplash>
     return Stack(
       fit: StackFit.expand,
       children: [
-        widget.child,
+        _SplashScope(revealed: _revealed, child: widget.child),
         if (!_done) AbsorbPointer(child: _overlay(context)),
       ],
     );
@@ -368,7 +397,7 @@ class _LunchlySplashState extends State<LunchlySplash>
       builder: (context, _) {
         final t = _c.value * LunchlySplash.duration.inMilliseconds / 1000;
         final word = _outCubic(_interval(t, 0.45, 0.45));
-        final out = _interval(t, 1.1, 0.3);
+        final out = _interval(t, LunchlySplash._fadeStart, 0.3);
         return Opacity(
           opacity: 1 - out,
           // Material: the overlay sits above the app's Scaffold, so the

@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lunchly/core/brand_lockup.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/auth/sign_in_screen.dart';
 import 'package:lunchly/l10n/app_localizations.dart';
@@ -35,6 +36,8 @@ void main() {
         find.text('Öğle yemeği kararı, günde bir dokunuşla.'),
         findsOneWidget,
       );
+      expect(find.byType(LunchlyLockup), findsOneWidget);
+      expect(find.byIcon(Icons.restaurant), findsNothing);
 
       await tester.tap(find.text('E-posta ile başla'));
       await tester.pump();

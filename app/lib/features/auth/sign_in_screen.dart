@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/brand_lockup.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
@@ -457,28 +458,9 @@ class _WelcomeBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 48),
-        Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: c.accent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(Icons.restaurant, size: 18, color: c.onAccent),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              l10n.appTitle,
-              style: TextStyle(
-                color: c.ink,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.48,
-              ),
-            ),
-          ],
+        const Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LunchlyLockup(),
         ),
         const SizedBox(height: 24),
         ExcludeSemantics(
