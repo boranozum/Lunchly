@@ -110,7 +110,9 @@ async function send(
       },
       body: JSON.stringify({
         message: {
-          token,
+          // Devices now register Firebase Installation IDs (FIDs); rows from
+          // older app versions still hold "<FID>:..." registration tokens.
+          ...(token.includes(":") ? { token } : { fid: token }),
           notification: { title, body },
           data: {
             kind: job.kind,
@@ -130,7 +132,7 @@ async function send(
   if (res.ok) return "sent";
 
   const text = await res.text();
-  // The app was uninstalled or the token rotated.
+  // The app was uninstalled, or the token or FID was replaced.
   if (
     res.status === 404 || text.includes("UNREGISTERED") ||
     (res.status === 400 && text.includes("registration token"))

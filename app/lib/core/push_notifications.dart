@@ -11,8 +11,9 @@ import '../firebase_options.dart';
 /// Push notifications through FCM (F-70 – F-74).
 ///
 /// The server decides what to send and to whom (`push` Edge Function); the
-/// app only keeps this device's token registered for the signed-in user and
-/// opens the right group when a notification is tapped.
+/// app only keeps this device registered (by its Firebase Installation ID)
+/// for the signed-in user and opens the right group when a notification is
+/// tapped.
 ///
 /// Android only for now: iOS needs an APNs key first. Until [init] succeeds
 /// (and in tests) every method does nothing.
@@ -23,7 +24,8 @@ class PushNotifications {
 
   bool _ready = false;
   String? _launchGroupId;
-  StreamSubscription<String>? _tokenRefresh;
+  StreamSubscription<String>? _registered;
+  String? _fid;
   final _openedGroup = StreamController<String>.broadcast();
 
   /// Group ids of notifications tapped while the app was running.
@@ -72,43 +74,50 @@ class PushNotifications {
     return id;
   }
 
-  /// Saves this device's token for the signed-in user, if notifications are
-  /// allowed. Safe to call often; it also follows token changes.
+  /// Registers this device with FCM for the signed-in user, if notifications
+  /// are allowed. Safe to call often. FCM reports the device's Firebase
+  /// Installation ID (FID) on [FirebaseMessaging.onRegistered], now and
+  /// whenever it changes, and each one is saved for the push function.
   Future<void> register(SupabaseClient client) async {
     if (!_ready) return;
     try {
       if (!(await Permission.notification.status).isGranted) return;
       final messaging = FirebaseMessaging.instance;
-      final token = await messaging.getToken();
-      if (token == null) return;
-      await _save(client, token);
-      _tokenRefresh ??= messaging.onTokenRefresh.listen(
-        (token) => _save(
+      _registered ??= messaging.onRegistered.listen((fid) {
+        _fid = fid;
+        _save(
           client,
-          token,
-        ).catchError((Object e) => debugPrint('push token refresh failed: $e')),
-      );
+          fid,
+        ).catchError((Object e) => debugPrint('push fid save failed: $e'));
+      });
+      await messaging.register();
     } catch (e) {
       debugPrint('push register failed: $e');
     }
   }
 
-  Future<void> _save(SupabaseClient client, String token) => client.rpc(
+  Future<void> _save(SupabaseClient client, String fid) => client.rpc(
     'register_device_token',
-    params: {'p_token': token, 'p_platform': 'android'},
+    params: {'p_token': fid, 'p_platform': 'android'},
   );
 
   /// Stops notifications to this device for the current user. Call before
-  /// signing out, while the session can still delete its own token.
+  /// signing out, while the session can still delete its own row.
   Future<void> unregister(SupabaseClient client) async {
     if (!_ready) return;
     try {
-      await _tokenRefresh?.cancel();
-      _tokenRefresh = null;
-      final token = await FirebaseMessaging.instance.getToken();
-      if (token != null) {
-        await client.from('device_tokens').delete().eq('token', token);
-      }
+      await _registered?.cancel();
+      _registered = null;
+      final messaging = FirebaseMessaging.instance;
+      // The FID is known once register() has run; otherwise FCM reports it
+      // when it unregisters.
+      final unregistered = messaging.onUnregistered.first.timeout(
+        const Duration(seconds: 10),
+      );
+      await messaging.unregister();
+      final fid = _fid ?? await unregistered;
+      _fid = null;
+      await client.from('device_tokens').delete().eq('token', fid);
     } catch (e) {
       debugPrint('push unregister failed: $e');
     }

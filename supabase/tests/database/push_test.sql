@@ -140,6 +140,26 @@ reset role;
 select is((select user_id from device_tokens where token = 'tok-shared'),
   '00000000-0000-0000-0000-00000000e001'::uuid, 'the token moved to the account now using the device');
 
+-- FIDs (no colon) replace the device's old FCM registration token "<FID>:...".
+insert into device_tokens (token, user_id, platform) values
+  ('fid_A1:APA91b-old', '00000000-0000-0000-0000-00000000e002', 'android'),
+  ('fid_A12:APA91b-other', '00000000-0000-0000-0000-00000000e002', 'android'),
+  ('fidXA1:APA91b-like', '00000000-0000-0000-0000-00000000e002', 'android');
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000e002", "role": "authenticated"}';
+select lives_ok($$ select register_device_token('fid_A1', 'android') $$, 'register an FID');
+reset role;
+select ok(exists (select 1 from device_tokens where token = 'fid_A1'), 'the FID is stored');
+select ok(not exists (select 1 from device_tokens where token = 'fid_A1:APA91b-old'),
+  'the old token of the same device is removed');
+select is((select count(*)::int from device_tokens where token in ('fid_A12:APA91b-other', 'fidXA1:APA91b-like')), 2,
+  'other devices'' tokens stay, "_" is not a wildcard');
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000e002", "role": "authenticated"}';
+select lives_ok($$ select register_device_token('fid_B2:APA91b-token', 'android') $$, 'a full token removes nothing');
+reset role;
+select ok(exists (select 1 from device_tokens where token = 'fid_A1'), 'registering a token keeps FIDs');
+
 select ok(not has_function_privilege('authenticated', 'public.claim_push_jobs()', 'execute'),
   'members cannot claim pushes');
 select ok(not has_function_privilege('authenticated', 'public.finish_push_jobs(bigint[], text[])', 'execute'),
