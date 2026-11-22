@@ -15,6 +15,8 @@ import '../history/history_screen.dart';
 import '../rating/rating_repository.dart';
 import '../menu/menu_flow_screen.dart';
 import '../menu/menu_repository.dart';
+import '../menu/menu_widgets.dart' show MenuImage;
+import '../menu/share_intake.dart';
 import '../places/places_repository.dart';
 import '../places/place_search_screen.dart';
 import '../places/place_widgets.dart';
@@ -48,6 +50,7 @@ class HomeScreen extends StatefulWidget {
     required this.onGroupsChanged,
     this.onGroupSwitchedInSheet,
     this.openGroupSheet = false,
+    this.shareIntake,
     this.clock = DateTime.now,
   });
 
@@ -70,6 +73,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Opens the group sheet on start: the user just switched groups in it.
   final bool openGroupSheet;
+
+  /// Images shared into Lunchly (F-50); defaults to [ShareIntake.instance].
+  final ShareIntake? shareIntake;
 
   /// Injectable for tests.
   final DateTime Function() clock;
@@ -134,6 +140,20 @@ class _HomeScreenState extends State<HomeScreen> {
       clock: widget.clock,
     );
     // Realtime normally delivers the new menu; this covers a missed event.
+    if (mounted) unawaited(_today.load());
+  }
+
+  /// An image shared from another app: straight to the menu flow with it.
+  Future<void> _addSharedMenu(MenuImage image) async {
+    await openMenuFlow(
+      context,
+      repository: widget.menuRepository,
+      memberships: widget.memberships,
+      groupId: widget.active.group.id,
+      myName: widget.profile.displayName,
+      image: image,
+      clock: widget.clock,
+    );
     if (mounted) unawaited(_today.load());
   }
 
@@ -364,9 +384,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _today,
-      builder: (context, _) => _build(context),
+    return ShareIntakeListener(
+      intake: widget.shareIntake ?? ShareIntake.instance,
+      onImage: _addSharedMenu,
+      child: ListenableBuilder(
+        listenable: _today,
+        builder: (context, _) => _build(context),
+      ),
     );
   }
 

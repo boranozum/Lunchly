@@ -11,6 +11,7 @@ import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import 'menu_repository.dart';
+import 'share_intake.dart' show shareSheetAvailable;
 
 String menuCategoryLabel(AppLocalizations l10n, MenuCategory category) =>
     switch (category) {
@@ -242,7 +243,11 @@ Future<MenuSource?> showMenuSourceSheet(BuildContext context) {
     builder: (sheetContext) {
       final c = LunchlyColors.of(sheetContext);
       final l10n = AppLocalizations.of(sheetContext);
-      final steps = [l10n.menuHowTo1, l10n.menuHowTo2, l10n.menuHowTo3];
+      final steps = [
+        l10n.menuHowTo1,
+        l10n.menuHowTo2,
+        shareSheetAvailable ? l10n.menuHowTo3Share : l10n.menuHowTo3,
+      ];
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         child: Column(

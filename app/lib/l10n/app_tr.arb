@@ -1134,6 +1134,8 @@
   "menuHowTo1": "Instagram’da yemekhanenin hikâyesini aç",
   "menuHowTo2": "Menü görünürken ekran görüntüsü al",
   "menuHowTo3": "Ekran görüntüsünü buradan seç",
+  "menuHowTo3Share": "Buradan seç ya da Paylaş → Lunchly",
+  "menuShareUnusable": "Paylaşılan görseli açamadık. 10 MB’tan küçük bir PNG, JPG ya da WebP ekran görüntüsü paylaş.",
   "menuPickGallery": "Galeriden ekran görüntüsü seç",
   "menuManual": "Elle yaz",
   "menuClose": "Kapat",

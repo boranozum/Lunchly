@@ -1829,6 +1829,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuHowTo3 => 'Ekran görüntüsünü buradan seç';
 
   @override
+  String get menuHowTo3Share => 'Buradan seç ya da Paylaş → Lunchly';
+
+  @override
+  String get menuShareUnusable =>
+      'Paylaşılan görseli açamadık. 10 MB’tan küçük bir PNG, JPG ya da WebP ekran görüntüsü paylaş.';
+
+  @override
   String get menuPickGallery => 'Galeriden ekran görüntüsü seç';
 
   @override

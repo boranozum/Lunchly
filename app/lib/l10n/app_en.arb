@@ -519,6 +519,8 @@
   "menuHowTo1": "Open the cafeteria's story on Instagram",
   "menuHowTo2": "Take a screenshot while the menu shows",
   "menuHowTo3": "Pick the screenshot here",
+  "menuHowTo3Share": "Pick it here, or Share → Lunchly",
+  "menuShareUnusable": "We couldn't open the shared image. Share a PNG, JPG or WebP screenshot under 10 MB.",
   "menuPickGallery": "Pick a screenshot",
   "menuManual": "Type it in",
   "menuClose": "Close",
