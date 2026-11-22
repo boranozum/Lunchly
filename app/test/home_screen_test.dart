@@ -1,3 +1,5 @@
+import 'dart:io' show SocketException;
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
@@ -14,6 +16,7 @@ import 'package:lunchly/features/menu/menu_repository.dart';
 import 'package:lunchly/features/home/home_screen.dart';
 import 'package:lunchly/features/places/places_repository.dart';
 import 'package:lunchly/features/poll/poll_repository.dart';
+import 'package:lunchly/features/poll/today_view.dart' show NotSyncedMark;
 import 'package:lunchly/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,6 +57,12 @@ class _Server {
   final absentCalls = <bool>[];
   int forceCloses = 0;
   Object? voteError;
+
+  /// No connection: every request fails like a dropped network would.
+  bool offline = false;
+  void checkOnline() {
+    if (offline) throw const SocketException('Failed host lookup');
+  }
 
   // Step 2
   final candidates = <Candidate>[];
@@ -105,24 +114,27 @@ class _FakePolls extends PollRepository {
   String get myId => 'u1';
 
   @override
-  Future<TodaySnapshot> fetchToday(String groupId, DateTime today) async =>
-      TodaySnapshot(
-        poll: server.poll,
-        members: _members,
-        votes: {...server.votes},
-        absent: {...server.absent},
-        skipDays: {...server.skipDays},
-        candidates: [...server.candidates],
-        approvals: {
-          for (final e in server.approvals.entries) e.key: {...e.value},
-        },
-        lastVisits: {...server.lastVisits},
-        ratings: {...server.ratings},
-        superUsedThisWeek: server.superUsedThisWeek,
-      );
+  Future<TodaySnapshot> fetchToday(String groupId, DateTime today) async {
+    server.checkOnline();
+    return TodaySnapshot(
+      poll: server.poll,
+      members: _members,
+      votes: {...server.votes},
+      absent: {...server.absent},
+      skipDays: {...server.skipDays},
+      candidates: [...server.candidates],
+      approvals: {
+        for (final e in server.approvals.entries) e.key: {...e.value},
+      },
+      lastVisits: {...server.lastVisits},
+      ratings: {...server.ratings},
+      superUsedThisWeek: server.superUsedThisWeek,
+    );
+  }
 
   @override
   Future<void> setApproval(int pollId, int placeId, bool approved) async {
+    server.checkOnline();
     if (approved) {
       (server.approvals[placeId] ??= {})['u1'] ??= false;
     } else {
@@ -148,6 +160,7 @@ class _FakePolls extends PollRepository {
 
   @override
   Future<void> castStep1Vote(int pollId, Step1Choice choice) async {
+    server.checkOnline();
     if (server.voteError != null) throw server.voteError!;
     server.cast.add(choice);
     server.votes['u1'] = choice;
@@ -267,11 +280,13 @@ Future<List<Group>> _pump(
   // On by default: the open poll's steam dots loop forever otherwise, and
   // pumpAndSettle would never return. They still show, at rest.
   bool reduceMotion = true,
+  // Off to keep what an earlier pump saved on the device (F-103 cache).
+  bool resetPrefs = true,
 }) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({});
+  if (resetPrefs) SharedPreferences.setMockInitialValues({});
   _fakeNotificationPermission();
   final selected = <Group>[];
   await tester.pumpWidget(
@@ -1131,5 +1146,157 @@ void main() {
       find.text('Eşitlikte yemekhane · en fazla 5 dk yürüyüş'),
       findsOneWidget,
     );
+  });
+
+  group('offline (F-103)', () {
+    final notSynced = find.byType(NotSyncedMark);
+
+    /// Waits out the retry timer, which tries the server again.
+    Future<void> retry(WidgetTester tester) async {
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a fresh start offline shows the last known state', (
+      tester,
+    ) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+      // Start over without a connection.
+      await tester.pumpWidget(const SizedBox());
+      server.offline = true;
+      await _pump(tester, server, resetPrefs: false);
+
+      expect(find.text('Bugünkü anket yüklenemedi.'), findsNothing);
+      expect(find.bySemanticsLabel('Yemekhane, 1 oy'), findsOneWidget);
+      expect(_rich('1/3 oy verdi · Selin izinli'), findsOneWidget);
+      expect(
+        _rich('Çevrimdışı · Son bilinen durum gösteriliyor'),
+        findsOneWidget,
+      );
+      // The countdown gives way to when the data was fetched.
+      expect(find.text('· son veri 11:07'), findsOneWidget);
+      expect(find.text('· 38 dk'), findsNothing);
+    });
+
+    testWidgets('without anything saved, the load error shows', (tester) async {
+      final server = _Server()
+        ..poll = _openPoll()
+        ..offline = true;
+      await _pump(tester, server);
+
+      expect(find.text('Bugünkü anket yüklenemedi.'), findsOneWidget);
+    });
+
+    testWidgets('a vote cast offline waits, then syncs', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+      server.offline = true;
+
+      await tester.tap(find.text('Dışarı'));
+      await tester.pumpAndSettle();
+      expect(server.cast, isEmpty);
+      expect(
+        find.bySemanticsLabel('Dışarı, 1 oy, Senkronize edilmedi'),
+        findsOneWidget,
+      );
+      expect(notSynced, findsOneWidget);
+      expect(
+        _rich('Çevrimdışı · 1 değişiklik bağlanınca gönderilecek'),
+        findsOneWidget,
+      );
+
+      // Changing my mind offline keeps one change.
+      await tester.tap(find.text('Yemekhane'));
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel('Yemekhane, 2 oy, Senkronize edilmedi'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Dışarı, 0 oy'), findsOneWidget);
+      expect(_rich('1 değişiklik'), findsOneWidget);
+
+      server.offline = false;
+      await retry(tester);
+      expect(server.cast, [Step1Choice.cafeteria]);
+      expect(notSynced, findsNothing);
+      expect(_rich('Çevrimdışı'), findsNothing);
+      expect(find.bySemanticsLabel('Yemekhane, 2 oy'), findsOneWidget);
+      expect(find.text('· 38 dk'), findsOneWidget);
+    });
+
+    testWidgets('a queued vote the server rejects is dropped', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+      server.offline = true;
+      await tester.tap(find.text('Dışarı'));
+      await tester.pumpAndSettle();
+      expect(notSynced, findsOneWidget);
+
+      server
+        ..offline = false
+        ..voteError = const PostgrestException(message: 'poll_closed');
+      await retry(tester);
+      expect(find.text('Anket kapandı; oyun kaydedilmedi.'), findsOneWidget);
+      expect(notSynced, findsNothing);
+      expect(find.bySemanticsLabel('Dışarı, 0 oy'), findsOneWidget);
+      expect(_rich('Çevrimdışı'), findsNothing);
+    });
+
+    testWidgets('queued votes survive a restart', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+      server.offline = true;
+      await tester.tap(find.text('Dışarı'));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, server, resetPrefs: false);
+      expect(
+        find.bySemanticsLabel('Dışarı, 1 oy, Senkronize edilmedi'),
+        findsOneWidget,
+      );
+
+      server.offline = false;
+      await retry(tester);
+      expect(server.cast, [Step1Choice.outside]);
+      expect(notSynced, findsNothing);
+    });
+
+    testWidgets('approvals queue; super-likes and vetoes need a connection', (
+      tester,
+    ) async {
+      final server = _withShortlist(_Server()..poll = _openPoll());
+      await _pump(tester, server);
+      await tester.scrollUntilVisible(find.text('Usta Dürüm'), 200);
+      await tester.pumpAndSettle();
+      server.offline = true;
+
+      await tester.tap(find.bySemanticsLabel('Usta Dürüm: uygun'));
+      await tester.pumpAndSettle();
+      expect(server.approvals[1], {'u2': false});
+      expect(
+        find.bySemanticsLabel('Usta Dürüm: uygun, geri al'),
+        findsOneWidget,
+      );
+      expect(notSynced, findsOneWidget);
+
+      await tester.ensureVisible(
+        find.byTooltip('Pide Fırını: süper beğen (+2)'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Pide Fırını: süper beğen (+2)'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Çevrimdışısın. Bunun için bağlantı gerekiyor.'),
+        findsOneWidget,
+      );
+      expect(server.approvals[3], isNull);
+
+      server.offline = false;
+      await retry(tester);
+      expect(server.approvals[1], {'u2': false, 'u1': false});
+      expect(notSynced, findsNothing);
+    });
   });
 }

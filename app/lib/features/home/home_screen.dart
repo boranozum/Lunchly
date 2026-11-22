@@ -93,7 +93,8 @@ class _HomeScreenState extends State<HomeScreen> {
       polls: widget.pollRepository,
       groups: widget.repository,
       clock: widget.clock,
-    )..load();
+    )..onSyncRejected = _onSyncRejected;
+    unawaited(_today.load());
     // Keeps the countdown current, and picks up the poll opening/closing.
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) => _today.tick());
     if (widget.openGroupSheet) {
@@ -101,6 +102,19 @@ class _HomeScreenState extends State<HomeScreen> {
         if (mounted) _openGroups();
       });
     }
+  }
+
+  /// A vote queued offline was refused by the server once it got there
+  /// (e.g. the poll closed meanwhile); it's been dropped.
+  void _onSyncRejected(Object error) {
+    if (mounted) showError(context, error);
+  }
+
+  /// Super-likes, vetoes, proposals and absences aren't queued offline.
+  bool _blockedOffline() {
+    if (!_today.isOffline) return false;
+    showMessage(context, AppLocalizations.of(context).offlineNeedsConnection);
+    return true;
   }
 
   @override
@@ -157,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _superLike(Candidate cand) async {
-    if (_blockedByAbsence()) return;
+    if (_blockedByAbsence() || _blockedOffline()) return;
     final l10n = AppLocalizations.of(context);
     final undo = _today.mySuperLike == cand.place.id;
     if (!undo) {
@@ -186,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _veto(Candidate cand) async {
-    if (_blockedByAbsence()) return;
+    if (_blockedByAbsence() || _blockedOffline()) return;
     final l10n = AppLocalizations.of(context);
     switch (_today.vetoBlock) {
       case VetoBlock.superLikedToday:
@@ -216,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _propose() async {
-    if (_blockedByAbsence()) return;
+    if (_blockedByAbsence() || _blockedOffline()) return;
     final l10n = AppLocalizations.of(context);
     final poll = _today.snapshot?.poll;
     if (poll == null) return;
@@ -267,6 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _setAbsent(bool absent) async {
+    if (_blockedOffline()) return;
     final l10n = AppLocalizations.of(context);
     try {
       await _today.setAbsent(absent);
@@ -396,7 +411,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       TodayPhase.before ||
       TodayPhase.opening => (hhmm(group.pollOpen), l10n.pillOpens),
-      TodayPhase.open => (hhmmOf(closesAt), l10n.pillMinutesLeft(minutesLeft)),
+      TodayPhase.open => (
+        hhmmOf(closesAt),
+        // Offline, a countdown would pass for live data.
+        switch (_today.syncedAt) {
+          final synced? when _today.isOffline => l10n.pillLastSync(
+            hhmmOf(synced),
+          ),
+          _ => l10n.pillMinutesLeft(minutesLeft),
+        },
+      ),
       TodayPhase.closed => (
         hhmmOf(poll?.closedAt ?? closesAt),
         l10n.pillClosed,
@@ -496,14 +520,19 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                      _TimePill(
-                        time: pillTime,
-                        sub: pillSub,
-                        // Steam dots while the group is still deciding (also
-                        // when I'm out today); the clock otherwise.
-                        live: phase == TodayPhase.open,
-                        pressed: _scheduleOpen,
-                        onTap: _openSchedule,
+                      // Leaves the title room when the pill reads long
+                      // (offline: "· son veri 11:02").
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 240),
+                        child: _TimePill(
+                          time: pillTime,
+                          sub: pillSub,
+                          // Steam dots while the group is still deciding
+                          // (also when I'm out today); the clock otherwise.
+                          live: phase == TodayPhase.open,
+                          pressed: _scheduleOpen,
+                          onTap: _openSchedule,
+                        ),
                       ),
                     ],
                   ),
@@ -539,12 +568,24 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _resultFooter(phase, poll),
+      bottomNavigationBar: _bottomBar(phase, poll),
     );
   }
 }
 
 extension on _HomeScreenState {
+  /// The offline bar (F-103) above the result footer; either can be missing.
+  Widget? _bottomBar(TodayPhase phase, Poll? poll) {
+    final result = _resultFooter(phase, poll);
+    if (!_today.isOffline) return result;
+    final offline = _OfflineBar(
+      pending: _today.pendingCount,
+      safeBottom: result == null,
+    );
+    if (result == null) return offline;
+    return Column(mainAxisSize: MainAxisSize.min, children: [offline, result]);
+  }
+
   /// After the poll closes: directions to the winner, or "enjoy your meal"
   /// for the cafeteria (design: Result footer). Null for no footer.
   Widget? _resultFooter(TodayPhase phase, Poll? poll) {
@@ -608,6 +649,63 @@ extension on _HomeScreenState {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// "Çevrimdışı · 2 değişiklik bağlanınca gönderilecek" (design board 8).
+class _OfflineBar extends StatelessWidget {
+  const _OfflineBar({required this.pending, required this.safeBottom});
+
+  final int pending;
+
+  /// Pads for the home indicator: nothing sits below the bar.
+  final bool safeBottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.warnSoft,
+          border: Border(top: BorderSide(color: c.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          bottom: safeBottom,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: Row(
+              children: [
+                Icon(Icons.wifi_off, size: 16, color: c.warn),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: l10n.offlineLabel,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(text: ' ${l10n.offlinePending(pending)}'),
+                      ],
+                    ),
+                    style: TextStyle(
+                      color: c.warn,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -725,12 +823,16 @@ class _TimePill extends StatelessWidget {
                 ),
                 if (sub.isNotEmpty) ...[
                   const SizedBox(width: 4),
-                  Text(
-                    sub,
-                    style: TextStyle(
-                      color: c.ink3,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                  Flexible(
+                    child: Text(
+                      sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: c.ink3,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],

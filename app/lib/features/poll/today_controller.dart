@@ -4,8 +4,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart'
     show ChangeNotifier, TimeOfDay, VoidCallback;
 
+import '../../core/error_messages.dart';
 import '../group/group_repository.dart';
 import 'poll_repository.dart';
+import 'today_cache.dart';
 
 /// The Step 2 lead while the poll is open: one [leaderId] (and the rule that
 /// put it ahead of a place with the same score, if any), or places [tied]
@@ -51,45 +53,248 @@ enum TodayPhase {
 
 /// Loads today's poll for one group, keeps it live with Realtime, and casts
 /// votes optimistically.
+///
+/// Offline (F-103): when a request fails for lack of a connection, it shows
+/// the last known state (kept on the device) and queues Step 1 votes and
+/// Step 2 approvals, which it sends when the connection is back. The server
+/// still decides: a queued change it rejects is dropped and reported through
+/// [onSyncRejected].
 class TodayController extends ChangeNotifier {
   TodayController({
     required this.group,
     required this.polls,
     required this.groups,
     required this.clock,
-  });
+    TodayCache? cache,
+    this.retryEvery = const Duration(seconds: 15),
+    this.fetchTimeout = const Duration(seconds: 20),
+  }) : cache = cache ?? TodayCache();
 
   final Group group;
   final PollRepository polls;
   final GroupRepository groups;
   final DateTime Function() clock;
+  final TodayCache cache;
 
+  /// How often to try again while offline or while changes wait.
+  final Duration retryEvery;
+
+  /// A fetch taking longer than this counts as offline.
+  final Duration fetchTimeout;
+
+  /// Called when the server rejects a change queued offline (e.g.
+  /// `poll_closed`); the change has been dropped.
+  void Function(Object error)? onSyncRejected;
+
+  /// What the server last said (fetched, or from the cache), without the
+  /// changes waiting to be sent.
+  TodaySnapshot? _base;
+
+  /// What the screen shows: [_base], the user's changes on top.
   TodaySnapshot? _snapshot;
   Object? _error;
   bool _disposed = false;
   Timer? _debounce;
+  Timer? _retry;
   VoidCallback? _unwatch;
   int? _watchedPollId;
   bool _watching = false;
+
+  bool _offline = false;
+  DateTime? _syncedAt;
+  PendingChanges _pending = PendingChanges();
+  Future<void>? _restoring;
+  Future<void>? _flushing;
 
   TodaySnapshot? get snapshot => _snapshot;
   Object? get error => _error;
   String get myId => polls.myId;
 
+  /// The last request failed for lack of a connection.
+  bool get isOffline => _offline;
+
+  /// When today's state was last fetched from the server.
+  DateTime? get syncedAt => _syncedAt;
+
+  /// How many changes wait to be sent.
+  int get pendingCount => _pendingForPoll ? _pending.count : 0;
+
+  /// The user's Step 1 vote hasn't reached the server yet.
+  bool get step1Pending => _pendingForPoll && _pending.step1 != null;
+
+  /// The user's approval (or taking it back) of [placeId] hasn't reached the
+  /// server yet.
+  bool approvalPending(int placeId) =>
+      _pendingForPoll && _pending.approvals.containsKey(placeId);
+
+  bool get _pendingForPoll =>
+      _pending.isNotEmpty &&
+      _snapshot?.poll != null &&
+      _snapshot!.poll!.id == _pending.pollId;
+
   DateTime get _today => dateOnly(clock());
 
   Future<void> load() async {
+    await (_restoring ??= _restorePending());
+    if (_disposed) return;
+    await _flush();
+    if (_disposed) return;
     try {
-      final snapshot = await polls.fetchToday(group.id, _today);
+      final snapshot = await polls
+          .fetchToday(group.id, _today)
+          .timeout(fetchTimeout);
       if (_disposed) return;
-      _snapshot = snapshot;
+      _offline = false;
+      _syncedAt = clock();
+      _setBase(snapshot);
       _error = null;
       _rewatch(snapshot.poll?.id);
+      unawaited(cache.write(group.id, _today, snapshot, _syncedAt!));
     } catch (e) {
       if (_disposed) return;
       _error = e;
+      if (isNetworkError(e)) {
+        _offline = true;
+        if (_base == null) {
+          final cached = await cache.read(group.id, _today);
+          if (_disposed) return;
+          if (cached != null && _base == null) {
+            _syncedAt = cached.syncedAt;
+            _setBase(cached.snapshot);
+          }
+        }
+      }
     }
+    _updateRetry();
     notifyListeners();
+  }
+
+  /// Sets the server state and shows it with the waiting changes on top.
+  void _setBase(TodaySnapshot base) {
+    _base = base;
+    _snapshot = _withPending(base);
+  }
+
+  TodaySnapshot _withPending(TodaySnapshot s) {
+    final pending = _pending;
+    if (pending.isEmpty || s.poll == null || s.poll!.id != pending.pollId) {
+      return s;
+    }
+    final approvals = {
+      for (final e in s.approvals.entries) e.key: {...e.value},
+    };
+    for (final MapEntry(key: placeId, value: approved)
+        in pending.approvals.entries) {
+      if (approved) {
+        (approvals[placeId] ??= {})[myId] ??= false;
+      } else {
+        approvals[placeId]?.remove(myId);
+      }
+    }
+    return s.copyWith(
+      votes: pending.step1 == null ? null : {...s.votes, myId: pending.step1!},
+      approvals: approvals,
+    );
+  }
+
+  Future<void> _restorePending() async {
+    final saved = await cache.readPending(group.id);
+    // Changes queued in this session win over the saved ones.
+    if (_pending.isEmpty) _pending = saved;
+  }
+
+  void _savePending() => unawaited(cache.writePending(group.id, _pending));
+
+  /// Sends the waiting changes. Stops at the first network failure (still
+  /// offline); drops a change the server rejects.
+  Future<void> _flush() {
+    if (_pending.isEmpty) return Future.value();
+    return _flushing ??= _sendPending().whenComplete(() => _flushing = null);
+  }
+
+  Future<void> _sendPending() async {
+    final pending = _pending;
+    final pollId = pending.pollId;
+    if (pollId == null) {
+      pending.clear();
+      _savePending();
+      return;
+    }
+    Object? rejected;
+    // Returns false when the network is gone.
+    Future<bool> send(Future<void> Function() call, VoidCallback done) async {
+      try {
+        await call();
+        done();
+        return true;
+      } catch (e) {
+        if (isNetworkError(e)) {
+          _offline = true;
+          return false;
+        }
+        rejected ??= e;
+        done();
+        return true;
+      }
+    }
+
+    var online = true;
+    if (pending.step1 case final choice?) {
+      online = await send(() => polls.castStep1Vote(pollId, choice), () {
+        if (pending.step1 == choice) pending.step1 = null;
+      });
+    }
+    for (final MapEntry(key: placeId, value: approved) in [
+      ...pending.approvals.entries,
+    ]) {
+      if (!online) break;
+      online = await send(
+        () => polls.setApproval(pollId, placeId, approved),
+        () {
+          if (pending.approvals[placeId] == approved) {
+            pending.approvals.remove(placeId);
+          }
+        },
+      );
+    }
+    if (pending.isEmpty) pending.clear();
+    _savePending();
+    final base = _base;
+    if (!_disposed && base != null) {
+      _snapshot = _withPending(base);
+      notifyListeners();
+    }
+    if (rejected case final error? when !_disposed) {
+      onSyncRejected?.call(error);
+    }
+  }
+
+  /// Retries every [retryEvery] while offline or while changes wait.
+  void _updateRetry() {
+    if (_disposed) return;
+    if (_offline || _pending.isNotEmpty) {
+      _retry ??= Timer.periodic(retryEvery, (_) => load());
+    } else {
+      _retry?.cancel();
+      _retry = null;
+    }
+  }
+
+  /// Queues a change made offline and shows it right away.
+  void _queue(int pollId, void Function(PendingChanges) change) {
+    if (_pending.pollId != pollId) _pending.clear();
+    _pending.pollId = pollId;
+    change(_pending);
+    _savePending();
+    final base = _base;
+    if (base != null) _snapshot = _withPending(base);
+    _updateRetry();
+    notifyListeners();
+  }
+
+  void _wentOffline() {
+    _offline = true;
+    _updateRetry();
   }
 
   /// Coalesces bursts of Realtime events into one reload.
@@ -109,6 +314,11 @@ class TodayController extends ChangeNotifier {
   /// Called every ~30 s. Reloads when the server is about to change state:
   /// the poll should have opened, or should have closed.
   void tick() {
+    if (_offline) {
+      // The retry timer is on it.
+      notifyListeners();
+      return;
+    }
     final phase = this.phase;
     final poll = _snapshot?.poll;
     final overdue = poll != null && !poll.isClosed && !poll.isOpenAt(clock());
@@ -345,18 +555,29 @@ class TodayController extends ChangeNotifier {
   // Actions
   // ---------------------------------------------------------------------------
 
-  /// Votes, showing the choice right away. On failure the old vote comes back
-  /// and the error is rethrown for the UI to show.
+  /// Votes, showing the choice right away. Offline, the vote is queued
+  /// (F-103). On any other failure the old vote comes back and the error is
+  /// rethrown for the UI to show.
   Future<void> vote(Step1Choice choice) async {
     final snapshot = _snapshot;
     final poll = snapshot?.poll;
     if (snapshot == null || poll == null) return;
+    void queue() => _queue(poll.id, (p) => p.step1 = choice);
+    if (_offline) return queue();
     final before = snapshot.votes;
     _snapshot = snapshot.copyWith(votes: {...before, myId: choice});
     notifyListeners();
     try {
       await polls.castStep1Vote(poll.id, choice);
-    } catch (_) {
+      final base = _base;
+      if (base != null && base.poll?.id == poll.id) {
+        _base = base.copyWith(votes: {...base.votes, myId: choice});
+      }
+    } catch (e) {
+      if (!_disposed && isNetworkError(e)) {
+        _wentOffline();
+        return queue();
+      }
       if (!_disposed) {
         _snapshot = _snapshot?.copyWith(votes: before);
         notifyListeners();
@@ -386,8 +607,9 @@ class TodayController extends ChangeNotifier {
     notifyListeners();
     try {
       await groups.setAbsent(group.id, _today, absent);
-    } catch (_) {
+    } catch (e) {
       if (!_disposed) {
+        if (isNetworkError(e)) _wentOffline();
         _snapshot = snapshot;
         notifyListeners();
       }
@@ -398,22 +620,35 @@ class TodayController extends ChangeNotifier {
 
   /// Runs a Step 2 change: shows [optimistic] right away, then calls the
   /// server. On failure the old state comes back and the error is rethrown.
+  ///
+  /// With [queue], a change made offline is queued instead (F-103); without
+  /// it, a network failure is an error like any other.
   Future<void> _step2(
     Approvals Function(Approvals) optimistic,
-    Future<void> Function(int pollId) call,
-  ) async {
+    Future<void> Function(int pollId) call, {
+    void Function(PendingChanges)? queue,
+  }) async {
     final snapshot = _snapshot;
     final poll = snapshot?.poll;
     if (snapshot == null || poll == null) return;
-    final before = snapshot.approvals;
-    final copy = {
-      for (final e in before.entries) e.key: {...e.value},
+    if (_offline && queue != null) return _queue(poll.id, queue);
+    Approvals copyOf(Approvals a) => {
+      for (final e in a.entries) e.key: {...e.value},
     };
-    _snapshot = snapshot.copyWith(approvals: optimistic(copy));
+    final before = snapshot.approvals;
+    _snapshot = snapshot.copyWith(approvals: optimistic(copyOf(before)));
     notifyListeners();
     try {
       await call(poll.id);
-    } catch (_) {
+      final base = _base;
+      if (base != null && base.poll?.id == poll.id) {
+        _base = base.copyWith(approvals: optimistic(copyOf(base.approvals)));
+      }
+    } catch (e) {
+      if (!_disposed && isNetworkError(e)) {
+        _wentOffline();
+        if (queue != null) return _queue(poll.id, queue);
+      }
       if (!_disposed) {
         _snapshot = _snapshot?.copyWith(approvals: before);
         notifyListeners();
@@ -424,14 +659,18 @@ class TodayController extends ChangeNotifier {
   }
 
   /// Approves a place or takes the approval back (and the super-like on it).
-  Future<void> setApproval(int placeId, bool approved) => _step2((a) {
-    if (approved) {
-      (a[placeId] ??= {})[myId] = a[placeId]?[myId] ?? false;
-    } else {
-      a[placeId]?.remove(myId);
-    }
-    return a;
-  }, (pollId) => polls.setApproval(pollId, placeId, approved));
+  Future<void> setApproval(int placeId, bool approved) => _step2(
+    (a) {
+      if (approved) {
+        (a[placeId] ??= {})[myId] = a[placeId]?[myId] ?? false;
+      } else {
+        a[placeId]?.remove(myId);
+      }
+      return a;
+    },
+    (pollId) => polls.setApproval(pollId, placeId, approved),
+    queue: (p) => p.approvals[placeId] = approved,
+  );
 
   /// Super-likes a place (which also approves it), or takes the super-like
   /// back when [placeId] is null; the approval stays.
@@ -448,7 +687,12 @@ class TodayController extends ChangeNotifier {
   Future<void> veto(int placeId) async {
     final poll = _snapshot?.poll;
     if (poll == null) return;
-    await polls.veto(poll.id, placeId);
+    try {
+      await polls.veto(poll.id, placeId);
+    } catch (e) {
+      if (isNetworkError(e)) _wentOffline();
+      rethrow;
+    }
     final snapshot = _snapshot;
     if (_disposed || snapshot == null) return;
     _snapshot = snapshot.copyWith(
@@ -478,6 +722,7 @@ class TodayController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _debounce?.cancel();
+    _retry?.cancel();
     _unwatch?.call();
     super.dispose();
   }

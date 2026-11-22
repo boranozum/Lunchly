@@ -98,6 +98,38 @@ class Poll {
       _ => null,
     },
   );
+
+  /// The shape [Poll.fromJson] reads (for the offline cache).
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'status': isClosed ? 'closed' : 'open',
+    'opens_at': opensAt.toUtc().toIso8601String(),
+    'closes_at': closesAt.toUtc().toIso8601String(),
+    'closed_at': closedAt?.toUtc().toIso8601String(),
+    'outcome': switch (outcome) {
+      PollOutcome.cafeteria => 'cafeteria',
+      PollOutcome.outside => 'outside',
+      PollOutcome.noDecision => 'no_decision',
+      null => null,
+    },
+    'close_reason': switch (closeReason) {
+      CloseReason.deadline => 'deadline',
+      CloseReason.allVoted => 'all_voted',
+      CloseReason.forced => 'forced',
+      null => null,
+    },
+    'winner_place_id': winnerPlaceId,
+    'tie_break': switch (tieBreak) {
+      TieBreak.lastVisit => 'last_visit',
+      TieBreak.rating => 'rating',
+      TieBreak.superLike => 'super_like',
+      TieBreak.random => 'random',
+      null => null,
+    },
+    'closed_by': closedBy,
+    'is_bad_weather': isBadWeather,
+    'weather': weather?.toJson(),
+  };
 }
 
 /// One weather reading (Open-Meteo).
@@ -127,6 +159,13 @@ class WeatherSample {
     ),
     _ => null,
   };
+
+  Map<String, dynamic> toJson() => {
+    'temp': temp,
+    'feels_like': feelsLike,
+    'precip': precip,
+    'code': code,
+  };
 }
 
 /// The weather stored on a poll: now, and the 12:00 forecast.
@@ -147,6 +186,12 @@ class PollWeather {
     noon: WeatherSample.fromJson(json['noon']),
     maxWalkBad: (json['max_walk_bad'] as num?)?.toInt(),
   );
+
+  Map<String, dynamic> toJson() => {
+    'current': current?.toJson(),
+    'noon': noon?.toJson(),
+    'max_walk_bad': maxWalkBad,
+  };
 }
 
 /// A day with no poll because of a holiday (shared or the group's own).
@@ -192,6 +237,14 @@ class Candidate {
     proposedBy: json['proposed_by'] as String?,
     vetoedBy: json['vetoed_by'] as String?,
   );
+
+  /// The shape [Candidate.fromJson] reads (for the offline cache).
+  Map<String, dynamic> toJson() => {
+    'source': source.name,
+    'proposed_by': proposedBy,
+    'vetoed_by': vetoedBy,
+    'places': place.toJson(),
+  };
 }
 
 /// Step 2 approvals: place id → user id → super-like.

@@ -1,19 +1,29 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:http/http.dart' show ClientException;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/menu/menu_repository.dart';
 import '../l10n/app_localizations.dart';
+
+/// The request never got an answer: no connection, DNS failure, timeout
+/// (F-103 treats these as being offline). Errors the server sent back, such as
+/// RPC error codes, are not network errors.
+bool isNetworkError(Object error) =>
+    error is SocketException ||
+    error is TimeoutException ||
+    error is HttpException ||
+    error is HandshakeException ||
+    error is ClientException ||
+    error is AuthRetryableFetchException;
 
 /// Maps backend errors to localized, user-facing messages.
 ///
 /// RPCs raise stable snake_case codes (see CLAUDE.md); Auth uses
 /// [AuthException.code]. Unknown errors fall back to a generic message.
 String errorMessage(AppLocalizations l10n, Object error) {
-  if (error is SocketException || error is TimeoutException) {
-    return l10n.errorNetwork;
-  }
+  if (isNetworkError(error)) return l10n.errorNetwork;
   if (error is AuthException) {
     switch (error.code) {
       case 'otp_expired':
@@ -22,7 +32,6 @@ String errorMessage(AppLocalizations l10n, Object error) {
       case 'over_request_rate_limit':
         return l10n.errorRateLimit;
     }
-    if (error is AuthRetryableFetchException) return l10n.errorNetwork;
     return l10n.errorGeneric;
   }
   if (error is StorageException) return l10n.errorPhotoUpload;

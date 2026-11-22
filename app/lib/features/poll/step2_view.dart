@@ -7,7 +7,7 @@ import '../places/place_widgets.dart';
 import '../places/places_repository.dart';
 import 'poll_repository.dart';
 import 'today_controller.dart';
-import 'today_view.dart' show AvatarStack;
+import 'today_view.dart' show AvatarStack, NotSyncedMark;
 
 /// What the Step 2 buttons do; the home screen handles sheets and toasts.
 class Step2Actions {
@@ -278,8 +278,11 @@ class _CandidateCard extends StatelessWidget {
     final score = controller.scoreOf(place.id);
     final approvers = controller.approversOf(place.id);
     final superBy = controller.superLikerOf(place.id);
-    final starBlocked = controller.superBlock != null && !sup;
-    final vetoBlocked = controller.vetoBlock != null;
+    // Super-likes and vetoes need a connection (weekly limits); offline they
+    // look blocked, and tapping says why.
+    final starBlocked =
+        (controller.superBlock != null || controller.isOffline) && !sup;
+    final vetoBlocked = controller.vetoBlock != null || controller.isOffline;
     final meta = candidateMeta(l10n, place);
     String nameOf(Profile p) =>
         p.id == controller.myId ? l10n.you : p.displayName;
@@ -342,6 +345,10 @@ class _CandidateCard extends StatelessWidget {
                               ),
                             ),
                           ),
+                        ],
+                        if (controller.approvalPending(place.id)) ...[
+                          const SizedBox(width: 8),
+                          const NotSyncedMark(),
                         ],
                       ],
                     ),
