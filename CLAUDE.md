@@ -25,7 +25,7 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
   - Each member gets 1 super-like and 1 veto per ISO week. They can't use both on the same day.
   - A veto can't remove the last remaining place.
   - Super-likes and vetoes used on a `no_decision` day don't count toward the weekly limit.
-  - Ties go to the least recently visited place, then the higher average rating, then random.
+  - Ties go to the least recently visited place, then the higher average rating, then a place with a super-like, then random. `polls.tie_break` records which rule decided. While open, the app shows places still level after the non-random rules as tied.
 - **Closing:** a poll closes only at its closing time (the pg_cron schedule) or when an admin closes it with `force_close_poll`. There is no early close when everyone has voted.
 
 ## Supabase conventions

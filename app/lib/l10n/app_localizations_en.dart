@@ -1360,6 +1360,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaderBadge => 'Leading';
 
   @override
+  String get leadByLastVisit => 'Level on points · not visited for longer';
+
+  @override
+  String get leadByRating => 'Level on points · rated higher';
+
+  @override
+  String get leadBySuperLike => 'Level on points · has a super-like';
+
+  @override
   String get sourceFavourite => 'Favourite';
 
   @override
@@ -1606,8 +1615,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String noticePlaceTieOther(String other) {
-    return 'Tied with $other. Ratings or a random draw decided.';
+  String noticePlaceTieRating(String other) {
+    return 'Tied with $other. The better-rated place won.';
+  }
+
+  @override
+  String noticePlaceTieSuper(String other) {
+    return 'Tied with $other. The place with a super-like won.';
+  }
+
+  @override
+  String noticePlaceTieRandom(String other) {
+    return 'Tied with $other. No other rule broke the tie, so the place was drawn at random.';
   }
 
   @override

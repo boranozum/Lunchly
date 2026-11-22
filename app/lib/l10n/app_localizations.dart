@@ -2432,6 +2432,24 @@ abstract class AppLocalizations {
   /// **'Önde'**
   String get leaderBadge;
 
+  /// No description provided for @leadByLastVisit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puanlar eşit · daha uzun süredir gidilmedi'**
+  String get leadByLastVisit;
+
+  /// No description provided for @leadByRating.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puanlar eşit · beğeni oranı daha yüksek'**
+  String get leadByRating;
+
+  /// No description provided for @leadBySuperLike.
+  ///
+  /// In tr, this message translates to:
+  /// **'Puanlar eşit · süper beğeni aldı'**
+  String get leadBySuperLike;
+
   /// No description provided for @sourceFavourite.
   ///
   /// In tr, this message translates to:
@@ -2780,11 +2798,23 @@ abstract class AppLocalizations {
   /// **'{other} ile eşitti. En uzun süredir gidilmeyen yer kazandı.'**
   String noticePlaceTieLongest(String other);
 
-  /// No description provided for @noticePlaceTieOther.
+  /// No description provided for @noticePlaceTieRating.
   ///
   /// In tr, this message translates to:
-  /// **'{other} ile eşitti. Beğeni oranı ya da kura belirledi.'**
-  String noticePlaceTieOther(String other);
+  /// **'{other} ile eşitti. Beğeni oranı daha yüksek olan yer kazandı.'**
+  String noticePlaceTieRating(String other);
+
+  /// No description provided for @noticePlaceTieSuper.
+  ///
+  /// In tr, this message translates to:
+  /// **'{other} ile eşitti. Süper beğeni alan yer kazandı.'**
+  String noticePlaceTieSuper(String other);
+
+  /// No description provided for @noticePlaceTieRandom.
+  ///
+  /// In tr, this message translates to:
+  /// **'{other} ile eşitti. Diğer kurallar eşitliği bozmadığı için yer kura ile seçildi.'**
+  String noticePlaceTieRandom(String other);
 
   /// No description provided for @noticeFallbackTitle.
   ///

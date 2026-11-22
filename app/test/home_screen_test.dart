@@ -55,6 +55,7 @@ class _Server {
   final candidates = <Candidate>[];
   final approvals = <int, Map<String, bool>>{};
   final lastVisits = <int, DateTime>{};
+  final ratings = <int, double>{};
   bool superUsedThisWeek = false;
   final vetoes = <int>[];
   final proposals = <int>[];
@@ -112,6 +113,7 @@ class _FakePolls extends PollRepository {
           for (final e in server.approvals.entries) e.key: {...e.value},
         },
         lastVisits: {...server.lastVisits},
+        ratings: {...server.ratings},
         superUsedThisWeek: server.superUsedThisWeek,
       );
 
@@ -525,6 +527,71 @@ void main() {
       await tester.scrollUntilVisible(find.text('Lokanta Bereket'), 200);
       expect(find.bySemanticsLabel('2 puan'), findsOneWidget);
       expect(find.text('Önde'), findsOneWidget);
+      expect(find.textContaining('Puanlar eşit'), findsNothing);
+    });
+
+    group('tie at the top', () {
+      Future<void> showBereket(WidgetTester tester) async {
+        await tester.scrollUntilVisible(find.text('Lokanta Bereket'), 200);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('least recently visited leads', (tester) async {
+        // Usta Dürüm: two approvals, never visited; Bereket: super-like,
+        // visited 3 weeks ago.
+        final server = _withShortlist(_Server()..poll = _openPoll());
+        server.approvals[1] = {'u2': false, 'u3': false};
+        await _pump(tester, server);
+        await showStep2(tester);
+
+        expect(find.text('Önde'), findsOneWidget);
+        expect(
+          find.text('Puanlar eşit · daha uzun süredir gidilmedi'),
+          findsOneWidget,
+        );
+        expect(find.text('Berabere'), findsNothing);
+      });
+
+      testWidgets('then the higher rating', (tester) async {
+        final server = _withShortlist(_Server()..poll = _openPoll());
+        server.approvals[1] = {'u2': false, 'u3': false};
+        server.lastVisits[1] = DateTime(2026, 11, 3);
+        server.ratings.addAll({1: -1, 2: 0.5});
+        await _pump(tester, server);
+        await showBereket(tester);
+
+        expect(find.text('Önde'), findsOneWidget);
+        expect(
+          find.text('Puanlar eşit · beğeni oranı daha yüksek'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('then the super-like', (tester) async {
+        // Neither visited: Bereket's super-like puts it ahead.
+        final server = _withShortlist(_Server()..poll = _openPoll());
+        server.approvals[1] = {'u2': false, 'u4': false};
+        server.lastVisits.clear();
+        await _pump(tester, server);
+        await showBereket(tester);
+
+        expect(find.text('Önde'), findsOneWidget);
+        expect(find.text('Puanlar eşit · süper beğeni aldı'), findsOneWidget);
+      });
+
+      testWidgets('still level: shown as a tie, no draw', (tester) async {
+        // Both super-liked, neither visited.
+        final server = _withShortlist(_Server()..poll = _openPoll());
+        server.approvals[1] = {'u2': true};
+        server.lastVisits.clear();
+        await _pump(tester, server);
+        await showBereket(tester);
+
+        expect(find.text('Berabere'), findsNWidgets(2));
+        expect(find.text('Önde'), findsNothing);
+        expect(find.textContaining('Puanlar eşit'), findsNothing);
+        expect(find.textContaining('kura'), findsNothing);
+      });
     });
 
     testWidgets('approve, then super-like; veto is then blocked', (
@@ -542,6 +609,16 @@ void main() {
         findsOneWidget,
       );
 
+      // Now level with Bereket and ahead on last visit; the caption that
+      // says so makes Usta Dürüm's card taller.
+      expect(
+        find.text('Puanlar eşit · daha uzun süredir gidilmedi'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(
+        find.byTooltip('Pide Fırını: süper beğen (+2)'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Pide Fırını: süper beğen (+2)'));
       await tester.pumpAndSettle();
       expect(server.approvals[3], {'u1': true});
@@ -554,6 +631,8 @@ void main() {
       expect(find.text('Süper beğeni · bugün kullandın'), findsOneWidget);
       expect(find.text('Veto · yarın'), findsOneWidget);
 
+      await tester.ensureVisible(find.byTooltip('Usta Dürüm: veto et'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Usta Dürüm: veto et'));
       await tester.pumpAndSettle();
       expect(
@@ -563,6 +642,10 @@ void main() {
       expect(server.vetoes, isEmpty);
 
       // Taking the super-like back keeps the approval.
+      await tester.ensureVisible(
+        find.byTooltip('Pide Fırını: süper beğeniyi geri al'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Pide Fırını: süper beğeniyi geri al'));
       await tester.pumpAndSettle();
       expect(server.approvals[3], {'u1': false});
@@ -650,17 +733,22 @@ void main() {
   });
 
   group('result', () {
-    Poll closed(PollOutcome outcome, {int? winner, CloseReason? reason}) =>
-        Poll(
-          id: 7,
-          opensAt: _at(10, 30),
-          closesAt: _at(11, 45),
-          isClosed: true,
-          closedAt: _at(11, 45),
-          outcome: outcome,
-          closeReason: reason ?? CloseReason.deadline,
-          winnerPlaceId: winner,
-        );
+    Poll closed(
+      PollOutcome outcome, {
+      int? winner,
+      CloseReason? reason,
+      TieBreak? tieBreak,
+    }) => Poll(
+      id: 7,
+      opensAt: _at(10, 30),
+      closesAt: _at(11, 45),
+      isClosed: true,
+      closedAt: _at(11, 45),
+      outcome: outcome,
+      closeReason: reason ?? CloseReason.deadline,
+      winnerPlaceId: winner,
+      tieBreak: tieBreak,
+    );
 
     testWidgets('outside: winner, breakdown, directions', (tester) async {
       final server = _withShortlist(_Server())
@@ -683,12 +771,65 @@ void main() {
     testWidgets('tie between two places', (tester) async {
       final server = _withShortlist(_Server())
         ..votes.addAll({'u1': Step1Choice.outside})
-        ..poll = closed(PollOutcome.outside, winner: 1);
+        ..poll = closed(
+          PollOutcome.outside,
+          winner: 1,
+          tieBreak: TieBreak.lastVisit,
+        );
       server.approvals[1] = {'u2': false, 'u1': false};
       await _pump(tester, server, now: _at(12, 0));
       expect(find.text('Berabere: 2–2'), findsOneWidget);
       // Usta Dürüm never visited, Bereket 3 weeks ago.
-      expect(find.textContaining('En uzun süredir gidilmeyen'), findsOneWidget);
+      expect(
+        find.text(
+          'Lokanta Bereket ile eşitti. En uzun süredir gidilmeyen yer kazandı.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tie decided by the super-like', (tester) async {
+      final server = _withShortlist(_Server())
+        ..votes.addAll({'u1': Step1Choice.outside})
+        ..poll = closed(
+          PollOutcome.outside,
+          winner: 2,
+          tieBreak: TieBreak.superLike,
+        );
+      server.approvals[1] = {'u2': false, 'u1': false};
+      await _pump(tester, server, now: _at(12, 0));
+      expect(
+        find.text('Usta Dürüm ile eşitti. Süper beğeni alan yer kazandı.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('three-way tie drawn at random', (tester) async {
+      final server = _withShortlist(_Server())
+        ..votes.addAll({'u1': Step1Choice.outside})
+        ..poll = closed(
+          PollOutcome.outside,
+          winner: 3,
+          tieBreak: TieBreak.random,
+        );
+      server.approvals[1] = {'u2': true};
+      server.approvals[3] = {'u1': true};
+      await _pump(tester, server, now: _at(12, 0));
+      expect(
+        find.text(
+          'Usta Dürüm, Lokanta Bereket ile eşitti. Diğer kurallar eşitliği '
+          'bozmadığı için yer kura ile seçildi.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no tie: no tie notice', (tester) async {
+      final server = _withShortlist(_Server())
+        ..votes.addAll({'u1': Step1Choice.outside})
+        ..poll = closed(PollOutcome.outside, winner: 2);
+      await _pump(tester, server, now: _at(12, 0));
+      expect(find.textContaining('ile eşitti'), findsNothing);
     });
 
     testWidgets('outside won but fell back to the cafeteria', (tester) async {

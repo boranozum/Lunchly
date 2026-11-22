@@ -44,7 +44,7 @@ class Step2Section extends StatelessWidget {
     final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
     final candidates = controller.candidates;
-    final leader = controller.leaderId;
+    final standing = controller.standing;
     final mySuper = controller.mySuperLike;
     final myVeto = controller.myVeto;
 
@@ -139,7 +139,11 @@ class Step2Section extends StatelessWidget {
               candidate: cand,
               controller: controller,
               repository: repository,
-              leader: cand.place.id == leader,
+              leader: cand.place.id == standing.leaderId,
+              tied: standing.tied.contains(cand.place.id),
+              decidedBy: cand.place.id == standing.leaderId
+                  ? standing.decidedBy
+                  : null,
               actions: actions,
             ),
             const SizedBox(height: 12),
@@ -245,13 +249,23 @@ class _CandidateCard extends StatelessWidget {
     required this.controller,
     required this.repository,
     required this.leader,
+    required this.tied,
+    required this.decidedBy,
     required this.actions,
   });
 
   final Candidate candidate;
   final TodayController controller;
   final GroupRepository repository;
+
+  /// Ahead of every other place.
   final bool leader;
+
+  /// Level at the top with other places; closing draws one of them.
+  final bool tied;
+
+  /// The tie-break rule that put [leader] ahead of a place with its score.
+  final TieBreak? decidedBy;
   final Step2Actions actions;
 
   @override
@@ -277,7 +291,7 @@ class _CandidateCard extends StatelessWidget {
         border: Border.all(
           color: sup
               ? c.gold
-              : leader
+              : leader || tied
               ? c.accent
               : c.border,
         ),
@@ -308,7 +322,7 @@ class _CandidateCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (leader) ...[
+                        if (leader || tied) ...[
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -316,13 +330,13 @@ class _CandidateCard extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: c.accent,
+                              color: leader ? c.accent : c.accentSoft,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              l10n.leaderBadge,
+                              leader ? l10n.leaderBadge : l10n.tieBadge,
                               style: TextStyle(
-                                color: c.onAccent,
+                                color: leader ? c.onAccent : c.accentInk,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -366,6 +380,23 @@ class _CandidateCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (decidedBy case final rule?) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        switch (rule) {
+                          TieBreak.lastVisit => l10n.leadByLastVisit,
+                          TieBreak.rating => l10n.leadByRating,
+                          TieBreak.superLike => l10n.leadBySuperLike,
+                          // Never ahead by a draw while open.
+                          TieBreak.random => '',
+                        },
+                        style: TextStyle(
+                          color: c.accentInk,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -380,7 +411,7 @@ class _CandidateCard extends StatelessWidget {
                     Text(
                       '$score',
                       style: TextStyle(
-                        color: leader ? c.accent : c.ink,
+                        color: leader || tied ? c.accent : c.ink,
                         fontSize: 24,
                         height: 1,
                         fontWeight: FontWeight.w700,
