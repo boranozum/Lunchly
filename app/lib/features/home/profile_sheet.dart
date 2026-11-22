@@ -15,7 +15,9 @@ import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/dev_account_switcher.dart';
 import '../group/group_repository.dart';
+import '../settings/group_exit.dart';
 import '../settings/group_settings_screen.dart';
+import '../settings/members_screen.dart';
 import '../settings/notification_prefs.dart';
 import '../settings/notification_settings_screen.dart';
 
@@ -198,22 +200,28 @@ class _ProfileSheetState extends State<ProfileSheet> {
   }
 
   Future<void> _leave() async {
-    final l10n = AppLocalizations.of(context);
-    final ok = await confirm(
+    final left = await leaveGroupFlow(
       context,
-      title: l10n.leaveGroup,
-      body: l10n.leaveGroupConfirm(_group.name),
-      confirmLabel: l10n.leave,
+      group: _group,
+      repository: _repo,
+      isAdmin: widget.active.isAdmin,
     );
-    if (!ok || !mounted) return;
-    try {
-      await _repo.leaveGroup(_group.id);
-      if (!mounted) return;
-      Navigator.pop(context);
-      widget.onLeftGroup();
-    } catch (e, st) {
-      if (mounted) showError(context, e, st);
-    }
+    if (!left || !mounted) return;
+    Navigator.pop(context);
+    widget.onLeftGroup();
+  }
+
+  /// Closes the sheet and opens the member list in its place.
+  void _openMembers() {
+    final nav = Navigator.of(context);
+    nav.pop();
+    MembersScreen.push(
+      nav.context,
+      group: _group,
+      isAdmin: widget.active.isAdmin,
+      repository: widget.repository,
+      onChanged: widget.onGroupChanged ?? () {},
+    );
   }
 
   Future<void> _setLanguage(String code) async {
@@ -399,7 +407,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
                 label: l10n.membersRow,
                 value: _members == null ? null : l10n.memberCount(_members!),
                 chevron: true,
-                onTap: _soon,
+                onTap: _openMembers,
               ),
               _Row(
                 label: l10n.placesRow,

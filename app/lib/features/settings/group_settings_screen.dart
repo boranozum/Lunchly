@@ -11,6 +11,8 @@ import '../group/group_repository.dart';
 import '../group/office_location_step.dart';
 import '../group/schedule_editor.dart';
 import '../onboarding/onboarding_widgets.dart';
+import 'group_exit.dart';
+import 'members_screen.dart';
 
 String _hhmm(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -185,24 +187,51 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
     );
   }
 
+  Group get _currentGroup => switch (_settings) {
+    final GroupSettings s => Group(
+      id: s.id,
+      name: s.name,
+      inviteCode: s.inviteCode,
+    ),
+    null => widget.group,
+  };
+
   Future<void> _leave() async {
-    final l10n = AppLocalizations.of(context);
-    final name = _settings?.name ?? widget.group.name;
-    final ok = await confirm(
+    final left = await leaveGroupFlow(
       context,
-      title: l10n.leaveGroup,
-      body: l10n.leaveGroupConfirm(name),
-      confirmLabel: l10n.leave,
+      group: _currentGroup,
+      repository: _repo,
+      isAdmin: true,
     );
-    if (!ok || !mounted) return;
-    try {
-      await _repo.leaveGroup(widget.group.id);
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      widget.onLeft();
-    } catch (e, st) {
-      if (mounted) showError(context, e, st);
-    }
+    if (!left || !mounted) return;
+    Navigator.of(context).pop();
+    widget.onLeft();
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final deleted = await deleteGroupFlow(
+      context,
+      group: _currentGroup,
+      repository: _repo,
+      memberCount: _settings?.memberCount ?? 1,
+    );
+    if (!deleted || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+    widget.onLeft();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.groupDeleted)));
+  }
+
+  Future<void> _openMembers() async {
+    await MembersScreen.push(
+      context,
+      group: _currentGroup,
+      isAdmin: true,
+      repository: _repo,
+      onChanged: () => _changed = true,
+    );
+    if (mounted) _load();
   }
 
   @override
@@ -326,7 +355,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
             SettingsRow(
               label: l10n.settingsMembersRow,
               value: l10n.settingsPeopleCount(s.memberCount),
-              onTap: _soon,
+              onTap: _openMembers,
             ),
           ],
         ),
@@ -346,7 +375,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
               hint: l10n.settingsDeleteGroupHint,
               danger: true,
               chevron: false,
-              onTap: _soon,
+              onTap: _delete,
             ),
           ],
         ),

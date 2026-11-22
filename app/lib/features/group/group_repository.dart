@@ -143,6 +143,21 @@ class PlaceResult {
   );
 }
 
+/// Someone in a group, with their role there.
+class GroupMember {
+  const GroupMember({
+    required this.profile,
+    required this.role,
+    required this.joinedAt,
+  });
+
+  final Profile profile;
+  final String role;
+  final DateTime joinedAt;
+
+  bool get isAdmin => role == 'admin';
+}
+
 /// A group the user belongs to, with their role in it.
 class Membership {
   const Membership({required this.group, required this.role});
@@ -163,6 +178,9 @@ class GroupRepository {
   final SupabaseClient _client;
 
   String get _uid => _client.auth.currentUser!.id;
+
+  /// The signed-in user's id.
+  String get myId => _uid;
 
   Future<Profile?> fetchMyProfile() async {
     final row = await _client
@@ -381,6 +399,59 @@ class GroupRepository {
 
   Future<void> leaveGroup(String groupId) =>
       _client.rpc<void>('leave_group', params: {'p_group_id': groupId});
+
+  // ---------------------------------------------------------------------------
+  // Members (F-94). Role changes, removal and new codes are admin-only; the
+  // RPCs raise not_an_admin, last_admin, member_not_found, use_leave_group.
+  // ---------------------------------------------------------------------------
+
+  /// The group's members, in join order.
+  Future<List<GroupMember>> fetchMembers(String groupId) async {
+    final rows = await _client
+        .from('group_members')
+        .select(
+          'role, joined_at, '
+          'profiles(id, display_name, locale, avatar_color, avatar_url)',
+        )
+        .eq('group_id', groupId)
+        .order('joined_at');
+    return [
+      for (final row in rows)
+        if (row['profiles'] != null)
+          GroupMember(
+            profile: Profile.fromJson(row['profiles'] as Map<String, dynamic>),
+            role: row['role'] as String,
+            joinedAt: DateTime.parse(row['joined_at'] as String).toLocal(),
+          ),
+    ];
+  }
+
+  Future<void> setMemberRole(String groupId, String userId, String role) =>
+      _client.rpc<void>(
+        'set_member_role',
+        params: {'p_group_id': groupId, 'p_user_id': userId, 'p_role': role},
+      );
+
+  Future<void> removeMember(String groupId, String userId) => _client.rpc<void>(
+    'remove_member',
+    params: {'p_group_id': groupId, 'p_user_id': userId},
+  );
+
+  /// Replaces the invite code; the old one stops working.
+  Future<String> regenerateInviteCode(String groupId) => _client.rpc<String>(
+    'regenerate_invite_code',
+    params: {'p_group_id': groupId},
+  );
+
+  /// Deletes the group for everyone, with its places, polls and menus.
+  Future<void> deleteGroup(String groupId) =>
+      _client.rpc<void>('delete_group', params: {'p_group_id': groupId});
+
+  /// Makes [heirId] an admin, then leaves: for the group's only admin.
+  Future<void> handOverAndLeave(String groupId, String heirId) async {
+    await setMemberRole(groupId, heirId, 'admin');
+    await leaveGroup(groupId);
+  }
 
   // Active group is remembered per device.
   Future<String?> loadActiveGroupId() async =>

@@ -72,7 +72,44 @@ class _FakeRepo extends GroupRepository {
 
   @override
   Future<void> leaveGroup(String groupId) async => left.add(groupId);
+
+  /// Whether someone else is also an admin (otherwise leaving asks for an
+  /// heir first).
+  bool otherAdmin = true;
+  final handedTo = <String>[];
+  final deleted = <String>[];
+
+  @override
+  String get myId => 'u1';
+
+  @override
+  Future<List<GroupMember>> fetchMembers(String groupId) async => [
+    _member('u1', 'Boran', admin: true),
+    _member('u2', 'Ayşe', admin: otherAdmin),
+    _member('u3', 'Mehmet'),
+  ];
+
+  @override
+  Future<void> handOverAndLeave(String groupId, String heirId) async {
+    handedTo.add(heirId);
+    left.add(groupId);
+  }
+
+  @override
+  Future<void> deleteGroup(String groupId) async => deleted.add(groupId);
 }
+
+GroupMember _member(String id, String name, {bool admin = false}) =>
+    GroupMember(
+      profile: Profile(
+        id: id,
+        displayName: name,
+        locale: 'tr',
+        avatarColor: 'terracotta',
+      ),
+      role: admin ? 'admin' : 'member',
+      joinedAt: DateTime(2026, 11, 2),
+    );
 
 /// Blank tiles, so the map never touches the network.
 class _NoTiles extends TileProvider {
@@ -288,5 +325,47 @@ void main() {
     expect(repo.left, ['g1']);
     expect(calls.left, 1);
     expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('68: the only admin picks an heir before leaving', (
+    tester,
+  ) async {
+    final (repo, calls) = await _pump(tester);
+    repo.otherAdmin = false;
+    await tester.ensureVisible(find.text('Gruptan ayrıl'));
+    await tester.tap(find.text('Gruptan ayrıl'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ayrılmadan önce yönetici seç'), findsOneWidget);
+    expect(find.text('Önce bir yönetici seç'), findsOneWidget);
+    await tester.tap(find.text('Mehmet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mehmet yönetici olsun ve ayrıl'));
+    await tester.pumpAndSettle();
+
+    expect(repo.handedTo, ['u3']);
+    expect(repo.left, ['g1']);
+    expect(calls.left, 1);
+  });
+
+  testWidgets('68: deleting needs the group name typed', (tester) async {
+    final (repo, calls) = await _pump(tester);
+    await tester.ensureVisible(find.text('Grubu sil'));
+    await tester.tap(find.text('Grubu sil'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kızılay Ofis silinsin mi?'), findsOneWidget);
+    expect(find.text('8 üye gruptan çıkarılır'), findsOneWidget);
+    await tester.tap(find.text('Grubu kalıcı olarak sil'));
+    await tester.pumpAndSettle();
+    expect(repo.deleted, isEmpty, reason: 'disabled until the name matches');
+
+    await tester.enterText(find.byType(TextField), 'Kızılay Ofis');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Grubu kalıcı olarak sil'));
+    await tester.pumpAndSettle();
+    expect(repo.deleted, ['g1']);
+    expect(calls.left, 1);
+    expect(find.text('Grup silindi.'), findsOneWidget);
   });
 }

@@ -104,6 +104,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
   - Admins can override in either direction: add skip days (bridge days, office closures) or un-skip an imported day.
   - _Check during implementation:_ that the API's TR data includes the religious holidays. Fall back to the Google public Turkish holidays calendar (ICS) if it doesn't.
 - **F-94 Members:** invite, remove, change role, and regenerate the invite code.
+- **Implementation note (F-94):** every member can see the member list and share the invite code (profile sheet → Üyeler, or group settings). Only admins can change roles, remove people, and regenerate the code. When someone leaves or is removed, their Step 1 vote and Step 2 approvals in the group's open poll are deleted; closed polls keep them. The only admin can't leave until they pick someone to make admin (or delete the group). Deleting a group requires typing its name.
 
 ### 2.11 Cross-cutting
 - **F-100 Localization:** all UI strings in ARB files for TR and EN. Menu items are stored in both languages.

@@ -71,6 +71,8 @@ String errorMessage(AppLocalizations l10n, Object error) {
         return l10n.errorPollClosed;
       case 'not_an_admin':
         return l10n.errorNotAdmin;
+      case 'member_not_found':
+        return l10n.errorMemberNotFound;
       case 'menu_items_required':
         return l10n.errorMenuItemsRequired;
     }

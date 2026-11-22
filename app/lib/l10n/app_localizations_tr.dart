@@ -2047,4 +2047,140 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorMenuItemsRequired => 'En az bir yemek ekle.';
+
+  @override
+  String get membersTitle => 'Üyeler';
+
+  @override
+  String get membersShare => 'Paylaş';
+
+  @override
+  String membersHeader(int count, int admins) {
+    return '$count ÜYE · $admins YÖNETİCİ';
+  }
+
+  @override
+  String get membersLimit => 'en fazla 50';
+
+  @override
+  String membersYou(String name) {
+    return '$name (sen)';
+  }
+
+  @override
+  String membersJoined(String date) {
+    return '$date katıldı';
+  }
+
+  @override
+  String membersRowAdmin(String name) {
+    return '$name, yönetici';
+  }
+
+  @override
+  String get membersSelfHint =>
+      'Kendi rolünü burada değiştiremezsin; “Gruptan ayrıl”ı kullan.';
+
+  @override
+  String get membersMakeAdmin => 'Yönetici yap';
+
+  @override
+  String get membersDropAdmin => 'Yöneticilikten çıkar';
+
+  @override
+  String get membersRemove => 'Gruptan çıkar';
+
+  @override
+  String get membersRemoveFoot =>
+      'Çıkarılan kişi davet koduyla yeniden katılabilir. Kalıcı olarak engellemek için kodu yenile.';
+
+  @override
+  String membersRemoveTitle(String name) {
+    return '$name gruptan çıkarılsın mı?';
+  }
+
+  @override
+  String get membersRemoveBody =>
+      'Bugünkü açık anketteki oyları silinir. Geçmiş günler olduğu gibi kalır.';
+
+  @override
+  String get membersRemoveConfirm => 'Çıkar';
+
+  @override
+  String membersRemoved(String name) {
+    return '$name gruptan çıkarıldı.';
+  }
+
+  @override
+  String membersNowAdmin(String name) {
+    return '$name artık yönetici.';
+  }
+
+  @override
+  String membersNowMember(String name) {
+    return '$name artık üye.';
+  }
+
+  @override
+  String get membersRegen => 'Davet kodunu yenile';
+
+  @override
+  String get membersRegenTitle => 'Davet kodu yenilensin mi?';
+
+  @override
+  String get membersRegenBody =>
+      'Eski kod çalışmayı bırakır. Mevcut üyeler etkilenmez.';
+
+  @override
+  String get membersRegenConfirm => 'Yenile';
+
+  @override
+  String get membersRegenDone => 'Yeni davet kodu hazır.';
+
+  @override
+  String get leaveHeirTitle => 'Ayrılmadan önce yönetici seç';
+
+  @override
+  String get leaveHeirBody =>
+      'Grubun tek yöneticisi sensin. Grubun devam edebilmesi için birini yönetici yap.';
+
+  @override
+  String leaveHeirCta(String name) {
+    return '$name yönetici olsun ve ayrıl';
+  }
+
+  @override
+  String get leaveHeirPickFirst => 'Önce bir yönetici seç';
+
+  @override
+  String get leaveOrDelete => 'Ya da grubu herkes için sil';
+
+  @override
+  String deleteGroupTitle(String name) {
+    return '$name silinsin mi?';
+  }
+
+  @override
+  String deleteGroupMembers(int count) {
+    return '$count üye gruptan çıkarılır';
+  }
+
+  @override
+  String get deleteGroupData =>
+      'Mekânlar, anket geçmişi ve tüm menüler silinir';
+
+  @override
+  String get deleteGroupIrreversible => 'Bu işlem geri alınamaz';
+
+  @override
+  String get deleteGroupTypeName => 'Onaylamak için grubun adını yaz';
+
+  @override
+  String get deleteGroupConfirm => 'Grubu kalıcı olarak sil';
+
+  @override
+  String get groupDeleted => 'Grup silindi.';
+
+  @override
+  String get errorMemberNotFound => 'Bu kişi artık grupta değil.';
 }

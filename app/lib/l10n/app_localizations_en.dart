@@ -2093,4 +2093,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorMenuItemsRequired => 'Add at least one dish.';
+
+  @override
+  String get membersTitle => 'Members';
+
+  @override
+  String get membersShare => 'Share';
+
+  @override
+  String membersHeader(int count, int admins) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count MEMBERS',
+      one: '1 MEMBER',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      admins,
+      locale: localeName,
+      other: '$admins ADMINS',
+      one: '1 ADMIN',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get membersLimit => 'up to 50';
+
+  @override
+  String membersYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String membersJoined(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String membersRowAdmin(String name) {
+    return '$name, admin';
+  }
+
+  @override
+  String get membersSelfHint =>
+      'You can\'t change your own role here; use “Leave group”.';
+
+  @override
+  String get membersMakeAdmin => 'Make admin';
+
+  @override
+  String get membersDropAdmin => 'Remove as admin';
+
+  @override
+  String get membersRemove => 'Remove from group';
+
+  @override
+  String get membersRemoveFoot =>
+      'Removed people can rejoin with the invite code. To keep them out, get a new code.';
+
+  @override
+  String membersRemoveTitle(String name) {
+    return 'Remove $name from the group?';
+  }
+
+  @override
+  String get membersRemoveBody =>
+      'Their votes in today\'s open poll are removed. Past days stay as they were.';
+
+  @override
+  String get membersRemoveConfirm => 'Remove';
+
+  @override
+  String membersRemoved(String name) {
+    return '$name was removed from the group.';
+  }
+
+  @override
+  String membersNowAdmin(String name) {
+    return '$name is now an admin.';
+  }
+
+  @override
+  String membersNowMember(String name) {
+    return '$name is now a member.';
+  }
+
+  @override
+  String get membersRegen => 'Get a new invite code';
+
+  @override
+  String get membersRegenTitle => 'Get a new invite code?';
+
+  @override
+  String get membersRegenBody =>
+      'The old code stops working. Current members aren\'t affected.';
+
+  @override
+  String get membersRegenConfirm => 'Get new code';
+
+  @override
+  String get membersRegenDone => 'New invite code is ready.';
+
+  @override
+  String get leaveHeirTitle => 'Pick an admin before you leave';
+
+  @override
+  String get leaveHeirBody =>
+      'You\'re the group\'s only admin. Make someone else admin so the group can carry on.';
+
+  @override
+  String leaveHeirCta(String name) {
+    return 'Make $name admin and leave';
+  }
+
+  @override
+  String get leaveHeirPickFirst => 'Pick an admin first';
+
+  @override
+  String get leaveOrDelete => 'Or delete the group for everyone';
+
+  @override
+  String deleteGroupTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String deleteGroupMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members are',
+      one: '1 member is',
+    );
+    return '$_temp0 removed from the group';
+  }
+
+  @override
+  String get deleteGroupData =>
+      'Places, poll history and all menus are deleted';
+
+  @override
+  String get deleteGroupIrreversible => 'This can\'t be undone';
+
+  @override
+  String get deleteGroupTypeName => 'Type the group\'s name to confirm';
+
+  @override
+  String get deleteGroupConfirm => 'Delete group permanently';
+
+  @override
+  String get groupDeleted => 'Group deleted.';
+
+  @override
+  String get errorMemberNotFound => 'This person isn\'t in the group anymore.';
 }

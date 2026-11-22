@@ -3601,6 +3601,222 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'En az bir yemek ekle.'**
   String get errorMenuItemsRequired;
+
+  /// No description provided for @membersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üyeler'**
+  String get membersTitle;
+
+  /// No description provided for @membersShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaş'**
+  String get membersShare;
+
+  /// No description provided for @membersHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} ÜYE · {admins} YÖNETİCİ'**
+  String membersHeader(int count, int admins);
+
+  /// No description provided for @membersLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'en fazla 50'**
+  String get membersLimit;
+
+  /// No description provided for @membersYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} (sen)'**
+  String membersYou(String name);
+
+  /// No description provided for @membersJoined.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} katıldı'**
+  String membersJoined(String date);
+
+  /// No description provided for @membersRowAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, yönetici'**
+  String membersRowAdmin(String name);
+
+  /// No description provided for @membersSelfHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi rolünü burada değiştiremezsin; “Gruptan ayrıl”ı kullan.'**
+  String get membersSelfHint;
+
+  /// No description provided for @membersMakeAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici yap'**
+  String get membersMakeAdmin;
+
+  /// No description provided for @membersDropAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneticilikten çıkar'**
+  String get membersDropAdmin;
+
+  /// No description provided for @membersRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruptan çıkar'**
+  String get membersRemove;
+
+  /// No description provided for @membersRemoveFoot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarılan kişi davet koduyla yeniden katılabilir. Kalıcı olarak engellemek için kodu yenile.'**
+  String get membersRemoveFoot;
+
+  /// No description provided for @membersRemoveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} gruptan çıkarılsın mı?'**
+  String membersRemoveTitle(String name);
+
+  /// No description provided for @membersRemoveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü açık anketteki oyları silinir. Geçmiş günler olduğu gibi kalır.'**
+  String get membersRemoveBody;
+
+  /// No description provided for @membersRemoveConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkar'**
+  String get membersRemoveConfirm;
+
+  /// No description provided for @membersRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} gruptan çıkarıldı.'**
+  String membersRemoved(String name);
+
+  /// No description provided for @membersNowAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} artık yönetici.'**
+  String membersNowAdmin(String name);
+
+  /// No description provided for @membersNowMember.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} artık üye.'**
+  String membersNowMember(String name);
+
+  /// No description provided for @membersRegen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodunu yenile'**
+  String get membersRegen;
+
+  /// No description provided for @membersRegenTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet kodu yenilensin mi?'**
+  String get membersRegenTitle;
+
+  /// No description provided for @membersRegenBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eski kod çalışmayı bırakır. Mevcut üyeler etkilenmez.'**
+  String get membersRegenBody;
+
+  /// No description provided for @membersRegenConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile'**
+  String get membersRegenConfirm;
+
+  /// No description provided for @membersRegenDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni davet kodu hazır.'**
+  String get membersRegenDone;
+
+  /// No description provided for @leaveHeirTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrılmadan önce yönetici seç'**
+  String get leaveHeirTitle;
+
+  /// No description provided for @leaveHeirBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubun tek yöneticisi sensin. Grubun devam edebilmesi için birini yönetici yap.'**
+  String get leaveHeirBody;
+
+  /// No description provided for @leaveHeirCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} yönetici olsun ve ayrıl'**
+  String leaveHeirCta(String name);
+
+  /// No description provided for @leaveHeirPickFirst.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce bir yönetici seç'**
+  String get leaveHeirPickFirst;
+
+  /// No description provided for @leaveOrDelete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ya da grubu herkes için sil'**
+  String get leaveOrDelete;
+
+  /// No description provided for @deleteGroupTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} silinsin mi?'**
+  String deleteGroupTitle(String name);
+
+  /// No description provided for @deleteGroupMembers.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} üye gruptan çıkarılır'**
+  String deleteGroupMembers(int count);
+
+  /// No description provided for @deleteGroupData.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekânlar, anket geçmişi ve tüm menüler silinir'**
+  String get deleteGroupData;
+
+  /// No description provided for @deleteGroupIrreversible.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem geri alınamaz'**
+  String get deleteGroupIrreversible;
+
+  /// No description provided for @deleteGroupTypeName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylamak için grubun adını yaz'**
+  String get deleteGroupTypeName;
+
+  /// No description provided for @deleteGroupConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubu kalıcı olarak sil'**
+  String get deleteGroupConfirm;
+
+  /// No description provided for @groupDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup silindi.'**
+  String get groupDeleted;
+
+  /// No description provided for @errorMemberNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişi artık grupta değil.'**
+  String get errorMemberNotFound;
 }
 
 class _AppLocalizationsDelegate

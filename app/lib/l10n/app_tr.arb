@@ -1263,5 +1263,121 @@
   },
   "menuBackToToday": "Bugün’e dön",
   "errorMenuReadLimit": "Bugün çok sayıda menü okuttun. Yarın tekrar dene.",
-  "errorMenuItemsRequired": "En az bir yemek ekle."
+  "errorMenuItemsRequired": "En az bir yemek ekle.",
+  "membersTitle": "Üyeler",
+  "membersShare": "Paylaş",
+  "membersHeader": "{count} ÜYE · {admins} YÖNETİCİ",
+  "@membersHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "admins": {
+        "type": "int"
+      }
+    }
+  },
+  "membersLimit": "en fazla 50",
+  "membersYou": "{name} (sen)",
+  "@membersYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersJoined": "{date} katıldı",
+  "@membersJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "membersRowAdmin": "{name}, yönetici",
+  "@membersRowAdmin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersSelfHint": "Kendi rolünü burada değiştiremezsin; “Gruptan ayrıl”ı kullan.",
+  "membersMakeAdmin": "Yönetici yap",
+  "membersDropAdmin": "Yöneticilikten çıkar",
+  "membersRemove": "Gruptan çıkar",
+  "membersRemoveFoot": "Çıkarılan kişi davet koduyla yeniden katılabilir. Kalıcı olarak engellemek için kodu yenile.",
+  "membersRemoveTitle": "{name} gruptan çıkarılsın mı?",
+  "@membersRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersRemoveBody": "Bugünkü açık anketteki oyları silinir. Geçmiş günler olduğu gibi kalır.",
+  "membersRemoveConfirm": "Çıkar",
+  "membersRemoved": "{name} gruptan çıkarıldı.",
+  "@membersRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersNowAdmin": "{name} artık yönetici.",
+  "@membersNowAdmin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersNowMember": "{name} artık üye.",
+  "@membersNowMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersRegen": "Davet kodunu yenile",
+  "membersRegenTitle": "Davet kodu yenilensin mi?",
+  "membersRegenBody": "Eski kod çalışmayı bırakır. Mevcut üyeler etkilenmez.",
+  "membersRegenConfirm": "Yenile",
+  "membersRegenDone": "Yeni davet kodu hazır.",
+  "leaveHeirTitle": "Ayrılmadan önce yönetici seç",
+  "leaveHeirBody": "Grubun tek yöneticisi sensin. Grubun devam edebilmesi için birini yönetici yap.",
+  "leaveHeirCta": "{name} yönetici olsun ve ayrıl",
+  "@leaveHeirCta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveHeirPickFirst": "Önce bir yönetici seç",
+  "leaveOrDelete": "Ya da grubu herkes için sil",
+  "deleteGroupTitle": "{name} silinsin mi?",
+  "@deleteGroupTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteGroupMembers": "{count} üye gruptan çıkarılır",
+  "@deleteGroupMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteGroupData": "Mekânlar, anket geçmişi ve tüm menüler silinir",
+  "deleteGroupIrreversible": "Bu işlem geri alınamaz",
+  "deleteGroupTypeName": "Onaylamak için grubun adını yaz",
+  "deleteGroupConfirm": "Grubu kalıcı olarak sil",
+  "groupDeleted": "Grup silindi.",
+  "errorMemberNotFound": "Bu kişi artık grupta değil."
 }
