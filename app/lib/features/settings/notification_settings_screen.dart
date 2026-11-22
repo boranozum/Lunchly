@@ -240,6 +240,7 @@ class _BlockedNotice extends StatelessWidget {
           const SizedBox(width: 12),
           FilledButton(
             onPressed: onAllow,
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
             child: Text(l10n.notifBlockedAction),
           ),
         ],
