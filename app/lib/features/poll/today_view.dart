@@ -34,6 +34,7 @@ class AvatarStack extends StatelessWidget {
     required this.size,
     required this.ring,
     this.dimmed = const {},
+    this.max,
   });
 
   final List<Profile> people;
@@ -44,38 +45,70 @@ class AvatarStack extends StatelessWidget {
   /// Ids drawn faded (e.g. hasn't voted yet).
   final Set<String> dimmed;
 
+  /// At most this many circles; past it, the last one becomes "+N".
+  final int? max;
+
   @override
   Widget build(BuildContext context) {
     const overlap = 6.0;
     final outer = size + 4;
+    final limit = max;
+    final shown = limit == null || people.length <= limit
+        ? people.length
+        : limit - 1;
+    final hidden = people.length - shown;
+    final slots = shown + (hidden > 0 ? 1 : 0);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < people.length; i++)
+        for (var i = 0; i < slots; i++)
           Align(
-            widthFactor: i == people.length - 1 ? 1 : (outer - overlap) / outer,
-            child: Tooltip(
-              message: people[i].displayName,
-              child: Opacity(
-                opacity: dimmed.contains(people[i].id) ? 0.35 : 1,
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: ring,
-                    shape: BoxShape.circle,
-                  ),
-                  child: ProfileAvatar(
-                    profile: people[i],
-                    repository: repository,
-                    size: size,
-                  ),
-                ),
-              ),
-            ),
+            widthFactor: i == slots - 1 ? 1 : (outer - overlap) / outer,
+            child: i < shown ? _avatar(people[i]) : _more(context, hidden),
           ),
       ],
     );
   }
+
+  Widget _more(BuildContext context, int hidden) {
+    final c = LunchlyColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(color: ring, shape: BoxShape.circle),
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c.surface2, shape: BoxShape.circle),
+        child: Text(
+          '+$hidden',
+          maxLines: 1,
+          style: TextStyle(
+            color: c.ink2,
+            fontSize: size * 0.45,
+            fontWeight: FontWeight.w700,
+            height: 1,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _avatar(Profile person) => Tooltip(
+    message: person.displayName,
+    child: Opacity(
+      opacity: dimmed.contains(person.id) ? 0.35 : 1,
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(color: ring, shape: BoxShape.circle),
+        child: ProfileAvatar(
+          profile: person,
+          repository: repository,
+          size: size,
+        ),
+      ),
+    ),
+  );
 }
 
 /// "6/8 oy verdi · Selin izinli" under the header while there is a poll.
@@ -429,11 +462,13 @@ class _ChoiceTile extends StatelessWidget {
                           fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
-                      const Spacer(),
-                      Flexible(
-                        child: ClipRect(
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
                           child: AvatarStack(
-                            people: voters.take(4).toList(),
+                            people: voters,
+                            max: 4,
                             repository: repository,
                             size: 16,
                             ring: bg,
