@@ -17,6 +17,7 @@ import '../group/group_repository.dart';
 import '../settings/group_settings_screen.dart' show TextEntrySheet;
 import '../settings/notification_prefs.dart';
 import '../settings/notification_settings_screen.dart';
+import 'version_footer.dart';
 
 /// Profile sheet behind the avatar (design board 14): the user's global
 /// settings, the same in every group. Name, language, theme, notifications,
@@ -295,6 +296,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
             ),
             child: Text(l10n.signOut),
           ),
+          const VersionFooter(),
         ],
       ),
     );

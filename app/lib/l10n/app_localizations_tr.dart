@@ -67,6 +67,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signOut => 'Çıkış yap';
 
   @override
+  String appVersion(String version, String build) {
+    return 'Sürüm $version ($build)';
+  }
+
+  @override
   String get roleAdmin => 'Yönetici';
 
   @override

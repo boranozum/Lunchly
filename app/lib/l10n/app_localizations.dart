@@ -206,6 +206,12 @@ abstract class AppLocalizations {
   /// **'Çıkış yap'**
   String get signOut;
 
+  /// Profile footer under the logo: the app version and build number.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm {version} ({build})'**
+  String appVersion(String version, String build);
+
   /// No description provided for @roleAdmin.
   ///
   /// In tr, this message translates to:

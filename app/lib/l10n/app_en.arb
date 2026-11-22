@@ -18,6 +18,7 @@
   "fieldRequired": "This field is required.",
   "join": "Join",
   "signOut": "Sign out",
+  "appVersion": "Version {version} ({build})",
   "roleAdmin": "Admin",
   "roleMember": "Member",
   "retry": "Try again",

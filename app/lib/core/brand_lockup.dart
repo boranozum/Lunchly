@@ -16,13 +16,26 @@ import 'theme.dart';
 /// it has started revealing the app; with animations off it is at rest. Read
 /// as one image, "Lunchly".
 ///
-/// The guidelines want the symbol at 32 px or more, so [fontSize] is at least
-/// 27 (symbol ≈ 1.19 × [fontSize]).
+/// The guidelines want the horizontal logo at least 96 px wide, so
+/// [fontSize] is at least 18 (width ≈ 5.4 × [fontSize]). Where it stands
+/// alone as the brand, as on sign-in, keep the symbol at 32 px or more
+/// ([fontSize] 27+, symbol ≈ 1.19 × [fontSize]).
+///
+/// [color] draws the whole logo in one colour (an approved one-colour use),
+/// for quiet places such as the profile footer; by default the mark is the
+/// accent and the wordmark the ink.
 class LunchlyLockup extends StatefulWidget {
-  const LunchlyLockup({super.key, this.fontSize = 28, this.animate = true})
-    : assert(fontSize >= 27);
+  const LunchlyLockup({
+    super.key,
+    this.fontSize = 28,
+    this.animate = true,
+    this.color,
+  }) : assert(fontSize >= 18);
 
   final double fontSize;
+
+  /// One colour for mark and wordmark; null for the two-colour logo.
+  final Color? color;
 
   /// Whether the dots rise on first build.
   final bool animate;
@@ -112,7 +125,7 @@ class _LunchlyLockupState extends State<LunchlyLockup>
                         animation: _c,
                         builder: (context, _) => LunchlyBowl(
                           size: 256 * s,
-                          color: c.accent,
+                          color: widget.color ?? c.accent,
                           rise: _c.value,
                         ),
                       ),
@@ -133,7 +146,7 @@ class _LunchlyLockupState extends State<LunchlyLockup>
                 fontSize: f,
                 height: 1.2,
                 letterSpacing: -0.015 * f,
-                color: c.ink,
+                color: widget.color ?? c.ink,
               ),
             ),
           ],

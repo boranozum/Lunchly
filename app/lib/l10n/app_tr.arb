@@ -25,6 +25,14 @@
   "fieldRequired": "Bu alan zorunlu.",
   "join": "Katıl",
   "signOut": "Çıkış yap",
+  "appVersion": "Sürüm {version} ({build})",
+  "@appVersion": {
+    "description": "Profile footer under the logo: the app version and build number.",
+    "placeholders": {
+      "version": {"type": "String"},
+      "build": {"type": "String"}
+    }
+  },
   "roleAdmin": "Yönetici",
   "roleMember": "Üye",
   "retry": "Tekrar dene",
