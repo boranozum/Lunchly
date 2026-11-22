@@ -632,7 +632,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get locationSubtitle =>
-      'Yürüme süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.';
+      'Yürüme ve araba süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.';
 
   @override
   String get locationSearchHint => 'Adres veya bina ara';
@@ -1067,7 +1067,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placeLinkedToGoogle => 'Google’a bağlı';
 
   @override
-  String get placeLinkedToGoogleHint => 'Konum ve yürüme süresi oradan gelir';
+  String get placeLinkedToGoogleHint => 'Konum ve yol süreleri oradan gelir';
 
   @override
   String get placeArchive => 'Arşivle';
@@ -2588,4 +2588,81 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorWeatherSettings => 'Bu değerler geçerli değil.';
+
+  @override
+  String get placeStatDrive => 'araba';
+
+  @override
+  String get placeFieldDrive => 'Araba süresi';
+
+  @override
+  String get placeDriveLess => 'Araba süresini bir dakika azalt';
+
+  @override
+  String get placeDriveMore => 'Araba süresini bir dakika artır';
+
+  @override
+  String get placeFieldTravelMode => 'Nasıl gidilir';
+
+  @override
+  String get placeTravelAuto => 'Otomatik';
+
+  @override
+  String get placeTravelWalk => 'Yürüyerek';
+
+  @override
+  String get placeTravelDrive => 'Arabayla';
+
+  @override
+  String get placeTravelAutoHint =>
+      'Yürüme sınırından uzaksa arabayla gidilir.';
+
+  @override
+  String get placeTravelWalkHint =>
+      'Uzak olsa da hep yürünür (ör. park yeri yoksa).';
+
+  @override
+  String get placeTravelDriveHint => 'Yakın olsa da hep arabayla gidilir.';
+
+  @override
+  String get placeFactDrive => 'araba (otomatik)';
+
+  @override
+  String get travelByCar => 'Arabayla';
+
+  @override
+  String travelDriveMinutes(int minutes) {
+    return '$minutes dk araba';
+  }
+
+  @override
+  String get settingsTravelRow => 'Ulaşım';
+
+  @override
+  String settingsTravelValue(int walk, int drive) {
+    return '$walk dk yürüyüş · $drive dk araba';
+  }
+
+  @override
+  String get travelSettingsIntro =>
+      'Yürüme sınırına kadar olan yerlere yürünür, daha uzaklara arabayla gidilir. Bir mekânın düzenleme ekranından hep yürüyerek ya da hep arabayla gidilecek şekilde sabitlenebilir.';
+
+  @override
+  String get travelSettingsWalk => 'Yürüme sınırı';
+
+  @override
+  String get travelSettingsWalkHint => 'Daha uzağa arabayla';
+
+  @override
+  String get travelSettingsDrive => 'Araba sınırı';
+
+  @override
+  String get travelSettingsDriveHint => 'Listeye girmek için en fazla';
+
+  @override
+  String get travelSettingsFootnote =>
+      'Araba sınırını aşan yerler listeye kendiliğinden girmez ama önerilebilir. Kötü havada yalnızca yürünen yerler kısıtlanır (Kötü hava eşiği); arabayla gidilenler listede kalır.';
+
+  @override
+  String get errorTravelSettings => 'Bu değerler geçerli değil.';
 }

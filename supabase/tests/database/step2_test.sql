@@ -58,6 +58,8 @@ overriding system value values
   (910, '00000000-0000-0000-0000-0000000000c1', 'New, no walk', null, false),
   (921, '00000000-0000-0000-0000-0000000000c2', 'Tiny one',    5,    false),
   (922, '00000000-0000-0000-0000-0000000000c2', 'Tiny two',    5,    false);
+-- Far is a 30-minute walk, so it is driven to; 25 minutes by car is too far.
+update public.places set drive_minutes = 25 where id = 907;
 
 -- Past outings: place, days ago, ratings.
 insert into public.polls (group_id, poll_date, opens_at, closes_at, status, outcome, winner_place_id)

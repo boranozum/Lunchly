@@ -9,6 +9,8 @@ export type Job = {
   outcome: "cafeteria" | "outside" | "no_decision" | null;
   place_name: string | null;
   walk_minutes: number | null;
+  drive_minutes: number | null;
+  travel_mode: "walk" | "drive" | null;
   going: number;
   closes_local: string;
   nudge_minutes: number;
@@ -16,6 +18,16 @@ export type Job = {
 };
 
 export type Text = { title: string; body: string };
+
+/// "6 dk yürüme" / "8 dk araba", or nothing when the time is unknown.
+function travelText(job: Job, en: boolean): string[] {
+  const drive = job.travel_mode === "drive" ||
+    (job.travel_mode == null && job.walk_minutes == null && job.drive_minutes != null);
+  const minutes = drive ? job.drive_minutes : job.walk_minutes;
+  if (minutes == null) return drive ? [en ? "By car" : "Arabayla"] : [];
+  if (drive) return [en ? `${minutes} min drive` : `${minutes} dk araba`];
+  return [en ? `${minutes} min walk` : `${minutes} dk yürüme`];
+}
 
 /// The title carries the group name too: someone can be in several groups.
 export function messageFor(job: Job, locale: string): Text {
@@ -44,9 +56,7 @@ export function messageFor(job: Job, locale: string): Text {
         : t(`${job.place_name ?? "Öğle yemeği"} nasıldı?`, "Dokun, 👍 ya da 👎 ile oyla.");
     case "result": {
       if (job.outcome === "outside" && job.place_name) {
-        const walk = job.walk_minutes == null
-          ? []
-          : [en ? `${job.walk_minutes} min walk` : `${job.walk_minutes} dk yürüme`];
+        const walk = travelText(job, en);
         const going = job.going > 0
           ? [en ? `${job.going} going` : `${job.going} kişi gidiyor`]
           : [];

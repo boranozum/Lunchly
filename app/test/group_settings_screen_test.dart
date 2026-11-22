@@ -99,6 +99,11 @@ class _FakeRepo extends GroupRepository {
   Future<void> deleteGroup(String groupId) async => deleted.add(groupId);
 
   final weather = <WeatherThresholds>[];
+  final travel = <TravelLimits>[];
+
+  @override
+  Future<void> updateTravelSettings(String groupId, TravelLimits t) async =>
+      travel.add(t);
   final overrides = <(DateTime, bool?, String?)>[];
 
   @override
@@ -288,6 +293,29 @@ void main() {
     expect(repo.weather.single.feelsLikeMin, 6);
     expect(repo.weather.single.precipMmH, 0.5);
     expect(find.text('Yağmur / < 6°C'), findsOneWidget);
+  });
+
+  testWidgets('travel: walking and driving limits', (tester) async {
+    final (repo, _) = await _pump(tester);
+    expect(find.text('15 dk yürüyüş · 15 dk araba'), findsOneWidget);
+    await tester.ensureVisible(find.text('Ulaşım'));
+    await tester.tap(find.text('Ulaşım'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Yürüme sınırı değerini azalt'));
+    await tester.tap(find.bySemanticsLabel('Araba sınırı değerini artır'));
+    await tester.tap(find.bySemanticsLabel('Araba sınırı değerini artır'));
+    await tester.pumpAndSettle();
+    expect(find.text('14 dk'), findsOneWidget);
+    expect(find.text('17 dk'), findsOneWidget);
+
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(
+      repo.travel.single,
+      const TravelLimits(maxWalkMinutes: 14, maxDriveMinutes: 17),
+    );
+    expect(find.text('14 dk yürüyüş · 17 dk araba'), findsOneWidget);
   });
 
   testWidgets('holidays: open the poll on a Bayram, remove a closed day', (

@@ -6,7 +6,8 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'places_repository.dart';
 
-/// Opens walking directions to a place in the maps app (or the browser).
+/// Opens directions to a place in the maps app (or the browser): walking,
+/// or driving for places the group drives to.
 Future<void> openDirections(Place place) async {
   final query = place.lat != null && place.lng != null
       ? '${place.lat},${place.lng}'
@@ -14,12 +15,30 @@ Future<void> openDirections(Place place) async {
   final uri = Uri.https('www.google.com', '/maps/dir/', {
     'api': '1',
     'destination': query,
-    'travelmode': 'walking',
+    'travelmode': place.isDriven ? 'driving' : 'walking',
     if (place.googlePlaceId != null)
       'destination_place_id': place.googlePlaceId!,
   });
   await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
+
+/// "6 dk" for a walk, "8 dk araba" for a drive, "Arabayla" for a drive of
+/// unknown length; null when nothing is known.
+String? travelText(AppLocalizations l10n, Place p) {
+  final minutes = p.travelMinutes;
+  if (!p.isDriven) {
+    return minutes == null ? null : l10n.durationMinutes(minutes);
+  }
+  return minutes == null ? l10n.travelByCar : l10n.travelDriveMinutes(minutes);
+}
+
+/// Walking or car icon for how the group gets to [p].
+IconData travelIcon(Place p) =>
+    p.isDriven ? Icons.directions_car_outlined : Icons.directions_walk;
+
+/// The word under a travel time in stat tiles: "yürüme" or "araba".
+String travelStatLabel(AppLocalizations l10n, Place p) =>
+    p.isDriven ? l10n.placeStatDrive : l10n.placeStatWalk;
 
 String priceLabel(int level) => '₺' * level.clamp(1, 4);
 
@@ -69,7 +88,8 @@ String distanceLabel(BuildContext context, int meters) {
   return '$km km';
 }
 
-/// "Köfte · Google 4,6 · 650 m · 8 dk"
+/// "Köfte · Google 4,6 · 650 m · 8 dk", or "… · 4,4 km · 15 dk araba" for a
+/// place the group would drive to.
 String googleMeta(BuildContext context, GooglePlace g) {
   final l10n = AppLocalizations.of(context);
   final rating = g.rating == null
@@ -82,7 +102,10 @@ String googleMeta(BuildContext context, GooglePlace g) {
     if (g.cuisine != null) g.cuisine!,
     if (rating != null) 'Google $rating',
     if (g.distanceMeters != null) distanceLabel(context, g.distanceMeters!),
-    if (g.walkMinutes != null) l10n.durationMinutes(g.walkMinutes!),
+    if (g.travelMode == TravelMode.drive && g.driveMinutes != null)
+      l10n.travelDriveMinutes(g.driveMinutes!)
+    else if (g.walkMinutes != null)
+      l10n.durationMinutes(g.walkMinutes!),
   ].join(' · ');
 }
 

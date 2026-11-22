@@ -490,7 +490,8 @@ class GroupRepository {
           'menu_reminder_time, poll_close_time, vote_nudge_minutes, '
           'rating_prompt_time, office_lat, office_lng, '
           'bad_weather_feels_like_min, bad_weather_feels_like_max, '
-          'bad_weather_precip_mm_h, bad_weather_max_walk_minutes',
+          'bad_weather_precip_mm_h, bad_weather_max_walk_minutes, '
+          'max_walk_minutes, max_drive_minutes',
         )
         .eq('id', groupId)
         .single();
@@ -523,6 +524,18 @@ class GroupRepository {
           'p_feels_like_max': w.feelsLikeMax,
           'p_precip_mm_h': w.precipMmH,
           'p_max_walk_bad': w.maxWalkMinutes,
+        },
+      );
+
+  /// Saves the walking and driving limits (admins only). Raises
+  /// `not_an_admin` or `invalid_travel_settings`.
+  Future<void> updateTravelSettings(String groupId, TravelLimits t) =>
+      _client.rpc<void>(
+        'update_travel_settings',
+        params: {
+          'p_group_id': groupId,
+          'p_max_walk': t.maxWalkMinutes,
+          'p_max_drive': t.maxDriveMinutes,
         },
       );
 
@@ -654,6 +667,7 @@ class GroupSettings {
     this.voteNudgeMinutes = 10,
     this.ratingPrompt = const TimeOfDay(hour: 13, minute: 30),
     this.weather = const WeatherThresholds(),
+    this.travel = const TravelLimits(),
     this.memberCount = 1,
     this.adminCount = 1,
     this.holidayExceptions = 0,
@@ -672,6 +686,7 @@ class GroupSettings {
   final int voteNudgeMinutes;
   final TimeOfDay ratingPrompt;
   final WeatherThresholds weather;
+  final TravelLimits travel;
   final int memberCount;
   final int adminCount;
 
@@ -720,6 +735,10 @@ class GroupSettings {
         maxWalkMinutes:
             (json['bad_weather_max_walk_minutes'] as num?)?.toInt() ?? 5,
       ),
+      travel: TravelLimits(
+        maxWalkMinutes: (json['max_walk_minutes'] as num?)?.toInt() ?? 15,
+        maxDriveMinutes: (json['max_drive_minutes'] as num?)?.toInt() ?? 15,
+      ),
       memberCount: memberCount,
       adminCount: adminCount,
       holidayExceptions: holidayExceptions,
@@ -731,6 +750,7 @@ class GroupSettings {
     GroupSchedule? schedule,
     LatLng? office,
     WeatherThresholds? weather,
+    TravelLimits? travel,
     int? holidayExceptions,
   }) => GroupSettings(
     id: id,
@@ -742,6 +762,7 @@ class GroupSettings {
     voteNudgeMinutes: voteNudgeMinutes,
     ratingPrompt: ratingPrompt,
     weather: weather ?? this.weather,
+    travel: travel ?? this.travel,
     memberCount: memberCount,
     adminCount: adminCount,
     holidayExceptions: holidayExceptions ?? this.holidayExceptions,
@@ -799,6 +820,38 @@ class WeatherThresholds {
   @override
   int get hashCode =>
       Object.hash(feelsLikeMin, feelsLikeMax, precipMmH, maxWalkMinutes);
+}
+
+/// How the group gets to places: on foot up to [maxWalkMinutes], by car
+/// beyond; places farther than [maxDriveMinutes] by car don't make the list
+/// on their own.
+class TravelLimits {
+  const TravelLimits({this.maxWalkMinutes = 15, this.maxDriveMinutes = 15});
+
+  final int maxWalkMinutes;
+  final int maxDriveMinutes;
+
+  /// Mirrors the server check.
+  bool get isValid =>
+      maxWalkMinutes >= 1 &&
+      maxWalkMinutes <= 120 &&
+      maxDriveMinutes >= 1 &&
+      maxDriveMinutes <= 120;
+
+  TravelLimits copyWith({int? maxWalkMinutes, int? maxDriveMinutes}) =>
+      TravelLimits(
+        maxWalkMinutes: maxWalkMinutes ?? this.maxWalkMinutes,
+        maxDriveMinutes: maxDriveMinutes ?? this.maxDriveMinutes,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is TravelLimits &&
+      other.maxWalkMinutes == maxWalkMinutes &&
+      other.maxDriveMinutes == maxDriveMinutes;
+
+  @override
+  int get hashCode => Object.hash(maxWalkMinutes, maxDriveMinutes);
 }
 
 /// An imported public holiday on one of the group's poll days; a holiday

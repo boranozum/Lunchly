@@ -51,7 +51,7 @@ class PlaceEditScreen extends StatefulWidget {
 }
 
 class _PlaceEditScreenState extends State<PlaceEditScreen> {
-  static const _maxWalk = 120;
+  static const _maxMinutes = 120;
 
   late final _name = TextEditingController(
     text: widget.place?.name ?? widget.initialName ?? '',
@@ -59,6 +59,8 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
   late final _cuisine = TextEditingController(text: widget.place?.cuisine);
   late final _note = TextEditingController(text: widget.place?.notes);
   late int _walk = widget.place?.walkMinutes ?? 5;
+  late int? _drive = widget.place?.driveMinutes;
+  late TravelMode? _mode = widget.place?.fixedTravelMode;
   late int? _price = widget.place?.priceLevel;
   late final Set<PlaceTag> _tags = {...?widget.place?.tags};
   String? _nameError;
@@ -78,6 +80,8 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
     name: _name.text,
     cuisine: _cuisine.text,
     walkMinutes: _walk,
+    driveMinutes: _drive,
+    fixedTravelMode: _mode,
     priceLevel: _price,
     tags: _tags,
     notes: _note.text,
@@ -128,6 +132,9 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
           name: place.name,
           cuisine: place.cuisine,
           walkMinutes: place.walkMinutes,
+          driveMinutes: place.driveMinutes,
+          fixedTravelMode: place.fixedTravelMode,
+          travelMode: place.travelMode,
           priceLevel: place.priceLevel,
           tags: place.tags,
           googlePlaceId: place.googlePlaceId,
@@ -180,56 +187,69 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
             decoration: const InputDecoration(counterText: ''),
           ),
           const SizedBox(height: 16),
-          Row(
+          _MinutesRow(
+            label: l10n.placeFieldWalk,
+            hint: !fromGoogle
+                ? null
+                : _walk == place!.walkMinutes
+                ? l10n.placeWalkAuto
+                : l10n.placeWalkManual,
+            minutes: _walk,
+            lessTooltip: l10n.placeWalkLess,
+            moreTooltip: l10n.placeWalkMore,
+            onLess: _walk > 0 ? () => setState(() => _walk--) : null,
+            onMore: _walk < _maxMinutes ? () => setState(() => _walk++) : null,
+          ),
+          const SizedBox(height: 16),
+          _MinutesRow(
+            label: l10n.placeFieldDrive,
+            hint: !fromGoogle || _drive == null
+                ? null
+                : _drive == place!.driveMinutes
+                ? l10n.placeWalkAuto
+                : l10n.placeWalkManual,
+            minutes: _drive,
+            lessTooltip: l10n.placeDriveLess,
+            moreTooltip: l10n.placeDriveMore,
+            onLess: (_drive ?? 0) > 1
+                ? () => setState(() => _drive = _drive! - 1)
+                : null,
+            onMore: (_drive ?? 0) < _maxMinutes
+                ? () => setState(() => _drive = (_drive ?? 4) + 1)
+                : null,
+          ),
+          const SizedBox(height: 16),
+          FieldLabel(l10n.placeFieldTravelMode),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FieldLabel(l10n.placeFieldWalk),
-                    if (fromGoogle) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        _walk == place!.walkMinutes
-                            ? l10n.placeWalkAuto
-                            : l10n.placeWalkManual,
-                        style: TextStyle(
-                          color: c.ink3,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ],
+              for (final (mode, label) in [
+                (null, l10n.placeTravelAuto),
+                (TravelMode.walk, l10n.placeTravelWalk),
+                (TravelMode.drive, l10n.placeTravelDrive),
+              ])
+                PlaceChip(
+                  label: label,
+                  selected: _mode == mode,
+                  radio: true,
+                  onTap: () => setState(() => _mode = mode),
                 ),
-              ),
-              _StepButton(
-                icon: Icons.remove,
-                tooltip: l10n.placeWalkLess,
-                onTap: _walk > 0 ? () => setState(() => _walk--) : null,
-              ),
-              SizedBox(
-                width: 64,
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    l10n.durationMinutes(_walk),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: c.ink,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ),
-              _StepButton(
-                icon: Icons.add,
-                tooltip: l10n.placeWalkMore,
-                onTap: _walk < _maxWalk ? () => setState(() => _walk++) : null,
-              ),
             ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            switch (_mode) {
+              null => l10n.placeTravelAutoHint,
+              TravelMode.walk => l10n.placeTravelWalkHint,
+              TravelMode.drive => l10n.placeTravelDriveHint,
+            },
+            style: TextStyle(
+              color: c.ink3,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -341,6 +361,76 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
         busy: _busy,
         onPressed: _save,
       ),
+    );
+  }
+}
+
+/// A label with − minutes + (walking and driving time).
+class _MinutesRow extends StatelessWidget {
+  const _MinutesRow({
+    required this.label,
+    required this.hint,
+    required this.minutes,
+    required this.lessTooltip,
+    required this.moreTooltip,
+    required this.onLess,
+    required this.onMore,
+  });
+
+  final String label;
+  final String? hint;
+
+  /// Null shows a dash (not known yet).
+  final int? minutes;
+  final String lessTooltip;
+  final String moreTooltip;
+  final VoidCallback? onLess;
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FieldLabel(label),
+              if (hint != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  hint!,
+                  style: TextStyle(
+                    color: c.ink3,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        _StepButton(icon: Icons.remove, tooltip: lessTooltip, onTap: onLess),
+        SizedBox(
+          width: 64,
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              minutes == null ? '—' : l10n.durationMinutes(minutes!),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: c.ink,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ),
+        _StepButton(icon: Icons.add, tooltip: moreTooltip, onTap: onMore),
+      ],
     );
   }
 }

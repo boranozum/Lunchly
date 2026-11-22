@@ -380,12 +380,12 @@ class _OutsideHero extends StatelessWidget {
           children: [
             tile(
               Text(
-                place.walkMinutes == null
+                place.travelMinutes == null
                     ? '—'
-                    : l10n.durationMinutes(place.walkMinutes!),
+                    : l10n.durationMinutes(place.travelMinutes!),
                 style: big.copyWith(color: c.ink),
               ),
-              l10n.placeStatWalk,
+              travelStatLabel(l10n, place),
             ),
             const SizedBox(width: 12),
             tile(

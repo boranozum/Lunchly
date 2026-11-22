@@ -20,12 +20,32 @@ enum PlaceTag {
   }
 }
 
+/// How the group gets to a place: on foot up to the group's walking limit,
+/// by car beyond it, unless a member pinned one.
+enum TravelMode {
+  walk('walk'),
+  drive('drive');
+
+  const TravelMode(this.key);
+  final String key;
+
+  static TravelMode? fromKey(Object? key) {
+    for (final m in values) {
+      if (m.key == key) return m;
+    }
+    return null;
+  }
+}
+
 class Place {
   const Place({
     required this.id,
     required this.name,
     this.cuisine,
     this.walkMinutes,
+    this.driveMinutes,
+    this.fixedTravelMode,
+    this.travelMode,
     this.priceLevel,
     this.tags = const {},
     this.googlePlaceId,
@@ -39,6 +59,15 @@ class Place {
   final String name;
   final String? cuisine;
   final int? walkMinutes;
+  final int? driveMinutes;
+
+  /// Set by a member to always walk or always drive; null decides by the
+  /// group's walking limit.
+  final TravelMode? fixedTravelMode;
+
+  /// The mode that applies (computed by the database); null when no travel
+  /// time is known.
+  final TravelMode? travelMode;
 
   /// 1–4 (₺–₺₺₺₺).
   final int? priceLevel;
@@ -49,15 +78,31 @@ class Place {
   final String? notes;
   final bool isArchived;
 
+  /// Minutes to get there the way the group goes; null when unknown.
+  int? get travelMinutes => switch (travelMode) {
+    TravelMode.drive => driveMinutes,
+    TravelMode.walk => walkMinutes,
+    null => walkMinutes ?? driveMinutes,
+  };
+
+  /// Driving when the mode says so, or when only a driving time is known.
+  bool get isDriven =>
+      travelMode == TravelMode.drive ||
+      (travelMode == null && walkMinutes == null && driveMinutes != null);
+
   static const columns =
-      'id, name, cuisine, walk_minutes, price_level, tags, google_place_id, '
-      'lat, lng, notes, is_archived';
+      'id, name, cuisine, walk_minutes, drive_minutes, fixed_travel_mode, '
+      'travel_mode, price_level, tags, google_place_id, lat, lng, notes, '
+      'is_archived';
 
   factory Place.fromJson(Map<String, dynamic> json) => Place(
     id: json['id'] as int,
     name: json['name'] as String,
     cuisine: json['cuisine'] as String?,
     walkMinutes: json['walk_minutes'] as int?,
+    driveMinutes: json['drive_minutes'] as int?,
+    fixedTravelMode: TravelMode.fromKey(json['fixed_travel_mode']),
+    travelMode: TravelMode.fromKey(json['travel_mode']),
     priceLevel: json['price_level'] as int?,
     tags: {
       for (final key in (json['tags'] as List? ?? const []).cast<String>())
@@ -77,6 +122,8 @@ class PlaceDraft {
     required this.name,
     this.cuisine,
     this.walkMinutes,
+    this.driveMinutes,
+    this.fixedTravelMode,
     this.priceLevel,
     this.tags = const {},
     this.notes,
@@ -88,6 +135,8 @@ class PlaceDraft {
   final String name;
   final String? cuisine;
   final int? walkMinutes;
+  final int? driveMinutes;
+  final TravelMode? fixedTravelMode;
   final int? priceLevel;
   final Set<PlaceTag> tags;
   final String? notes;
@@ -102,6 +151,8 @@ class PlaceDraft {
     'name': name.trim(),
     'cuisine': _blankToNull(cuisine),
     'walk_minutes': walkMinutes,
+    'drive_minutes': driveMinutes,
+    'fixed_travel_mode': fixedTravelMode?.key,
     'price_level': priceLevel,
     'tags': [
       for (final t in PlaceTag.values)
@@ -144,6 +195,8 @@ class GooglePlace {
     this.lng,
     this.distanceMeters,
     this.walkMinutes,
+    this.driveMinutes,
+    this.travelMode,
   });
 
   final String googlePlaceId;
@@ -155,7 +208,14 @@ class GooglePlace {
   final double? lat;
   final double? lng;
   final int? distanceMeters;
+
+  /// Estimates from the straight-line distance; saving the place replaces
+  /// them with routed times.
   final int? walkMinutes;
+  final int? driveMinutes;
+
+  /// The mode the place would get with the group's walking limit.
+  final TravelMode? travelMode;
 
   factory GooglePlace.fromJson(Map<String, dynamic> json) => GooglePlace(
     googlePlaceId: json['googlePlaceId'] as String,
@@ -168,12 +228,15 @@ class GooglePlace {
     lng: (json['lng'] as num?)?.toDouble(),
     distanceMeters: json['distanceMeters'] as int?,
     walkMinutes: json['walkMinutes'] as int?,
+    driveMinutes: json['driveMinutes'] as int?,
+    travelMode: TravelMode.fromKey(json['travelMode']),
   );
 
   PlaceDraft toDraft({Set<PlaceTag> tags = const {}}) => PlaceDraft(
     name: name,
     cuisine: cuisine,
     walkMinutes: walkMinutes,
+    driveMinutes: driveMinutes,
     priceLevel: priceLevel,
     tags: tags,
     googlePlaceId: googlePlaceId,
@@ -307,7 +370,16 @@ class PlacesRepository {
         })
         .select(Place.columns)
         .single();
-    return Place.fromJson(row);
+    final place = Place.fromJson(row);
+    if (place.lat == null || place.lng == null) return place;
+    // Swap the search estimates for routed walking and driving times.
+    if (!await refreshTravelTimes(groupId, [place.id])) return place;
+    final fresh = await _client
+        .from('places')
+        .select(Place.columns)
+        .eq('id', place.id)
+        .maybeSingle();
+    return fresh == null ? place : Place.fromJson(fresh);
   }
 
   Future<Place> update(int placeId, PlaceDraft draft) async {
@@ -319,6 +391,46 @@ class PlacesRepository {
         .single();
     return Place.fromJson(row);
   }
+
+  /// Asks the `places` function for routed walking and driving times and
+  /// stores them on the places (at most 25). With [keepWalk], a walking time
+  /// already set (perhaps by hand) stays. Returns whether any place changed;
+  /// failures only mean the old times stay.
+  Future<bool> refreshTravelTimes(
+    String groupId,
+    List<int> placeIds, {
+    bool keepWalk = false,
+  }) async {
+    if (placeIds.isEmpty) return false;
+    try {
+      final res = await _client.functions.invoke(
+        'places',
+        body: {
+          'action': 'travel',
+          'groupId': groupId,
+          'placeIds': placeIds.take(25).toList(),
+          'keepWalk': keepWalk,
+        },
+      );
+      final data = res.data as Map<String, dynamic>;
+      return (data['places'] as List? ?? const []).isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Places with a location but no driving time yet (added before driving
+  /// times existed): fills them in, keeping their walking times. Returns
+  /// whether any changed.
+  Future<bool> fillMissingTravelTimes(String groupId, List<Place> places) =>
+      refreshTravelTimes(groupId, [
+        for (final p in places)
+          if (!p.isArchived &&
+              p.driveMinutes == null &&
+              p.lat != null &&
+              p.lng != null)
+            p.id,
+      ], keepWalk: true);
 
   Future<void> setArchived(int placeId, bool archived) => _client
       .from('places')

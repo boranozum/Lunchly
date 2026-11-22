@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
@@ -86,9 +88,20 @@ class _PlacesScreenState extends State<PlacesScreen> {
         if (first && _places!.every((p) => p.isArchived)) _starter = true;
       });
       if (_starter && _nearby == null) _loadNearby();
+      if (first) unawaited(_fillTravelTimes());
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
+  }
+
+  /// Places saved before driving times existed get them once; reload if any
+  /// changed.
+  Future<void> _fillTravelTimes() async {
+    final changed = await _repo.fillMissingTravelTimes(
+      widget.group.id,
+      _places ?? const [],
+    );
+    if (changed && mounted) await _load();
   }
 
   Future<void> _loadNearby() async {
@@ -160,7 +173,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
               _Filter.vegetarian => p.tags.contains(
                 PlaceTag.vegetarianFriendly,
               ),
-              _Filter.near => (p.walkMinutes ?? 999) <= 5,
+              _Filter.near => !p.isDriven && (p.walkMinutes ?? 999) <= 5,
             })
               p,
     ];
@@ -466,10 +479,10 @@ class _PlaceRow extends StatelessWidget {
                   Wrap(
                     spacing: 12,
                     children: [
-                      if (place.walkMinutes != null)
+                      if (travelText(l10n, place) case final travel?)
                         _Fact(
-                          icon: Icons.directions_walk,
-                          text: l10n.durationMinutes(place.walkMinutes!),
+                          icon: travelIcon(place),
+                          text: travel,
                           style: small,
                         ),
                       _Fact(

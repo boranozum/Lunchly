@@ -106,6 +106,7 @@ create temp table res as
   select job from jsonb_array_elements(claim_push_jobs()) job where job ->> 'kind' = 'result';
 select is((select job ->> 'place_name' from res), 'Usta Dürüm', 'result names the place');
 select is((select (job ->> 'walk_minutes')::int from res), 6, 'with the walk');
+select is((select job ->> 'travel_mode' from res), 'walk', 'and that it is walked to');
 select is((select (job ->> 'going')::int from res), 1, 'and how many voted for it');
 select is(
   (select array_agg(r ->> 'token' order by r ->> 'token') from res, jsonb_array_elements(job -> 'recipients') r),

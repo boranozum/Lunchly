@@ -394,8 +394,7 @@ class _ProposeRow extends StatelessWidget {
         ? l10n.placeOnTodaysList
         : [
             if (place.cuisine != null) place.cuisine!,
-            if (place.walkMinutes != null)
-              l10n.durationMinutes(place.walkMinutes!),
+            ?travelText(l10n, place),
             lastVisitText(l10n, stats?.lastVisit, now),
           ].join(' · ');
 

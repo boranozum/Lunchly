@@ -92,6 +92,15 @@ class _FakePlaces extends PlacesRepository {
 
   static const _google = [
     GooglePlace(
+      googlePlaceId: 'g-uzak',
+      name: 'Uzak Burger',
+      cuisine: 'Burger',
+      distanceMeters: 4400,
+      walkMinutes: 72,
+      driveMinutes: 15,
+      travelMode: TravelMode.drive,
+    ),
+    GooglePlace(
       googlePlaceId: 'g-arif',
       name: 'Köfteci Arif',
       cuisine: 'Köfte',
@@ -214,6 +223,30 @@ void main() {
     expect(find.text('hiç gidilmedi'), findsOneWidget);
   });
 
+  testWidgets('list: places the group drives to', (tester) async {
+    final repo = _FakePlaces(
+      places: [
+        ..._places,
+        const Place(
+          id: 5,
+          name: 'Uzak Lokanta',
+          walkMinutes: 32,
+          driveMinutes: 9,
+          travelMode: TravelMode.drive,
+        ),
+      ],
+      stats: _stats,
+    );
+    await _pump(tester, repo);
+    expect(find.text('9 dk araba'), findsOneWidget);
+    expect(find.byIcon(Icons.directions_car_outlined), findsOneWidget);
+
+    await tester.ensureVisible(find.text('5 dk içinde'));
+    await tester.tap(find.text('5 dk içinde'));
+    await tester.pump();
+    expect(_titles(tester), ['Çorbacı Ömer']);
+  });
+
   testWidgets('list: filter, search, sort, archive', (tester) async {
     final repo = _FakePlaces(places: [..._places], stats: _stats);
     await _pump(tester, repo);
@@ -314,9 +347,15 @@ void main() {
     expect(find.text('Mekânı düzenle'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Bir dakika artır'));
+    await tester.tap(find.byTooltip('Araba süresini bir dakika artır'));
+    await tester.ensureVisible(find.text('Arabayla'));
+    await tester.tap(find.text('Arabayla'));
+    await tester.ensureVisible(find.text('Paket'));
     await tester.tap(find.text('Paket'));
     await tester.pump();
     expect(find.text('7 dk'), findsOneWidget);
+    expect(find.text('5 dk'), findsOneWidget, reason: 'driving time starts');
+    expect(find.text('Yakın olsa da hep arabayla gidilir.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, '   ');
     await tester.tap(find.text('Kaydet'));
@@ -331,6 +370,8 @@ void main() {
     expect(id, 1);
     expect(draft.name, 'Usta Dürümcü');
     expect(draft.walkMinutes, 7);
+    expect(draft.driveMinutes, 5);
+    expect(draft.fixedTravelMode, TravelMode.drive);
     expect(draft.tags, {PlaceTag.fast, PlaceTag.takeaway});
     expect(find.text('Usta Dürümcü'), findsOneWidget, reason: 'detail updated');
   });
@@ -364,7 +405,12 @@ void main() {
     await tester.enterText(find.byType(TextField), 'köfte');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(find.text('“köfte” için ofise yakın 2 sonuç'), findsOneWidget);
+    expect(find.text('“köfte” için ofise yakın 3 sonuç'), findsOneWidget);
+    expect(
+      find.textContaining('4,4 km · 15 dk araba'),
+      findsOneWidget,
+      reason: 'a far place shows its driving estimate',
+    );
     expect(find.text('Listede'), findsOneWidget, reason: 'Arif is in the list');
 
     await tester.tap(find.byTooltip('Köfte Durağı listeye ekle'));

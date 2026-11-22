@@ -631,7 +631,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationSubtitle =>
-      'Walking times, weather and nearby places are calculated from this point.';
+      'Walking and driving times, weather and nearby places are calculated from this point.';
 
   @override
   String get locationSearchHint => 'Search for an address or building';
@@ -1070,7 +1070,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeLinkedToGoogleHint =>
-      'Location and walking time come from there';
+      'Location and travel times come from there';
 
   @override
   String get placeArchive => 'Archive';
@@ -2665,4 +2665,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorWeatherSettings => 'These values aren\'t valid.';
+
+  @override
+  String get placeStatDrive => 'drive';
+
+  @override
+  String get placeFieldDrive => 'Driving time';
+
+  @override
+  String get placeDriveLess => 'One minute less by car';
+
+  @override
+  String get placeDriveMore => 'One minute more by car';
+
+  @override
+  String get placeFieldTravelMode => 'Getting there';
+
+  @override
+  String get placeTravelAuto => 'Automatic';
+
+  @override
+  String get placeTravelWalk => 'On foot';
+
+  @override
+  String get placeTravelDrive => 'By car';
+
+  @override
+  String get placeTravelAutoHint =>
+      'By car when it\'s beyond the walking limit.';
+
+  @override
+  String get placeTravelWalkHint =>
+      'Always on foot, even if it\'s far (e.g. no parking).';
+
+  @override
+  String get placeTravelDriveHint => 'Always by car, even if it\'s close.';
+
+  @override
+  String get placeFactDrive => 'drive (estimated)';
+
+  @override
+  String get travelByCar => 'By car';
+
+  @override
+  String travelDriveMinutes(int minutes) {
+    return '$minutes min drive';
+  }
+
+  @override
+  String get settingsTravelRow => 'Getting there';
+
+  @override
+  String settingsTravelValue(int walk, int drive) {
+    return '$walk min walk · $drive min drive';
+  }
+
+  @override
+  String get travelSettingsIntro =>
+      'Places within the walking limit are reached on foot, farther ones by car. Any place can be set to always walk or always drive from its edit screen.';
+
+  @override
+  String get travelSettingsWalk => 'Walking limit';
+
+  @override
+  String get travelSettingsWalkHint => 'Farther than this, go by car';
+
+  @override
+  String get travelSettingsDrive => 'Driving limit';
+
+  @override
+  String get travelSettingsDriveHint => 'At most, to make the list';
+
+  @override
+  String get travelSettingsFootnote =>
+      'Places beyond the driving limit don\'t join the list on their own, but can still be proposed. Bad weather only limits places you walk to (Bad weather); places you drive to stay on the list.';
+
+  @override
+  String get errorTravelSettings => 'These values aren\'t valid.';
 }

@@ -183,10 +183,10 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               childAspectRatio: 2.2,
               children: [
                 _Stat(
-                  value: _place.walkMinutes == null
+                  value: _place.travelMinutes == null
                       ? '—'
-                      : l10n.durationMinutes(_place.walkMinutes!),
-                  label: l10n.placeStatWalk,
+                      : l10n.durationMinutes(_place.travelMinutes!),
+                  label: travelStatLabel(l10n, _place),
                 ),
                 _Stat(
                   value: _place.priceLevel == null

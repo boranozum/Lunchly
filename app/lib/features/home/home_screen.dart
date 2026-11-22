@@ -556,7 +556,7 @@ extension on _HomeScreenState {
             .where((c) => c.place.id == poll.winnerPlaceId)
             .firstOrNull;
         if (winner == null) return null;
-        final walk = winner.place.walkMinutes;
+        final walk = winner.place.travelMinutes;
         child = FilledButton.icon(
           onPressed: () => openDirections(winner.place),
           icon: const Icon(Icons.near_me_outlined, size: 20),

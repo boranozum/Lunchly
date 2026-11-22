@@ -306,7 +306,7 @@
     }
   },
   "locationTitle": "Ofis nerede?",
-  "locationSubtitle": "Yürüme süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.",
+  "locationSubtitle": "Yürüme ve araba süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.",
   "locationSearchHint": "Adres veya bina ara",
   "locationUseMine": "Konumumu kullan",
   "locationMapLabel": "Harita: ofis konumu",
@@ -581,7 +581,7 @@
   "placeFieldTags": "Etiketler",
   "placeFieldNote": "Not (grupta herkes görür)",
   "placeLinkedToGoogle": "Google’a bağlı",
-  "placeLinkedToGoogleHint": "Konum ve yürüme süresi oradan gelir",
+  "placeLinkedToGoogleHint": "Konum ve yol süreleri oradan gelir",
   "placeArchive": "Arşivle",
   "placeUnarchive": "Arşivden çıkar",
   "placeSave": "Kaydet",
@@ -1706,5 +1706,45 @@
   "holidaysRemoved": "Kaldırıldı. O gün anket açılır.",
   "holidaysClosedAdded": "Eklendi. O gün bu grup için anket açılmaz.",
   "errorDateInPast": "Geçmiş bir gün seçilemez.",
-  "errorWeatherSettings": "Bu değerler geçerli değil."
+  "errorWeatherSettings": "Bu değerler geçerli değil.",
+  "placeStatDrive": "araba",
+  "placeFieldDrive": "Araba süresi",
+  "placeDriveLess": "Araba süresini bir dakika azalt",
+  "placeDriveMore": "Araba süresini bir dakika artır",
+  "placeFieldTravelMode": "Nasıl gidilir",
+  "placeTravelAuto": "Otomatik",
+  "placeTravelWalk": "Yürüyerek",
+  "placeTravelDrive": "Arabayla",
+  "placeTravelAutoHint": "Yürüme sınırından uzaksa arabayla gidilir.",
+  "placeTravelWalkHint": "Uzak olsa da hep yürünür (ör. park yeri yoksa).",
+  "placeTravelDriveHint": "Yakın olsa da hep arabayla gidilir.",
+  "placeFactDrive": "araba (otomatik)",
+  "travelByCar": "Arabayla",
+  "travelDriveMinutes": "{minutes} dk araba",
+  "@travelDriveMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTravelRow": "Ulaşım",
+  "settingsTravelValue": "{walk} dk yürüyüş · {drive} dk araba",
+  "@settingsTravelValue": {
+    "placeholders": {
+      "walk": {
+        "type": "int"
+      },
+      "drive": {
+        "type": "int"
+      }
+    }
+  },
+  "travelSettingsIntro": "Yürüme sınırına kadar olan yerlere yürünür, daha uzaklara arabayla gidilir. Bir mekânın düzenleme ekranından hep yürüyerek ya da hep arabayla gidilecek şekilde sabitlenebilir.",
+  "travelSettingsWalk": "Yürüme sınırı",
+  "travelSettingsWalkHint": "Daha uzağa arabayla",
+  "travelSettingsDrive": "Araba sınırı",
+  "travelSettingsDriveHint": "Listeye girmek için en fazla",
+  "travelSettingsFootnote": "Araba sınırını aşan yerler listeye kendiliğinden girmez ama önerilebilir. Kötü havada yalnızca yürünen yerler kısıtlanır (Kötü hava eşiği); arabayla gidilenler listede kalır.",
+  "errorTravelSettings": "Bu değerler geçerli değil."
 }

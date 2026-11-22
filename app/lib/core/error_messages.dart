@@ -73,6 +73,8 @@ String errorMessage(AppLocalizations l10n, Object error) {
         return l10n.errorDateInPast;
       case 'invalid_weather_settings':
         return l10n.errorWeatherSettings;
+      case 'invalid_travel_settings':
+        return l10n.errorTravelSettings;
       case 'poll_not_rateable':
         return l10n.errorNotRateable;
       case 'not_an_admin':

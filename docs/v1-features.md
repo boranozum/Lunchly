@@ -55,7 +55,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 - **F-30 Auto-close** at the deadline.
 - **F-31 No early close:** everyone having voted does not close the poll; votes can change until the deadline (see F-14). Only F-30 and F-32 close it.
 - **F-32 Force close:** an admin can close the poll early ("we're leaving now").
-- **F-33 Result screen:** the winner, a walking-time estimate, a "Navigate" button (opens Google or Apple Maps), and a vote breakdown.
+- **F-33 Result screen:** the winner, its travel time (walking or driving, F-41), a "Navigate" button (opens Google or Apple Maps in the matching mode), and a vote breakdown.
 - **F-34 Edge cases:** if nobody votes, the result is "No decision", is not recorded in history, and no super-likes or vetoes are spent. If Outside wins but the shortlist is empty or every place is vetoed, the result falls back to Cafeteria.
 
 ### 2.5 Places
@@ -63,10 +63,11 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
   - 2 × **favourites**: highest historical approval rate or 👍 rating
   - 2 × **rotation**: curated places not visited in the last N days (default 14)
   - 1 × **discovery**: a highly rated nearby place from Google Places that isn't in the curated list yet
-  - Filters: open at lunchtime (Places opening hours), not visited **yesterday**, and walking time ≤ the max (default 15 min; **5 min on bad-weather days**)
+  - Filters: open at lunchtime (Places opening hours), not visited **yesterday**, and close enough: places the group walks to always qualify (**on bad-weather days only up to 5 min**), places it drives to qualify up to the driving limit (default 15 min by car, in any weather)
   - *Implemented (2026-11-22)* in the database (`private.generate_shortlist`, run when the poll opens) rather than an Edge Function. For now, discovery uses curated places nobody has visited yet instead of a live Google Places query, and opening hours aren't checked. Slots that can't be filled are filled from the remaining eligible places.
-- **F-41 Curated list:** name, cuisine/category, walking minutes from the office, price level (₺–₺₺₺₺), tags (`fast`, `vegetarian-friendly`, `takeaway`, `cozy`), optional Google Place ID, and notes.
-- **F-42 Add from Google Places:** search near the office location and import into the curated list. Walking time is calculated automatically (Distance Matrix API, or an estimate from straight-line distance).
+- **F-41 Curated list:** name, cuisine/category, walking and driving minutes from the office, price level (₺–₺₺₺₺), tags (`fast`, `vegetarian-friendly`, `takeaway`, `cozy`), optional Google Place ID, and notes.
+  - *Travel mode (2026-11-22):* a place is walked to when the walk takes up to the group's walking limit (default 15 min) and driven to beyond it. Members can pin a place to always walk or always drive. The database keeps the mode that applies in `places.travel_mode`; the app, the shortlist, and the result push all use it.
+- **F-42 Add from Google Places:** search near the office location and import into the curated list. Search results show estimates from the straight-line distance (walk at 80 m/min over distance × 1.3; drive at 25 km/h over distance × 1.4). When a place is saved, the `places` function's `travel` action replaces them with Routes API times: walking, and driving with typical traffic at noon on the next workday. Places saved before driving times existed get them the first time someone opens the place list (their walking time is kept).
 - **F-43 Edit / archive** curated places. Any member can edit, so admin approval isn't required.
 
 ### 2.6 Cafeteria menu (from the Instagram story)
@@ -98,14 +99,15 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 - **F-82 Stats:** cafeteria vs. outside ratio, top places, longest cafeteria streak, and each member's super-likes and vetoes used.
 
 ### 2.10 Settings (admin)
-- **F-90 Office location:** a map pin, used for Places search, walking times, and weather.
+- **F-90 Office location:** a map pin, used for Places search, travel times, and weather.
 - **F-91 Schedule:** workdays, poll open time, menu reminder time, and close time.
-- **F-92 Thresholds:** bad weather rules, max walking time, rotation window N, shortlist size, and the count per slot (favourites, rotation, discovery).
+- **F-92 Thresholds:** bad weather rules, the walking limit (beyond it the group drives), the driving limit, rotation window N, shortlist size, and the count per slot (favourites, rotation, discovery).
 - **F-93 Holidays:** Turkish public holidays are **skipped automatically**. A yearly scheduled job (pg_cron + Edge Function) imports them from a public holidays API (e.g. Nager.Date, country `TR`) into a `holidays` table. That covers fixed holidays and the Ramazan and Kurban Bayramı dates, which move each year.
   - Half-day *arife* days still get a poll, because the half-day off starts after lunch.
   - Admins can override in either direction: add skip days (bridge days, office closures) or un-skip an imported day.
   - _Check during implementation:_ that the API's TR data includes the religious holidays. Fall back to the Google public Turkish holidays calendar (ICS) if it doesn't.
 - **Implementation note (F-92, F-93):** group settings → Kötü hava eşiği edits the feels-like range, the rain per hour, and the walking limit on bad days (`update_weather_settings`); the weather job uses them on its next run. Tatil günleri lists the next year's imported holidays that fall on poll days (multi-day ones as one row) with a switch to open the poll anyway, and lets admins add days the office is closed, with an optional note (`set_holiday_override`). Half-day arife entries from the design aren't shown, since arife days already get a poll.
+- **Implementation note (F-92, travel):** group settings → Ulaşım sets the walking limit (farther places are driven to) and the driving limit for the shortlist (`update_travel_settings`). Changing the walking limit re-evaluates every place's mode right away.
 - **F-94 Members:** invite, remove, change role, and regenerate the invite code.
 - **Implementation note (F-94):** every member can see the member list and share the invite code (group sheet → Üyeler, or group settings). Only admins can change roles, remove people, and regenerate the code. When someone leaves or is removed, their Step 1 vote and Step 2 approvals in the group's open poll are deleted; closed polls keep them. The only admin can't leave until they pick someone to make admin (or delete the group). Deleting a group requires typing its name.
 

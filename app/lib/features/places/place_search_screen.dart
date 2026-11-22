@@ -376,6 +376,12 @@ class _ImportSheetState extends State<_ImportSheet> {
                   l10n.placeFactWalk,
                 ),
                 (
+                  g.driveMinutes == null
+                      ? '—'
+                      : l10n.durationMinutes(g.driveMinutes!),
+                  l10n.placeFactDrive,
+                ),
+                (
                   g.priceLevel == null ? '—' : priceLabel(g.priceLevel!),
                   l10n.placeFactPrice,
                 ),

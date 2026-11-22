@@ -1211,7 +1211,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Yürüme süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.'**
+  /// **'Yürüme ve araba süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.'**
   String get locationSubtitle;
 
   /// No description provided for @locationSearchHint.
@@ -1955,7 +1955,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeLinkedToGoogleHint.
   ///
   /// In tr, this message translates to:
-  /// **'Konum ve yürüme süresi oradan gelir'**
+  /// **'Konum ve yol süreleri oradan gelir'**
   String get placeLinkedToGoogleHint;
 
   /// No description provided for @placeArchive.
@@ -4495,6 +4495,144 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu değerler geçerli değil.'**
   String get errorWeatherSettings;
+
+  /// No description provided for @placeStatDrive.
+  ///
+  /// In tr, this message translates to:
+  /// **'araba'**
+  String get placeStatDrive;
+
+  /// No description provided for @placeFieldDrive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba süresi'**
+  String get placeFieldDrive;
+
+  /// No description provided for @placeDriveLess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba süresini bir dakika azalt'**
+  String get placeDriveLess;
+
+  /// No description provided for @placeDriveMore.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba süresini bir dakika artır'**
+  String get placeDriveMore;
+
+  /// No description provided for @placeFieldTravelMode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nasıl gidilir'**
+  String get placeFieldTravelMode;
+
+  /// No description provided for @placeTravelAuto.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik'**
+  String get placeTravelAuto;
+
+  /// No description provided for @placeTravelWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüyerek'**
+  String get placeTravelWalk;
+
+  /// No description provided for @placeTravelDrive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabayla'**
+  String get placeTravelDrive;
+
+  /// No description provided for @placeTravelAutoHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme sınırından uzaksa arabayla gidilir.'**
+  String get placeTravelAutoHint;
+
+  /// No description provided for @placeTravelWalkHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzak olsa da hep yürünür (ör. park yeri yoksa).'**
+  String get placeTravelWalkHint;
+
+  /// No description provided for @placeTravelDriveHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakın olsa da hep arabayla gidilir.'**
+  String get placeTravelDriveHint;
+
+  /// No description provided for @placeFactDrive.
+  ///
+  /// In tr, this message translates to:
+  /// **'araba (otomatik)'**
+  String get placeFactDrive;
+
+  /// No description provided for @travelByCar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabayla'**
+  String get travelByCar;
+
+  /// No description provided for @travelDriveMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk araba'**
+  String travelDriveMinutes(int minutes);
+
+  /// No description provided for @settingsTravelRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ulaşım'**
+  String get settingsTravelRow;
+
+  /// No description provided for @settingsTravelValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{walk} dk yürüyüş · {drive} dk araba'**
+  String settingsTravelValue(int walk, int drive);
+
+  /// No description provided for @travelSettingsIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme sınırına kadar olan yerlere yürünür, daha uzaklara arabayla gidilir. Bir mekânın düzenleme ekranından hep yürüyerek ya da hep arabayla gidilecek şekilde sabitlenebilir.'**
+  String get travelSettingsIntro;
+
+  /// No description provided for @travelSettingsWalk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme sınırı'**
+  String get travelSettingsWalk;
+
+  /// No description provided for @travelSettingsWalkHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha uzağa arabayla'**
+  String get travelSettingsWalkHint;
+
+  /// No description provided for @travelSettingsDrive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba sınırı'**
+  String get travelSettingsDrive;
+
+  /// No description provided for @travelSettingsDriveHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listeye girmek için en fazla'**
+  String get travelSettingsDriveHint;
+
+  /// No description provided for @travelSettingsFootnote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba sınırını aşan yerler listeye kendiliğinden girmez ama önerilebilir. Kötü havada yalnızca yürünen yerler kısıtlanır (Kötü hava eşiği); arabayla gidilenler listede kalır.'**
+  String get travelSettingsFootnote;
+
+  /// No description provided for @errorTravelSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu değerler geçerli değil.'**
+  String get errorTravelSettings;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,7 @@ import '../onboarding/onboarding_widgets.dart';
 import 'group_exit.dart';
 import 'holidays_screen.dart';
 import 'members_screen.dart';
+import 'travel_settings_screen.dart';
 import 'weather_settings_screen.dart';
 
 String _hhmm(TimeOfDay t) =>
@@ -192,6 +193,33 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
               if (!mounted) return true;
               setState(() {
                 _settings = _settings!.copyWith(weather: w);
+                _changed = true;
+              });
+              showMessage(context, AppLocalizations.of(context).settingsSaved);
+              return true;
+            } catch (e, st) {
+              if (mounted) showError(context, e, st);
+              return false;
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editTravel() async {
+    final settings = _settings!;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TravelSettingsPage(
+          groupName: settings.name,
+          initial: settings.travel,
+          onSave: (t) async {
+            try {
+              await _repo.updateTravelSettings(settings.id, t);
+              if (!mounted) return true;
+              setState(() {
+                _settings = _settings!.copyWith(travel: t);
                 _changed = true;
               });
               showMessage(context, AppLocalizations.of(context).settingsSaved);
@@ -397,6 +425,14 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
               label: l10n.settingsBadWeatherRow,
               value: l10n.settingsBadWeatherValue(degrees),
               onTap: _editWeather,
+            ),
+            SettingsRow(
+              label: l10n.settingsTravelRow,
+              value: l10n.settingsTravelValue(
+                s.travel.maxWalkMinutes,
+                s.travel.maxDriveMinutes,
+              ),
+              onTap: _editTravel,
             ),
           ],
         ),

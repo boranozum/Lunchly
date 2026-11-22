@@ -239,7 +239,7 @@ String sourceLabel(
 /// "Dürüm & kebap · 6 dk yürüme · ₺₺"
 String candidateMeta(AppLocalizations l10n, Place p) => [
   if (p.cuisine != null) p.cuisine!,
-  if (p.walkMinutes != null) l10n.durationMinutes(p.walkMinutes!),
+  ?travelText(l10n, p),
   if (p.priceLevel != null) priceLabel(p.priceLevel!),
 ].join(' · ');
 
