@@ -10,6 +10,7 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
 - **App:** Flutter 3.50 (iOS + Android) in `app/`. Bundle/application ID: `com.boranozum.lunchly`.
 - **Backend:** Supabase project `Lunchly`, ref `ppiimtutbsqflzgbwxne`, region eu-central-1 (Frankfurt). Uses Postgres, Auth, Realtime, Storage, Edge Functions, and pg_cron.
 - **Push notifications:** FCM, sent from Edge Functions.
+- **Crash reporting:** Firebase Crashlytics, release builds only (`app/lib/core/crash_reporting.dart`). Reports carry the Supabase user id, never the email. `showError` reports only errors that `errorMessage` has no message for (`isUnexpectedError`), so new RPC error codes need a mapping to stay out of Crashlytics.
 - **Auth email:** 6-digit email OTP codes sent via custom SMTP: Resend, from `noreply@lunchlyapp.fyi`. The domain `lunchlyapp.fyi` is registered at Cloudflare, which also hosts its DNS. The template is `supabase/templates/otp_code.html`. On the free plan, Supabase only accepts custom templates when custom SMTP is enabled. The SMTP credentials are set in the dashboard only, never in `config.toml`.
 - **External APIs (server-side only):** Google Places, Open-Meteo (weather), Gemini (menu extraction from Instagram story screenshots, `menu` Edge Function, secret `GEMINI_API_KEY`), and a public holidays API for Turkey.
 

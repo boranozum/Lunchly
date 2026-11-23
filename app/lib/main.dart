@@ -9,6 +9,7 @@ import 'config/env.dart';
 import 'core/app_locale.dart';
 import 'core/app_theme_mode.dart';
 import 'core/brand.dart';
+import 'core/crash_reporting.dart';
 import 'core/debug_slow_network.dart';
 import 'core/dev_accounts.dart';
 import 'core/push_notifications.dart';
@@ -20,6 +21,8 @@ import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // First, so that crash reports cover the rest of start-up.
+  if (await initFirebase()) await CrashReporting.init();
   Env.assertConfigured();
 
   await Supabase.initialize(
@@ -28,8 +31,9 @@ Future<void> main() async {
     httpClient: debugSlowNetworkClient(), // debug builds only
   );
 
-  // Back to the device language after signing out.
   Supabase.instance.client.auth.onAuthStateChange.listen((state) {
+    CrashReporting.setUser(state.session?.user.id);
+    // Back to the device language after signing out.
     if (state.event == AuthChangeEvent.signedOut) appLocale.value = null;
   });
 

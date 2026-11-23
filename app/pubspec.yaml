@@ -54,6 +54,7 @@ dependencies:
   package_info_plus: ^10.2.2
   receive_sharing_intent: ^1.9.0
   device_info_plus: ^13.3.0
+  firebase_crashlytics: ^6.1.0
 
 dev_dependencies:
   flutter_test:

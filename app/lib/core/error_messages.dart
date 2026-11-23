@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:http/http.dart' show ClientException;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -23,7 +24,17 @@ bool isNetworkError(Object error) =>
 ///
 /// RPCs raise stable snake_case codes (see CLAUDE.md); Auth uses
 /// [AuthException.code]. Unknown errors fall back to a generic message.
-String errorMessage(AppLocalizations l10n, Object error) {
+String errorMessage(AppLocalizations l10n, Object error) =>
+    _knownMessage(l10n, error) ?? l10n.errorGeneric;
+
+/// Whether the app has no message of its own for [error] and shows the
+/// generic one: a bug or an unmapped server error, worth a crash report.
+/// Network errors and known error codes are expected.
+bool isUnexpectedError(Object error) =>
+    // Which errors are known doesn't depend on the language.
+    _knownMessage(lookupAppLocalizations(const Locale('en')), error) == null;
+
+String? _knownMessage(AppLocalizations l10n, Object error) {
   if (isNetworkError(error)) return l10n.errorNetwork;
   if (error is AuthException) {
     switch (error.code) {
@@ -33,7 +44,7 @@ String errorMessage(AppLocalizations l10n, Object error) {
       case 'over_request_rate_limit':
         return l10n.errorRateLimit;
     }
-    return l10n.errorGeneric;
+    return null;
   }
   if (error is AccountDeletionBlocked) return l10n.errorAccountLastAdmin;
   if (error is StorageException) return l10n.errorPhotoUpload;
@@ -104,5 +115,5 @@ String errorMessage(AppLocalizations l10n, Object error) {
         return l10n.errorTooManyImages;
     }
   }
-  return l10n.errorGeneric;
+  return null;
 }

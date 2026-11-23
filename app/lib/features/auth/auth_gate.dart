@@ -5,6 +5,7 @@ import 'dart:async';
 
 import '../../core/app_locale.dart';
 import '../../core/brand.dart';
+import '../../core/crash_reporting.dart';
 import '../../core/push_notifications.dart';
 import '../../core/dev_accounts.dart';
 import '../../core/error_messages.dart';
@@ -85,20 +86,28 @@ class _UserGateState extends State<_UserGate> {
   }
 
   Future<_UserData> _load() async {
-    final profile = await _repo.fetchMyProfile();
-    if (profile == null) return const _UserData(null, [], null);
-    appLocale.value = Locale(profile.locale);
-    final memberships = await _repo.fetchMyGroups();
-    var saved = await _repo.loadActiveGroupId();
-    if (memberships.isNotEmpty) {
-      unawaited(PushNotifications.instance.register(Supabase.instance.client));
-      final launch = PushNotifications.instance.takeLaunchGroupId();
-      if (launch != null && memberships.any((m) => m.group.id == launch)) {
-        await _repo.saveActiveGroupId(launch);
-        saved = launch;
+    try {
+      final profile = await _repo.fetchMyProfile();
+      if (profile == null) return const _UserData(null, [], null);
+      appLocale.value = Locale(profile.locale);
+      final memberships = await _repo.fetchMyGroups();
+      var saved = await _repo.loadActiveGroupId();
+      if (memberships.isNotEmpty) {
+        unawaited(
+          PushNotifications.instance.register(Supabase.instance.client),
+        );
+        final launch = PushNotifications.instance.takeLaunchGroupId();
+        if (launch != null && memberships.any((m) => m.group.id == launch)) {
+          await _repo.saveActiveGroupId(launch);
+          saved = launch;
+        }
       }
+      return _UserData(profile, memberships, saved);
+    } catch (e, st) {
+      // The error screen in build() shows it; nothing else opens without it.
+      if (isUnexpectedError(e)) CrashReporting.recordError(e, st);
+      rethrow;
     }
-    return _UserData(profile, memberships, saved);
   }
 
   Future<void> _openGroup(String groupId) async {

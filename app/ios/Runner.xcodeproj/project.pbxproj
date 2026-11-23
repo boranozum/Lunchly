@@ -170,6 +170,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				C4A5E1D02F1B4C3D00A1B2C3 /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
 			);
@@ -281,6 +282,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		C4A5E1D02F1B4C3D00A1B2C3 /* Upload Crashlytics Symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+				"$(PROJECT_DIR)/Runner/GoogleService-Info.plist",
+			);
+			name = "Upload Crashlytics Symbols";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Uploads the dSYM of release device builds so native iOS crashes in Crashlytics are readable.\ncase \"$CONFIGURATION\" in\n  Debug*) exit 0 ;;\nesac\ncase \"$PLATFORM_NAME\" in\n  *simulator) exit 0 ;;\nesac\nDSYM_PATH=\"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"\nif [ ! -d \"$DSYM_PATH\" ]; then\n  echo \"warning: Skipping Crashlytics symbol upload. No dSYM at $DSYM_PATH.\"\n  exit 0\nfi\n# Swift packages are checked out under build/ios for `flutter build`, and under DerivedData for Xcode builds.\nfor packages in \"${SRCROOT}/../build/ios/SourcePackages\" \"${BUILD_DIR%/Build/*}/SourcePackages\"; do\n  tool=\"$packages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols\"\n  if [ -x \"$tool\" ]; then\n    \"$tool\" -gsp \"${PROJECT_DIR}/Runner/GoogleService-Info.plist\" -p ios \"$DSYM_PATH\" || echo \"warning: Crashlytics symbol upload failed.\"\n    exit 0\n  fi\ndone\necho \"warning: Skipping Crashlytics symbol upload. upload-symbols not found.\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

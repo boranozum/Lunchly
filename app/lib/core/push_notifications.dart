@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../firebase_options.dart';
+import 'crash_reporting.dart' show initFirebase;
 
 /// Push notifications through FCM (F-70 – F-74).
 ///
@@ -35,12 +35,11 @@ class PushNotifications {
   /// Today card opens its rating sheet and clears it.
   final pendingRating = ValueNotifier<int?>(null);
 
+  /// Call after [initFirebase] (main.dart).
   static Future<void> init() async {
     if (_platform == null) return;
     try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+      if (Firebase.apps.isEmpty) return; // Firebase didn't start.
       final messaging = FirebaseMessaging.instance;
       final launch = await messaging.getInitialMessage();
       instance._launchGroupId = _groupOf(launch);
