@@ -7,6 +7,7 @@ import '../../core/app_permissions.dart';
 import '../../core/app_theme_mode.dart';
 import '../../core/avatars.dart';
 import '../../core/dev_accounts.dart';
+import '../../core/legal_links.dart';
 import '../../core/push_notifications.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
@@ -22,7 +23,8 @@ import 'version_footer.dart';
 
 /// Profile sheet behind the avatar (design board 14): the user's global
 /// settings, the same in every group. Name, language, theme, notifications,
-/// sign out, delete account. Group settings live in the group sheet.
+/// sign out, delete account, privacy policy and support links. Group
+/// settings live in the group sheet.
 class ProfileSheet extends StatefulWidget {
   const ProfileSheet({
     super.key,
@@ -325,6 +327,8 @@ class _ProfileSheetState extends State<ProfileSheet> {
             child: Text(l10n.signOut),
           ),
           _DeleteAccountRow(onTap: _deleteAccount),
+          const SizedBox(height: 8),
+          const LegalLinks(),
           const VersionFooter(),
         ],
       ),

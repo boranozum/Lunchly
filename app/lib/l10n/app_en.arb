@@ -780,5 +780,7 @@
   "deleteAccountWord": "DELETE",
   "deleteAccountTypeWord": "Type {word} to confirm",
   "deleteAccountConfirm": "Delete my account permanently",
-  "errorAccountLastAdmin": "Before deleting your account, pick a new admin for the groups you're the only admin of."
+  "errorAccountLastAdmin": "Before deleting your account, pick a new admin for the groups you're the only admin of.",
+  "privacyPolicy": "Privacy policy",
+  "support": "Support"
 }

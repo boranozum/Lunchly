@@ -4783,6 +4783,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Hesabını silmeden önce tek yöneticisi olduğun gruplara yeni bir yönetici seç.'**
   String get errorAccountLastAdmin;
+
+  /// Link to the privacy policy web page, on the sign-in screen and in the profile sheet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik politikası'**
+  String get privacyPolicy;
+
+  /// Link to the support web page, next to the privacy policy link.
+  ///
+  /// In tr, this message translates to:
+  /// **'Destek'**
+  String get support;
 }
 
 class _AppLocalizationsDelegate

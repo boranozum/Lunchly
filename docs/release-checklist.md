@@ -10,7 +10,7 @@ Status of the app as of 2026-11-22, checked in the code:
 | In-app account deletion | **Done** (2026-11-23, commit `6252abc`). "Hesabı sil" in the profile sheet; `delete_my_account` RPC and `delete-account` Edge Function, both deployed. Apple requires it for any app with sign-up (Guideline 5.1.1(v)). |
 | Android release signing | **Missing.** `android/app/build.gradle.kts` signs release builds with the debug key. |
 | iOS privacy manifest (`PrivacyInfo.xcprivacy`) | **Missing** for the app target. |
-| Privacy policy URL | **Missing.** Both stores ask for one. lunchlyapp.fyi is live and can host it. |
+| Privacy policy URL | **Done** (2026-11-23). https://lunchlyapp.fyi/privacy (TR + EN), linked on the sign-in screen and in the profile sheet. |
 | iOS permission texts | Present (camera, photo library, location), English only. |
 | Android permissions | Internet, camera, notifications, coarse + fine location. |
 | iOS push | Waiting on the APNs key (see below). |
@@ -20,8 +20,8 @@ Status of the app as of 2026-11-22, checked in the code:
 ## 1. Before either store
 
 - [x] **Account deletion in the app.** "Hesabı sil" row in the profile sheet with a hand-over step and type-to-confirm. Server side: `delete_my_account()` RPC (same rules as leaving a group; the last admin hands over first) and the `delete-account` Edge Function, which also removes photos and the auth user. Covered by `account_deletion_test.sql` and `app/test/account_deletion_test.dart`. Migration and function are deployed to production.
-- [ ] **Privacy policy** page on lunchlyapp.fyi (TR + EN). Cover: email (sign-in), display name and optional photo, votes and ratings, the group's office location, push tokens, menu screenshots sent to Google Gemini, Google Places lookups, Supabase hosting in Frankfurt (EU), how to delete the account.
-- [ ] **Support URL or email** (a simple page on lunchlyapp.fyi is enough).
+- [x] **Privacy policy** page on lunchlyapp.fyi (TR + EN): https://lunchlyapp.fyi/privacy, source `site/privacy.html`, deployed by the `lunchly-site` Worker on push to `main`. Linked in the app (sign-in email step, profile sheet). Covers: email (sign-in), display name and optional photo, votes and ratings, the group's office location, push tokens, menu screenshots sent to Google Gemini, Google Places lookups, Supabase hosting in Frankfurt (EU), how to delete the account.
+- [x] **Support URL and email:** https://lunchlyapp.fyi/support, and support@lunchlyapp.fyi (Cloudflare Email Routing).
 - [ ] Bump `version:` for every upload (for example `1.0.0+2`, `1.0.0+3`, …).
 - [ ] Run `flutter analyze` and `flutter test`, and do a final pass on a real phone.
 

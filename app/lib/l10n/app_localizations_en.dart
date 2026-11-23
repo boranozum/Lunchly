@@ -2840,4 +2840,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorAccountLastAdmin =>
       'Before deleting your account, pick a new admin for the groups you\'re the only admin of.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get support => 'Support';
 }

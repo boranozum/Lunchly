@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/brand_lockup.dart';
+import '../../core/legal_links.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
@@ -258,6 +259,9 @@ class _SignInScreenState extends State<SignInScreen>
             ),
           ),
         ],
+        const SizedBox(height: 16),
+        // Before an email is sent anywhere, the policy is one tap away.
+        const LegalLinks(showSupport: false),
       ],
     );
   }

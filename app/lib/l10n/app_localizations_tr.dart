@@ -2762,4 +2762,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorAccountLastAdmin =>
       'Hesabını silmeden önce tek yöneticisi olduğun gruplara yeni bir yönetici seç.';
+
+  @override
+  String get privacyPolicy => 'Gizlilik politikası';
+
+  @override
+  String get support => 'Destek';
 }
