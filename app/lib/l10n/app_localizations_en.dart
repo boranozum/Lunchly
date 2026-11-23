@@ -1141,7 +1141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeImportFromGoogle => 'From Google';
 
   @override
-  String get placeFactWalk => 'walk (estimated)';
+  String get placeFactWalk => 'walk';
 
   @override
   String get placeFactPrice => 'price (Google)';
@@ -2611,17 +2611,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String ratingWentCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count of you went today',
-      one: '1 person went today',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get ratingUp => 'Liked it';
 
   @override
@@ -2915,7 +2904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTravelDriveHint => 'Always by car, even if it\'s close.';
 
   @override
-  String get placeFactDrive => 'drive (estimated)';
+  String get placeFactDrive => 'drive';
 
   @override
   String get travelByCar => 'By car';

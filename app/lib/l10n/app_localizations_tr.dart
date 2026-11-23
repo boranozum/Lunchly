@@ -1138,7 +1138,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placeImportFromGoogle => 'Google’dan';
 
   @override
-  String get placeFactWalk => 'yürüme (otomatik)';
+  String get placeFactWalk => 'yürüme';
 
   @override
   String get placeFactPrice => 'fiyat (Google)';
@@ -2478,11 +2478,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String ratingWentCount(int count) {
-    return 'Bugün $count kişi gittiniz';
-  }
-
-  @override
   String get ratingUp => 'Beğendim';
 
   @override
@@ -2777,7 +2772,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placeTravelDriveHint => 'Yakın olsa da hep arabayla gidilir.';
 
   @override
-  String get placeFactDrive => 'araba (otomatik)';
+  String get placeFactDrive => 'araba';
 
   @override
   String get travelByCar => 'Arabayla';

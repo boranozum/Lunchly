@@ -443,18 +443,6 @@ class _RatingSheetState extends State<_RatingSheet> {
           style: _title(c),
         ),
       ),
-      if (_summary.going > 0) ...[
-        const SizedBox(height: 8),
-        Text(
-          l10n.ratingWentCount(_summary.going),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: c.ink3,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
       const SizedBox(height: 20),
       Row(
         children: [

@@ -649,7 +649,7 @@
   "placesSearchUnavailable": "Google araması şu an kullanılamıyor. Mekânı elle ekleyebilirsin.",
   "placesAddManually": "Elle ekle",
   "placeImportFromGoogle": "Google’dan",
-  "placeFactWalk": "yürüme (otomatik)",
+  "placeFactWalk": "yürüme",
   "placeFactPrice": "fiyat (Google)",
   "placeFactRating": "Google puanı",
   "placeAlsoPropose": "Bugünkü ankete de öner",
@@ -1694,14 +1694,6 @@
       }
     }
   },
-  "ratingWentCount": "Bugün {count} kişi gittiniz",
-  "@ratingWentCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "ratingUp": "Beğendim",
   "ratingDown": "Beğenmedim",
   "ratingNotWent": "Gitmedim",
@@ -1910,7 +1902,7 @@
   "placeTravelAutoHint": "Yürüme sınırından uzaksa arabayla gidilir.",
   "placeTravelWalkHint": "Uzak olsa da hep yürünür (ör. park yeri yoksa).",
   "placeTravelDriveHint": "Yakın olsa da hep arabayla gidilir.",
-  "placeFactDrive": "araba (otomatik)",
+  "placeFactDrive": "araba",
   "travelByCar": "Arabayla",
   "travelDriveMinutes": "{minutes} dk araba",
   "@travelDriveMinutes": {
