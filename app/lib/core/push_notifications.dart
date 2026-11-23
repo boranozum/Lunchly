@@ -15,8 +15,8 @@ import '../firebase_options.dart';
 /// for the signed-in user and opens the right group when a notification is
 /// tapped.
 ///
-/// Android only for now: iOS needs an APNs key first. Until [init] succeeds
-/// (and in tests) every method does nothing.
+/// Android and iOS (iOS through the APNs key uploaded to Firebase). Until
+/// [init] succeeds (and in tests) every method does nothing.
 class PushNotifications {
   PushNotifications._();
 
@@ -36,7 +36,7 @@ class PushNotifications {
   final pendingRating = ValueNotifier<int?>(null);
 
   static Future<void> init() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (_platform == null) return;
     try {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
@@ -55,6 +55,16 @@ class PushNotifications {
       debugPrint('push init failed: $e\n$st');
     }
   }
+
+  /// The `device_tokens.platform` value for this device, or null where push
+  /// isn't supported.
+  static String? get _platform => kIsWeb
+      ? null
+      : switch (defaultTargetPlatform) {
+          TargetPlatform.android => 'android',
+          TargetPlatform.iOS => 'ios',
+          _ => null,
+        };
 
   static String? _groupOf(RemoteMessage? message) =>
       switch (message?.data['group_id']) {
@@ -98,7 +108,7 @@ class PushNotifications {
 
   Future<void> _save(SupabaseClient client, String fid) => client.rpc(
     'register_device_token',
-    params: {'p_token': fid, 'p_platform': 'android'},
+    params: {'p_token': fid, 'p_platform': _platform},
   );
 
   /// Stops notifications to this device for the current user. Call before

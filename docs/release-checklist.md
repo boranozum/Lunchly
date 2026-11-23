@@ -13,7 +13,7 @@ Status of the app as of 2026-11-22, checked in the code:
 | Privacy policy URL | **Done** (2026-11-23). https://lunchlyapp.fyi/privacy (TR + EN), support at https://lunchlyapp.fyi/support. |
 | iOS permission texts | Present (camera, photo library, location) in English and Turkish (`en.lproj`/`tr.lproj` `InfoPlist.strings`). |
 | Android permissions | Internet, camera, notifications, coarse + fine location. |
-| iOS push | Waiting on the APNs key (see below). |
+| iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Needs a test on a real iPhone. |
 
 ---
 
@@ -28,12 +28,12 @@ Status of the app as of 2026-11-22, checked in the code:
 ## 2. Apple: TestFlight
 
 Account
-- [ ] Enrol in the **Apple Developer Program** ($99 a year), as an individual unless you want a company name on the store.
-- [ ] In **Certificates, Identifiers & Profiles**, register the App ID `com.boranozum.lunchly` with **Push Notifications** turned on (and **App Groups**, if the share extension needs one).
+- [x] Enrol in the **Apple Developer Program** ($99 a year), as an individual unless you want a company name on the store.
+- [x] In **Certificates, Identifiers & Profiles**, register the App ID `com.boranozum.lunchly` with **Push Notifications** turned on (and **App Groups**, if the share extension needs one).
 
 Push (unblocks iOS notifications)
-- [ ] Create an **APNs key (.p8)**, note its Key ID and your Team ID, and upload it in Firebase › Project settings › Cloud Messaging › Apple app configuration.
-- [ ] App side (tracked in the deferred to-dos): add the Push Notifications and Background Modes (remote notifications) capabilities in Xcode, set the FCM installation-ID flag in Info.plist, remove the Android-only guard in `PushNotifications.init`, and register with platform `ios`.
+- [x] Create an **APNs key (.p8)**, note its Key ID and your Team ID, and upload it in Firebase › Project settings › Cloud Messaging › Apple app configuration.
+- [x] App side: add the Push Notifications and Background Modes (remote notifications) capabilities in Xcode, set the FCM installation-ID flag in Info.plist, remove the Android-only guard in `PushNotifications.init`, and register with platform `ios`.
 
 Xcode project
 - [ ] Open `app/ios/Runner.xcworkspace`, then **Runner › Signing & Capabilities**: pick your team and keep automatic signing.
