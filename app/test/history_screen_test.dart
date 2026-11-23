@@ -191,7 +191,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.detailsFor, [1]);
-    expect(find.text('1. ADIM · NEREDE?'), findsOneWidget);
+    expect(find.text('1. ADIM · YEMEKHANE / DIŞARI'), findsOneWidget);
     expect(find.text('⭐ Can'), findsOneWidget);
     expect(find.text('🚫 veto · Ayşe'), findsOneWidget);
     expect(find.text('Mantı Evi'), findsOneWidget);
@@ -244,23 +244,23 @@ void main() {
         _days.last,
       ],
     );
-    expect(find.text('Ulusal tatil'), findsOneWidget);
+    expect(find.text('Resmî tatil'), findsOneWidget);
     expect(find.text('Cumhuriyet Bayramı · Anket açılmadı'), findsOneWidget);
     expect(find.text('Ofis kapalı'), findsOneWidget);
     expect(find.text('Anket açılmadı'), findsOneWidget);
     // Holiday, closed and no-decision rows show the logo at rest.
     expect(find.byType(LunchlyBowl), findsNWidgets(3));
 
-    await tester.tap(find.text('Ulusal tatil'));
+    await tester.tap(find.text('Resmî tatil'));
     await tester.pump();
     expect(find.text('Tatil günü: anket açılmadı.'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(repo.detailsFor, isEmpty);
-    expect(find.text('1. ADIM · NEREDE?'), findsNothing);
+    expect(find.text('1. ADIM · YEMEKHANE / DIŞARI'), findsNothing);
 
     await tester.tap(find.text('Dışarı').first);
     await tester.pumpAndSettle();
-    expect(find.text('Ulusal tatil'), findsNothing);
+    expect(find.text('Resmî tatil'), findsNothing);
     expect(find.text('Ofis kapalı'), findsNothing);
   });
 

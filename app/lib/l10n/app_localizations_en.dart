@@ -40,9 +40,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get codeLabel => 'Sign-in code';
 
   @override
-  String get codeInvalid => 'The code must be 6 digits.';
-
-  @override
   String get verify => 'Verify';
 
   @override
@@ -107,10 +104,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueButton => 'Continue';
 
   @override
-  String get welcomeSubtitle =>
-      'Create a group or join one with an invite code to get started.';
-
-  @override
   String get createGroup => 'Create group';
 
   @override
@@ -133,7 +126,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String leaveGroupConfirm(String name) {
-    return 'Are you sure you want to leave \"$name\"? You\'ll need an invite code to rejoin.';
+    return 'Are you sure you want to leave “$name”? You\'ll need an invite code to rejoin.';
   }
 
   @override
@@ -159,7 +152,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get codeAutofillHint =>
-      'Your phone may suggest the code from Mail automatically.';
+      'Your phone may suggest the code from your email automatically.';
 
   @override
   String get codeWrong =>
@@ -181,7 +174,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeBody =>
-      'Vote with your group at 10:30 every day and get a decision at 11:45. Cafeteria or outside, and if outside, where.';
+      'Vote with your group at 10:30 every workday and get a decision at 11:45. Cafeteria or outside, and if outside, where.';
 
   @override
   String get welcomeCardPollLabel => '10:30 · POLL';
@@ -327,7 +320,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupChoiceSubtitle =>
-      'Each group has its own poll, places and menu. You can join as many groups as you like.';
+      'Each group has its own poll, places and menu. You can be in up to 10 groups.';
 
   @override
   String get joinWithCode => 'Join with an invite code';
@@ -347,7 +340,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteCodeWrong =>
-      'That invite code is wrong. It may have been renewed; ask the group for the current one.';
+      'That invite code is wrong. It may have been replaced; ask the group for the current one.';
 
   @override
   String get pasteFromClipboard => 'Paste from clipboard';
@@ -426,7 +419,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupReadyBody(String time) {
-    return 'Now invite your team. The first poll opens at $time on the next workday.';
+    return 'Now invite your team. Polls open at $time on workdays.';
   }
 
   @override
@@ -527,15 +520,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusNoPoll => 'No poll today';
 
   @override
-  String get pollPlaceholderTitle => 'The daily poll will appear here';
-
-  @override
-  String get pollPlaceholderBody => 'Cafeteria or outside? Voting comes next.';
-
-  @override
-  String get groupsHeading => 'YOUR GROUPS';
-
-  @override
   String memberCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -569,13 +553,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get absentToday => 'I\'m out today';
+  String get absentToday => 'Not joining today';
 
   @override
   String get absentTodayHint => 'Only for this group';
 
   @override
-  String get absentMarked => 'Marked as out today.';
+  String get absentMarked => 'Marked as not joining today.';
 
   @override
   String get absentCleared => 'You\'re in again.';
@@ -625,11 +609,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comingSoon => 'This is coming soon.';
-
-  @override
-  String switchedToGroup(String group) {
-    return 'Switched to $group.';
-  }
 
   @override
   String get locationTitle => 'Where\'s the office?';
@@ -723,20 +702,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String awayNames(String names) {
-    return '$names out';
+    return '$names not joining';
   }
 
   @override
-  String get awayYou => 'You\'re out';
+  String get awayYou => 'You\'re not joining';
 
   @override
   String awayYouAnd(String name) {
-    return 'You and $name are out';
+    return 'You and $name aren\'t joining';
   }
 
   @override
   String awayCount(int count) {
-    return '$count out';
+    return '$count not joining';
   }
 
   @override
@@ -758,6 +737,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String durationHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
   String get beforeBody => 'You can vote here once it opens.';
 
   @override
@@ -767,11 +751,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openingBody => 'It\'ll be here in a few seconds.';
 
   @override
-  String get absentBannerTitle => 'You\'re out today';
+  String get absentBannerTitle => 'You\'re not joining today';
 
   @override
   String get absentBannerBody =>
-      'You\'re left out of the count and reminders. You can still follow the result live here.';
+      'You\'re not counted and won\'t get reminders. You can still follow the result live here.';
 
   @override
   String get imIn => 'I\'m in';
@@ -781,7 +765,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get absentBlocksVote =>
-      'You\'re marked as out today. Tap “I\'m in” to vote.';
+      'You\'re marked as not joining today. Tap “I\'m in” to vote.';
 
   @override
   String get holidayEyebrow => 'Public holiday · no poll today';
@@ -879,10 +863,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesFilterLongAgo => 'Not visited lately';
 
   @override
-  String get placesFilterFavourites => 'Favourites';
+  String get placesFilterFavourites => 'Favorites';
 
   @override
-  String get placesFilterNear => 'Within 5 min';
+  String get placesFilterNear => '≤ 5 min walk';
 
   @override
   String get placesSortWalk => 'Walk';
@@ -1110,7 +1094,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String placesSearchResults(String query, int count) {
-    return '$count results near the office for “$query”';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results near the office for “$query”',
+      one: '1 result near the office for “$query”',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1120,10 +1110,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placesSearchFooter =>
-      'Results: Google Places · walking distance from the office';
+      'Source: Google Places · times are walking from the office';
 
   @override
-  String get placeInList => 'In list';
+  String get placeInList => 'On the list';
 
   @override
   String placeAddToListLabel(String place) {
@@ -1168,7 +1158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorProposalUsed =>
-      'You\'ve used today\'s proposal. You\'ll get a new one tomorrow.';
+      'You\'ve used today\'s proposal. You\'ll get a new one at the next poll.';
 
   @override
   String get errorAlreadyOnShortlist =>
@@ -1293,7 +1283,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get step2Hint =>
-      'Tick every place you\'re OK with. It only counts if Outside wins.';
+      'Mark every place you\'re OK with. It only counts if Outside wins.';
 
   @override
   String get step2Empty =>
@@ -1309,7 +1299,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get superTokenWeek => 'Super-like · used this week';
 
   @override
-  String get superTokenTomorrow => 'Super-like · tomorrow';
+  String get superTokenTomorrow => 'Super-like · not today';
 
   @override
   String get vetoTokenAvailable => 'Veto · 1 left';
@@ -1321,22 +1311,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vetoTokenWeek => 'Veto · used this week';
 
   @override
-  String get vetoTokenTomorrow => 'Veto · tomorrow';
+  String get vetoTokenTomorrow => 'Veto · not today';
 
   @override
   String get leaderBadge => 'Leading';
 
   @override
-  String get leadByLastVisit => 'Level on points · not visited for longer';
+  String get leadByLastVisit => 'Tied on points · not visited for longer';
 
   @override
-  String get leadByRating => 'Level on points · rated higher';
+  String get leadByRating => 'Tied on points · rated higher';
 
   @override
-  String get leadBySuperLike => 'Level on points · has a super-like';
+  String get leadBySuperLike => 'Tied on points · has a super-like';
 
   @override
-  String get sourceFavourite => 'Favourite';
+  String get sourceFavourite => 'Favorite';
 
   @override
   String get sourceRotation => 'Rotation';
@@ -1403,7 +1393,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vetoBlockedSuper =>
-      'You can\'t use a super-like and a veto on the same day. You can veto tomorrow.';
+      'You can\'t use a super-like and a veto on the same day. You can veto on another day.';
 
   @override
   String get vetoBlockedWeek =>
@@ -1476,7 +1466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String proposeUsedNote(String place) {
-    return 'You\'ve used today\'s proposal: $place. You\'ll get a new one tomorrow.';
+    return 'You\'ve used today\'s proposal: $place. You\'ll get a new one at the next poll.';
   }
 
   @override
@@ -1513,8 +1503,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'points · $count people OK',
-      one: 'points · 1 person OK',
+      other: 'points · OK for $count people',
+      one: 'points · OK for 1 person',
       zero: 'points',
     );
     return '$_temp0';
@@ -1550,7 +1540,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultNoneTokens => 'Your super-like and veto are still available';
 
   @override
-  String get resultNoneHistory => 'Today isn\'t recorded in history or stats';
+  String get resultNoneHistory => 'Today doesn\'t count toward stats';
 
   @override
   String resultNoneNext(String day, String time) {
@@ -1589,7 +1579,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String noticePlaceTieLongest(String other) {
-    return 'Tied with $other. The place not visited for longest won.';
+    return 'Tied with $other. The place not visited for the longest won.';
   }
 
   @override
@@ -1710,7 +1700,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String weatherBadRule(int minutes) {
-    return 'Ties go to the cafeteria · walks up to $minutes min';
+    return 'Ties go to the cafeteria · max $minutes min walk';
   }
 
   @override
@@ -1753,7 +1743,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifSection => 'NOTIFICATIONS';
 
   @override
-  String get notifPollOpen => 'Poll opened';
+  String get notifPollOpen => 'Poll opens';
 
   @override
   String get notifPollOpenHint => 'At each group\'s opening time';
@@ -1777,7 +1767,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifResultHint => 'When the poll closes';
 
   @override
-  String get notifFoot => 'No notifications on days you\'re out.';
+  String get notifFoot => 'No notifications on days you\'re not joining.';
 
   @override
   String get notifBlockedTitle => 'Notifications are off';
@@ -1811,7 +1801,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuEmptyBody =>
-      'Share a screenshot of the Instagram story and Lunchly will pull out the menu.';
+      'Share a screenshot of the cafeteria\'s Instagram story and Lunchly will pull out the menu.';
 
   @override
   String get menuAdd => 'Add menu';
@@ -1957,7 +1947,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String menuReplaceWarnBody(String name, String time, int count) {
-    return '$name added it at $time with $count dishes. New dishes are added to it and repeats are skipped. You can still replace it all when publishing.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return '$name added it at $time with $_temp0. New dishes are added to it and repeats are skipped. You can still replace the whole menu when publishing.';
   }
 
   @override
@@ -2025,7 +2021,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuImagesTooLarge =>
-      'The images are too large together. Try again with fewer images, or type the menu in.';
+      'The images are too large in total. Try again with fewer images, or type the menu in.';
 
   @override
   String get menuPickOther => 'Pick another image';
@@ -2087,7 +2083,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuAddedNone =>
-      'The new image has no dishes that aren\'t on the list yet.';
+      'Every dish in the new image is already on the list.';
 
   @override
   String get menuFresh => 'NEW';
@@ -2214,7 +2210,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String menuPublishedBody(String group) {
-    return 'Today\'s menu for $group is ready. Thanks, the team owes you a tea.';
+    return 'Today\'s menu for $group is ready. Thanks, the team owes you one.';
   }
 
   @override
@@ -2228,7 +2224,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count dishes',
       one: '1 dish',
     );
-    return 'Added $_temp0 to $group\'s menu. Thanks, the team owes you a tea.';
+    return 'Added $_temp0 to $group\'s menu. Thanks, the team owes you one.';
   }
 
   @override
@@ -2486,7 +2482,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyLoadMore => 'Older days';
 
   @override
-  String get historyStep1Heading => 'STEP 1 · WHERE?';
+  String get historyStep1Heading => 'STEP 1 · CAFETERIA OR OUT';
 
   @override
   String get historyStep2Heading => 'STEP 2 · SCORES';
@@ -2577,7 +2573,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scheduleLineAbsent =>
-      'You\'re out today; you can follow the result live';
+      'You\'re not joining today; you can follow the result live';
 
   @override
   String get scheduleLineClosed => 'Today\'s poll is over';
@@ -2641,7 +2637,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingReasonSlow => 'Slow service';
 
   @override
-  String get ratingReasonTaste => 'Taste';
+  String get ratingReasonTaste => 'Not tasty';
 
   @override
   String get ratingReasonPortion => 'Small portions';
@@ -2653,7 +2649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingReasonCrowded => 'Too crowded';
 
   @override
-  String get ratingReasonClean => 'Cleanliness';
+  String get ratingReasonClean => 'Not clean';
 
   @override
   String get ratingNoteHint => 'Add a note (optional)';
@@ -2669,7 +2665,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ratingDoneUpBody(String place) {
-    return 'Your vote affects how $place ranks and breaks ties.';
+    return 'Your rating affects how $place ranks and how ties are broken.';
   }
 
   @override
@@ -2684,14 +2680,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingDoneNotWentBody =>
-      'You didn\'t go today, so your vote doesn\'t count. See you tomorrow.';
+      'You didn\'t go today, so there\'s nothing to rate. See you at the next poll.';
 
   @override
-  String get ratingGroupVotes => 'Group votes · so far';
+  String get ratingGroupVotes => 'Group ratings · so far';
 
   @override
   String ratingVotedOf(int voted, int going) {
-    return '$voted/$going voted';
+    return '$voted/$going rated';
   }
 
   @override
@@ -2708,7 +2704,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingOk => 'OK';
 
   @override
-  String get ratingChangeMine => 'Change my vote';
+  String get ratingChangeMine => 'Change my rating';
 
   @override
   String get ratingChange => 'Change';
@@ -2804,7 +2800,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holidaysNone =>
-      'No holidays fall on your poll days in the next year.';
+      'No holidays fall on your poll days in the next 12 months.';
 
   @override
   String holidaysMetaOpen(String dates) {
@@ -2940,7 +2936,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travelSettingsFootnote =>
-      'Places beyond the driving limit don\'t join the list on their own, but can still be proposed. Bad weather only limits places you walk to (Bad weather); places you drive to stay on the list.';
+      'Places beyond the driving limit don\'t join the list on their own, but can still be proposed. Bad weather only limits places you walk to (Bad-weather threshold); places you drive to stay on the list.';
 
   @override
   String get errorTravelSettings => 'These values aren\'t valid.';

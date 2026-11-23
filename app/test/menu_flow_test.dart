@@ -306,7 +306,7 @@ void main() {
     );
 
     expect(find.text('Bugünün menüsüne eklenecek'), findsOneWidget);
-    expect(find.textContaining('Ayşe 09:52’de 2 yemekle'), findsOneWidget);
+    expect(find.textContaining('Menüyü Ayşe yükledi (09:52 · 2 yemek)'), findsOneWidget);
 
     await _tapText(tester, 'Menüyü oku');
     expect(

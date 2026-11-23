@@ -16,7 +16,6 @@
     }
   },
   "codeLabel": "Giriş kodu",
-  "codeInvalid": "Kod 6 haneli olmalı.",
   "verify": "Doğrula",
   "resendCode": "Kodu tekrar gönder",
   "changeEmail": "E-postayı değiştir",
@@ -48,7 +47,6 @@
   "profileSetupTitle": "Adın ne?",
   "profileSetupSubtitle": "Tüm gruplarında bu adla görüneceksin. Oylar grupta herkese açık.",
   "continueButton": "Devam",
-  "welcomeSubtitle": "Başlamak için bir grup oluştur ya da davet koduyla bir gruba katıl.",
   "createGroup": "Grup oluştur",
   "joinGroup": "Gruba katıl",
   "groupNameLabel": "Grup adı",
@@ -56,7 +54,7 @@
   "cancel": "Vazgeç",
   "done": "Tamam",
   "leaveGroup": "Gruptan ayrıl",
-  "leaveGroupConfirm": "\"{name}\" grubundan ayrılmak istediğine emin misin? Tekrar katılmak için davet kodu gerekir.",
+  "leaveGroupConfirm": "“{name}” grubundan ayrılmak istediğine emin misin? Tekrar katılmak için davet kodu gerekir.",
   "@leaveGroupConfirm": {
     "placeholders": {
       "name": {
@@ -71,7 +69,7 @@
   "errorGroupFull": "Bu grup dolu (en fazla 50 üye).",
   "errorLastAdmin": "Ayrılmadan önce başka bir üyeyi yönetici yap.",
   "emailHint": "ad@sirket.com",
-  "codeAutofillHint": "Telefonun kodu Mail’den otomatik önerebilir.",
+  "codeAutofillHint": "Telefonun, kodu e-postandan otomatik olarak önerebilir.",
   "codeWrong": "Kod hatalı veya süresi dolmuş. Yeni kod isteyebilirsin.",
   "resendCodeIn": "Tekrar gönder ({time})",
   "@resendCodeIn": {
@@ -84,7 +82,7 @@
   "codeResent": "Yeni kod gönderildi.",
   "startWithEmail": "E-posta ile başla",
   "welcomeHeadline": "Öğle yemeği kararı, günde bir dokunuşla.",
-  "welcomeBody": "Grubunla her gün 10:30’da oylayın, 11:45’te karar çıksın. Yemekhane mi, dışarı mı, dışarıysa nereye.",
+  "welcomeBody": "Her iş günü 10:30’da grubunla oy ver, 11:45’te karar çıksın. Yemekhane mi, dışarı mı? Dışarıysa nereye?",
   "welcomeCardPollLabel": "10:30 · ANKET",
   "welcomeCardPollTitle": "Yemekhane mi, dışarı mı?",
   "welcomeCardResultLabel": "11:45 · KARAR",
@@ -150,7 +148,7 @@
       }
     }
   },
-  "groupChoiceSubtitle": "Her grubun kendi anketi, mekânları ve menüsü olur. İstediğin kadar gruba katılabilirsin.",
+  "groupChoiceSubtitle": "Her grubun kendi anketi, mekânları ve menüsü olur. En fazla 10 gruba katılabilirsin.",
   "joinWithCode": "Davet koduyla katıl",
   "createNewGroup": "Yeni grup oluştur",
   "joinTitle": "Davet kodunu gir",
@@ -178,7 +176,7 @@
   "pollOpenHint": "Herkese bildirim gider",
   "menuReminderLabel": "Menü hatırlatması",
   "menuReminderHint": "Menü yüklenmediyse",
-  "pollCloseLabel": "Kapanış",
+  "pollCloseLabel": "Anket kapanışı",
   "pollCloseHint": "Sonuç bu saatte çıkar",
   "scheduleNoWorkdays": "En az bir iş günü seç.",
   "errorInvalidSchedule": "Saatler sırayla olmalı: açılış, menü hatırlatması, kapanış.",
@@ -190,7 +188,7 @@
   "permissionNotifications": "Bildirimler",
   "permissionNotificationsPurpose": "Anket, menü ve karar bildirimlerini almak",
   "groupReadyEyebrow": "Grubun hazır",
-  "groupReadyBody": "Şimdi ekibini davet et. İlk anket: bir sonraki iş günü, saat {time}.",
+  "groupReadyBody": "Şimdi ekibini davet et. Anketler iş günlerinde saat {time} itibarıyla açılır.",
   "@groupReadyBody": {
     "placeholders": {
       "time": {
@@ -201,7 +199,7 @@
   "inviteCodeCaption": "DAVET KODU",
   "copyCode": "Kodu kopyala",
   "inviteCodeCopied": "Davet kodu kopyalandı.",
-  "groupReadyAdminNote": "Yöneticisi sensin. Kod grup ayarlarında hep durur.",
+  "groupReadyAdminNote": "Yöneticisi sensin. Kodu istediğin zaman grup ayarlarında bulabilirsin.",
   "shareInviteCode": "Davet kodunu paylaş",
   "shareLater": "Sonra paylaşırım",
   "shareInviteText": "Lunchly’de “{group}” öğle grubumuza katıl. Davet kodu: {code}",
@@ -219,7 +217,7 @@
   "notifyBody": "Lunchly bildirimlerle çalışır. Günde birkaç tane gelir, her birini sonra ayrı ayrı kapatabilirsin.",
   "notifySamplesLabel": "Örnek bildirimler",
   "notifySamplePollTitle": "Anket açıldı",
-  "notifySamplePollBody": "Yemekhane mi, dışarı mı? 11:45’e kadar oy ver.",
+  "notifySamplePollBody": "Yemekhane mi, dışarı mı? Son oy saati 11:45.",
   "notifySampleMenuTitle": "Menü henüz yok",
   "notifySampleMenuBody": "Bugünkü menüyü gören var mı?",
   "notifySampleNudgeTitle": "Oyunu bekliyoruz",
@@ -258,9 +256,6 @@
   "pillClosed": "kapandı",
   "pillNoPoll": "Anket yok",
   "statusNoPoll": "Bugün anket yok",
-  "pollPlaceholderTitle": "Günlük anket burada olacak",
-  "pollPlaceholderBody": "Yemekhane mi, dışarı mı? Oylama ekranı sıradaki adım.",
-  "groupsHeading": "GRUPLARIN",
   "memberCount": "{count, plural, =1{1 üye} other{{count} üye}}",
   "@memberCount": {
     "placeholders": {
@@ -292,7 +287,7 @@
   },
   "absentToday": "Bugün katılmıyorum",
   "absentTodayHint": "Yalnızca bu grup için geçerli",
-  "absentMarked": "Bugün katılmıyorsun olarak işaretlendi.",
+  "absentMarked": "Bugün katılmıyor olarak işaretlendin.",
   "absentCleared": "Tekrar katılıyorsun.",
   "membersRow": "Üyeler",
   "placesRow": "Mekânlar",
@@ -309,14 +304,6 @@
   "themeDark": "Koyu",
   "signOutConfirmBody": "Tekrar girmek için e-postana yeni bir kod göndereceğiz.",
   "comingSoon": "Bu bölüm yakında geliyor.",
-  "switchedToGroup": "{group} grubuna geçildi.",
-  "@switchedToGroup": {
-    "placeholders": {
-      "group": {
-        "type": "String"
-      }
-    }
-  },
   "locationTitle": "Ofis nerede?",
   "locationSubtitle": "Yürüme ve araba süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.",
   "locationSearchHint": "Adres veya bina ara",
@@ -368,7 +355,7 @@
       }
     }
   },
-  "awayNames": "{names} izinli",
+  "awayNames": "{names} katılmıyor",
   "@awayNames": {
     "placeholders": {
       "names": {
@@ -376,8 +363,8 @@
       }
     }
   },
-  "awayYou": "Sen izinlisin",
-  "awayYouAnd": "Sen ve {name} izinlisiniz",
+  "awayYou": "Bugün katılmıyorsun",
+  "awayYouAnd": "Sen ve {name} katılmıyorsunuz",
   "@awayYouAnd": {
     "placeholders": {
       "name": {
@@ -385,7 +372,7 @@
       }
     }
   },
-  "awayCount": "{count} kişi izinli",
+  "awayCount": "{count} kişi katılmıyor",
   "@awayCount": {
     "placeholders": {
       "count": {
@@ -424,14 +411,22 @@
       }
     }
   },
+  "durationHours": "{hours} sa",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "beforeBody": "Anket açılınca burada oy verebilirsin.",
   "openingTitle": "Anket açılıyor…",
   "openingBody": "Birkaç saniye içinde burada olacak.",
   "absentBannerTitle": "Bugün katılmıyorsun",
-  "absentBannerBody": "Oy sayımına ve hatırlatmalara dahil değilsin. Sonucu buradan canlı izleyebilirsin.",
+  "absentBannerBody": "Oy sayımına ve hatırlatmalara dâhil değilsin. Sonucu buradan canlı izleyebilirsin.",
   "imIn": "Katılıyorum",
   "imInToast": "Tekrar katılıyorsun. Oyunu ver!",
-  "absentBlocksVote": "Bugün katılmıyorsun olarak işaretlisin. Oy vermek için “Katılıyorum”a dokun.",
+  "absentBlocksVote": "Bugün katılmıyor olarak işaretlisin. Oy vermek için “Katılıyorum”a dokun.",
   "holidayEyebrow": "Resmî tatil · anket açılmayacak",
   "holidayFallbackTitle": "Tatil günü",
   "notWorkdayEyebrow": "Çalışma günü değil",
@@ -483,7 +478,7 @@
   "placesFilterAll": "Tümü",
   "placesFilterLongAgo": "Uzun süredir gidilmeyen",
   "placesFilterFavourites": "Favoriler",
-  "placesFilterNear": "5 dk içinde",
+  "placesFilterNear": "5 dk yürüme",
   "placesSortWalk": "Yürüme",
   "placesSortLast": "Son gidiş",
   "placesSortLike": "Beğeni",
@@ -535,8 +530,8 @@
   "placesHideArchived": "Arşivi gizle",
   "placeArchivedBadge": "Arşivde",
   "placesAdd": "Mekân ekle",
-  "placesEmptyTitle": "Gidilecek yerleri ekleyin",
-  "placesEmptyBody": "Anket her gün bu listeden 5 yer önerir. İlk anketten önce en az 5 mekân eklemenizi öneriyoruz.",
+  "placesEmptyTitle": "Gidilecek yerleri ekle",
+  "placesEmptyBody": "Anket her gün bu listeden 5 yer önerir. İlk anketten önce en az 5 mekân eklemeni öneririz.",
   "placesStarterProgress": "{count}/5 eklendi",
   "@placesStarterProgress": {
     "placeholders": {
@@ -552,7 +547,7 @@
   "placeAdded": "Eklendi",
   "placeTagFast": "Hızlı",
   "placeTagVegetarian": "Vejetaryen dostu",
-  "placeTagTakeaway": "Paket",
+  "placeTagTakeaway": "Paket servis",
   "placeTagCozy": "Samimi",
   "placeStatWalk": "yürüme",
   "placeStatPrice": "fiyat",
@@ -636,9 +631,9 @@
       }
     }
   },
-  "placesSearchFooter": "Sonuçlar: Google Places · ofisten yürüme mesafesi",
+  "placesSearchFooter": "Kaynak: Google Places · süreler ofisten yürüyerek",
   "placeInList": "Listede",
-  "placeAddToListLabel": "{place} listeye ekle",
+  "placeAddToListLabel": "{place}: listeye ekle",
   "@placeAddToListLabel": {
     "placeholders": {
       "place": {
@@ -664,7 +659,7 @@
     }
   },
   "errorPlaceExists": "Bu mekân zaten listede.",
-  "errorProposalUsed": "Bugünkü önerini kullandın. Yarın yeni hakkın olacak.",
+  "errorProposalUsed": "Bugünkü önerini kullandın. Bir sonraki ankette yeni hakkın olur.",
   "errorAlreadyOnShortlist": "Bu mekân bugünkü listede zaten var.",
   "settingsYouAreAdmin": "Yöneticisin",
   "settingsAdminCount": "{count} yönetici",
@@ -734,12 +729,12 @@
   "step2Empty": "Bugünkü listede henüz yer yok. Bir yer öner ya da Mekânlar’dan ekle.",
   "superTokenAvailable": "Süper beğeni · 1 hak",
   "superTokenToday": "Süper beğeni · bugün kullandın",
-  "superTokenWeek": "Süper beğeni · bu hafta kullanıldı",
-  "superTokenTomorrow": "Süper beğeni · yarın",
+  "superTokenWeek": "Süper beğeni · bu hafta kullandın",
+  "superTokenTomorrow": "Süper beğeni · bugün kullanılamaz",
   "vetoTokenAvailable": "Veto · 1 hak",
   "vetoTokenToday": "Veto · bugün kullandın",
-  "vetoTokenWeek": "Veto · bu hafta kullanıldı",
-  "vetoTokenTomorrow": "Veto · yarın",
+  "vetoTokenWeek": "Veto · bu hafta kullandın",
+  "vetoTokenTomorrow": "Veto · bugün kullanılamaz",
   "leaderBadge": "Önde",
   "leadByLastVisit": "Puanlar eşit · daha uzun süredir gidilmedi",
   "leadByRating": "Puanlar eşit · beğeni oranı daha yüksek",
@@ -816,10 +811,10 @@
   },
   "superBlockedVeto": "Aynı gün hem süper beğeni hem veto kullanılamaz.",
   "superBlockedWeek": "Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.",
-  "vetoBlockedSuper": "Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu yarın kullanabilirsin.",
+  "vetoBlockedSuper": "Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu başka bir gün kullanabilirsin.",
   "vetoBlockedWeek": "Veto hakkını bu hafta kullandın. Pazartesi yenilenir.",
   "vetoBlockedLast": "Son kalan yer veto edilemez.",
-  "superLikedToast": "{place} süper beğenildi: +2 puan. Bu haftalık hakkın bu.",
+  "superLikedToast": "{place} süper beğenildi: +2 puan. Bu haftaki hakkını kullandın.",
   "@superLikedToast": {
     "placeholders": {
       "place": {
@@ -836,7 +831,7 @@
       }
     }
   },
-  "vetoBody": "{points, plural, =0{Bugünkü listeden çıkar.} other{Bugünkü listeden çıkar ve üzerindeki {points} puan silinir.}}",
+  "vetoBody": "{points, plural, =0{Bugünkü listeden çıkarılır.} other{Bugünkü listeden çıkarılır ve aldığı {points} puan silinir.}}",
   "@vetoBody": {
     "placeholders": {
       "points": {
@@ -862,7 +857,7 @@
   "proposeDaily": "· günde 1",
   "proposeTitle": "Bugün için yer öner",
   "proposeBody": "Günde 1 öneri hakkın var. Önerdiğin yer bugünkü listeye girer, herkes oylayabilir.",
-  "proposeUsedNote": "Bugünkü önerini kullandın: {place}. Yarın yeni bir hakkın olacak.",
+  "proposeUsedNote": "Bugünkü önerini kullandın: {place}. Bir sonraki ankette yeni hakkın olur.",
   "@proposeUsedNote": {
     "placeholders": {
       "place": {
@@ -874,7 +869,7 @@
   "proposeGroupOthers": "DİĞERLERİ",
   "proposeAction": "Öner",
   "proposedAction": "Önerdin",
-  "proposeRowLabel": "{place} bugün öner",
+  "proposeRowLabel": "{place}: bugün için öner",
   "@proposeRowLabel": {
     "placeholders": {
       "place": {
@@ -886,7 +881,7 @@
   "proposeNoPlaces": "Grubun listesinde henüz mekân yok.",
   "resultOutEyebrow": "BUGÜN DIŞARIDAYIZ",
   "resultCafEyebrow": "BUGÜN YEMEKHANEDEYİZ",
-  "resultPeople": "{count, plural, =0{puan} other{puan · {count} kişi uygun}}",
+  "resultPeople": "{count, plural, =0{puan} other{puan · {count} kişi uygun dedi}}",
   "@resultPeople": {
     "placeholders": {
       "count": {
@@ -914,7 +909,7 @@
   "resultNoneTitle": "Karar çıkmadı",
   "resultNoneBody": "Bugün kimse oy vermedi. Herkes kendi planını yapıyor.",
   "resultNoneTokens": "Süper beğeni ve veto hakların duruyor",
-  "resultNoneHistory": "Bugün geçmişe ve istatistiklere yazılmıyor",
+  "resultNoneHistory": "Bugün istatistiklere sayılmaz",
   "resultNoneNext": "Sonraki anket: {day} {time}",
   "@resultNoneNext": {
     "placeholders": {
@@ -1089,11 +1084,11 @@
   "weatherRain": "Yağmurlu",
   "weatherSnow": "Karlı",
   "weatherShowers": "Sağanak yağışlı",
-  "weatherThunder": "Fırtınalı",
+  "weatherThunder": "Gök gürültülü",
   "notifSettingsTitle": "Bildirimler",
   "notifSettingsSub": "Tüm gruplarında geçerli",
   "notifSection": "BİLDİRİMLER",
-  "notifPollOpen": "Anket açıldı",
+  "notifPollOpen": "Anket açılışı",
   "notifPollOpenHint": "Her grubun açılış saatinde",
   "notifMenuReminder": "Menü hatırlatması",
   "notifMenuReminderHint": "Menü henüz eklenmediyse",
@@ -1101,7 +1096,7 @@
   "notifVoteNudgeHint": "Kapanıştan önce",
   "notifResult": "Sonuç",
   "notifResultHint": "Anket kapanınca",
-  "notifFoot": "İzinli olduğun günlerde bildirim gelmez.",
+  "notifFoot": "Katılmadığın günlerde bildirim gelmez.",
   "notifBlockedTitle": "Bildirimler kapalı",
   "notifBlockedBody": "Telefonun Lunchly bildirimlerini göstermiyor. Açarsan anket ve karar bildirimleri gelir.",
   "notifBlockedAction": "Aç",
@@ -1121,7 +1116,7 @@
   "menuJustNow": "şimdi",
   "menuChange": "Menüyü değiştir",
   "menuEmptyTitle": "Menü henüz yüklenmedi",
-  "menuEmptyBody": "Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.",
+  "menuEmptyBody": "Yemekhanenin Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.",
   "menuAdd": "Menüyü ekle",
   "menuCatSoup": "ÇORBA",
   "menuCatMain": "ANA YEMEK",
@@ -1212,7 +1207,7 @@
   "menuGroupHasMenuAdd": "Menü var · yeni yemekler eklenir",
   "menuGroupNoMenu": "Bugün için henüz menü yok",
   "menuReplaceWarnTitle": "Bugünün menüsüne eklenecek",
-  "menuReplaceWarnBody": "{name} {time}’de {count} yemekle yükledi. Okunan yeni yemekler o menüye eklenir, aynı olanlar atlanır. İstersen yayınlarken tamamen değiştirebilirsin.",
+  "menuReplaceWarnBody": "Menüyü {name} yükledi ({time} · {count} yemek). Okunan yeni yemekler bu menüye eklenir, aynı olanlar atlanır. İstersen yayınlarken menünün tamamını değiştirebilirsin.",
   "@menuReplaceWarnBody": {
     "placeholders": {
       "name": {
@@ -1263,7 +1258,7 @@
   "menuReadErrorTitle": "Menüyü şu an okuyamadık",
   "menuReadErrorBody": "Bağlantı ya da okuma servisi yanıt vermedi. Biraz sonra tekrar dene ya da menüyü elle yaz.",
   "menuReadLimitBody": "Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.",
-  "menuImagesTooLarge": "Görseller birlikte çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.",
+  "menuImagesTooLarge": "Görsellerin toplam boyutu çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.",
   "menuPickOther": "Başka görsel seç",
   "menuFound": "{count} yemek bulundu",
   "@menuFound": {
@@ -1311,9 +1306,9 @@
       }
     }
   },
-  "menuAddedNone": "Yeni görselde listede olmayan yemek yok.",
+  "menuAddedNone": "Yeni görseldeki yemeklerin hepsi zaten listede.",
   "menuFresh": "YENİ",
-  "menuReviewHint": "Yanlış okunan varsa düzelt. İngilizceleri otomatik çevirdik.",
+  "menuReviewHint": "Yanlış okunan varsa düzelt. İngilizce adları otomatik çevirdik.",
   "menuUnsureCount": "{count} tanesinden emin değiliz",
   "@menuUnsureCount": {
     "placeholders": {
@@ -1327,7 +1322,7 @@
   "menuNameEnHint": "İngilizcesi (isteğe bağlı)",
   "menuUnsureItem": "Görselde net değil, kontrol et",
   "menuItemOk": "Doğru",
-  "menuItemDelete": "{name} sil",
+  "menuItemDelete": "{name}: sil",
   "@menuItemDelete": {
     "placeholders": {
       "name": {
@@ -1446,7 +1441,7 @@
       }
     }
   },
-  "membersJoined": "{date} katıldı",
+  "membersJoined": "{date} tarihinde katıldı",
   "@membersJoined": {
     "placeholders": {
       "date": {
@@ -1466,7 +1461,7 @@
   "membersMakeAdmin": "Yönetici yap",
   "membersDropAdmin": "Yöneticilikten çıkar",
   "membersRemove": "Gruptan çıkar",
-  "membersRemoveFoot": "Çıkarılan kişi davet koduyla yeniden katılabilir. Kalıcı olarak engellemek için kodu yenile.",
+  "membersRemoveFoot": "Çıkarılan kişi davet koduyla yeniden katılabilir. Tekrar katılmasını önlemek için kodu yenile.",
   "membersRemoveTitle": "{name} gruptan çıkarılsın mı?",
   "@membersRemoveTitle": {
     "placeholders": {
@@ -1583,7 +1578,7 @@
   "historyMetaTieRandom": "eşitlik: kura",
   "historyMetaFallback": "Dışarı kazandı, yer yoktu → yemekhane",
   "historyMetaNoVotes": "Kimse oy vermedi",
-  "historyHolidayTitle": "Ulusal tatil",
+  "historyHolidayTitle": "Resmî tatil",
   "historyClosedTitle": "Ofis kapalı",
   "historyMetaSkipped": "Anket açılmadı",
   "historySkippedToast": "Tatil günü: anket açılmadı.",
@@ -1592,7 +1587,7 @@
   "historyEmptyTitle": "Henüz geçmiş yok",
   "historyEmptyBody": "İlk anket kapandığında sonuç burada görünür.",
   "historyLoadMore": "Daha eski günler",
-  "historyStep1Heading": "1. ADIM · NEREDE?",
+  "historyStep1Heading": "1. ADIM · YEMEKHANE / DIŞARI",
   "historyStep2Heading": "2. ADIM · PUANLAR",
   "historyNoStep2": "Dışarı kazanmadığı için yer oyları sayılmadı.",
   "historyVetoNote": "veto · {name}",
@@ -1685,7 +1680,7 @@
   "scheduleTomorrow": "Yarın",
   "scheduleFootnote": "Resmî tatillerde anket açılmaz.",
   "scheduleEdit": "Saatleri düzenle",
-  "ratingEyebrow": "ÖĞLE NASILDI?",
+  "ratingEyebrow": "ÖĞLE YEMEĞİ NASILDI?",
   "ratingQuestion": "{place} nasıldı?",
   "@ratingQuestion": {
     "placeholders": {
@@ -1707,19 +1702,19 @@
       }
     }
   },
-  "ratingReasonsTitle": "Ne olmadı?",
+  "ratingReasonsTitle": "Neyi beğenmedin?",
   "ratingReasonsHint": "İsteğe bağlı. Gruba isimsiz özet olarak görünür, kim ne dedi gösterilmez.",
   "ratingReasonSlow": "Servis yavaştı",
-  "ratingReasonTaste": "Lezzet",
+  "ratingReasonTaste": "Lezzetsizdi",
   "ratingReasonPortion": "Porsiyon küçük",
   "ratingReasonPrice": "Pahalı",
   "ratingReasonCrowded": "Çok kalabalık",
-  "ratingReasonClean": "Temizlik",
+  "ratingReasonClean": "Temiz değildi",
   "ratingNoteHint": "Not ekle (isteğe bağlı)",
   "ratingSend": "Gönder",
   "ratingSkip": "Geç",
   "ratingDoneUpTitle": "Teşekkürler!",
-  "ratingDoneUpBody": "Oyun, {place} yerinin sıralamasını ve beraberlik bozmayı etkiler.",
+  "ratingDoneUpBody": "Değerlendirmen, {place} mekânının sıralamasını ve eşitlik durumunda kazananı etkiler.",
   "@ratingDoneUpBody": {
     "placeholders": {
       "place": {
@@ -1730,7 +1725,7 @@
   "ratingDoneDownTitle": "Not aldık",
   "ratingDoneDownBody": "Bir süre bu yer günlük listeye daha seyrek girer. Fikrini her zaman değiştirebilirsin.",
   "ratingDoneNotWentTitle": "Anlaşıldı",
-  "ratingDoneNotWentBody": "Bugün gitmediğin için oyun sayılmaz. Yarın görüşürüz.",
+  "ratingDoneNotWentBody": "Bugün gitmediğin için oyun sayılmaz. Bir sonraki ankette görüşürüz.",
   "ratingGroupVotes": "Grubun oyları · şimdiye kadar",
   "ratingVotedOf": "{voted}/{going} kişi oy verdi",
   "@ratingVotedOf": {
@@ -1754,7 +1749,7 @@
       }
     }
   },
-  "ratingPlaceScore": "{place} genel beğeni",
+  "ratingPlaceScore": "{place}: genel beğeni",
   "@ratingPlaceScore": {
     "placeholders": {
       "place": {
@@ -1765,7 +1760,7 @@
   "ratingOk": "Tamam",
   "ratingChangeMine": "Oyumu değiştir",
   "ratingChange": "Değiştir",
-  "ratingCardLiked": "{place} yerini beğendin",
+  "ratingCardLiked": "{place} mekânını beğendin",
   "@ratingCardLiked": {
     "placeholders": {
       "place": {
@@ -1773,7 +1768,7 @@
       }
     }
   },
-  "ratingCardDisliked": "{place} yerini beğenmedin",
+  "ratingCardDisliked": "{place} mekânını beğenmedin",
   "@ratingCardDisliked": {
     "placeholders": {
       "place": {
@@ -1836,9 +1831,9 @@
     }
   },
   "weatherSettingsFootnote": "Kar her zaman kötü hava sayılır. Değişiklik bir sonraki hava kontrolünden itibaren geçerli olur.",
-  "holidaysIntro": "Resmî tatillerde anket otomatik açılmaz. Ofisiniz o gün çalışıyorsa anketi açabilirsin; ya da ofisin kapalı olduğu ekstra bir gün ekle.",
+  "holidaysIntro": "Resmî tatillerde anket otomatik açılmaz. Ofisin o gün açıksa anketi yine de açabilirsin. Ofisin kapalı olduğu başka günleri de ekleyebilirsin.",
   "holidaysUpcoming": "YAKLAŞAN TATİLLER",
-  "holidaysNone": "Önümüzdeki yıl iş günlerine denk gelen tatil yok.",
+  "holidaysNone": "Önümüzdeki 12 ayda iş günlerine denk gelen tatil yok.",
   "holidaysMetaOpen": "{dates} · anket açılacak",
   "@holidaysMetaOpen": {
     "placeholders": {
@@ -1952,7 +1947,7 @@
   "@notSynced": {
     "description": "Label of the marker on a vote or approval made offline that hasn't reached the server yet."
   },
-  "pillLastSync": "· son veri {time}",
+  "pillLastSync": "· son güncelleme {time}",
   "@pillLastSync": {
     "description": "Header time pill while offline: when today's state was last fetched.",
     "placeholders": {
@@ -1974,7 +1969,7 @@
   "deleteAccountHandOverBody": "Bu grupların tek yöneticisi sensin. Hesabını silmeden önce her biri için yeni bir yönetici seç ya da grubu sil.",
   "deleteAccountTitle": "Hesabın silinsin mi?",
   "deleteAccountPersonal": "Profilin, fotoğrafın, oyların ve değerlendirmelerin silinir",
-  "deleteAccountShared": "Tüm gruplarından çıkarsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır",
+  "deleteAccountShared": "Tüm gruplarından ayrılırsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır",
   "deleteAccountSoloGroups": "Yalnız olduğun gruplar da silinir: {names}",
   "@deleteAccountSoloGroups": {
     "description": "Comma-separated names of the groups deleted with the account.",

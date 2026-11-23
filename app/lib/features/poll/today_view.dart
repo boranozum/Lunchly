@@ -26,6 +26,8 @@ int minutesUntil(DateTime now, DateTime t) =>
 
 String formatDuration(AppLocalizations l10n, int minutes) => minutes < 60
     ? l10n.durationMinutes(minutes)
+    : minutes % 60 == 0
+    ? l10n.durationHours(minutes ~/ 60)
     : l10n.durationHoursMinutes(minutes ~/ 60, minutes % 60);
 
 /// Marks a vote or approval made offline that hasn't reached the server yet
@@ -151,7 +153,7 @@ class VotersRow extends StatelessWidget {
     final available = controller.available;
     final voted = available.where((m) => snapshot.votes.containsKey(m.id));
     final away = controller.absentMembers;
-    // The user's own absence takes the second-person verb ("izinlisin").
+    // The user's own absence takes the second-person verb ("katılmıyorsun").
     final others = [
       for (final p in away)
         if (p.id != controller.myId) p.displayName,

@@ -98,7 +98,7 @@ void main() {
 
     await tester.tap(find.text('Tamam'));
     await tester.pumpAndSettle();
-    expect(find.text('Usta Dürüm yerini beğendin'), findsOneWidget);
+    expect(find.text('Usta Dürüm mekânını beğendin'), findsOneWidget);
   });
 
   testWidgets('👎 asks why, then sends reasons and a note', (tester) async {
@@ -106,7 +106,7 @@ void main() {
     await tester.tap(find.text('Beğenmedim'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ne olmadı?'), findsOneWidget);
+    expect(find.text('Neyi beğenmedin?'), findsOneWidget);
     await tester.tap(find.text('Servis yavaştı'));
     await tester.enterText(find.byType(TextField), 'Çok bekledik');
     await tester.tap(find.text('Gönder'));

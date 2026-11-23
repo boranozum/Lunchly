@@ -152,12 +152,6 @@ abstract class AppLocalizations {
   /// **'Giriş kodu'**
   String get codeLabel;
 
-  /// No description provided for @codeInvalid.
-  ///
-  /// In tr, this message translates to:
-  /// **'Kod 6 haneli olmalı.'**
-  String get codeInvalid;
-
   /// No description provided for @verify.
   ///
   /// In tr, this message translates to:
@@ -278,12 +272,6 @@ abstract class AppLocalizations {
   /// **'Devam'**
   String get continueButton;
 
-  /// No description provided for @welcomeSubtitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Başlamak için bir grup oluştur ya da davet koduyla bir gruba katıl.'**
-  String get welcomeSubtitle;
-
   /// No description provided for @createGroup.
   ///
   /// In tr, this message translates to:
@@ -329,7 +317,7 @@ abstract class AppLocalizations {
   /// No description provided for @leaveGroupConfirm.
   ///
   /// In tr, this message translates to:
-  /// **'\"{name}\" grubundan ayrılmak istediğine emin misin? Tekrar katılmak için davet kodu gerekir.'**
+  /// **'“{name}” grubundan ayrılmak istediğine emin misin? Tekrar katılmak için davet kodu gerekir.'**
   String leaveGroupConfirm(String name);
 
   /// No description provided for @leave.
@@ -377,7 +365,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeAutofillHint.
   ///
   /// In tr, this message translates to:
-  /// **'Telefonun kodu Mail’den otomatik önerebilir.'**
+  /// **'Telefonun, kodu e-postandan otomatik olarak önerebilir.'**
   String get codeAutofillHint;
 
   /// No description provided for @codeWrong.
@@ -413,7 +401,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeBody.
   ///
   /// In tr, this message translates to:
-  /// **'Grubunla her gün 10:30’da oylayın, 11:45’te karar çıksın. Yemekhane mi, dışarı mı, dışarıysa nereye.'**
+  /// **'Her iş günü 10:30’da grubunla oy ver, 11:45’te karar çıksın. Yemekhane mi, dışarı mı? Dışarıysa nereye?'**
   String get welcomeBody;
 
   /// No description provided for @welcomeCardPollLabel.
@@ -683,7 +671,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupChoiceSubtitle.
   ///
   /// In tr, this message translates to:
-  /// **'Her grubun kendi anketi, mekânları ve menüsü olur. İstediğin kadar gruba katılabilirsin.'**
+  /// **'Her grubun kendi anketi, mekânları ve menüsü olur. En fazla 10 gruba katılabilirsin.'**
   String get groupChoiceSubtitle;
 
   /// No description provided for @joinWithCode.
@@ -791,7 +779,7 @@ abstract class AppLocalizations {
   /// No description provided for @pollCloseLabel.
   ///
   /// In tr, this message translates to:
-  /// **'Kapanış'**
+  /// **'Anket kapanışı'**
   String get pollCloseLabel;
 
   /// No description provided for @pollCloseHint.
@@ -863,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupReadyBody.
   ///
   /// In tr, this message translates to:
-  /// **'Şimdi ekibini davet et. İlk anket: bir sonraki iş günü, saat {time}.'**
+  /// **'Şimdi ekibini davet et. Anketler iş günlerinde saat {time} itibarıyla açılır.'**
   String groupReadyBody(String time);
 
   /// No description provided for @inviteCodeCaption.
@@ -887,7 +875,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupReadyAdminNote.
   ///
   /// In tr, this message translates to:
-  /// **'Yöneticisi sensin. Kod grup ayarlarında hep durur.'**
+  /// **'Yöneticisi sensin. Kodu istediğin zaman grup ayarlarında bulabilirsin.'**
   String get groupReadyAdminNote;
 
   /// No description provided for @shareInviteCode.
@@ -935,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifySamplePollBody.
   ///
   /// In tr, this message translates to:
-  /// **'Yemekhane mi, dışarı mı? 11:45’e kadar oy ver.'**
+  /// **'Yemekhane mi, dışarı mı? Son oy saati 11:45.'**
   String get notifySamplePollBody;
 
   /// No description provided for @notifySampleMenuTitle.
@@ -1040,24 +1028,6 @@ abstract class AppLocalizations {
   /// **'Bugün anket yok'**
   String get statusNoPoll;
 
-  /// No description provided for @pollPlaceholderTitle.
-  ///
-  /// In tr, this message translates to:
-  /// **'Günlük anket burada olacak'**
-  String get pollPlaceholderTitle;
-
-  /// No description provided for @pollPlaceholderBody.
-  ///
-  /// In tr, this message translates to:
-  /// **'Yemekhane mi, dışarı mı? Oylama ekranı sıradaki adım.'**
-  String get pollPlaceholderBody;
-
-  /// No description provided for @groupsHeading.
-  ///
-  /// In tr, this message translates to:
-  /// **'GRUPLARIN'**
-  String get groupsHeading;
-
   /// No description provided for @memberCount.
   ///
   /// In tr, this message translates to:
@@ -1103,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @absentMarked.
   ///
   /// In tr, this message translates to:
-  /// **'Bugün katılmıyorsun olarak işaretlendi.'**
+  /// **'Bugün katılmıyor olarak işaretlendin.'**
   String get absentMarked;
 
   /// No description provided for @absentCleared.
@@ -1201,12 +1171,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu bölüm yakında geliyor.'**
   String get comingSoon;
-
-  /// No description provided for @switchedToGroup.
-  ///
-  /// In tr, this message translates to:
-  /// **'{group} grubuna geçildi.'**
-  String switchedToGroup(String group);
 
   /// No description provided for @locationTitle.
   ///
@@ -1355,25 +1319,25 @@ abstract class AppLocalizations {
   /// No description provided for @awayNames.
   ///
   /// In tr, this message translates to:
-  /// **'{names} izinli'**
+  /// **'{names} katılmıyor'**
   String awayNames(String names);
 
   /// No description provided for @awayYou.
   ///
   /// In tr, this message translates to:
-  /// **'Sen izinlisin'**
+  /// **'Bugün katılmıyorsun'**
   String get awayYou;
 
   /// No description provided for @awayYouAnd.
   ///
   /// In tr, this message translates to:
-  /// **'Sen ve {name} izinlisiniz'**
+  /// **'Sen ve {name} katılmıyorsunuz'**
   String awayYouAnd(String name);
 
   /// No description provided for @awayCount.
   ///
   /// In tr, this message translates to:
-  /// **'{count} kişi izinli'**
+  /// **'{count} kişi katılmıyor'**
   String awayCount(int count);
 
   /// No description provided for @beforeEyebrow.
@@ -1399,6 +1363,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{hours} sa {minutes} dk'**
   String durationHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa'**
+  String durationHours(int hours);
 
   /// No description provided for @beforeBody.
   ///
@@ -1427,7 +1397,7 @@ abstract class AppLocalizations {
   /// No description provided for @absentBannerBody.
   ///
   /// In tr, this message translates to:
-  /// **'Oy sayımına ve hatırlatmalara dahil değilsin. Sonucu buradan canlı izleyebilirsin.'**
+  /// **'Oy sayımına ve hatırlatmalara dâhil değilsin. Sonucu buradan canlı izleyebilirsin.'**
   String get absentBannerBody;
 
   /// No description provided for @imIn.
@@ -1445,7 +1415,7 @@ abstract class AppLocalizations {
   /// No description provided for @absentBlocksVote.
   ///
   /// In tr, this message translates to:
-  /// **'Bugün katılmıyorsun olarak işaretlisin. Oy vermek için “Katılıyorum”a dokun.'**
+  /// **'Bugün katılmıyor olarak işaretlisin. Oy vermek için “Katılıyorum”a dokun.'**
   String get absentBlocksVote;
 
   /// No description provided for @holidayEyebrow.
@@ -1637,7 +1607,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesFilterNear.
   ///
   /// In tr, this message translates to:
-  /// **'5 dk içinde'**
+  /// **'5 dk yürüme'**
   String get placesFilterNear;
 
   /// No description provided for @placesSortWalk.
@@ -1739,13 +1709,13 @@ abstract class AppLocalizations {
   /// No description provided for @placesEmptyTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Gidilecek yerleri ekleyin'**
+  /// **'Gidilecek yerleri ekle'**
   String get placesEmptyTitle;
 
   /// No description provided for @placesEmptyBody.
   ///
   /// In tr, this message translates to:
-  /// **'Anket her gün bu listeden 5 yer önerir. İlk anketten önce en az 5 mekân eklemenizi öneriyoruz.'**
+  /// **'Anket her gün bu listeden 5 yer önerir. İlk anketten önce en az 5 mekân eklemeni öneririz.'**
   String get placesEmptyBody;
 
   /// No description provided for @placesStarterProgress.
@@ -1799,7 +1769,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeTagTakeaway.
   ///
   /// In tr, this message translates to:
-  /// **'Paket'**
+  /// **'Paket servis'**
   String get placeTagTakeaway;
 
   /// No description provided for @placeTagCozy.
@@ -2033,7 +2003,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesSearchFooter.
   ///
   /// In tr, this message translates to:
-  /// **'Sonuçlar: Google Places · ofisten yürüme mesafesi'**
+  /// **'Kaynak: Google Places · süreler ofisten yürüyerek'**
   String get placesSearchFooter;
 
   /// No description provided for @placeInList.
@@ -2045,7 +2015,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeAddToListLabel.
   ///
   /// In tr, this message translates to:
-  /// **'{place} listeye ekle'**
+  /// **'{place}: listeye ekle'**
   String placeAddToListLabel(String place);
 
   /// No description provided for @placesSearchUnavailable.
@@ -2117,7 +2087,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorProposalUsed.
   ///
   /// In tr, this message translates to:
-  /// **'Bugünkü önerini kullandın. Yarın yeni hakkın olacak.'**
+  /// **'Bugünkü önerini kullandın. Bir sonraki ankette yeni hakkın olur.'**
   String get errorProposalUsed;
 
   /// No description provided for @errorAlreadyOnShortlist.
@@ -2327,13 +2297,13 @@ abstract class AppLocalizations {
   /// No description provided for @superTokenWeek.
   ///
   /// In tr, this message translates to:
-  /// **'Süper beğeni · bu hafta kullanıldı'**
+  /// **'Süper beğeni · bu hafta kullandın'**
   String get superTokenWeek;
 
   /// No description provided for @superTokenTomorrow.
   ///
   /// In tr, this message translates to:
-  /// **'Süper beğeni · yarın'**
+  /// **'Süper beğeni · bugün kullanılamaz'**
   String get superTokenTomorrow;
 
   /// No description provided for @vetoTokenAvailable.
@@ -2351,13 +2321,13 @@ abstract class AppLocalizations {
   /// No description provided for @vetoTokenWeek.
   ///
   /// In tr, this message translates to:
-  /// **'Veto · bu hafta kullanıldı'**
+  /// **'Veto · bu hafta kullandın'**
   String get vetoTokenWeek;
 
   /// No description provided for @vetoTokenTomorrow.
   ///
   /// In tr, this message translates to:
-  /// **'Veto · yarın'**
+  /// **'Veto · bugün kullanılamaz'**
   String get vetoTokenTomorrow;
 
   /// No description provided for @leaderBadge.
@@ -2483,7 +2453,7 @@ abstract class AppLocalizations {
   /// No description provided for @vetoBlockedSuper.
   ///
   /// In tr, this message translates to:
-  /// **'Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu yarın kullanabilirsin.'**
+  /// **'Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu başka bir gün kullanabilirsin.'**
   String get vetoBlockedSuper;
 
   /// No description provided for @vetoBlockedWeek.
@@ -2501,7 +2471,7 @@ abstract class AppLocalizations {
   /// No description provided for @superLikedToast.
   ///
   /// In tr, this message translates to:
-  /// **'{place} süper beğenildi: +2 puan. Bu haftalık hakkın bu.'**
+  /// **'{place} süper beğenildi: +2 puan. Bu haftaki hakkını kullandın.'**
   String superLikedToast(String place);
 
   /// No description provided for @superUndoneToast.
@@ -2519,7 +2489,7 @@ abstract class AppLocalizations {
   /// No description provided for @vetoBody.
   ///
   /// In tr, this message translates to:
-  /// **'{points, plural, =0{Bugünkü listeden çıkar.} other{Bugünkü listeden çıkar ve üzerindeki {points} puan silinir.}}'**
+  /// **'{points, plural, =0{Bugünkü listeden çıkarılır.} other{Bugünkü listeden çıkarılır ve aldığı {points} puan silinir.}}'**
   String vetoBody(int points);
 
   /// No description provided for @vetoRuleWeekly.
@@ -2591,7 +2561,7 @@ abstract class AppLocalizations {
   /// No description provided for @proposeUsedNote.
   ///
   /// In tr, this message translates to:
-  /// **'Bugünkü önerini kullandın: {place}. Yarın yeni bir hakkın olacak.'**
+  /// **'Bugünkü önerini kullandın: {place}. Bir sonraki ankette yeni hakkın olur.'**
   String proposeUsedNote(String place);
 
   /// No description provided for @proposeGroupLongAgo.
@@ -2621,7 +2591,7 @@ abstract class AppLocalizations {
   /// No description provided for @proposeRowLabel.
   ///
   /// In tr, this message translates to:
-  /// **'{place} bugün öner'**
+  /// **'{place}: bugün için öner'**
   String proposeRowLabel(String place);
 
   /// No description provided for @proposeSearchGoogle.
@@ -2651,7 +2621,7 @@ abstract class AppLocalizations {
   /// No description provided for @resultPeople.
   ///
   /// In tr, this message translates to:
-  /// **'{count, plural, =0{puan} other{puan · {count} kişi uygun}}'**
+  /// **'{count, plural, =0{puan} other{puan · {count} kişi uygun dedi}}'**
   String resultPeople(int count);
 
   /// No description provided for @resultSuperNote.
@@ -2693,7 +2663,7 @@ abstract class AppLocalizations {
   /// No description provided for @resultNoneHistory.
   ///
   /// In tr, this message translates to:
-  /// **'Bugün geçmişe ve istatistiklere yazılmıyor'**
+  /// **'Bugün istatistiklere sayılmaz'**
   String get resultNoneHistory;
 
   /// No description provided for @resultNoneNext.
@@ -2981,7 +2951,7 @@ abstract class AppLocalizations {
   /// No description provided for @weatherThunder.
   ///
   /// In tr, this message translates to:
-  /// **'Fırtınalı'**
+  /// **'Gök gürültülü'**
   String get weatherThunder;
 
   /// No description provided for @notifSettingsTitle.
@@ -3005,7 +2975,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifPollOpen.
   ///
   /// In tr, this message translates to:
-  /// **'Anket açıldı'**
+  /// **'Anket açılışı'**
   String get notifPollOpen;
 
   /// No description provided for @notifPollOpenHint.
@@ -3053,7 +3023,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifFoot.
   ///
   /// In tr, this message translates to:
-  /// **'İzinli olduğun günlerde bildirim gelmez.'**
+  /// **'Katılmadığın günlerde bildirim gelmez.'**
   String get notifFoot;
 
   /// No description provided for @notifBlockedTitle.
@@ -3113,7 +3083,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuEmptyBody.
   ///
   /// In tr, this message translates to:
-  /// **'Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.'**
+  /// **'Yemekhanenin Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.'**
   String get menuEmptyBody;
 
   /// No description provided for @menuAdd.
@@ -3371,7 +3341,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuReplaceWarnBody.
   ///
   /// In tr, this message translates to:
-  /// **'{name} {time}’de {count} yemekle yükledi. Okunan yeni yemekler o menüye eklenir, aynı olanlar atlanır. İstersen yayınlarken tamamen değiştirebilirsin.'**
+  /// **'Menüyü {name} yükledi ({time} · {count} yemek). Okunan yeni yemekler bu menüye eklenir, aynı olanlar atlanır. İstersen yayınlarken menünün tamamını değiştirebilirsin.'**
   String menuReplaceWarnBody(String name, String time, int count);
 
   /// No description provided for @menuRead.
@@ -3473,7 +3443,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuImagesTooLarge.
   ///
   /// In tr, this message translates to:
-  /// **'Görseller birlikte çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.'**
+  /// **'Görsellerin toplam boyutu çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.'**
   String get menuImagesTooLarge;
 
   /// No description provided for @menuPickOther.
@@ -3515,7 +3485,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuAddedNone.
   ///
   /// In tr, this message translates to:
-  /// **'Yeni görselde listede olmayan yemek yok.'**
+  /// **'Yeni görseldeki yemeklerin hepsi zaten listede.'**
   String get menuAddedNone;
 
   /// No description provided for @menuFresh.
@@ -3527,7 +3497,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuReviewHint.
   ///
   /// In tr, this message translates to:
-  /// **'Yanlış okunan varsa düzelt. İngilizceleri otomatik çevirdik.'**
+  /// **'Yanlış okunan varsa düzelt. İngilizce adları otomatik çevirdik.'**
   String get menuReviewHint;
 
   /// No description provided for @menuUnsureCount.
@@ -3569,7 +3539,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuItemDelete.
   ///
   /// In tr, this message translates to:
-  /// **'{name} sil'**
+  /// **'{name}: sil'**
   String menuItemDelete(String name);
 
   /// No description provided for @menuEmptyRow.
@@ -3749,7 +3719,7 @@ abstract class AppLocalizations {
   /// No description provided for @membersJoined.
   ///
   /// In tr, this message translates to:
-  /// **'{date} katıldı'**
+  /// **'{date} tarihinde katıldı'**
   String membersJoined(String date);
 
   /// No description provided for @membersRowAdmin.
@@ -3785,7 +3755,7 @@ abstract class AppLocalizations {
   /// No description provided for @membersRemoveFoot.
   ///
   /// In tr, this message translates to:
-  /// **'Çıkarılan kişi davet koduyla yeniden katılabilir. Kalıcı olarak engellemek için kodu yenile.'**
+  /// **'Çıkarılan kişi davet koduyla yeniden katılabilir. Tekrar katılmasını önlemek için kodu yenile.'**
   String get membersRemoveFoot;
 
   /// No description provided for @membersRemoveTitle.
@@ -4031,7 +4001,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyHolidayTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Ulusal tatil'**
+  /// **'Resmî tatil'**
   String get historyHolidayTitle;
 
   /// No description provided for @historyClosedTitle.
@@ -4085,7 +4055,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyStep1Heading.
   ///
   /// In tr, this message translates to:
-  /// **'1. ADIM · NEREDE?'**
+  /// **'1. ADIM · YEMEKHANE / DIŞARI'**
   String get historyStep1Heading;
 
   /// No description provided for @historyStep2Heading.
@@ -4271,7 +4241,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingEyebrow.
   ///
   /// In tr, this message translates to:
-  /// **'ÖĞLE NASILDI?'**
+  /// **'ÖĞLE YEMEĞİ NASILDI?'**
   String get ratingEyebrow;
 
   /// No description provided for @ratingQuestion.
@@ -4319,7 +4289,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingReasonsTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Ne olmadı?'**
+  /// **'Neyi beğenmedin?'**
   String get ratingReasonsTitle;
 
   /// No description provided for @ratingReasonsHint.
@@ -4337,7 +4307,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingReasonTaste.
   ///
   /// In tr, this message translates to:
-  /// **'Lezzet'**
+  /// **'Lezzetsizdi'**
   String get ratingReasonTaste;
 
   /// No description provided for @ratingReasonPortion.
@@ -4361,7 +4331,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingReasonClean.
   ///
   /// In tr, this message translates to:
-  /// **'Temizlik'**
+  /// **'Temiz değildi'**
   String get ratingReasonClean;
 
   /// No description provided for @ratingNoteHint.
@@ -4391,7 +4361,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingDoneUpBody.
   ///
   /// In tr, this message translates to:
-  /// **'Oyun, {place} yerinin sıralamasını ve beraberlik bozmayı etkiler.'**
+  /// **'Değerlendirmen, {place} mekânının sıralamasını ve eşitlik durumunda kazananı etkiler.'**
   String ratingDoneUpBody(String place);
 
   /// No description provided for @ratingDoneDownTitle.
@@ -4415,7 +4385,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingDoneNotWentBody.
   ///
   /// In tr, this message translates to:
-  /// **'Bugün gitmediğin için oyun sayılmaz. Yarın görüşürüz.'**
+  /// **'Bugün gitmediğin için oyun sayılmaz. Bir sonraki ankette görüşürüz.'**
   String get ratingDoneNotWentBody;
 
   /// No description provided for @ratingGroupVotes.
@@ -4439,7 +4409,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingPlaceScore.
   ///
   /// In tr, this message translates to:
-  /// **'{place} genel beğeni'**
+  /// **'{place}: genel beğeni'**
   String ratingPlaceScore(String place);
 
   /// No description provided for @ratingOk.
@@ -4463,13 +4433,13 @@ abstract class AppLocalizations {
   /// No description provided for @ratingCardLiked.
   ///
   /// In tr, this message translates to:
-  /// **'{place} yerini beğendin'**
+  /// **'{place} mekânını beğendin'**
   String ratingCardLiked(String place);
 
   /// No description provided for @ratingCardDisliked.
   ///
   /// In tr, this message translates to:
-  /// **'{place} yerini beğenmedin'**
+  /// **'{place} mekânını beğenmedin'**
   String ratingCardDisliked(String place);
 
   /// No description provided for @ratingCardNotWent.
@@ -4595,7 +4565,7 @@ abstract class AppLocalizations {
   /// No description provided for @holidaysIntro.
   ///
   /// In tr, this message translates to:
-  /// **'Resmî tatillerde anket otomatik açılmaz. Ofisiniz o gün çalışıyorsa anketi açabilirsin; ya da ofisin kapalı olduğu ekstra bir gün ekle.'**
+  /// **'Resmî tatillerde anket otomatik açılmaz. Ofisin o gün açıksa anketi yine de açabilirsin. Ofisin kapalı olduğu başka günleri de ekleyebilirsin.'**
   String get holidaysIntro;
 
   /// No description provided for @holidaysUpcoming.
@@ -4607,7 +4577,7 @@ abstract class AppLocalizations {
   /// No description provided for @holidaysNone.
   ///
   /// In tr, this message translates to:
-  /// **'Önümüzdeki yıl iş günlerine denk gelen tatil yok.'**
+  /// **'Önümüzdeki 12 ayda iş günlerine denk gelen tatil yok.'**
   String get holidaysNone;
 
   /// No description provided for @holidaysMetaOpen.
@@ -4877,7 +4847,7 @@ abstract class AppLocalizations {
   /// Header time pill while offline: when today's state was last fetched.
   ///
   /// In tr, this message translates to:
-  /// **'· son veri {time}'**
+  /// **'· son güncelleme {time}'**
   String pillLastSync(String time);
 
   /// Toast when an action that can't be queued offline (super-like, veto, proposal, absence) is tried offline.
@@ -4925,7 +4895,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountShared.
   ///
   /// In tr, this message translates to:
-  /// **'Tüm gruplarından çıkarsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır'**
+  /// **'Tüm gruplarından ayrılırsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır'**
   String get deleteAccountShared;
 
   /// Comma-separated names of the groups deleted with the account.

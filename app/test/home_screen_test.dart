@@ -362,7 +362,7 @@ void main() {
       expect(find.text('11:45'), findsOneWidget);
       expect(find.text('· 38 dk'), findsOneWidget);
       // Selin is out: 3 available, Ayşe voted.
-      expect(_rich('1/3 oy verdi · Selin izinli'), findsOneWidget);
+      expect(_rich('1/3 oy verdi · Selin katılmıyor'), findsOneWidget);
       expect(find.text('1 · YEMEKHANE Mİ, DIŞARI MI?'), findsOneWidget);
       expect(find.bySemanticsLabel('Yemekhane, 1 oy'), findsOneWidget);
       expect(find.bySemanticsLabel('Dışarı, 0 oy'), findsOneWidget);
@@ -438,7 +438,7 @@ void main() {
       expect(server.absentCalls, [true]);
       await tester.scrollUntilVisible(find.text('Katılıyorum'), -200);
       expect(find.text('Bugün katılmıyorsun'), findsOneWidget);
-      expect(_rich('Sen ve Selin izinlisiniz'), findsOneWidget);
+      expect(_rich('Sen ve Selin katılmıyorsunuz'), findsOneWidget);
       expect(_liveDots, findsOneWidget);
 
       // Voting is blocked while out.
@@ -661,7 +661,7 @@ void main() {
     expect(server.absentCalls, [true]);
     // The toast shows on top of the open sheet, not behind it.
     expect(
-      find.text('Bugün katılmıyorsun olarak işaretlendi.').hitTestable(),
+      find.text('Bugün katılmıyor olarak işaretlendin.').hitTestable(),
       findsOneWidget,
     );
     await _settle(tester);
@@ -871,19 +871,19 @@ void main() {
       expect(server.approvals[3], {'u1': true});
       expect(
         find.text(
-          'Pide Fırını süper beğenildi: +2 puan. Bu haftalık hakkın bu.',
+          'Pide Fırını süper beğenildi: +2 puan. Bu haftaki hakkını kullandın.',
         ),
         findsOneWidget,
       );
       expect(find.text('Süper beğeni · bugün kullandın'), findsOneWidget);
-      expect(find.text('Veto · yarın'), findsOneWidget);
+      expect(find.text('Veto · bugün kullanılamaz'), findsOneWidget);
 
       await tester.ensureVisible(find.byTooltip('Usta Dürüm: veto et'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Usta Dürüm: veto et'));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('Vetoyu yarın kullanabilirsin'),
+        find.textContaining('Vetoyu başka bir gün kullanabilirsin'),
         findsOneWidget,
       );
       expect(server.vetoes, isEmpty);
@@ -911,7 +911,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Lokanta Bereket veto edilsin mi?'), findsOneWidget);
       expect(
-        find.text('Bugünkü listeden çıkar ve üzerindeki 2 puan silinir.'),
+        find.text('Bugünkü listeden çıkarılır ve aldığı 2 puan silinir.'),
         findsOneWidget,
       );
       await tester.tap(find.text('Veto et'));
@@ -920,7 +920,7 @@ void main() {
       expect(server.vetoes, [2]);
       expect(find.text('Veto ettin · oyları silindi'), findsOneWidget);
       expect(find.text('Veto · bugün kullandın'), findsOneWidget);
-      expect(find.text('Süper beğeni · yarın'), findsOneWidget);
+      expect(find.text('Süper beğeni · bugün kullanılamaz'), findsOneWidget);
     });
 
     testWidgets('super-like already used this week', (tester) async {
@@ -928,7 +928,7 @@ void main() {
         ..superUsedThisWeek = true;
       await _pump(tester, server);
       await showStep2(tester);
-      expect(find.text('Süper beğeni · bu hafta kullanıldı'), findsOneWidget);
+      expect(find.text('Süper beğeni · bu hafta kullandın'), findsOneWidget);
       await tester.tap(find.byTooltip('Usta Dürüm: süper beğen (+2)'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Pazartesi yenilenir'), findsOneWidget);
@@ -957,7 +957,7 @@ void main() {
 
       expect(find.text('Bugün için yer öner'), findsOneWidget);
       expect(find.text('UZUN SÜREDİR GİDİLMEYEN'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Çorbacı Ömer bugün öner'));
+      await tester.tap(find.bySemanticsLabel('Çorbacı Ömer: bugün için öner'));
       await tester.pumpAndSettle();
 
       expect(server.proposals, [4]);
@@ -1169,13 +1169,13 @@ void main() {
 
       expect(find.text('Bugünkü anket yüklenemedi.'), findsNothing);
       expect(find.bySemanticsLabel('Yemekhane, 1 oy'), findsOneWidget);
-      expect(_rich('1/3 oy verdi · Selin izinli'), findsOneWidget);
+      expect(_rich('1/3 oy verdi · Selin katılmıyor'), findsOneWidget);
       expect(
         _rich('Çevrimdışı · Son bilinen durum gösteriliyor'),
         findsOneWidget,
       );
       // The countdown gives way to when the data was fetched.
-      expect(find.text('· son veri 11:07'), findsOneWidget);
+      expect(find.text('· son güncelleme 11:07'), findsOneWidget);
       expect(find.text('· 38 dk'), findsNothing);
     });
 

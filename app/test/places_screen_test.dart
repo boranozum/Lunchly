@@ -241,8 +241,8 @@ void main() {
     expect(find.text('9 dk araba'), findsOneWidget);
     expect(find.byIcon(Icons.directions_car_outlined), findsOneWidget);
 
-    await tester.ensureVisible(find.text('5 dk içinde'));
-    await tester.tap(find.text('5 dk içinde'));
+    await tester.ensureVisible(find.text('5 dk yürüme'));
+    await tester.tap(find.text('5 dk yürüme'));
     await tester.pump();
     expect(_titles(tester), ['Çorbacı Ömer']);
   });
@@ -251,8 +251,8 @@ void main() {
     final repo = _FakePlaces(places: [..._places], stats: _stats);
     await _pump(tester, repo);
 
-    await tester.ensureVisible(find.text('5 dk içinde'));
-    await tester.tap(find.text('5 dk içinde'));
+    await tester.ensureVisible(find.text('5 dk yürüme'));
+    await tester.tap(find.text('5 dk yürüme'));
     await tester.pump();
     expect(_titles(tester), ['Çorbacı Ömer']);
 
@@ -286,11 +286,11 @@ void main() {
     final repo = _FakePlaces();
     await _pump(tester, repo);
 
-    expect(find.text('Gidilecek yerleri ekleyin'), findsOneWidget);
+    expect(find.text('Gidilecek yerleri ekle'), findsOneWidget);
     expect(find.text('0/5 eklendi'), findsOneWidget);
     expect(find.text('Köfte · Google 4,6 · 650 m · 11 dk'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Köfteci Arif listeye ekle'));
+    await tester.tap(find.bySemanticsLabel('Köfteci Arif: listeye ekle'));
     await tester.pumpAndSettle();
     expect(repo.added.single.googlePlaceId, 'g-arif');
     expect(repo.added.single.walkMinutes, 11);
@@ -350,8 +350,8 @@ void main() {
     await tester.tap(find.byTooltip('Araba süresini bir dakika artır'));
     await tester.ensureVisible(find.text('Arabayla'));
     await tester.tap(find.text('Arabayla'));
-    await tester.ensureVisible(find.text('Paket'));
-    await tester.tap(find.text('Paket'));
+    await tester.ensureVisible(find.text('Paket servis'));
+    await tester.tap(find.text('Paket servis'));
     await tester.pump();
     expect(find.text('7 dk'), findsOneWidget);
     expect(find.text('5 dk'), findsOneWidget, reason: 'driving time starts');
@@ -413,7 +413,7 @@ void main() {
     );
     expect(find.text('Listede'), findsOneWidget, reason: 'Arif is in the list');
 
-    await tester.tap(find.byTooltip('Köfte Durağı listeye ekle'));
+    await tester.tap(find.byTooltip('Köfte Durağı: listeye ekle'));
     await tester.pumpAndSettle();
     expect(find.text('Bugünkü ankete de öner'), findsOneWidget);
     await tester.tap(find.text('Hızlı'));

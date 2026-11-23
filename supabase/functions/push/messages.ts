@@ -41,7 +41,9 @@ export function messageFor(job: Job, locale: string): Text {
     case "poll_open":
       return en
         ? t("Poll is open", `Cafeteria or outside? Vote by ${job.closes_local}.`)
-        : t("Anket açıldı", `Yemekhane mi, dışarı mı? ${job.closes_local}’e kadar oy ver.`);
+        // No case suffix after the time: it would change with the hour
+        // (11:45’e, 12:00’ye, 11:30’a).
+        : t("Anket açıldı", `Yemekhane mi, dışarı mı? Son oy saati ${job.closes_local}.`);
     case "menu_reminder":
       return en
         ? t("No menu yet", "Has anyone seen today's menu?")
@@ -53,7 +55,7 @@ export function messageFor(job: Job, locale: string): Text {
     case "rating":
       return en
         ? t(`How was ${job.place_name ?? "lunch"}?`, "Tap to rate it 👍 or 👎.")
-        : t(`${job.place_name ?? "Öğle yemeği"} nasıldı?`, "Dokun, 👍 ya da 👎 ile oyla.");
+        : t(`${job.place_name ?? "Öğle yemeği"} nasıldı?`, "Dokun, 👍 ya da 👎 ile değerlendir.");
     case "result": {
       if (job.outcome === "outside" && job.place_name) {
         const walk = travelText(job, en);
