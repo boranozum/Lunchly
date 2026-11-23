@@ -320,17 +320,54 @@ select lives_ok($$ select public.set_super_like((select v from tests.ids where k
 -- Menus
 -- -----------------------------------------------------------------------------
 select tests.login(tests.b());
-select lives_ok(format($$ select public.publish_menu('%s', '2026-11-20', '%s/x.jpg',
+select lives_ok(format($$ select public.publish_menu('%s', '2026-11-20', array['%s/x.jpg'],
   '[{"category":"soup","name_tr":"Mercimek","name_en":"Lentil soup"},{"category":"main","name_tr":"İskender"}]') $$,
   (select a_id from tests.g), (select a_id from tests.g)), 'member publishes menu');
 select lives_ok(format($$ select public.publish_menu('%s', '2026-11-20', null, '[{"category":"main","name_tr":"Mantı","name_en":" "}]') $$,
   (select a_id from tests.g)), 're-publishing replaces the menu');
 select results_eq($$ select i.name_tr, i.name_en from public.menu_items i $$,
   $$ values ('Mantı'::text, null::text) $$, 'only the replacement items remain, blank EN becomes null');
-select throws_like(format($$ select public.publish_menu('%s', '2026-11-21', '%s/x.jpg', '[{"category":"main","name_tr":"x"}]') $$,
+select is((select image_paths from public.menus where menu_date = '2026-11-20'), '{}'::text[],
+  'replacing without screenshots clears them');
+select throws_like(format($$ select public.publish_menu('%s', '2026-11-21', array['%s/x.jpg'], '[{"category":"main","name_tr":"x"}]') $$,
   (select a_id from tests.g), (select b_id from tests.g)), '%invalid_image_path%', 'image must be under the group folder');
+select throws_like(format($$ select public.publish_menu('%s', '2026-11-21', array['%s/x.jpg', '%s/y.jpg'], '[{"category":"main","name_tr":"x"}]') $$,
+  (select a_id from tests.g), (select a_id from tests.g), (select b_id from tests.g)), '%invalid_image_path%',
+  'every image must be under the group folder');
+select throws_like(format($$ select public.publish_menu('%s', '2026-11-21', array['%s/../x.jpg'], '[{"category":"main","name_tr":"x"}]') $$,
+  (select a_id from tests.g), (select a_id from tests.g)), '%invalid_image_path%', 'no path traversal');
+select throws_like(format($$ select public.publish_menu('%s', '2026-11-21', array['%1$s/1.jpg','%1$s/2.jpg','%1$s/3.jpg','%1$s/4.jpg','%1$s/5.jpg'],
+  '[{"category":"main","name_tr":"x"}]') $$, (select a_id from tests.g)), '%too_many_images%', 'at most 4 screenshots');
+select throws_like(format($$ select public.publish_menu('%s', '2026-11-21', null, '[{"category":"main","name_tr":"x"}]', 'merge') $$,
+  (select a_id from tests.g)), '%invalid_menu_mode%', 'unknown modes are refused');
 select throws_like(format($$ select public.publish_menu('%s', '2026-11-21', null, '[{"category":"main","name_tr":"x"}]') $$,
   (select b_id from tests.g)), '%not_a_member%', 'cannot publish a menu for another group');
+
+-- Adding to today's menu (the cafeteria's second story)
+select lives_ok(format($$ select public.publish_menu('%1$s', '2026-11-22', array['%1$s/a.jpg', '%1$s/b.jpg'],
+  '[{"category":"soup","name_tr":"Ezogelin çorbası"},{"category":"main","name_tr":"Tavuk sote"},{"category":"side","name_tr":"Bulgur pilavı"}]', 'add') $$,
+  (select a_id from tests.g)), 'adding with no menu yet publishes it');
+select is((select count(*)::int from public.menu_items i join public.menus m on m.id = i.menu_id where m.menu_date = '2026-11-22'), 3,
+  'first add creates the menu');
+select tests.login(tests.a());
+select lives_ok(format($$ select public.publish_menu('%1$s', '2026-11-22', array['%1$s/c.jpg', '%1$s/d.jpg', '%1$s/e.jpg'],
+  '[{"category":"dessert","name_tr":"Sütlaç","name_en":"Rice pudding"},{"category":"side","name_tr":"  bulgur   PİLAVI "},{"category":"soup","name_tr":"Tarhana"},{"category":"dessert","name_tr":"sütlaç"}]',
+  'add') $$, (select a_id from tests.g)), 'a second member adds the dessert story');
+select results_eq($$ select i.category, i.name_tr, i.name_en from public.menu_items i join public.menus m on m.id = i.menu_id
+                     where m.menu_date = '2026-11-22' order by i.position $$,
+  $$ values ('soup'::text, 'Ezogelin çorbası'::text, null::text), ('soup', 'Tarhana', null), ('main', 'Tavuk sote', null),
+            ('side', 'Bulgur pilavı', null), ('dessert', 'Sütlaç', 'Rice pudding') $$,
+  'new dishes are added once, repeats skipped, the menu ordered by category');
+select is((select image_paths from public.menus where menu_date = '2026-11-22'),
+  array[(select a_id from tests.g) || '/b.jpg', (select a_id from tests.g) || '/c.jpg',
+        (select a_id from tests.g) || '/d.jpg', (select a_id from tests.g) || '/e.jpg'],
+  'screenshots are appended, keeping the newest 4');
+select is((select published_by from public.menus where menu_date = '2026-11-22'), tests.a(), 'the last publisher is shown');
+select lives_ok(format($$ select public.publish_menu('%s', '2026-11-22', null, '[{"category":"main","name_tr":"Mantı"}]', 'replace') $$,
+  (select a_id from tests.g)), 'replace still replaces');
+select is((select count(*)::int from public.menu_items i join public.menus m on m.id = i.menu_id where m.menu_date = '2026-11-22'), 1,
+  'replace drops the earlier dishes');
+select ok(not has_function_privilege('anon', 'public.publish_menu(uuid, date, text[], jsonb, text)', 'execute'), 'anon cannot publish');
 
 -- -----------------------------------------------------------------------------
 -- Roles, leaving, deleting

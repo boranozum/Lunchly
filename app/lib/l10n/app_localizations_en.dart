@@ -1851,26 +1851,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuSourceBody =>
-      'The cafeteria posts the menu in its Instagram story. Give us a screenshot and Lunchly does the rest.';
+      'The cafeteria posts the menu in its Instagram stories. Give us the screenshots and Lunchly does the rest.';
 
   @override
-  String get menuHowTo1 => 'Open the cafeteria\'s story on Instagram';
+  String get menuHowTo1 => 'Open the cafeteria\'s stories on Instagram';
 
   @override
-  String get menuHowTo2 => 'Take a screenshot while the menu shows';
+  String get menuHowTo2 =>
+      'Screenshot every story that shows the menu (main course, desserts…)';
 
   @override
-  String get menuHowTo3 => 'Pick the screenshot here';
+  String get menuHowTo3 => 'Pick the screenshots here';
 
   @override
-  String get menuHowTo3Share => 'Pick it here, or Share → Lunchly';
+  String get menuHowTo3Share => 'Pick them here, or Share → Lunchly';
 
   @override
   String get menuShareUnusable =>
       'We couldn\'t open the shared image. Share a PNG, JPG or WebP screenshot under 10 MB.';
 
   @override
-  String get menuPickGallery => 'Pick a screenshot';
+  String get menuPickGallery => 'Pick screenshots';
+
+  @override
+  String menuPickLimit(int max) {
+    return 'Up to $max images at a time';
+  }
 
   @override
   String get menuManual => 'Type it in';
@@ -1885,6 +1891,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuFlowReadingTitle => 'Reading menu';
 
   @override
+  String get menuFlowAddingTitle => 'Adding a story';
+
+  @override
   String get menuFlowReviewTitle => 'Check and publish';
 
   @override
@@ -1897,36 +1906,98 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuIntakeTitle => 'Is this today\'s menu?';
 
   @override
+  String get menuIntakeTitleMany => 'Is this today\'s menu?';
+
+  @override
   String get menuIntakeBody =>
-      'We\'ll read the dishes and list them in Turkish and English. You check them before publishing.';
+      'We read the dishes and list them in Turkish and English. If the menu spans several stories, add them all; each dish is listed once. You check before publishing.';
+
+  @override
+  String menuShotsLabel(int count, int max) {
+    return 'SCREENSHOTS · $count/$max';
+  }
+
+  @override
+  String get menuShotAdd => 'Add';
+
+  @override
+  String get menuShotAddLabel => 'Add a screenshot';
+
+  @override
+  String menuShotRemove(int n) {
+    return 'Remove image $n';
+  }
+
+  @override
+  String menuShotZoom(int n) {
+    return 'Enlarge image $n';
+  }
+
+  @override
+  String menuShotsFull(int max) {
+    return 'You can add up to $max images';
+  }
+
+  @override
+  String menuSharedAdded(int count, int max) {
+    return 'Shared image added to this menu · $count/$max';
+  }
 
   @override
   String get menuForGroup => 'FOR WHICH GROUP?';
 
   @override
-  String menuGroupHasMenu(String name, String time) {
-    return 'Has today\'s menu · $name $time';
-  }
+  String get menuGroupHasMenuAdd => 'Has a menu · new dishes are added';
 
   @override
   String get menuGroupNoMenu => 'No menu for today yet';
 
   @override
-  String get menuReplaceWarnTitle => 'Today\'s menu is already there';
+  String get menuReplaceWarnTitle => 'Will be added to today\'s menu';
 
   @override
   String menuReplaceWarnBody(String name, String time, int count) {
-    return '$name added it at $time with $count dishes. If you go on, we\'ll ask before replacing it.';
+    return '$name added it at $time with $count dishes. New dishes are added to it and repeats are skipped. You can still replace it all when publishing.';
   }
 
   @override
   String get menuRead => 'Read menu';
 
   @override
+  String menuReadMany(int count) {
+    return 'Read $count images';
+  }
+
+  @override
+  String menuImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images',
+      one: '1 image',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get menuStageUploaded => 'Image uploaded';
 
   @override
+  String menuStageUploadedMany(int count) {
+    return '$count images uploaded';
+  }
+
+  @override
   String get menuStageReading => 'Reading the dishes';
+
+  @override
+  String get menuStageReadingMany => 'Reading the dishes, skipping repeats';
+
+  @override
+  String get menuStageUploadedNew => 'New image uploaded';
+
+  @override
+  String get menuStageAdding => 'Adding to the list';
 
   @override
   String get menuStageTranslating => 'Translating to English';
@@ -1953,6 +2024,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve read a lot of menus today. Try again tomorrow, or type the menu in.';
 
   @override
+  String get menuImagesTooLarge =>
+      'The images are too large together. Try again with fewer images, or type the menu in.';
+
+  @override
   String get menuPickOther => 'Pick another image';
 
   @override
@@ -1965,6 +2040,57 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String menuFoundMany(int dishes, int images) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dishes,
+      locale: localeName,
+      other: '$dishes dishes',
+      one: '1 dish',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      images,
+      locale: localeName,
+      other: '$images images',
+      one: '1 image',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String menuAddShot(int count, int max) {
+    return 'Add another story (desserts, sides…) · $count/$max';
+  }
+
+  @override
+  String menuAddedNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return 'Added $_temp0 from the new image.';
+  }
+
+  @override
+  String menuAddedSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count were',
+      one: '1 was',
+    );
+    return '$_temp0 already on the list and skipped.';
+  }
+
+  @override
+  String get menuAddedNone =>
+      'The new image has no dishes that aren\'t on the list yet.';
+
+  @override
+  String get menuFresh => 'NEW';
 
   @override
   String get menuReviewHint =>
@@ -2000,9 +2126,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuEmptyRow => 'Empty row';
 
   @override
-  String get menuZoom => 'Enlarge image';
-
-  @override
   String get menuPublish => 'Publish menu';
 
   @override
@@ -2010,16 +2133,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'This group\'s menu reminder won\'t be sent today';
 
   @override
-  String get menuReplaceNote => 'Replaces the current menu';
+  String get menuAddToMenu => 'Add to menu';
 
   @override
-  String get menuReplaceSheetTitle => 'Replace today\'s menu?';
+  String get menuAddNote => 'Added to the current menu; repeats are skipped';
+
+  @override
+  String get menuAddSheetTitle => 'Add to today\'s menu?';
+
+  @override
+  String get menuAddSheetNew => 'TO ADD';
+
+  @override
+  String menuAddSheetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return '+$_temp0';
+  }
+
+  @override
+  String menuAddSheetTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return 'The menu will have $_temp0.';
+  }
+
+  @override
+  String menuAddSheetSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes are',
+      one: '1 dish is',
+    );
+    return '$_temp0 already on it and will be skipped.';
+  }
+
+  @override
+  String menuReplaceAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return 'Replace all ($_temp0)';
+  }
 
   @override
   String get menuReplaceCurrent => 'CURRENT';
-
-  @override
-  String get menuReplaceNew => 'NEW';
 
   @override
   String menuDishCount(int count) {
@@ -2040,14 +2210,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'No notification goes out; the menu card just updates.';
 
   @override
-  String get menuReplaceConfirm => 'Replace';
-
-  @override
   String get menuPublishedTitle => 'Menu published';
 
   @override
   String menuPublishedBody(String group) {
     return 'Today\'s menu for $group is ready. Thanks, the team owes you a tea.';
+  }
+
+  @override
+  String get menuUpdatedTitle => 'Menu updated';
+
+  @override
+  String menuUpdatedBody(String group, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes',
+      one: '1 dish',
+    );
+    return 'Added $_temp0 to $group\'s menu. Thanks, the team owes you a tea.';
+  }
+
+  @override
+  String menuCardByTwo(String first, String second, String time) {
+    return 'Added by $first and $second · $time';
   }
 
   @override
@@ -2059,6 +2245,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorMenuItemsRequired => 'Add at least one dish.';
+
+  @override
+  String get errorTooManyImages => 'You can add up to 4 images.';
 
   @override
   String get membersTitle => 'Members';

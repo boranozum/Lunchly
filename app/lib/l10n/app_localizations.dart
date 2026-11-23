@@ -3191,31 +3191,31 @@ abstract class AppLocalizations {
   /// No description provided for @menuSourceBody.
   ///
   /// In tr, this message translates to:
-  /// **'Yemekhane menüyü Instagram hikâyesinde paylaşıyor. Ekran görüntüsünü ver, gerisini Lunchly halletsin.'**
+  /// **'Yemekhane menüyü Instagram hikâyelerinde paylaşıyor. Ekran görüntülerini ver, gerisini Lunchly halletsin.'**
   String get menuSourceBody;
 
   /// No description provided for @menuHowTo1.
   ///
   /// In tr, this message translates to:
-  /// **'Instagram’da yemekhanenin hikâyesini aç'**
+  /// **'Instagram’da yemekhanenin hikâyelerini aç'**
   String get menuHowTo1;
 
   /// No description provided for @menuHowTo2.
   ///
   /// In tr, this message translates to:
-  /// **'Menü görünürken ekran görüntüsü al'**
+  /// **'Menünün olduğu her hikâyenin ekran görüntüsünü al (ana yemek, tatlılar…)'**
   String get menuHowTo2;
 
   /// No description provided for @menuHowTo3.
   ///
   /// In tr, this message translates to:
-  /// **'Ekran görüntüsünü buradan seç'**
+  /// **'Ekran görüntülerini buradan seç'**
   String get menuHowTo3;
 
   /// No description provided for @menuHowTo3Share.
   ///
   /// In tr, this message translates to:
-  /// **'Buradan seç ya da Paylaş → Lunchly'**
+  /// **'Buradan hepsini seç ya da Paylaş → Lunchly'**
   String get menuHowTo3Share;
 
   /// No description provided for @menuShareUnusable.
@@ -3227,8 +3227,14 @@ abstract class AppLocalizations {
   /// No description provided for @menuPickGallery.
   ///
   /// In tr, this message translates to:
-  /// **'Galeriden ekran görüntüsü seç'**
+  /// **'Galeriden ekran görüntüleri seç'**
   String get menuPickGallery;
+
+  /// No description provided for @menuPickLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir seferde en fazla {max} görsel'**
+  String menuPickLimit(int max);
 
   /// No description provided for @menuManual.
   ///
@@ -3254,6 +3260,12 @@ abstract class AppLocalizations {
   /// **'Menü okunuyor'**
   String get menuFlowReadingTitle;
 
+  /// No description provided for @menuFlowAddingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hikâye ekleniyor'**
+  String get menuFlowAddingTitle;
+
   /// No description provided for @menuFlowReviewTitle.
   ///
   /// In tr, this message translates to:
@@ -3278,11 +3290,59 @@ abstract class AppLocalizations {
   /// **'Bugünün menüsü bu mu?'**
   String get menuIntakeTitle;
 
+  /// No description provided for @menuIntakeTitleMany.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün menüsü bunlar mı?'**
+  String get menuIntakeTitleMany;
+
   /// No description provided for @menuIntakeBody.
   ///
   /// In tr, this message translates to:
-  /// **'Yemekleri okuyup Türkçe ve İngilizce listeleriz. Yayınlamadan önce kontrol edersin.'**
+  /// **'Yemekleri okuyup Türkçe ve İngilizce listeleriz. Menü birden fazla hikâyedeyse hepsini ekle; aynı yemek bir kez yazılır. Yayınlamadan önce kontrol edersin.'**
   String get menuIntakeBody;
+
+  /// No description provided for @menuShotsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'EKRAN GÖRÜNTÜLERİ · {count}/{max}'**
+  String menuShotsLabel(int count, int max);
+
+  /// No description provided for @menuShotAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get menuShotAdd;
+
+  /// No description provided for @menuShotAddLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran görüntüsü ekle'**
+  String get menuShotAddLabel;
+
+  /// No description provided for @menuShotRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n}. görseli çıkar'**
+  String menuShotRemove(int n);
+
+  /// No description provided for @menuShotZoom.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n}. görseli büyüt'**
+  String menuShotZoom(int n);
+
+  /// No description provided for @menuShotsFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {max} görsel eklenebilir'**
+  String menuShotsFull(int max);
+
+  /// No description provided for @menuSharedAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaşılan görsel bu menüye eklendi · {count}/{max}'**
+  String menuSharedAdded(int count, int max);
 
   /// No description provided for @menuForGroup.
   ///
@@ -3290,11 +3350,11 @@ abstract class AppLocalizations {
   /// **'HANGİ GRUP İÇİN?'**
   String get menuForGroup;
 
-  /// No description provided for @menuGroupHasMenu.
+  /// No description provided for @menuGroupHasMenuAdd.
   ///
   /// In tr, this message translates to:
-  /// **'Bugünün menüsü var · {name} {time}'**
-  String menuGroupHasMenu(String name, String time);
+  /// **'Menü var · yeni yemekler eklenir'**
+  String get menuGroupHasMenuAdd;
 
   /// No description provided for @menuGroupNoMenu.
   ///
@@ -3305,13 +3365,13 @@ abstract class AppLocalizations {
   /// No description provided for @menuReplaceWarnTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Bugünün menüsü zaten var'**
+  /// **'Bugünün menüsüne eklenecek'**
   String get menuReplaceWarnTitle;
 
   /// No description provided for @menuReplaceWarnBody.
   ///
   /// In tr, this message translates to:
-  /// **'{name} {time}’de {count} yemekle yükledi. Devam edersen yayınlamadan önce değiştirmek isteyip istemediğini soracağız.'**
+  /// **'{name} {time}’de {count} yemekle yükledi. Okunan yeni yemekler o menüye eklenir, aynı olanlar atlanır. İstersen yayınlarken tamamen değiştirebilirsin.'**
   String menuReplaceWarnBody(String name, String time, int count);
 
   /// No description provided for @menuRead.
@@ -3320,17 +3380,53 @@ abstract class AppLocalizations {
   /// **'Menüyü oku'**
   String get menuRead;
 
+  /// No description provided for @menuReadMany.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görseli oku'**
+  String menuReadMany(int count);
+
+  /// No description provided for @menuImageCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görsel'**
+  String menuImageCount(int count);
+
   /// No description provided for @menuStageUploaded.
   ///
   /// In tr, this message translates to:
   /// **'Görsel yüklendi'**
   String get menuStageUploaded;
 
+  /// No description provided for @menuStageUploadedMany.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görsel yüklendi'**
+  String menuStageUploadedMany(int count);
+
   /// No description provided for @menuStageReading.
   ///
   /// In tr, this message translates to:
   /// **'Yemekler okunuyor'**
   String get menuStageReading;
+
+  /// No description provided for @menuStageReadingMany.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekler okunuyor, tekrarlar ayıklanıyor'**
+  String get menuStageReadingMany;
+
+  /// No description provided for @menuStageUploadedNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni görsel yüklendi'**
+  String get menuStageUploadedNew;
+
+  /// No description provided for @menuStageAdding.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listeye ekleniyor'**
+  String get menuStageAdding;
 
   /// No description provided for @menuStageTranslating.
   ///
@@ -3374,6 +3470,12 @@ abstract class AppLocalizations {
   /// **'Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.'**
   String get menuReadLimitBody;
 
+  /// No description provided for @menuImagesTooLarge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görseller birlikte çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.'**
+  String get menuImagesTooLarge;
+
   /// No description provided for @menuPickOther.
   ///
   /// In tr, this message translates to:
@@ -3385,6 +3487,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{count} yemek bulundu'**
   String menuFound(int count);
+
+  /// No description provided for @menuFoundMany.
+  ///
+  /// In tr, this message translates to:
+  /// **'{dishes} yemek · {images} görsel'**
+  String menuFoundMany(int dishes, int images);
+
+  /// No description provided for @menuAddShot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka hikâye ekle (tatlılar, yan yemekler…) · {count}/{max}'**
+  String menuAddShot(int count, int max);
+
+  /// No description provided for @menuAddedNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni görselden {count} yemek eklendi.'**
+  String menuAddedNote(int count);
+
+  /// No description provided for @menuAddedSkipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} tanesi zaten listede olduğu için atlandı.'**
+  String menuAddedSkipped(int count);
+
+  /// No description provided for @menuAddedNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni görselde listede olmayan yemek yok.'**
+  String get menuAddedNone;
+
+  /// No description provided for @menuFresh.
+  ///
+  /// In tr, this message translates to:
+  /// **'YENİ'**
+  String get menuFresh;
 
   /// No description provided for @menuReviewHint.
   ///
@@ -3440,12 +3578,6 @@ abstract class AppLocalizations {
   /// **'Boş satır'**
   String get menuEmptyRow;
 
-  /// No description provided for @menuZoom.
-  ///
-  /// In tr, this message translates to:
-  /// **'Görseli büyüt'**
-  String get menuZoom;
-
   /// No description provided for @menuPublish.
   ///
   /// In tr, this message translates to:
@@ -3458,29 +3590,59 @@ abstract class AppLocalizations {
   /// **'Bu grubun bugünkü menü hatırlatması gönderilmez'**
   String get menuPublishNote;
 
-  /// No description provided for @menuReplaceNote.
+  /// No description provided for @menuAddToMenu.
   ///
   /// In tr, this message translates to:
-  /// **'Mevcut menünün yerine geçer'**
-  String get menuReplaceNote;
+  /// **'Menüye ekle'**
+  String get menuAddToMenu;
 
-  /// No description provided for @menuReplaceSheetTitle.
+  /// No description provided for @menuAddNote.
   ///
   /// In tr, this message translates to:
-  /// **'Bugünün menüsü değiştirilsin mi?'**
-  String get menuReplaceSheetTitle;
+  /// **'Mevcut menüye eklenir, aynı yemekler atlanır'**
+  String get menuAddNote;
+
+  /// No description provided for @menuAddSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün menüsüne eklensin mi?'**
+  String get menuAddSheetTitle;
+
+  /// No description provided for @menuAddSheetNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'EKLENECEK'**
+  String get menuAddSheetNew;
+
+  /// No description provided for @menuAddSheetCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'+{count} yemek'**
+  String menuAddSheetCount(int count);
+
+  /// No description provided for @menuAddSheetTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenince {count} yemek olur.'**
+  String menuAddSheetTotal(int count);
+
+  /// No description provided for @menuAddSheetSkipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} yemek zaten menüde olduğu için atlanır.'**
+  String menuAddSheetSkipped(int count);
+
+  /// No description provided for @menuReplaceAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hepsini değiştir ({count} yemek)'**
+  String menuReplaceAll(int count);
 
   /// No description provided for @menuReplaceCurrent.
   ///
   /// In tr, this message translates to:
   /// **'ŞU ANKİ'**
   String get menuReplaceCurrent;
-
-  /// No description provided for @menuReplaceNew.
-  ///
-  /// In tr, this message translates to:
-  /// **'YENİ'**
-  String get menuReplaceNew;
 
   /// No description provided for @menuDishCount.
   ///
@@ -3500,12 +3662,6 @@ abstract class AppLocalizations {
   /// **'Gruba bildirim gitmez; menü kartı sessizce güncellenir.'**
   String get menuReplaceBody;
 
-  /// No description provided for @menuReplaceConfirm.
-  ///
-  /// In tr, this message translates to:
-  /// **'Değiştir'**
-  String get menuReplaceConfirm;
-
   /// No description provided for @menuPublishedTitle.
   ///
   /// In tr, this message translates to:
@@ -3517,6 +3673,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{group} için bugünün menüsü hazır. Teşekkürler, ekip sana bir çay borçlu.'**
   String menuPublishedBody(String group);
+
+  /// No description provided for @menuUpdatedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü güncellendi'**
+  String get menuUpdatedTitle;
+
+  /// No description provided for @menuUpdatedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{group} menüsüne {count} yemek eklendi. Teşekkürler, ekip sana bir çay borçlu.'**
+  String menuUpdatedBody(String group, int count);
+
+  /// No description provided for @menuCardByTwo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{first} ve {second} yükledi · {time}'**
+  String menuCardByTwo(String first, String second, String time);
 
   /// No description provided for @menuBackToToday.
   ///
@@ -3535,6 +3709,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'En az bir yemek ekle.'**
   String get errorMenuItemsRequired;
+
+  /// No description provided for @errorTooManyImages.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 4 görsel eklenebilir.'**
+  String get errorTooManyImages;
 
   /// No description provided for @membersTitle.
   ///

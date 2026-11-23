@@ -74,7 +74,8 @@ class _FakeMenus extends MenuRepository {
 
   final Map<String, Menu> existing;
   final uploads = <({String groupId, int size, String ext})>[];
-  final published = <String>[];
+  final reads = <List<String>>[];
+  final published = <({String groupId, bool add})>[];
 
   @override
   Future<Map<String, Menu>> fetchMenus(
@@ -89,25 +90,35 @@ class _FakeMenus extends MenuRepository {
     String extension,
   ) async {
     uploads.add((groupId: groupId, size: bytes.length, ext: extension));
-    return '$groupId/1.$extension';
+    return '$groupId/${uploads.length}.$extension';
   }
 
   @override
-  Future<List<ReadDish>> read(String groupId, String imagePath) async => const [
-    ReadDish(
-      category: MenuCategory.soup,
-      nameTr: 'Ezogelin çorbası',
-      nameEn: 'Ezogelin soup',
-    ),
-  ];
+  Future<List<ReadDish>> read(String groupId, List<String> imagePaths) async {
+    reads.add(imagePaths);
+    return [
+      const ReadDish(
+        category: MenuCategory.soup,
+        nameTr: 'Ezogelin çorbası',
+        nameEn: 'Ezogelin soup',
+      ),
+      if (reads.length > 1)
+        const ReadDish(
+          category: MenuCategory.dessert,
+          nameTr: 'Sütlaç',
+          nameEn: 'Rice pudding',
+        ),
+    ];
+  }
 
   @override
   Future<void> publish({
     required String groupId,
     required DateTime day,
-    required String? imagePath,
+    required List<String> imagePaths,
     required List<MenuItem> items,
-  }) async => published.add(groupId);
+    bool add = false,
+  }) async => published.add((groupId: groupId, add: add));
 }
 
 /// A stand-in for Today that opens the menu flow like the home screen does.
@@ -137,13 +148,13 @@ Future<void> _home(
       home: Builder(
         builder: (context) => ShareIntakeListener(
           intake: intake,
-          onImage: (image) => openMenuFlow(
+          onImages: (images) => openMenuFlow(
             context,
             repository: menus,
             memberships: memberships,
             groupId: memberships.first.group.id,
             myName: 'Boran',
-            image: image,
+            images: images,
             clock: () => _today,
           ),
           child: const Scaffold(body: Text('Bugün')),
@@ -174,14 +185,14 @@ void main() {
       final intake = _intake(source);
       await intake.init();
 
-      expect(intake.pending.value, '/cache/story.png');
+      expect(intake.pending.value, ['/cache/story.png']);
       expect(source.resets, 1);
 
-      final image = await intake.take();
-      expect(image!.extension, 'png');
+      final image = (await intake.take()).single;
+      expect(image.extension, 'png');
       expect(image.bytes, _png);
       expect(intake.pending.value, isNull);
-      expect(await intake.take(), isNull);
+      expect(await intake.take(), isEmpty);
     });
 
     test('ignores shares without an image', () async {
@@ -208,7 +219,7 @@ void main() {
       ]);
       await Future<void>.delayed(Duration.zero);
       await Future<void>.delayed(Duration.zero);
-      expect(intake.pending.value, '/cache/story.png');
+      expect(intake.pending.value, ['/cache/story.png']);
     });
 
     test('a share survives a restart the same day only', () async {
@@ -216,7 +227,7 @@ void main() {
 
       final again = _intake(_FakeSource());
       await again.init();
-      expect(again.pending.value, '/cache/story.png');
+      expect(again.pending.value, ['/cache/story.png']);
 
       // Not taken today; the next day it's gone.
       final tomorrow = _intake(
@@ -237,6 +248,47 @@ void main() {
       final again = _intake(_FakeSource());
       await again.init();
       expect(again.pending.value, isNull);
+    });
+
+    test('keeps every image of a share, and adds up shares not taken yet, '
+        'to 4', () async {
+      for (final n in ['a', 'b', 'c', 'd', 'e']) {
+        _files['/cache/$n.png'] = _png;
+      }
+      final source = _FakeSource([
+        _image('/cache/a.png'),
+        (path: '/cache/clip.mp4', mimeType: 'video/mp4', isImage: false),
+        _image('/cache/b.png'),
+      ]);
+      final intake = _intake(source);
+      await intake.init();
+      expect(intake.pending.value, ['/cache/a.png', '/cache/b.png']);
+
+      // The second story, shared before Today took the first.
+      source.controller.add([
+        _image('/cache/b.png'),
+        _image('/cache/c.png'),
+        _image('/cache/d.png'),
+        _image('/cache/e.png'),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(intake.pending.value, [
+        '/cache/a.png',
+        '/cache/b.png',
+        '/cache/c.png',
+        '/cache/d.png',
+      ]);
+      expect(await intake.take(), hasLength(4));
+    });
+
+    test('leaves out unusable files when others are fine', () async {
+      _files['/cache/IMG_1.heic'] = _png;
+      final intake = _intake(
+        _FakeSource([_image('/cache/IMG_1.heic'), _image('/cache/story.png')]),
+      );
+      await intake.init();
+      expect(await intake.take(), hasLength(1));
     });
 
     test('rejects formats the upload does not take', () async {
@@ -292,13 +344,13 @@ void main() {
 
         // Straight to the intake step, image preselected, no source sheet.
         expect(find.text('Bugünün menüsü bu mu?'), findsOneWidget);
-        expect(find.text('Galeriden ekran görüntüsü seç'), findsNothing);
+        expect(find.text('Galeriden ekran görüntüleri seç'), findsNothing);
         expect(find.text('HANGİ GRUP İÇİN?'), findsOneWidget);
-        expect(find.text('Bugünün menüsü zaten var'), findsNothing);
+        expect(find.text('Bugünün menüsüne eklenecek'), findsNothing);
 
         // The user is only a member of Yazılım Ekibi: members add menus too.
         await _tapText(tester, 'Yazılım Ekibi');
-        expect(find.text('Bugünün menüsü zaten var'), findsOneWidget);
+        expect(find.text('Bugünün menüsüne eklenecek'), findsOneWidget);
 
         await _tapText(tester, 'Menüyü oku');
         expect(menus.uploads.single, (
@@ -307,11 +359,12 @@ void main() {
           ext: 'png',
         ));
 
-        await _tapText(tester, 'Menüyü değiştir');
-        expect(find.text('Bugünün menüsü değiştirilsin mi?'), findsOneWidget);
-        await _tapText(tester, 'Değiştir');
-        expect(menus.published, ['g2']);
-        expect(find.text('Menü yayınlandı'), findsOneWidget);
+        await _tapText(tester, 'Menüye ekle');
+        expect(find.text('Bugünün menüsüne eklensin mi?'), findsOneWidget);
+        await tester.tap(find.text('Menüye ekle').last);
+        await tester.pumpAndSettle();
+        expect(menus.published, [(groupId: 'g2', add: true)]);
+        expect(find.text('Menü güncellendi'), findsOneWidget);
       },
     );
 
@@ -334,10 +387,10 @@ void main() {
       expect(find.text('HANGİ GRUP İÇİN?'), findsNothing);
       await _tapText(tester, 'Menüyü oku');
       await _tapText(tester, 'Menüyü yayınla');
-      expect(menus.published, ['g1']);
+      expect(menus.published, [(groupId: 'g1', add: false)]);
     });
 
-    testWidgets('a new share replaces a menu flow that is already open', (
+    testWidgets('the next story shared joins the flow that is open', (
       tester,
     ) async {
       final source = _FakeSource([_image('/cache/story.png')]);
@@ -347,19 +400,55 @@ void main() {
       await _home(tester, intake, menus);
       expect(find.text('Bugünün menüsü bu mu?'), findsOneWidget);
 
+      // Before reading: it joins the screenshots.
       _files['/cache/second.jpg'] = _png;
       source.controller.add([_image('/cache/second.jpg')]);
       await tester.pumpAndSettle();
+      expect(find.text('Bugünün menüsü bunlar mı?'), findsOneWidget);
+      expect(
+        find.text('Paylaşılan görsel bu menüye eklendi · 2/4'),
+        findsOneWidget,
+      );
+      await _tapText(tester, '2 görseli oku');
+      expect(menus.reads.single, ['g1/1.png', 'g1/2.jpg']);
 
-      expect(find.text('Bugünün menüsü bu mu?'), findsOneWidget);
-      await _tapText(tester, 'Menüyü oku');
-      expect(menus.uploads.single.ext, 'jpg');
+      // During review: its new dishes are added.
+      _files['/cache/third.png'] = _png;
+      source.controller.add([_image('/cache/third.png')]);
+      await tester.pumpAndSettle();
+      expect(menus.reads.last, ['g1/3.png']);
+      expect(find.text('2 yemek · 3 görsel'), findsOneWidget);
+      expect(find.byType(MenuFlowScreen), findsOneWidget);
 
-      // Closing the flow goes back to Today, not to the first share.
+      // Closing the flow goes back to Today.
       await tester.tap(find.byTooltip('Kapat'));
       await tester.pumpAndSettle();
       expect(find.text('Bugün'), findsOneWidget);
       expect(find.byType(MenuFlowScreen), findsNothing);
+    });
+
+    testWidgets('after publishing, a new share opens a new flow', (
+      tester,
+    ) async {
+      final source = _FakeSource([_image('/cache/story.png')]);
+      final intake = _intake(source);
+      await intake.init();
+      final menus = _FakeMenus();
+      await _home(
+        tester,
+        intake,
+        menus,
+        memberships: const [Membership(group: _office, role: 'member')],
+      );
+      await _tapText(tester, 'Menüyü oku');
+      await _tapText(tester, 'Menüyü yayınla');
+      expect(find.text('Menü yayınlandı'), findsOneWidget);
+
+      _files['/cache/second.png'] = _png;
+      source.controller.add([_image('/cache/second.png')]);
+      await tester.pumpAndSettle();
+      expect(find.text('Bugünün menüsü bu mu?'), findsOneWidget);
+      expect(find.byType(MenuFlowScreen), findsOneWidget);
     });
 
     testWidgets('an unusable image explains instead of opening the flow', (

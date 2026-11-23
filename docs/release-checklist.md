@@ -8,12 +8,12 @@ Status of the app as of 2026-11-22, checked in the code:
 | Item | State |
 |---|---|
 | In-app account deletion | **Done** (2026-11-23, commit `6252abc`). "Hesabı sil" in the profile sheet; `delete_my_account` RPC and `delete-account` Edge Function, both deployed. Apple requires it for any app with sign-up (Guideline 5.1.1(v)). |
-| Android release signing | **Missing.** `android/app/build.gradle.kts` signs release builds with the debug key. |
-| iOS privacy manifest (`PrivacyInfo.xcprivacy`) | **Missing** for the app target. |
-| Privacy policy URL | **Done** (2026-11-23). https://lunchlyapp.fyi/privacy (TR + EN), linked on the sign-in screen and in the profile sheet. |
-| iOS permission texts | Present (camera, photo library, location), English only. |
+| Android release signing | **Code done** (2026-11-23). `build.gradle.kts` signs with `android/key.properties` when it exists (see `key.properties.example`), otherwise with the debug key. The upload keystore itself still has to be created. |
+| iOS privacy manifest (`PrivacyInfo.xcprivacy`) | **Done** (2026-11-23). `ios/Runner/PrivacyInfo.xcprivacy`, in the Runner target's resources. |
+| Privacy policy URL | **Done** (2026-11-23). https://lunchlyapp.fyi/privacy (TR + EN), support at https://lunchlyapp.fyi/support. Linked on the sign-in screen and in the profile sheet. |
+| iOS permission texts | Present (camera, photo library, location) in English and Turkish (`en.lproj`/`tr.lproj` `InfoPlist.strings`). |
 | Android permissions | Internet, camera, notifications, coarse + fine location. |
-| iOS push | Waiting on the APNs key (see below). |
+| iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Needs a test on a real iPhone. |
 
 ---
 
@@ -28,24 +28,24 @@ Status of the app as of 2026-11-22, checked in the code:
 ## 2. Apple: TestFlight
 
 Account
-- [ ] Enrol in the **Apple Developer Program** ($99 a year), as an individual unless you want a company name on the store.
-- [ ] In **Certificates, Identifiers & Profiles**, register the App ID `com.boranozum.lunchly` with **Push Notifications** turned on (and **App Groups**, if the share extension needs one).
+- [x] Enrol in the **Apple Developer Program** ($99 a year), as an individual unless you want a company name on the store.
+- [x] In **Certificates, Identifiers & Profiles**, register the App ID `com.boranozum.lunchly` with **Push Notifications** turned on (and **App Groups**, if the share extension needs one).
 
 Push (unblocks iOS notifications)
-- [ ] Create an **APNs key (.p8)**, note its Key ID and your Team ID, and upload it in Firebase › Project settings › Cloud Messaging › Apple app configuration.
-- [ ] App side (tracked in the deferred to-dos): add the Push Notifications and Background Modes (remote notifications) capabilities in Xcode, set the FCM installation-ID flag in Info.plist, remove the Android-only guard in `PushNotifications.init`, and register with platform `ios`.
+- [x] Create an **APNs key (.p8)**, note its Key ID and your Team ID, and upload it in Firebase › Project settings › Cloud Messaging › Apple app configuration.
+- [x] App side: add the Push Notifications and Background Modes (remote notifications) capabilities in Xcode, set the FCM installation-ID flag in Info.plist, remove the Android-only guard in `PushNotifications.init`, and register with platform `ios`.
 
 Xcode project
 - [ ] Open `app/ios/Runner.xcworkspace`, then **Runner › Signing & Capabilities**: pick your team and keep automatic signing.
-- [ ] Add `PrivacyInfo.xcprivacy` to Runner: declare the data collected (email, name, photo, user content such as votes, coarse location of the office, device ID for push), "not used for tracking", and the required-reason APIs the plugins use (UserDefaults through shared_preferences, file timestamps). Check that each plugin ships its own manifest.
-- [ ] Optional: Turkish permission texts through `tr.lproj/InfoPlist.strings`.
+- [x] Add `PrivacyInfo.xcprivacy` to Runner: declare the data collected (email, name, photo, user content such as votes, coarse location of the office, device ID for push), "not used for tracking", and the required-reason APIs the plugins use (UserDefaults through shared_preferences, file timestamps). Check that each plugin ships its own manifest.
+- [x] Optional: Turkish permission texts through `tr.lproj/InfoPlist.strings`.
 - [ ] Check that `NSAllowsLocalNetworking` stays acceptable. It only allows local-network HTTP, which Apple accepts, but you can limit it to Debug builds if you prefer.
 
 App Store Connect
 - [ ] **My Apps › +** to create a new app: name "Lunchly", primary language Turkish, bundle ID `com.boranozum.lunchly`, SKU `lunchly`.
 - [ ] Fill in **App Privacy** (the same data as the privacy manifest) and the privacy policy URL.
 - [ ] Build and upload: `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
-- [ ] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
+- [x] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
 - [ ] **TestFlight › Internal testing:** add up to 100 people who are members of your App Store Connect team. No review needed.
 - [ ] Or **External testing:** invite by email or a public link. The first build needs a short Beta App Review. Provide a **review account**: an email the reviewer can sign in with, and a way for them to get the 6-digit code (for example a test address you can read, plus a note in the review notes), plus a group invite code with some places in it.
 
@@ -56,7 +56,7 @@ Account
 
 Signing
 - [ ] Create an upload key: `keytool -genkey -v -keystore ~/lunchly-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. Keep it **out of the repo** and back it up.
-- [ ] Add `app/android/key.properties` (git-ignored) pointing at it, and a `release` signing config in `android/app/build.gradle.kts` that reads it, replacing the debug signing.
+- [ ] Add `app/android/key.properties` (copy `key.properties.example`) (git-ignored) pointing at it, and the `release` signing config in `android/app/build.gradle.kts` already reads it.
 - [ ] Turn on **Play App Signing** when you create the app (Google keeps the app signing key).
 
 Build and upload

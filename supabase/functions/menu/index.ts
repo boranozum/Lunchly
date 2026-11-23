@@ -1,15 +1,18 @@
-// Reads the cafeteria menu from an Instagram story screenshot (F-51), and
+// Reads the cafeteria menu from Instagram story screenshots (F-51), and
 // translates manually typed dishes to English (F-53), with Gemini.
 //
 // POST, signed in (user JWT):
-//   { "action": "read", "group_id": "...", "image_path": "<group_id>/....jpg" }
+//   { "action": "read", "group_id": "...", "image_paths": ["<group_id>/....jpg", ...] }
+//     (1 to 4 screenshots, read together in one call; "image_path" with a
+//     single path is still accepted)
 //     -> { "found": bool, "items": [{ category, name_tr, name_en, unsure }] }
 //   { "action": "translate", "group_id": "...", "names": ["Mercimek çorbası"] }
 //     -> { "names_en": ["Lentil soup"] }
 //
 // Every call first goes through start_menu_read (members only, 20 a day).
 // Errors: { "error": code } with not_a_member, menu_read_limit,
-// invalid_image_path, menu_read_failed, menu_not_configured.
+// invalid_image_path, menu_images_too_large, menu_read_failed,
+// menu_not_configured.
 //
 // Secrets: GEMINI_API_KEY; optional GEMINI_MODEL (default below).
 
@@ -18,6 +21,9 @@ import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const CATEGORIES = ["soup", "main", "side", "dessert", "other"] as const;
+const MAX_IMAGES = 4;
+// Gemini takes about 20 MB of inline data per request; base64 adds a third.
+const MAX_TOTAL_BYTES = 14 * 1024 * 1024;
 
 type Item = {
   category: (typeof CATEGORIES)[number];
@@ -90,16 +96,25 @@ async function gemini(
   }
 }
 
-const READ_PROMPT = `This is a screenshot of a Turkish workplace cafeteria's Instagram story showing today's lunch menu.
+function readPrompt(count: number): string {
+  const intro = count === 1
+    ? "This is a screenshot of a Turkish workplace cafeteria's Instagram story showing today's lunch menu."
+    : `These ${count} screenshots are Instagram stories of a Turkish workplace cafeteria. Together they show today's lunch menu (for example main courses in one, sides and desserts in another).
 
-List every dish on the menu, in the order shown. For each one:
+List each dish once, even if it appears in more than one screenshot. Go through the screenshots in order.`;
+  return `${intro}
+
+${READ_RULES}`;
+}
+
+const READ_RULES = `List every dish on the menu, in the order shown. For each one:
 - category: soup, main, side, dessert or other (drinks, salads, bread and anything else)
 - name_tr: the dish name in Turkish as written, with normal Turkish capitalization ("Ezogelin çorbası", not "EZOGELİN ÇORBASI") and spelling mistakes fixed
 - name_en: a short, natural English name; for Turkish dishes without a common English name keep the Turkish name and explain briefly, e.g. "Cacık (yogurt with cucumber)"
 - unsure: true if the text is hard to read and you had to guess
 
 Leave out prices, calories, dates, the cafeteria's name, hashtags and decoration.
-If the image does not show a food menu, set found to false and return no items.`;
+If no image shows a food menu, set found to false and return no items. Ignore images that are not part of the menu.`;
 
 const READ_SCHEMA = {
   type: "object",
@@ -140,7 +155,7 @@ function cleanItems(raw: unknown): { found: boolean; items: Item[] } {
       unsure: i.unsure === true,
     }))
     .filter((i) => i.name_tr.length > 0)
-    .slice(0, 30);
+    .slice(0, 40);
   return { found: r.found === true && items.length > 0, items };
 }
 
@@ -174,21 +189,43 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "read") {
-      const path = String(body.image_path ?? "");
-      if (!path.startsWith(`${groupId}/`) || path.includes("..")) {
+      const paths = (Array.isArray(body.image_paths)
+        ? body.image_paths
+        : body.image_path != null ? [body.image_path] : [])
+        .map((p) => String(p ?? ""));
+      if (
+        paths.length === 0 || paths.length > MAX_IMAGES ||
+        paths.some((p) => !p.startsWith(`${groupId}/`) || p.includes(".."))
+      ) {
         return json({ error: "invalid_image_path" }, 400);
       }
-      const { data: file, error: fileError } = await supabase.storage
-        .from("menu-images")
-        .download(path);
-      if (fileError || !file) return json({ error: "invalid_image_path" }, 400);
 
-      const mimeType = file.type && file.type.startsWith("image/")
-        ? file.type
-        : path.endsWith(".png") ? "image/png" : "image/jpeg";
-      const data = encodeBase64(new Uint8Array(await file.arrayBuffer()));
+      const files = await Promise.all(paths.map(async (path) => {
+        const { data: file, error } = await supabase.storage
+          .from("menu-images")
+          .download(path);
+        if (error || !file) return null;
+        const mimeType = file.type && file.type.startsWith("image/")
+          ? file.type
+          : path.endsWith(".png") ? "image/png" : "image/jpeg";
+        return { mimeType, bytes: new Uint8Array(await file.arrayBuffer()) };
+      }));
+      if (files.some((f) => f === null)) {
+        return json({ error: "invalid_image_path" }, 400);
+      }
+      const images = files as { mimeType: string; bytes: Uint8Array }[];
+      const total = images.reduce((n, f) => n + f.bytes.length, 0);
+      if (total > MAX_TOTAL_BYTES) {
+        return json({ error: "menu_images_too_large" }, 413);
+      }
+
       const raw = await gemini(
-        [{ inlineData: { mimeType, data } }, { text: READ_PROMPT }],
+        [
+          ...images.map((f) => ({
+            inlineData: { mimeType: f.mimeType, data: encodeBase64(f.bytes) },
+          })),
+          { text: readPrompt(images.length) },
+        ],
         READ_SCHEMA,
       );
       return json(cleanItems(raw));
