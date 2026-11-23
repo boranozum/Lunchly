@@ -36,7 +36,8 @@ Push (unblocks iOS notifications)
 - [x] App side: add the Push Notifications and Background Modes (remote notifications) capabilities in Xcode, set the FCM installation-ID flag in Info.plist, remove the Android-only guard in `PushNotifications.init`, and register with platform `ios`.
 
 Xcode project
-- [ ] Open `app/ios/Runner.xcworkspace`, then **Runner › Signing & Capabilities**: pick your team and keep automatic signing.
+- [x] Open `app/ios/Runner.xcworkspace`, then **Runner › Signing & Capabilities**: pick your team and keep automatic signing. (Team `33U43K6Q78`, set 2026-11-23.)
+- [ ] **Register at least one iPhone** with the team: connect any iPhone once and press **Try Again** in Signing. Without a registered device, automatic signing can't make the development profile and `flutter build ipa` fails at archive ("Your team has no devices"), checked 2026-11-23. Fallback without a device: manual Release signing with an Apple Distribution certificate and an App Store Connect profile.
 - [x] Add `PrivacyInfo.xcprivacy` to Runner: declare the data collected (email, name, photo, user content such as votes, coarse location of the office, device ID for push), "not used for tracking", and the required-reason APIs the plugins use (UserDefaults through shared_preferences, file timestamps). Check that each plugin ships its own manifest.
 - [x] Optional: Turkish permission texts through `tr.lproj/InfoPlist.strings`.
 - [ ] Check that `NSAllowsLocalNetworking` stays acceptable. It only allows local-network HTTP, which Apple accepts, but you can limit it to Debug builds if you prefer.
