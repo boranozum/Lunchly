@@ -11,8 +11,9 @@
 //   1. delete_my_account() as the user: the last-admin check, groups the user
 //      was alone in, and the profile row with everything that hangs off it
 //      (one transaction; see the account_deletion migration). Idempotent.
-//   2. Profile photos in the `avatars` bucket (`<user id>/...`), through the
-//      Storage API with the service role (SQL deletes on storage are blocked).
+//   2. Profile photos in the `avatars` bucket and feedback screenshots in the
+//      `feedback` bucket (both `<user id>/...`), through the Storage API with
+//      the service role (SQL deletes on storage are blocked).
 //   3. The auth user, through the Auth admin API (sessions and identities go
 //      with it).
 //
@@ -21,7 +22,8 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-const AVATARS = "avatars";
+// Buckets with a folder per user, emptied when the account goes.
+const USER_BUCKETS = ["avatars", "feedback"];
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -30,22 +32,26 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-// Removes every object under `<userId>/` in the avatars bucket. Photos sit
-// directly in the user's folder; list again until it's empty.
-async function removeAvatars(admin: SupabaseClient, userId: string) {
+// Removes every object under `<userId>/` in a bucket. Files sit directly in
+// the user's folder; list again until it's empty.
+async function removeUserFolder(
+  admin: SupabaseClient,
+  bucket: string,
+  userId: string,
+) {
   for (let round = 0; round < 20; round++) {
     const { data, error } = await admin.storage
-      .from(AVATARS)
+      .from(bucket)
       .list(userId, { limit: 100 });
     if (error) throw error;
     const paths = (data ?? [])
       .filter((o) => o.id !== null) // folders have no id
       .map((o) => `${userId}/${o.name}`);
     if (paths.length === 0) return;
-    const { error: removeError } = await admin.storage.from(AVATARS).remove(paths);
+    const { error: removeError } = await admin.storage.from(bucket).remove(paths);
     if (removeError) throw removeError;
   }
-  throw new Error("avatars not emptied");
+  throw new Error(`${bucket} not emptied`);
 }
 
 Deno.serve(async (req) => {
@@ -80,8 +86,10 @@ Deno.serve(async (req) => {
   });
 
   try {
-    // 2. Photos.
-    await removeAvatars(admin, userId);
+    // 2. Profile photos and feedback screenshots.
+    for (const bucket of USER_BUCKETS) {
+      await removeUserFolder(admin, bucket, userId);
+    }
 
     // 3. Auth user.
     const { error: authError } = await admin.auth.admin.deleteUser(userId);

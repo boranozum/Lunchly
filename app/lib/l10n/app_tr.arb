@@ -2002,5 +2002,59 @@
   "support": "Destek",
   "@support": {
     "description": "Link to the support web page, next to the privacy policy link."
-  }
+  },
+  "feedbackRow": "Geri bildirim gönder",
+  "@feedbackRow": {
+    "description": "Row in the profile sheet that opens the feedback form (test builds)."
+  },
+  "feedbackRowHint": "Hata, öneri veya aklına takılan bir şey",
+  "feedbackTitle": "Geri bildirim",
+  "feedbackIntro": "Lunchly’nin test sürümündesin. Takıldığın, garip bulduğun ya da daha iyi olabilecek her şeyi yaz. Küçük şeyler de işe yarar.",
+  "feedbackKindHeading": "NE HAKKINDA?",
+  "feedbackKindBug": "Hata",
+  "feedbackKindIdea": "Öneri",
+  "feedbackKindOther": "Diğer",
+  "feedbackMessageHeading": "ANLAT",
+  "feedbackHintBug": "Ne yaptın, ne bekliyordun, ne oldu?",
+  "feedbackHintIdea": "Neyi, nasıl isterdin?",
+  "feedbackHintOther": "Aklındakini yaz.",
+  "feedbackScreenshotHeading": "EKRAN GÖRÜNTÜSÜ · İSTEĞE BAĞLI",
+  "feedbackCapturePrevious": "Önceki ekranı al",
+  "feedbackPickGallery": "Galeriden seç",
+  "feedbackShotPrevious": "Önceki ekran",
+  "feedbackShotGallery": "Galeriden",
+  "feedbackMarks": "{count, plural, =0{İşaret yok} other{{count} işaret eklendi}}",
+  "@feedbackMarks": {
+    "description": "Under the attached screenshot on the feedback form: how many marks were drawn on it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackEditMarks": "İşaretlemeyi düzenle",
+  "feedbackRemoveShot": "Ekran görüntüsünü kaldır",
+  "feedbackSentWith": "Seninle birlikte gönderilenler",
+  "feedbackInfoName": "Ad",
+  "feedbackInfoGroup": "Grup",
+  "feedbackInfoVersion": "Sürüm",
+  "feedbackInfoDevice": "Cihaz",
+  "feedbackSend": "Gönder",
+  "feedbackNeedText": "Önce birkaç kelime yaz.",
+  "feedbackOffline": "Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene. Yazdıkların silinmedi.",
+  "feedbackThanksTitle": "Teşekkürler!",
+  "feedbackThanksBody": "Geri bildirimin geliştiriciye ulaştı. Düzeltme yayına girince sürüm notlarında görürsün.",
+  "feedbackBackToToday": "Bugün’e dön",
+  "feedbackAnother": "Bir tane daha yaz",
+  "feedbackDiscardTitle": "Geri bildirimden vazgeçilsin mi?",
+  "feedbackDiscardBody": "Yazdıkların ve eklediğin görüntü silinir.",
+  "feedbackDiscard": "Vazgeç",
+  "feedbackAnnotateTitle": "Sorunu işaretle",
+  "feedbackAnnotateDone": "Bitti",
+  "feedbackUndoStroke": "Son çizgiyi geri al",
+  "feedbackPenOrange": "Turuncu kalem",
+  "feedbackPenYellow": "Sarı fosforlu kalem",
+  "feedbackPenWhite": "Beyaz kalem",
+  "feedbackPenBlack": "Siyah kalem",
+  "errorFeedbackRateLimited": "Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene."
 }

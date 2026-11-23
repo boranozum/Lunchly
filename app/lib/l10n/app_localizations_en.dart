@@ -3020,4 +3020,148 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get support => 'Support';
+
+  @override
+  String get feedbackRow => 'Send feedback';
+
+  @override
+  String get feedbackRowHint => 'A bug, an idea or anything on your mind';
+
+  @override
+  String get feedbackTitle => 'Feedback';
+
+  @override
+  String get feedbackIntro =>
+      'You’re using a test version of Lunchly. Tell us anything that tripped you up, felt odd or could be better. Small things help too.';
+
+  @override
+  String get feedbackKindHeading => 'WHAT’S IT ABOUT?';
+
+  @override
+  String get feedbackKindBug => 'Bug';
+
+  @override
+  String get feedbackKindIdea => 'Idea';
+
+  @override
+  String get feedbackKindOther => 'Other';
+
+  @override
+  String get feedbackMessageHeading => 'TELL US';
+
+  @override
+  String get feedbackHintBug =>
+      'What did you do, what did you expect, what happened?';
+
+  @override
+  String get feedbackHintIdea => 'What would you like, and how?';
+
+  @override
+  String get feedbackHintOther => 'Write what’s on your mind.';
+
+  @override
+  String get feedbackScreenshotHeading => 'SCREENSHOT · OPTIONAL';
+
+  @override
+  String get feedbackCapturePrevious => 'Use previous screen';
+
+  @override
+  String get feedbackPickGallery => 'Choose from gallery';
+
+  @override
+  String get feedbackShotPrevious => 'Previous screen';
+
+  @override
+  String get feedbackShotGallery => 'From gallery';
+
+  @override
+  String feedbackMarks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marks added',
+      one: '1 mark added',
+      zero: 'No marks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedbackEditMarks => 'Edit marks';
+
+  @override
+  String get feedbackRemoveShot => 'Remove screenshot';
+
+  @override
+  String get feedbackSentWith => 'Sent along with it';
+
+  @override
+  String get feedbackInfoName => 'Name';
+
+  @override
+  String get feedbackInfoGroup => 'Group';
+
+  @override
+  String get feedbackInfoVersion => 'Version';
+
+  @override
+  String get feedbackInfoDevice => 'Device';
+
+  @override
+  String get feedbackSend => 'Send';
+
+  @override
+  String get feedbackNeedText => 'Write a few words first.';
+
+  @override
+  String get feedbackOffline =>
+      'Couldn’t send. Check your internet connection and try again. What you wrote is still here.';
+
+  @override
+  String get feedbackThanksTitle => 'Thank you!';
+
+  @override
+  String get feedbackThanksBody =>
+      'Your feedback reached the developer. When a fix ships, you’ll see it in the release notes.';
+
+  @override
+  String get feedbackBackToToday => 'Back to Today';
+
+  @override
+  String get feedbackAnother => 'Write another';
+
+  @override
+  String get feedbackDiscardTitle => 'Discard this feedback?';
+
+  @override
+  String get feedbackDiscardBody =>
+      'What you wrote and the attached image will be lost.';
+
+  @override
+  String get feedbackDiscard => 'Discard';
+
+  @override
+  String get feedbackAnnotateTitle => 'Mark the problem';
+
+  @override
+  String get feedbackAnnotateDone => 'Done';
+
+  @override
+  String get feedbackUndoStroke => 'Undo last stroke';
+
+  @override
+  String get feedbackPenOrange => 'Orange pen';
+
+  @override
+  String get feedbackPenYellow => 'Yellow highlighter';
+
+  @override
+  String get feedbackPenWhite => 'White pen';
+
+  @override
+  String get feedbackPenBlack => 'Black pen';
+
+  @override
+  String get errorFeedbackRateLimited =>
+      'You’ve sent a lot of feedback today. Try again tomorrow.';
 }

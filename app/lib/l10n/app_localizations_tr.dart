@@ -2875,4 +2875,145 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get support => 'Destek';
+
+  @override
+  String get feedbackRow => 'Geri bildirim gönder';
+
+  @override
+  String get feedbackRowHint => 'Hata, öneri veya aklına takılan bir şey';
+
+  @override
+  String get feedbackTitle => 'Geri bildirim';
+
+  @override
+  String get feedbackIntro =>
+      'Lunchly’nin test sürümündesin. Takıldığın, garip bulduğun ya da daha iyi olabilecek her şeyi yaz. Küçük şeyler de işe yarar.';
+
+  @override
+  String get feedbackKindHeading => 'NE HAKKINDA?';
+
+  @override
+  String get feedbackKindBug => 'Hata';
+
+  @override
+  String get feedbackKindIdea => 'Öneri';
+
+  @override
+  String get feedbackKindOther => 'Diğer';
+
+  @override
+  String get feedbackMessageHeading => 'ANLAT';
+
+  @override
+  String get feedbackHintBug => 'Ne yaptın, ne bekliyordun, ne oldu?';
+
+  @override
+  String get feedbackHintIdea => 'Neyi, nasıl isterdin?';
+
+  @override
+  String get feedbackHintOther => 'Aklındakini yaz.';
+
+  @override
+  String get feedbackScreenshotHeading => 'EKRAN GÖRÜNTÜSÜ · İSTEĞE BAĞLI';
+
+  @override
+  String get feedbackCapturePrevious => 'Önceki ekranı al';
+
+  @override
+  String get feedbackPickGallery => 'Galeriden seç';
+
+  @override
+  String get feedbackShotPrevious => 'Önceki ekran';
+
+  @override
+  String get feedbackShotGallery => 'Galeriden';
+
+  @override
+  String feedbackMarks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count işaret eklendi',
+      zero: 'İşaret yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get feedbackEditMarks => 'İşaretlemeyi düzenle';
+
+  @override
+  String get feedbackRemoveShot => 'Ekran görüntüsünü kaldır';
+
+  @override
+  String get feedbackSentWith => 'Seninle birlikte gönderilenler';
+
+  @override
+  String get feedbackInfoName => 'Ad';
+
+  @override
+  String get feedbackInfoGroup => 'Grup';
+
+  @override
+  String get feedbackInfoVersion => 'Sürüm';
+
+  @override
+  String get feedbackInfoDevice => 'Cihaz';
+
+  @override
+  String get feedbackSend => 'Gönder';
+
+  @override
+  String get feedbackNeedText => 'Önce birkaç kelime yaz.';
+
+  @override
+  String get feedbackOffline =>
+      'Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene. Yazdıkların silinmedi.';
+
+  @override
+  String get feedbackThanksTitle => 'Teşekkürler!';
+
+  @override
+  String get feedbackThanksBody =>
+      'Geri bildirimin geliştiriciye ulaştı. Düzeltme yayına girince sürüm notlarında görürsün.';
+
+  @override
+  String get feedbackBackToToday => 'Bugün’e dön';
+
+  @override
+  String get feedbackAnother => 'Bir tane daha yaz';
+
+  @override
+  String get feedbackDiscardTitle => 'Geri bildirimden vazgeçilsin mi?';
+
+  @override
+  String get feedbackDiscardBody => 'Yazdıkların ve eklediğin görüntü silinir.';
+
+  @override
+  String get feedbackDiscard => 'Vazgeç';
+
+  @override
+  String get feedbackAnnotateTitle => 'Sorunu işaretle';
+
+  @override
+  String get feedbackAnnotateDone => 'Bitti';
+
+  @override
+  String get feedbackUndoStroke => 'Son çizgiyi geri al';
+
+  @override
+  String get feedbackPenOrange => 'Turuncu kalem';
+
+  @override
+  String get feedbackPenYellow => 'Sarı fosforlu kalem';
+
+  @override
+  String get feedbackPenWhite => 'Beyaz kalem';
+
+  @override
+  String get feedbackPenBlack => 'Siyah kalem';
+
+  @override
+  String get errorFeedbackRateLimited =>
+      'Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene.';
 }

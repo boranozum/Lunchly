@@ -48,7 +48,13 @@ String errorMessage(AppLocalizations l10n, Object error) {
     switch (error.message) {
       case 'invalid_avatar_path':
       case 'avatar_not_found':
+      case 'invalid_screenshot_path':
+      case 'screenshot_not_found':
         return l10n.errorPhotoUpload;
+      case 'feedback_empty':
+        return l10n.feedbackNeedText;
+      case 'feedback_rate_limited':
+        return l10n.errorFeedbackRateLimited;
       case 'invalid_invite_code':
         return l10n.errorInvalidInviteCode;
       case 'group_limit_reached':
