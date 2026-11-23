@@ -5117,7 +5117,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackThanksBody.
   ///
   /// In tr, this message translates to:
-  /// **'Geri bildirimin geliştiriciye ulaştı. Düzeltme yayına girince sürüm notlarında görürsün.'**
+  /// **'Geri bildirimin geliştiriciye ulaştı. Her biri tek tek okunuyor.'**
   String get feedbackThanksBody;
 
   /// No description provided for @feedbackBackToToday.

@@ -2043,7 +2043,7 @@
   "feedbackNeedText": "Önce birkaç kelime yaz.",
   "feedbackOffline": "Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene. Yazdıkların silinmedi.",
   "feedbackThanksTitle": "Teşekkürler!",
-  "feedbackThanksBody": "Geri bildirimin geliştiriciye ulaştı. Düzeltme yayına girince sürüm notlarında görürsün.",
+  "feedbackThanksBody": "Geri bildirimin geliştiriciye ulaştı. Her biri tek tek okunuyor.",
   "feedbackBackToToday": "Bugün’e dön",
   "feedbackAnother": "Bir tane daha yaz",
   "feedbackDiscardTitle": "Geri bildirimden vazgeçilsin mi?",

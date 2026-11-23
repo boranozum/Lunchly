@@ -836,7 +836,7 @@
   "feedbackNeedText": "Write a few words first.",
   "feedbackOffline": "Couldn’t send. Check your internet connection and try again. What you wrote is still here.",
   "feedbackThanksTitle": "Thank you!",
-  "feedbackThanksBody": "Your feedback reached the developer. When a fix ships, you’ll see it in the release notes.",
+  "feedbackThanksBody": "Your feedback reached the developer. Every one gets read.",
   "feedbackBackToToday": "Back to Today",
   "feedbackAnother": "Write another",
   "feedbackDiscardTitle": "Discard this feedback?",

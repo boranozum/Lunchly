@@ -3122,7 +3122,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedbackThanksBody =>
-      'Your feedback reached the developer. When a fix ships, you’ll see it in the release notes.';
+      'Your feedback reached the developer. Every one gets read.';
 
   @override
   String get feedbackBackToToday => 'Back to Today';

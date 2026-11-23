@@ -2975,7 +2975,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get feedbackThanksBody =>
-      'Geri bildirimin geliştiriciye ulaştı. Düzeltme yayına girince sürüm notlarında görürsün.';
+      'Geri bildirimin geliştiriciye ulaştı. Her biri tek tek okunuyor.';
 
   @override
   String get feedbackBackToToday => 'Bugün’e dön';

@@ -42,6 +42,7 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
 - **Scheduled jobs:** pg_cron runs the poll schedule every minute (in SQL). It also calls the `holidays` (monthly) and `weather` (every 5 min) Edge Functions through `private.call_edge_function` and pg_net.
   - Those calls need two Vault secrets in each project, `project_url` and `cron_secret`, plus the function secret `CRON_SECRET` with the same value. Without them (e.g. locally) the jobs do nothing.
   - The functions have `verify_jwt = false` and check the `x-cron-secret` header instead. They write only through service-role RPCs (`import_holidays`, `apply_weather`).
+  - `feedback-notion` copies tester feedback (`private.app_feedback`) to the Notion database "Geri bildirimler" and trashes the Notion copy when feedback is deleted (the privacy policy promises this on account deletion). Triggers call it on insert/delete; a pg_cron job retries every 10 min. Secrets: `NOTION_TOKEN`, `NOTION_FEEDBACK_DB`.
 - **RPC errors** are raised as stable snake_case messages (`poll_closed`, `veto_used_this_week`, ...). The app maps them to TR/EN strings, so don't change existing codes casually.
 - **Dates:** `poll_date` and `menu_date` are local Europe/Istanbul dates. Timestamps are `timestamptz`.
 

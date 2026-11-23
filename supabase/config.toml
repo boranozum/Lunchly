@@ -448,3 +448,6 @@ verify_jwt = false
 
 [functions.push]
 verify_jwt = false
+
+[functions.feedback-notion]
+verify_jwt = false
