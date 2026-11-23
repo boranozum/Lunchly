@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Destek · Support · Lunchly</title>
+  <style>
+    :root { --bg: #F7F5F0; --fg: #1C1A17; --muted: #6B6560; --line: #E4DFD6; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #121110; --fg: #F7F5F0; --muted: #A39C94; --line: #2A2724; } }
+    body { margin: 0; background: var(--bg); color: var(--fg);
+           font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    header img { width: 120px; height: auto; padding: 6px 10px; background: #fff; border-radius: 10px; }
+    nav a { margin-left: 12px; }
+    a { color: inherit; }
+    h1 { font-size: 1.7rem; line-height: 1.25; margin: 8px 0 12px; }
+    h2 { font-size: 1.1rem; margin: 24px 0 6px; }
+    .contact { font-size: 1.15rem; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 48px 0; }
+    footer { color: var(--muted); font-size: 0.9rem; margin-top: 48px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="/"><img src="/email/lunchly-logo-v1.png" alt="Lunchly"></a>
+    <nav><a href="#tr">Türkçe</a><a href="#en">English</a></nav>
+  </header>
+
+  <section id="tr" lang="tr">
+    <h1>Destek</h1>
+    <p class="contact">Soru, hata bildirimi veya veri talepleri için: <a href="mailto:support@lunchlyapp.fyi">support@lunchlyapp.fyi</a></p>
+
+    <h2>Giriş kodu gelmiyor</h2>
+    <p>Kod birkaç saniye içinde <strong>noreply@lunchlyapp.fyi</strong> adresinden gelir. Spam veya gereksiz klasörünü kontrol edin, e-posta adresinizi doğru yazdığınızdan emin olun ve bir dakika sonra yeni kod isteyin.</p>
+
+    <h2>Bir gruba nasıl katılırım?</h2>
+    <p>Grup yöneticisinden 10 karakterlik davet kodunu isteyin ve uygulamada “Gruba katıl” adımında girin. Kendi grubunuzu da kurabilirsiniz.</p>
+
+    <h2>Bildirim almıyorum</h2>
+    <p>Telefonunuzun ayarlarında Lunchly bildirimlerinin açık olduğunu ve uygulama içi bildirim tercihlerinizi kontrol edin. Android’de uygulamayı “zorla durdur” ile kapatmak bildirimleri engeller.</p>
+
+    <h2>Hesabımı nasıl silerim?</h2>
+    <p>Uygulamada <strong>Profil › Hesabı sil</strong>. Bir grubun tek yöneticisiyseniz önce yöneticiliği devretmeniz istenir. Uygulamaya erişemiyorsanız kayıtlı e-posta adresinizden bize yazın. Ayrıntılar: <a href="/privacy.html#tr">Gizlilik Politikası</a>.</p>
+  </section>
+
+  <hr>
+
+  <section id="en" lang="en">
+    <h1>Support</h1>
+    <p class="contact">For questions, bug reports or data requests: <a href="mailto:support@lunchlyapp.fyi">support@lunchlyapp.fyi</a></p>
+
+    <h2>My sign-in code doesn’t arrive</h2>
+    <p>The code comes from <strong>noreply@lunchlyapp.fyi</strong> within a few seconds. Check your spam or junk folder, make sure the email address is spelled correctly, and request a new code after a minute.</p>
+
+    <h2>How do I join a group?</h2>
+    <p>Ask the group admin for the 10-character invite code and enter it in the app’s “Join a group” step. You can also create your own group.</p>
+
+    <h2>I don’t get notifications</h2>
+    <p>Check that notifications for Lunchly are allowed in your phone’s settings, and check the notification preferences in the app. On Android, force-stopping the app blocks notifications.</p>
+
+    <h2>How do I delete my account?</h2>
+    <p>In the app: <strong>Profile › Delete account</strong>. If you are the only admin of a group, you are asked to hand over first. If you can’t reach the app, email us from your registered address. Details: <a href="/privacy.html#en">Privacy Policy</a>.</p>
+  </section>
+
+  <footer><a href="/">Lunchly</a> · <a href="/privacy.html">Gizlilik / Privacy</a></footer>
+</main>
+</body>
+</html>
