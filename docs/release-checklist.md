@@ -66,7 +66,7 @@ Text for **TestFlight › Test Information › Beta App Review Information** (si
 
 ## 3. Google Play: internal testing
 
-First release `1.0.0+1` published to internal testing on 2026-11-23. The next upload needs a higher build number (`1.0.0+2`).
+First release `1.0.0+1` published to internal testing on 2026-11-23. `1.0.0+3` (in-app feedback, Crashlytics) built for internal testing the same day; the next upload needs `1.0.0+4` or higher.
 
 Account
 - [x] Create a **Google Play Console** developer account ($25 once). New personal accounts must run a closed test with at least 12 testers for 14 days before a production release. Internal testing has no such rule.
