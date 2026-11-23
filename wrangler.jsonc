@@ -1,0 +1,7 @@
+// Cloudflare Workers config for the lunchlyapp.fyi website (static files in site/).
+// Deployed by Workers Builds on every push to main that touches site/ or this file.
+{
+  "name": "lunchly-site",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site" }
+}
