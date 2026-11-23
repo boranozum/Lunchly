@@ -4939,6 +4939,264 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Destek'**
   String get support;
+
+  /// Row in the profile sheet that opens the feedback form (test builds).
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri bildirim gönder'**
+  String get feedbackRow;
+
+  /// No description provided for @feedbackRowHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hata, öneri veya aklına takılan bir şey'**
+  String get feedbackRowHint;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri bildirim'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackIntro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lunchly’nin test sürümündesin. Takıldığın, garip bulduğun ya da daha iyi olabilecek her şeyi yaz. Küçük şeyler de işe yarar.'**
+  String get feedbackIntro;
+
+  /// No description provided for @feedbackKindHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'NE HAKKINDA?'**
+  String get feedbackKindHeading;
+
+  /// No description provided for @feedbackKindBug.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hata'**
+  String get feedbackKindBug;
+
+  /// No description provided for @feedbackKindIdea.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öneri'**
+  String get feedbackKindIdea;
+
+  /// No description provided for @feedbackKindOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer'**
+  String get feedbackKindOther;
+
+  /// No description provided for @feedbackMessageHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'ANLAT'**
+  String get feedbackMessageHeading;
+
+  /// No description provided for @feedbackHintBug.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne yaptın, ne bekliyordun, ne oldu?'**
+  String get feedbackHintBug;
+
+  /// No description provided for @feedbackHintIdea.
+  ///
+  /// In tr, this message translates to:
+  /// **'Neyi, nasıl isterdin?'**
+  String get feedbackHintIdea;
+
+  /// No description provided for @feedbackHintOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aklındakini yaz.'**
+  String get feedbackHintOther;
+
+  /// No description provided for @feedbackScreenshotHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'EKRAN GÖRÜNTÜSÜ · İSTEĞE BAĞLI'**
+  String get feedbackScreenshotHeading;
+
+  /// No description provided for @feedbackCapturePrevious.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ekranı al'**
+  String get feedbackCapturePrevious;
+
+  /// No description provided for @feedbackPickGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden seç'**
+  String get feedbackPickGallery;
+
+  /// No description provided for @feedbackShotPrevious.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ekran'**
+  String get feedbackShotPrevious;
+
+  /// No description provided for @feedbackShotGallery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriden'**
+  String get feedbackShotGallery;
+
+  /// Under the attached screenshot on the feedback form: how many marks were drawn on it.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{İşaret yok} other{{count} işaret eklendi}}'**
+  String feedbackMarks(int count);
+
+  /// No description provided for @feedbackEditMarks.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşaretlemeyi düzenle'**
+  String get feedbackEditMarks;
+
+  /// No description provided for @feedbackRemoveShot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran görüntüsünü kaldır'**
+  String get feedbackRemoveShot;
+
+  /// No description provided for @feedbackSentWith.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seninle birlikte gönderilenler'**
+  String get feedbackSentWith;
+
+  /// No description provided for @feedbackInfoName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get feedbackInfoName;
+
+  /// No description provided for @feedbackInfoGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup'**
+  String get feedbackInfoGroup;
+
+  /// No description provided for @feedbackInfoVersion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm'**
+  String get feedbackInfoVersion;
+
+  /// No description provided for @feedbackInfoDevice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz'**
+  String get feedbackInfoDevice;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackNeedText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce birkaç kelime yaz.'**
+  String get feedbackNeedText;
+
+  /// No description provided for @feedbackOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene. Yazdıkların silinmedi.'**
+  String get feedbackOffline;
+
+  /// No description provided for @feedbackThanksTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Teşekkürler!'**
+  String get feedbackThanksTitle;
+
+  /// No description provided for @feedbackThanksBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri bildirimin geliştiriciye ulaştı. Düzeltme yayına girince sürüm notlarında görürsün.'**
+  String get feedbackThanksBody;
+
+  /// No description provided for @feedbackBackToToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün’e dön'**
+  String get feedbackBackToToday;
+
+  /// No description provided for @feedbackAnother.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir tane daha yaz'**
+  String get feedbackAnother;
+
+  /// No description provided for @feedbackDiscardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri bildirimden vazgeçilsin mi?'**
+  String get feedbackDiscardTitle;
+
+  /// No description provided for @feedbackDiscardBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazdıkların ve eklediğin görüntü silinir.'**
+  String get feedbackDiscardBody;
+
+  /// No description provided for @feedbackDiscard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get feedbackDiscard;
+
+  /// No description provided for @feedbackAnnotateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorunu işaretle'**
+  String get feedbackAnnotateTitle;
+
+  /// No description provided for @feedbackAnnotateDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitti'**
+  String get feedbackAnnotateDone;
+
+  /// No description provided for @feedbackUndoStroke.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son çizgiyi geri al'**
+  String get feedbackUndoStroke;
+
+  /// No description provided for @feedbackPenOrange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Turuncu kalem'**
+  String get feedbackPenOrange;
+
+  /// No description provided for @feedbackPenYellow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sarı fosforlu kalem'**
+  String get feedbackPenYellow;
+
+  /// No description provided for @feedbackPenWhite.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beyaz kalem'**
+  String get feedbackPenWhite;
+
+  /// No description provided for @feedbackPenBlack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Siyah kalem'**
+  String get feedbackPenBlack;
+
+  /// No description provided for @errorFeedbackRateLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene.'**
+  String get errorFeedbackRateLimited;
 }
 
 class _AppLocalizationsDelegate

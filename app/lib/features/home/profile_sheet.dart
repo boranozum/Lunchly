@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,11 +11,14 @@ import '../../core/avatars.dart';
 import '../../core/dev_accounts.dart';
 import '../../core/legal_links.dart';
 import '../../core/push_notifications.dart';
+import '../../core/screen_capture.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/dev_account_switcher.dart';
+import '../feedback/feedback_repository.dart';
+import '../feedback/feedback_screen.dart';
 import '../group/group_repository.dart';
 import '../settings/account_deletion.dart';
 import '../settings/group_settings_screen.dart' show TextEntrySheet;
@@ -30,12 +35,16 @@ class ProfileSheet extends StatefulWidget {
     super.key,
     required this.profile,
     required this.repository,
+    this.group,
     this.onProfileChanged,
     this.onAccountDeleted,
   });
 
   final Profile profile;
   final GroupRepository repository;
+
+  /// The group open behind the sheet; feedback is sent with it.
+  final Group? group;
 
   /// After the user renames themselves, or leaves a group on the way to
   /// deleting the account; defaults to doing nothing.
@@ -50,6 +59,7 @@ class ProfileSheet extends StatefulWidget {
     BuildContext context, {
     required Profile profile,
     required GroupRepository repository,
+    Group? group,
     VoidCallback? onProfileChanged,
     Future<void> Function()? onAccountDeleted,
   }) => showLunchlySheet<void>(
@@ -57,6 +67,7 @@ class ProfileSheet extends StatefulWidget {
     builder: (_) => ProfileSheet(
       profile: profile,
       repository: repository,
+      group: group,
       onProfileChanged: onProfileChanged,
       onAccountDeleted: onAccountDeleted,
     ),
@@ -146,6 +157,40 @@ class _ProfileSheetState extends State<ProfileSheet> {
       ),
     );
     await _refreshNotifications();
+  }
+
+  /// Closes the sheet, grabs the screen behind it (offered as the
+  /// screenshot) and opens the feedback form.
+  Future<void> _openFeedback() async {
+    final navigator = Navigator.of(context);
+    final animation = ModalRoute.of(context)?.animation;
+    final name = _profile.displayName;
+    final group = widget.group;
+    navigator.pop();
+    if (animation != null && animation.status != AnimationStatus.dismissed) {
+      final closed = Completer<void>();
+      void listener(AnimationStatus status) {
+        if (status == AnimationStatus.dismissed && !closed.isCompleted) {
+          closed.complete();
+        }
+      }
+
+      animation.addStatusListener(listener);
+      await closed.future.timeout(const Duration(seconds: 1), onTimeout: () {});
+      animation.removeStatusListener(listener);
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (!navigator.mounted) return;
+    final screen = await ScreenCapture.grab(navigator.context);
+    if (!navigator.mounted) return;
+    await FeedbackScreen.push(
+      navigator.context,
+      repository: SupabaseFeedbackRepository(Supabase.instance.client),
+      authorName: name,
+      groupId: group?.id,
+      groupName: group?.name,
+      previousScreen: screen,
+    );
   }
 
   Future<void> _signOut() async {
@@ -302,6 +347,42 @@ class _ProfileSheetState extends State<ProfileSheet> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right, size: 20, color: c.ink3),
+                ],
+              ),
+            ),
+          ),
+          InkWell(
+            onTap: _openFeedback,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.feedbackRow,
+                          style: TextStyle(
+                            color: c.ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.feedbackRowHint,
+                          style: TextStyle(
+                            color: c.ink3,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   Icon(Icons.chevron_right, size: 20, color: c.ink3),
                 ],

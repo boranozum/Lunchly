@@ -12,6 +12,7 @@ import 'core/brand.dart';
 import 'core/debug_slow_network.dart';
 import 'core/dev_accounts.dart';
 import 'core/push_notifications.dart';
+import 'core/screen_capture.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_gate.dart';
 import 'features/menu/share_intake.dart';
@@ -60,6 +61,8 @@ class LunchlyApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
+        // The feedback form can attach what was on screen before it.
+        builder: (context, child) => ScreenCapture(child: child!),
         home: const LunchlySplash(child: AuthGate()),
       ),
     );

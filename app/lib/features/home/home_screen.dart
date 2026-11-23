@@ -392,6 +392,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       profile: widget.profile,
       repository: widget.repository,
+      group: widget.active.group,
       onProfileChanged: widget.onGroupsChanged,
     );
     if (mounted) setState(() => _profileOpen = false);
