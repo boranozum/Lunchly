@@ -1,0 +1,74 @@
+# Release checklist: TestFlight and Play internal testing
+
+Goal: get Lunchly onto the office group's phones for a trial week, without a public store release.
+Bundle / application ID everywhere: `com.boranozum.lunchly`. Version comes from `version:` in `app/pubspec.yaml` (`1.0.0+1` today; the part after `+` is the build number and must go up with every upload).
+
+Status of the app as of 2026-11-22, checked in the code:
+
+| Item | State |
+|---|---|
+| In-app account deletion | **Done** (2026-11-23, commit `6252abc`). "Hesabı sil" in the profile sheet; `delete_my_account` RPC and `delete-account` Edge Function, both deployed. Apple requires it for any app with sign-up (Guideline 5.1.1(v)). |
+| Android release signing | **Missing.** `android/app/build.gradle.kts` signs release builds with the debug key. |
+| iOS privacy manifest (`PrivacyInfo.xcprivacy`) | **Missing** for the app target. |
+| Privacy policy URL | **Missing.** Both stores ask for one. lunchlyapp.fyi is live and can host it. |
+| iOS permission texts | Present (camera, photo library, location), English only. |
+| Android permissions | Internet, camera, notifications, coarse + fine location. |
+| iOS push | Waiting on the APNs key (see below). |
+
+---
+
+## 1. Before either store
+
+- [x] **Account deletion in the app.** "Hesabı sil" row in the profile sheet with a hand-over step and type-to-confirm. Server side: `delete_my_account()` RPC (same rules as leaving a group; the last admin hands over first) and the `delete-account` Edge Function, which also removes photos and the auth user. Covered by `account_deletion_test.sql` and `app/test/account_deletion_test.dart`. Migration and function are deployed to production.
+- [ ] **Privacy policy** page on lunchlyapp.fyi (TR + EN). Cover: email (sign-in), display name and optional photo, votes and ratings, the group's office location, push tokens, menu screenshots sent to Google Gemini, Google Places lookups, Supabase hosting in Frankfurt (EU), how to delete the account.
+- [ ] **Support URL or email** (a simple page on lunchlyapp.fyi is enough).
+- [ ] Bump `version:` for every upload (for example `1.0.0+2`, `1.0.0+3`, …).
+- [ ] Run `flutter analyze` and `flutter test`, and do a final pass on a real phone.
+
+## 2. Apple: TestFlight
+
+Account
+- [ ] Enrol in the **Apple Developer Program** ($99 a year), as an individual unless you want a company name on the store.
+- [ ] In **Certificates, Identifiers & Profiles**, register the App ID `com.boranozum.lunchly` with **Push Notifications** turned on (and **App Groups**, if the share extension needs one).
+
+Push (unblocks iOS notifications)
+- [ ] Create an **APNs key (.p8)**, note its Key ID and your Team ID, and upload it in Firebase › Project settings › Cloud Messaging › Apple app configuration.
+- [ ] App side (tracked in the deferred to-dos): add the Push Notifications and Background Modes (remote notifications) capabilities in Xcode, set the FCM installation-ID flag in Info.plist, remove the Android-only guard in `PushNotifications.init`, and register with platform `ios`.
+
+Xcode project
+- [ ] Open `app/ios/Runner.xcworkspace`, then **Runner › Signing & Capabilities**: pick your team and keep automatic signing.
+- [ ] Add `PrivacyInfo.xcprivacy` to Runner: declare the data collected (email, name, photo, user content such as votes, coarse location of the office, device ID for push), "not used for tracking", and the required-reason APIs the plugins use (UserDefaults through shared_preferences, file timestamps). Check that each plugin ships its own manifest.
+- [ ] Optional: Turkish permission texts through `tr.lproj/InfoPlist.strings`.
+- [ ] Check that `NSAllowsLocalNetworking` stays acceptable. It only allows local-network HTTP, which Apple accepts, but you can limit it to Debug builds if you prefer.
+
+App Store Connect
+- [ ] **My Apps › +** to create a new app: name "Lunchly", primary language Turkish, bundle ID `com.boranozum.lunchly`, SKU `lunchly`.
+- [ ] Fill in **App Privacy** (the same data as the privacy manifest) and the privacy policy URL.
+- [ ] Build and upload: `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
+- [ ] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
+- [ ] **TestFlight › Internal testing:** add up to 100 people who are members of your App Store Connect team. No review needed.
+- [ ] Or **External testing:** invite by email or a public link. The first build needs a short Beta App Review. Provide a **review account**: an email the reviewer can sign in with, and a way for them to get the 6-digit code (for example a test address you can read, plus a note in the review notes), plus a group invite code with some places in it.
+
+## 3. Google Play: internal testing
+
+Account
+- [ ] Create a **Google Play Console** developer account ($25 once). New personal accounts must run a closed test with at least 12 testers for 14 days before a production release. Internal testing has no such rule.
+
+Signing
+- [ ] Create an upload key: `keytool -genkey -v -keystore ~/lunchly-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. Keep it **out of the repo** and back it up.
+- [ ] Add `app/android/key.properties` (git-ignored) pointing at it, and a `release` signing config in `android/app/build.gradle.kts` that reads it, replacing the debug signing.
+- [ ] Turn on **Play App Signing** when you create the app (Google keeps the app signing key).
+
+Build and upload
+- [ ] `cd app && flutter build appbundle --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`
+- [ ] In Play Console, **Create app**: name "Lunchly", default language Turkish, app (not a game), free.
+- [ ] Complete **App content**: privacy policy URL, **Data safety** (the same data as Apple's), ads: none, target audience: 18+ (it's a workplace app), and **app access** with the same review sign-in instructions as Apple.
+- [ ] **Testing › Internal testing:** create an email list of the office group, upload the `.aab`, and share the opt-in link.
+- [ ] If you use Google Sign-In or Maps keys restricted by SHA-1, add the **Play app signing SHA-1** to those keys (Google Cloud console). The places/geo keys are called server-side, so this probably isn't needed; check the CARTO tiles key in `config/maps.json`.
+
+## 4. Trial week
+
+- [ ] Create the real group, add the places, and share the invite code.
+- [ ] Ask everyone to allow notifications.
+- [ ] Watch the first few 10:30 polls: did pushes arrive, did the poll close at 11:45, did the result notification go out?
+- [ ] Collect feedback in one place (a group chat thread is fine) and triage it daily.
