@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/onboarding_widgets.dart';
+import 'verify_email_code.dart';
 
 enum _Step { welcome, email, code }
 
@@ -122,10 +123,10 @@ class _SignInScreenState extends State<SignInScreen>
     if (_busy || !_codeComplete) return;
     setState(() => _busy = true);
     try {
-      await _supabase.auth.verifyOTP(
+      await verifyEmailCode(
+        _supabase.auth,
         email: _sentToEmail!,
-        token: _codeController.text,
-        type: OtpType.email,
+        code: _codeController.text,
       );
     } on AuthApiException catch (e) {
       // Wrong and expired codes both come back as `otp_expired`.
