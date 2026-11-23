@@ -65,19 +65,21 @@ Text for **TestFlight › Test Information › Beta App Review Information** (si
 
 ## 3. Google Play: internal testing
 
+First release `1.0.0+1` published to internal testing on 2026-11-23. The next upload needs a higher build number (`1.0.0+2`).
+
 Account
-- [ ] Create a **Google Play Console** developer account ($25 once). New personal accounts must run a closed test with at least 12 testers for 14 days before a production release. Internal testing has no such rule.
+- [x] Create a **Google Play Console** developer account ($25 once). New personal accounts must run a closed test with at least 12 testers for 14 days before a production release. Internal testing has no such rule.
 
 Signing
 - [x] Create an upload key: `keytool -genkey -v -keystore ~/lunchly-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. Keep it **out of the repo** and back it up.
 - [x] Add `app/android/key.properties` (copy `key.properties.example`) (git-ignored) pointing at it, and the `release` signing config in `android/app/build.gradle.kts` already reads it.
-- [ ] Turn on **Play App Signing** when you create the app (Google keeps the app signing key).
+- [x] Turn on **Play App Signing** when you create the app (Google keeps the app signing key).
 
 Build and upload
-- [ ] `cd app && flutter build appbundle --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`
-- [ ] In Play Console, **Create app**: name "Lunchly", default language Turkish, app (not a game), free.
+- [x] `cd app && flutter build appbundle --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`
+- [x] In Play Console, **Create app**: name "Lunchly", default language Turkish, app (not a game), free.
 - [ ] Complete **App content**: privacy policy URL, **Data safety** (the same data as Apple's), ads: none, target audience: 18+ (it's a workplace app), and **app access** with the same review sign-in instructions as Apple.
-- [ ] **Testing › Internal testing:** create an email list of the office group, upload the `.aab`, and share the opt-in link.
+- [x] **Testing › Internal testing:** create an email list of the office group, upload the `.aab`, and share the opt-in link.
 - [ ] If you use Google Sign-In or Maps keys restricted by SHA-1, add the **Play app signing SHA-1** to those keys (Google Cloud console). The places/geo keys are called server-side, so this probably isn't needed; check the CARTO tiles key in `config/maps.json`.
 
 ## 4. Trial week

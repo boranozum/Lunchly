@@ -2069,7 +2069,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFactWalk.
   ///
   /// In tr, this message translates to:
-  /// **'yürüme (otomatik)'**
+  /// **'yürüme'**
   String get placeFactWalk;
 
   /// No description provided for @placeFactPrice.
@@ -4280,12 +4280,6 @@ abstract class AppLocalizations {
   /// **'{place} nasıldı?'**
   String ratingQuestion(String place);
 
-  /// No description provided for @ratingWentCount.
-  ///
-  /// In tr, this message translates to:
-  /// **'Bugün {count} kişi gittiniz'**
-  String ratingWentCount(int count);
-
   /// No description provided for @ratingUp.
   ///
   /// In tr, this message translates to:
@@ -4787,7 +4781,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeFactDrive.
   ///
   /// In tr, this message translates to:
-  /// **'araba (otomatik)'**
+  /// **'araba'**
   String get placeFactDrive;
 
   /// No description provided for @travelByCar.
