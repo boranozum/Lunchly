@@ -8,12 +8,12 @@ Status of the app as of 2026-11-22, checked in the code:
 | Item | State |
 |---|---|
 | In-app account deletion | **Done** (2026-11-23, commit `6252abc`). "Hesabı sil" in the profile sheet; `delete_my_account` RPC and `delete-account` Edge Function, both deployed. Apple requires it for any app with sign-up (Guideline 5.1.1(v)). |
-| Android release signing | **Code done** (2026-11-23). `build.gradle.kts` signs with `android/key.properties` when it exists (see `key.properties.example`), otherwise with the debug key. The upload keystore itself still has to be created. |
+| Android release signing | **Done** (2026-11-23). Upload key `~/lunchly-upload.jks` (alias `upload`, outside the repo). `build.gradle.kts` signs with `android/key.properties` when it exists (see `key.properties.example`), otherwise with the debug key. The upload keystore itself still has to be created. |
 | iOS privacy manifest (`PrivacyInfo.xcprivacy`) | **Done** (2026-11-23). `ios/Runner/PrivacyInfo.xcprivacy`, in the Runner target's resources. |
 | Privacy policy URL | **Done** (2026-11-23). https://lunchlyapp.fyi/privacy (TR + EN), support at https://lunchlyapp.fyi/support. Linked on the sign-in screen and in the profile sheet. |
 | iOS permission texts | Present (camera, photo library, location) in English and Turkish (`en.lproj`/`tr.lproj` `InfoPlist.strings`). |
 | Android permissions | Internet, camera, notifications, coarse + fine location. |
-| iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Needs a test on a real iPhone. |
+| iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Verified on the iOS simulator (sandbox APNs) on 2026-11-23; production APNs gets checked with the first TestFlight build. |
 
 ---
 
@@ -36,18 +36,32 @@ Push (unblocks iOS notifications)
 - [x] App side: add the Push Notifications and Background Modes (remote notifications) capabilities in Xcode, set the FCM installation-ID flag in Info.plist, remove the Android-only guard in `PushNotifications.init`, and register with platform `ios`.
 
 Xcode project
-- [ ] Open `app/ios/Runner.xcworkspace`, then **Runner › Signing & Capabilities**: pick your team and keep automatic signing.
+- [x] Open `app/ios/Runner.xcworkspace`, then **Runner › Signing & Capabilities**: pick your team and keep automatic signing. (Team `33U43K6Q78`, set 2026-11-23.)
+- [ ] **Register at least one iPhone** with the team: connect any iPhone once and press **Try Again** in Signing. Without a registered device, automatic signing can't make the development profile and `flutter build ipa` fails at archive ("Your team has no devices"), checked 2026-11-23. Fallback without a device: manual Release signing with an Apple Distribution certificate and an App Store Connect profile.
 - [x] Add `PrivacyInfo.xcprivacy` to Runner: declare the data collected (email, name, photo, user content such as votes, coarse location of the office, device ID for push), "not used for tracking", and the required-reason APIs the plugins use (UserDefaults through shared_preferences, file timestamps). Check that each plugin ships its own manifest.
 - [x] Optional: Turkish permission texts through `tr.lproj/InfoPlist.strings`.
 - [ ] Check that `NSAllowsLocalNetworking` stays acceptable. It only allows local-network HTTP, which Apple accepts, but you can limit it to Debug builds if you prefer.
 
 App Store Connect
-- [ ] **My Apps › +** to create a new app: name "Lunchly", primary language Turkish, bundle ID `com.boranozum.lunchly`, SKU `lunchly`.
+- [x] **My Apps › +** to create a new app: name "Lunchly", primary language Turkish, bundle ID `com.boranozum.lunchly`, SKU `lunchly`.
 - [ ] Fill in **App Privacy** (the same data as the privacy manifest) and the privacy policy URL.
 - [ ] Build and upload: `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
 - [x] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
 - [ ] **TestFlight › Internal testing:** add up to 100 people who are members of your App Store Connect team. No review needed.
-- [ ] Or **External testing:** invite by email or a public link. The first build needs a short Beta App Review. Provide a **review account**: an email the reviewer can sign in with, and a way for them to get the 6-digit code (for example a test address you can read, plus a note in the review notes), plus a group invite code with some places in it.
+- [ ] Or **External testing** (chosen): invite by email or a public link. The first build needs a short Beta App Review, which needs the **review account** below.
+
+### App Review account
+
+App Review can't read our sign-in emails, so the review account signs in with a fixed 6-digit code: the app tries a wrong or expired emailed code once more as the account's password (`verify_email_code.dart`), and only this account has a known password.
+
+- Email: `review@lunchlyapp.fyi` (Cloudflare Email Routing forwards it to the developer's inbox).
+- Fixed code: in `~/lunchly-review-code.txt` on the developer's Mac. Never in the repo. Set with `update auth.users set encrypted_password = extensions.crypt('<code>', extensions.gen_salt('bf', 10)) where email = 'review@lunchlyapp.fyi'`.
+- Demo group: "Demo Group" near Kızılay, Ankara, invite code `76HA5DMZTY`. The account is already a member and admin.
+- To turn it off after review: set a new random password the same way.
+
+Text for **TestFlight › Test Information › Beta App Review Information** (sign-in required: yes; user name `review@lunchlyapp.fyi`; password: the fixed code):
+
+> Lunchly helps one office group decide lunch each workday: step 1 votes cafeteria vs. outside, step 2 picks the place by approval voting. Sign-in is by a 6-digit email code. For review, enter review@lunchlyapp.fyi, tap "Kod gönder" (Send code), then type the code given in the password field above; it works at any time. The account is already in "Demo Group" (Ankara). The daily poll opens at 10:30 and closes at 11:45 Turkey time (UTC+3), on weekdays. Places, menu, history and settings can be explored at any time. The app's default language follows the device (Turkish or English).
 
 ## 3. Google Play: internal testing
 
@@ -55,8 +69,8 @@ Account
 - [ ] Create a **Google Play Console** developer account ($25 once). New personal accounts must run a closed test with at least 12 testers for 14 days before a production release. Internal testing has no such rule.
 
 Signing
-- [ ] Create an upload key: `keytool -genkey -v -keystore ~/lunchly-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. Keep it **out of the repo** and back it up.
-- [ ] Add `app/android/key.properties` (copy `key.properties.example`) (git-ignored) pointing at it, and the `release` signing config in `android/app/build.gradle.kts` already reads it.
+- [x] Create an upload key: `keytool -genkey -v -keystore ~/lunchly-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. Keep it **out of the repo** and back it up.
+- [x] Add `app/android/key.properties` (copy `key.properties.example`) (git-ignored) pointing at it, and the `release` signing config in `android/app/build.gradle.kts` already reads it.
 - [ ] Turn on **Play App Signing** when you create the app (Google keeps the app signing key).
 
 Build and upload
