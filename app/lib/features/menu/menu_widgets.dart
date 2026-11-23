@@ -330,6 +330,16 @@ Future<MenuSource?> showMenuSourceSheet(BuildContext context) {
                   Navigator.of(sheetContext).pop(MenuSource.gallery),
             ),
             const SizedBox(height: 8),
+            Text(
+              l10n.menuPickLimit(maxMenuImages),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: c.ink3,
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
             OutlinePillButton(
               label: l10n.menuManual,
               onPressed: () =>
@@ -345,26 +355,48 @@ Future<MenuSource?> showMenuSourceSheet(BuildContext context) {
 /// A screenshot picked for reading.
 typedef MenuImage = ({Uint8List bytes, String extension});
 
-/// Picks a menu screenshot from the gallery; null if cancelled.
-Future<MenuImage?> pickMenuScreenshot(BuildContext context) async {
+/// Picks up to [max] menu screenshots from the gallery (one story each);
+/// empty if cancelled. Files in other formats are left out with a message.
+Future<List<MenuImage>> pickMenuScreenshots(
+  BuildContext context, {
+  int max = maxMenuImages,
+}) async {
+  if (max < 1) return const [];
   final allowed = await ensurePermission(context, AppPermission.photos);
-  if (!allowed || !context.mounted) return null;
+  if (!allowed || !context.mounted) return const [];
   final l10n = AppLocalizations.of(context);
   // Screenshots are tall; keep enough pixels for small text. Resizing makes
   // iOS return JPEG instead of HEIC.
-  final file = await ImagePicker().pickImage(
-    source: ImageSource.gallery,
-    maxWidth: 1440,
-    maxHeight: 3200,
-    imageQuality: 90,
-  );
-  if (file == null) return null;
-  final ext = file.name.split('.').last.toLowerCase();
-  if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)) {
-    if (context.mounted) showMessage(context, l10n.errorPhotoFormat);
-    return null;
+  const maxWidth = 1440.0, maxHeight = 3200.0, quality = 90;
+  final picker = ImagePicker();
+  // pickMultiImage takes a limit of 2 or more only.
+  final files = max == 1
+      ? [
+          ?await picker.pickImage(
+            source: ImageSource.gallery,
+            maxWidth: maxWidth,
+            maxHeight: maxHeight,
+            imageQuality: quality,
+          ),
+        ]
+      : await picker.pickMultiImage(
+          maxWidth: maxWidth,
+          maxHeight: maxHeight,
+          imageQuality: quality,
+          limit: max,
+        );
+  final images = <MenuImage>[];
+  var skipped = false;
+  for (final file in files.take(max)) {
+    final ext = file.name.split('.').last.toLowerCase();
+    if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)) {
+      skipped = true;
+      continue;
+    }
+    images.add((bytes: await file.readAsBytes(), extension: ext));
   }
-  return (bytes: await file.readAsBytes(), extension: ext);
+  if (skipped && context.mounted) showMessage(context, l10n.errorPhotoFormat);
+  return images;
 }
 
 /// The design's big accent pill button (56px, glow).

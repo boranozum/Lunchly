@@ -157,15 +157,15 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) unawaited(_today.load());
   }
 
-  /// An image shared from another app: straight to the menu flow with it.
-  Future<void> _addSharedMenu(MenuImage image) async {
+  /// Images shared from another app: straight to the menu flow with them.
+  Future<void> _addSharedMenu(List<MenuImage> images) async {
     await openMenuFlow(
       context,
       repository: widget.menuRepository,
       memberships: widget.memberships,
       groupId: widget.active.group.id,
       myName: widget.profile.displayName,
-      image: image,
+      images: images,
       clock: widget.clock,
     );
     if (mounted) unawaited(_today.load());
@@ -401,7 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return ShareIntakeListener(
       intake: widget.shareIntake ?? ShareIntake.instance,
-      onImage: _addSharedMenu,
+      onImages: _addSharedMenu,
       child: ListenableBuilder(
         listenable: _today,
         builder: (context, _) => _build(context),

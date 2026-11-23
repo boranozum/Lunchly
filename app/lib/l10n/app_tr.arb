@@ -1134,37 +1134,85 @@
   "menuAddDessert": "Tatlı ekle",
   "menuAddOther": "Diğer ekle",
   "menuSourceTitle": "Bugünün menüsünü ekle",
-  "menuSourceBody": "Yemekhane menüyü Instagram hikâyesinde paylaşıyor. Ekran görüntüsünü ver, gerisini Lunchly halletsin.",
-  "menuHowTo1": "Instagram’da yemekhanenin hikâyesini aç",
-  "menuHowTo2": "Menü görünürken ekran görüntüsü al",
-  "menuHowTo3": "Ekran görüntüsünü buradan seç",
-  "menuHowTo3Share": "Buradan seç ya da Paylaş → Lunchly",
+  "menuSourceBody": "Yemekhane menüyü Instagram hikâyelerinde paylaşıyor. Ekran görüntülerini ver, gerisini Lunchly halletsin.",
+  "menuHowTo1": "Instagram’da yemekhanenin hikâyelerini aç",
+  "menuHowTo2": "Menünün olduğu her hikâyenin ekran görüntüsünü al (ana yemek, tatlılar…)",
+  "menuHowTo3": "Ekran görüntülerini buradan seç",
+  "menuHowTo3Share": "Buradan hepsini seç ya da Paylaş → Lunchly",
   "menuShareUnusable": "Paylaşılan görseli açamadık. 10 MB’tan küçük bir PNG, JPG ya da WebP ekran görüntüsü paylaş.",
-  "menuPickGallery": "Galeriden ekran görüntüsü seç",
+  "menuPickGallery": "Galeriden ekran görüntüleri seç",
+  "menuPickLimit": "Bir seferde en fazla {max} görsel",
+  "@menuPickLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "menuManual": "Elle yaz",
   "menuClose": "Kapat",
   "menuFlowAddTitle": "Menü ekle",
   "menuFlowReadingTitle": "Menü okunuyor",
+  "menuFlowAddingTitle": "Hikâye ekleniyor",
   "menuFlowReviewTitle": "Kontrol et ve yayınla",
   "menuFlowManualTitle": "Menüyü elle yaz",
   "menuFlowFailedTitle": "Menü okunamadı",
   "menuIntakeTitle": "Bugünün menüsü bu mu?",
-  "menuIntakeBody": "Yemekleri okuyup Türkçe ve İngilizce listeleriz. Yayınlamadan önce kontrol edersin.",
-  "menuForGroup": "HANGİ GRUP İÇİN?",
-  "menuGroupHasMenu": "Bugünün menüsü var · {name} {time}",
-  "@menuGroupHasMenu": {
+  "menuIntakeTitleMany": "Bugünün menüsü bunlar mı?",
+  "menuIntakeBody": "Yemekleri okuyup Türkçe ve İngilizce listeleriz. Menü birden fazla hikâyedeyse hepsini ekle; aynı yemek bir kez yazılır. Yayınlamadan önce kontrol edersin.",
+  "menuShotsLabel": "EKRAN GÖRÜNTÜLERİ · {count}/{max}",
+  "@menuShotsLabel": {
     "placeholders": {
-      "name": {
-        "type": "String"
+      "count": {
+        "type": "int"
       },
-      "time": {
-        "type": "String"
+      "max": {
+        "type": "int"
       }
     }
   },
+  "menuShotAdd": "Ekle",
+  "menuShotAddLabel": "Ekran görüntüsü ekle",
+  "menuShotRemove": "{n}. görseli çıkar",
+  "@menuShotRemove": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "menuShotZoom": "{n}. görseli büyüt",
+  "@menuShotZoom": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "menuShotsFull": "En fazla {max} görsel eklenebilir",
+  "@menuShotsFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "menuSharedAdded": "Paylaşılan görsel bu menüye eklendi · {count}/{max}",
+  "@menuSharedAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "menuForGroup": "HANGİ GRUP İÇİN?",
+  "menuGroupHasMenuAdd": "Menü var · yeni yemekler eklenir",
   "menuGroupNoMenu": "Bugün için henüz menü yok",
-  "menuReplaceWarnTitle": "Bugünün menüsü zaten var",
-  "menuReplaceWarnBody": "{name} {time}’de {count} yemekle yükledi. Devam edersen yayınlamadan önce değiştirmek isteyip istemediğini soracağız.",
+  "menuReplaceWarnTitle": "Bugünün menüsüne eklenecek",
+  "menuReplaceWarnBody": "{name} {time}’de {count} yemekle yükledi. Okunan yeni yemekler o menüye eklenir, aynı olanlar atlanır. İstersen yayınlarken tamamen değiştirebilirsin.",
   "@menuReplaceWarnBody": {
     "placeholders": {
       "name": {
@@ -1179,8 +1227,35 @@
     }
   },
   "menuRead": "Menüyü oku",
+  "menuReadMany": "{count} görseli oku",
+  "@menuReadMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuImageCount": "{count} görsel",
+  "@menuImageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "menuStageUploaded": "Görsel yüklendi",
+  "menuStageUploadedMany": "{count} görsel yüklendi",
+  "@menuStageUploadedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "menuStageReading": "Yemekler okunuyor",
+  "menuStageReadingMany": "Yemekler okunuyor, tekrarlar ayıklanıyor",
+  "menuStageUploadedNew": "Yeni görsel yüklendi",
+  "menuStageAdding": "Listeye ekleniyor",
   "menuStageTranslating": "İngilizceye çevriliyor",
   "menuReadingNote": "Genelde 5–10 saniye sürer.",
   "menuNotFoundTitle": "Bu görselde menü bulamadık",
@@ -1188,6 +1263,7 @@
   "menuReadErrorTitle": "Menüyü şu an okuyamadık",
   "menuReadErrorBody": "Bağlantı ya da okuma servisi yanıt vermedi. Biraz sonra tekrar dene ya da menüyü elle yaz.",
   "menuReadLimitBody": "Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.",
+  "menuImagesTooLarge": "Görseller birlikte çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.",
   "menuPickOther": "Başka görsel seç",
   "menuFound": "{count} yemek bulundu",
   "@menuFound": {
@@ -1197,6 +1273,46 @@
       }
     }
   },
+  "menuFoundMany": "{dishes} yemek · {images} görsel",
+  "@menuFoundMany": {
+    "placeholders": {
+      "dishes": {
+        "type": "int"
+      },
+      "images": {
+        "type": "int"
+      }
+    }
+  },
+  "menuAddShot": "Başka hikâye ekle (tatlılar, yan yemekler…) · {count}/{max}",
+  "@menuAddShot": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "menuAddedNote": "Yeni görselden {count} yemek eklendi.",
+  "@menuAddedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuAddedSkipped": "{count} tanesi zaten listede olduğu için atlandı.",
+  "@menuAddedSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuAddedNone": "Yeni görselde listede olmayan yemek yok.",
+  "menuFresh": "YENİ",
   "menuReviewHint": "Yanlış okunan varsa düzelt. İngilizceleri otomatik çevirdik.",
   "menuUnsureCount": "{count} tanesinden emin değiliz",
   "@menuUnsureCount": {
@@ -1220,13 +1336,45 @@
     }
   },
   "menuEmptyRow": "Boş satır",
-  "menuZoom": "Görseli büyüt",
   "menuPublish": "Menüyü yayınla",
   "menuPublishNote": "Bu grubun bugünkü menü hatırlatması gönderilmez",
-  "menuReplaceNote": "Mevcut menünün yerine geçer",
-  "menuReplaceSheetTitle": "Bugünün menüsü değiştirilsin mi?",
+  "menuAddToMenu": "Menüye ekle",
+  "menuAddNote": "Mevcut menüye eklenir, aynı yemekler atlanır",
+  "menuAddSheetTitle": "Bugünün menüsüne eklensin mi?",
+  "menuAddSheetNew": "EKLENECEK",
+  "menuAddSheetCount": "+{count} yemek",
+  "@menuAddSheetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuAddSheetTotal": "Eklenince {count} yemek olur.",
+  "@menuAddSheetTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuAddSheetSkipped": "{count} yemek zaten menüde olduğu için atlanır.",
+  "@menuAddSheetSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuReplaceAll": "Hepsini değiştir ({count} yemek)",
+  "@menuReplaceAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "menuReplaceCurrent": "ŞU ANKİ",
-  "menuReplaceNew": "YENİ",
   "menuDishCount": "{count} yemek",
   "@menuDishCount": {
     "placeholders": {
@@ -1237,7 +1385,6 @@
   },
   "menuReplaceYou": "Sen · şimdi",
   "menuReplaceBody": "Gruba bildirim gitmez; menü kartı sessizce güncellenir.",
-  "menuReplaceConfirm": "Değiştir",
   "menuPublishedTitle": "Menü yayınlandı",
   "menuPublishedBody": "{group} için bugünün menüsü hazır. Teşekkürler, ekip sana bir çay borçlu.",
   "@menuPublishedBody": {
@@ -1247,9 +1394,36 @@
       }
     }
   },
+  "menuUpdatedTitle": "Menü güncellendi",
+  "menuUpdatedBody": "{group} menüsüne {count} yemek eklendi. Teşekkürler, ekip sana bir çay borçlu.",
+  "@menuUpdatedBody": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuCardByTwo": "{first} ve {second} yükledi · {time}",
+  "@menuCardByTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "menuBackToToday": "Bugün’e dön",
   "errorMenuReadLimit": "Bugün çok sayıda menü okuttun. Yarın tekrar dene.",
   "errorMenuItemsRequired": "En az bir yemek ekle.",
+  "errorTooManyImages": "En fazla 4 görsel eklenebilir.",
   "membersTitle": "Üyeler",
   "membersShare": "Paylaş",
   "membersHeader": "{count} ÜYE · {admins} YÖNETİCİ",

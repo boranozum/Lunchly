@@ -7,6 +7,19 @@ import '../poll/poll_repository.dart' show dateKey;
 /// Dish categories, in the order the menu shows them.
 enum MenuCategory { soup, main, side, dessert, other }
 
+/// The most screenshots one menu keeps (and one read takes).
+const maxMenuImages = 4;
+
+/// How dish names are compared when adding to a menu: case (Turkish rules),
+/// surrounding and repeated spaces don't matter. Matches the database's
+/// private.dish_key().
+String dishKey(String name) => name
+    .trim()
+    .replaceAll('İ', 'i')
+    .replaceAll('I', 'ı')
+    .toLowerCase()
+    .replaceAll(RegExp(r'\s+'), ' ');
+
 /// One dish on a published menu.
 class MenuItem {
   const MenuItem({required this.category, required this.nameTr, this.nameEn});
@@ -35,20 +48,22 @@ class Menu {
     required this.publishedAt,
     required this.items,
     this.publishedByName,
-    this.imagePath,
+    this.imagePaths = const [],
   });
 
   final int id;
   final String groupId;
   final DateTime publishedAt;
   final String? publishedByName;
-  final String? imagePath;
+
+  /// The screenshots the menu was read from (storage paths).
+  final List<String> imagePaths;
 
   /// Dishes in the order they were published.
   final List<MenuItem> items;
 
   static const columns =
-      'id, group_id, image_path, published_at, '
+      'id, group_id, image_paths, published_at, '
       'publisher:profiles(display_name), '
       'menu_items(category, name_tr, name_en, position)';
 
@@ -64,7 +79,9 @@ class Menu {
       publishedByName:
           (json['publisher'] as Map<String, dynamic>?)?['display_name']
               as String?,
-      imagePath: json['image_path'] as String?,
+      imagePaths: [
+        for (final p in (json['image_paths'] as List? ?? const [])) '$p',
+      ],
       items: [for (final r in rows) MenuItem.fromJson(r)],
     );
   }
@@ -73,7 +90,7 @@ class Menu {
   Map<String, dynamic> toJson() => {
     'id': id,
     'group_id': groupId,
-    'image_path': imagePath,
+    'image_paths': imagePaths,
     'published_at': publishedAt.toUtc().toIso8601String(),
     'publisher': publishedByName == null
         ? null
@@ -175,13 +192,14 @@ class MenuRepository {
     return path;
   }
 
-  /// Reads the dishes from an uploaded screenshot (F-51). Returns an empty
-  /// list when the image doesn't show a menu.
-  Future<List<ReadDish>> read(String groupId, String imagePath) async {
+  /// Reads the dishes from uploaded screenshots, all together (F-51): a dish
+  /// shown on two of them comes back once. Returns an empty list when the
+  /// images don't show a menu.
+  Future<List<ReadDish>> read(String groupId, List<String> imagePaths) async {
     final data = await _invoke({
       'action': 'read',
       'group_id': groupId,
-      'image_path': imagePath,
+      'image_paths': imagePaths,
     });
     if (data['found'] != true) return const [];
     return [
@@ -214,18 +232,22 @@ class MenuRepository {
     }
   }
 
-  /// Publishes (or replaces) the group's menu for [day] (F-52).
+  /// Publishes the group's menu for [day] (F-52). With [add], dishes not on
+  /// today's menu yet are added to it (the server skips repeats); otherwise
+  /// [items] replace it.
   Future<void> publish({
     required String groupId,
     required DateTime day,
-    required String? imagePath,
+    required List<String> imagePaths,
     required List<MenuItem> items,
+    bool add = false,
   }) => _client.rpc<void>(
     'publish_menu',
     params: {
       'p_group_id': groupId,
       'p_menu_date': dateKey(day),
-      'p_image_path': imagePath,
+      'p_image_paths': imagePaths,
+      'p_mode': add ? 'add' : 'replace',
       'p_items': [
         for (final i in items)
           {

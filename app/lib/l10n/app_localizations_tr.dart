@@ -1817,26 +1817,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get menuSourceBody =>
-      'Yemekhane menüyü Instagram hikâyesinde paylaşıyor. Ekran görüntüsünü ver, gerisini Lunchly halletsin.';
+      'Yemekhane menüyü Instagram hikâyelerinde paylaşıyor. Ekran görüntülerini ver, gerisini Lunchly halletsin.';
 
   @override
-  String get menuHowTo1 => 'Instagram’da yemekhanenin hikâyesini aç';
+  String get menuHowTo1 => 'Instagram’da yemekhanenin hikâyelerini aç';
 
   @override
-  String get menuHowTo2 => 'Menü görünürken ekran görüntüsü al';
+  String get menuHowTo2 =>
+      'Menünün olduğu her hikâyenin ekran görüntüsünü al (ana yemek, tatlılar…)';
 
   @override
-  String get menuHowTo3 => 'Ekran görüntüsünü buradan seç';
+  String get menuHowTo3 => 'Ekran görüntülerini buradan seç';
 
   @override
-  String get menuHowTo3Share => 'Buradan seç ya da Paylaş → Lunchly';
+  String get menuHowTo3Share => 'Buradan hepsini seç ya da Paylaş → Lunchly';
 
   @override
   String get menuShareUnusable =>
       'Paylaşılan görseli açamadık. 10 MB’tan küçük bir PNG, JPG ya da WebP ekran görüntüsü paylaş.';
 
   @override
-  String get menuPickGallery => 'Galeriden ekran görüntüsü seç';
+  String get menuPickGallery => 'Galeriden ekran görüntüleri seç';
+
+  @override
+  String menuPickLimit(int max) {
+    return 'Bir seferde en fazla $max görsel';
+  }
 
   @override
   String get menuManual => 'Elle yaz';
@@ -1851,6 +1857,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuFlowReadingTitle => 'Menü okunuyor';
 
   @override
+  String get menuFlowAddingTitle => 'Hikâye ekleniyor';
+
+  @override
   String get menuFlowReviewTitle => 'Kontrol et ve yayınla';
 
   @override
@@ -1863,36 +1872,92 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuIntakeTitle => 'Bugünün menüsü bu mu?';
 
   @override
+  String get menuIntakeTitleMany => 'Bugünün menüsü bunlar mı?';
+
+  @override
   String get menuIntakeBody =>
-      'Yemekleri okuyup Türkçe ve İngilizce listeleriz. Yayınlamadan önce kontrol edersin.';
+      'Yemekleri okuyup Türkçe ve İngilizce listeleriz. Menü birden fazla hikâyedeyse hepsini ekle; aynı yemek bir kez yazılır. Yayınlamadan önce kontrol edersin.';
+
+  @override
+  String menuShotsLabel(int count, int max) {
+    return 'EKRAN GÖRÜNTÜLERİ · $count/$max';
+  }
+
+  @override
+  String get menuShotAdd => 'Ekle';
+
+  @override
+  String get menuShotAddLabel => 'Ekran görüntüsü ekle';
+
+  @override
+  String menuShotRemove(int n) {
+    return '$n. görseli çıkar';
+  }
+
+  @override
+  String menuShotZoom(int n) {
+    return '$n. görseli büyüt';
+  }
+
+  @override
+  String menuShotsFull(int max) {
+    return 'En fazla $max görsel eklenebilir';
+  }
+
+  @override
+  String menuSharedAdded(int count, int max) {
+    return 'Paylaşılan görsel bu menüye eklendi · $count/$max';
+  }
 
   @override
   String get menuForGroup => 'HANGİ GRUP İÇİN?';
 
   @override
-  String menuGroupHasMenu(String name, String time) {
-    return 'Bugünün menüsü var · $name $time';
-  }
+  String get menuGroupHasMenuAdd => 'Menü var · yeni yemekler eklenir';
 
   @override
   String get menuGroupNoMenu => 'Bugün için henüz menü yok';
 
   @override
-  String get menuReplaceWarnTitle => 'Bugünün menüsü zaten var';
+  String get menuReplaceWarnTitle => 'Bugünün menüsüne eklenecek';
 
   @override
   String menuReplaceWarnBody(String name, String time, int count) {
-    return '$name $time’de $count yemekle yükledi. Devam edersen yayınlamadan önce değiştirmek isteyip istemediğini soracağız.';
+    return '$name $time’de $count yemekle yükledi. Okunan yeni yemekler o menüye eklenir, aynı olanlar atlanır. İstersen yayınlarken tamamen değiştirebilirsin.';
   }
 
   @override
   String get menuRead => 'Menüyü oku';
 
   @override
+  String menuReadMany(int count) {
+    return '$count görseli oku';
+  }
+
+  @override
+  String menuImageCount(int count) {
+    return '$count görsel';
+  }
+
+  @override
   String get menuStageUploaded => 'Görsel yüklendi';
 
   @override
+  String menuStageUploadedMany(int count) {
+    return '$count görsel yüklendi';
+  }
+
+  @override
   String get menuStageReading => 'Yemekler okunuyor';
+
+  @override
+  String get menuStageReadingMany => 'Yemekler okunuyor, tekrarlar ayıklanıyor';
+
+  @override
+  String get menuStageUploadedNew => 'Yeni görsel yüklendi';
+
+  @override
+  String get menuStageAdding => 'Listeye ekleniyor';
 
   @override
   String get menuStageTranslating => 'İngilizceye çevriliyor';
@@ -1919,12 +1984,42 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.';
 
   @override
+  String get menuImagesTooLarge =>
+      'Görseller birlikte çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.';
+
+  @override
   String get menuPickOther => 'Başka görsel seç';
 
   @override
   String menuFound(int count) {
     return '$count yemek bulundu';
   }
+
+  @override
+  String menuFoundMany(int dishes, int images) {
+    return '$dishes yemek · $images görsel';
+  }
+
+  @override
+  String menuAddShot(int count, int max) {
+    return 'Başka hikâye ekle (tatlılar, yan yemekler…) · $count/$max';
+  }
+
+  @override
+  String menuAddedNote(int count) {
+    return 'Yeni görselden $count yemek eklendi.';
+  }
+
+  @override
+  String menuAddedSkipped(int count) {
+    return '$count tanesi zaten listede olduğu için atlandı.';
+  }
+
+  @override
+  String get menuAddedNone => 'Yeni görselde listede olmayan yemek yok.';
+
+  @override
+  String get menuFresh => 'YENİ';
 
   @override
   String get menuReviewHint =>
@@ -1960,9 +2055,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuEmptyRow => 'Boş satır';
 
   @override
-  String get menuZoom => 'Görseli büyüt';
-
-  @override
   String get menuPublish => 'Menüyü yayınla';
 
   @override
@@ -1970,16 +2062,39 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu grubun bugünkü menü hatırlatması gönderilmez';
 
   @override
-  String get menuReplaceNote => 'Mevcut menünün yerine geçer';
+  String get menuAddToMenu => 'Menüye ekle';
 
   @override
-  String get menuReplaceSheetTitle => 'Bugünün menüsü değiştirilsin mi?';
+  String get menuAddNote => 'Mevcut menüye eklenir, aynı yemekler atlanır';
+
+  @override
+  String get menuAddSheetTitle => 'Bugünün menüsüne eklensin mi?';
+
+  @override
+  String get menuAddSheetNew => 'EKLENECEK';
+
+  @override
+  String menuAddSheetCount(int count) {
+    return '+$count yemek';
+  }
+
+  @override
+  String menuAddSheetTotal(int count) {
+    return 'Eklenince $count yemek olur.';
+  }
+
+  @override
+  String menuAddSheetSkipped(int count) {
+    return '$count yemek zaten menüde olduğu için atlanır.';
+  }
+
+  @override
+  String menuReplaceAll(int count) {
+    return 'Hepsini değiştir ($count yemek)';
+  }
 
   @override
   String get menuReplaceCurrent => 'ŞU ANKİ';
-
-  @override
-  String get menuReplaceNew => 'YENİ';
 
   @override
   String menuDishCount(int count) {
@@ -1994,14 +2109,24 @@ class AppLocalizationsTr extends AppLocalizations {
       'Gruba bildirim gitmez; menü kartı sessizce güncellenir.';
 
   @override
-  String get menuReplaceConfirm => 'Değiştir';
-
-  @override
   String get menuPublishedTitle => 'Menü yayınlandı';
 
   @override
   String menuPublishedBody(String group) {
     return '$group için bugünün menüsü hazır. Teşekkürler, ekip sana bir çay borçlu.';
+  }
+
+  @override
+  String get menuUpdatedTitle => 'Menü güncellendi';
+
+  @override
+  String menuUpdatedBody(String group, int count) {
+    return '$group menüsüne $count yemek eklendi. Teşekkürler, ekip sana bir çay borçlu.';
+  }
+
+  @override
+  String menuCardByTwo(String first, String second, String time) {
+    return '$first ve $second yükledi · $time';
   }
 
   @override
@@ -2013,6 +2138,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorMenuItemsRequired => 'En az bir yemek ekle.';
+
+  @override
+  String get errorTooManyImages => 'En fazla 4 görsel eklenebilir.';
 
   @override
   String get membersTitle => 'Üyeler';

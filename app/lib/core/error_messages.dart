@@ -94,6 +94,8 @@ String errorMessage(AppLocalizations l10n, Object error) {
         return l10n.errorMemberNotFound;
       case 'menu_items_required':
         return l10n.errorMenuItemsRequired;
+      case 'too_many_images':
+        return l10n.errorTooManyImages;
     }
   }
   return l10n.errorGeneric;
