@@ -13,7 +13,7 @@ Status of the app as of 2026-11-22, checked in the code:
 | Privacy policy URL | **Done** (2026-11-23). https://lunchlyapp.fyi/privacy (TR + EN), support at https://lunchlyapp.fyi/support. |
 | iOS permission texts | Present (camera, photo library, location) in English and Turkish (`en.lproj`/`tr.lproj` `InfoPlist.strings`). |
 | Android permissions | Internet, camera, notifications, coarse + fine location. |
-| iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Needs a test on a real iPhone. |
+| iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Verified on the iOS simulator (sandbox APNs) on 2026-11-23; production APNs gets checked with the first TestFlight build. |
 
 ---
 
