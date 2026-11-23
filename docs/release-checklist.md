@@ -48,7 +48,20 @@ App Store Connect
 - [ ] Build and upload: `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
 - [x] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
 - [ ] **TestFlight › Internal testing:** add up to 100 people who are members of your App Store Connect team. No review needed.
-- [ ] Or **External testing:** invite by email or a public link. The first build needs a short Beta App Review. Provide a **review account**: an email the reviewer can sign in with, and a way for them to get the 6-digit code (for example a test address you can read, plus a note in the review notes), plus a group invite code with some places in it.
+- [ ] Or **External testing** (chosen): invite by email or a public link. The first build needs a short Beta App Review, which needs the **review account** below.
+
+### App Review account
+
+App Review can't read our sign-in emails, so the review account signs in with a fixed 6-digit code: the app tries a wrong or expired emailed code once more as the account's password (`verify_email_code.dart`), and only this account has a known password.
+
+- Email: `review@lunchlyapp.fyi` (Cloudflare Email Routing forwards it to the developer's inbox).
+- Fixed code: in `~/lunchly-review-code.txt` on the developer's Mac. Never in the repo. Set with `update auth.users set encrypted_password = extensions.crypt('<code>', extensions.gen_salt('bf', 10)) where email = 'review@lunchlyapp.fyi'`.
+- Demo group: "Demo Group" near Kızılay, Ankara, invite code `76HA5DMZTY`. The account is already a member and admin.
+- To turn it off after review: set a new random password the same way.
+
+Text for **TestFlight › Test Information › Beta App Review Information** (sign-in required: yes; user name `review@lunchlyapp.fyi`; password: the fixed code):
+
+> Lunchly helps one office group decide lunch each workday: step 1 votes cafeteria vs. outside, step 2 picks the place by approval voting. Sign-in is by a 6-digit email code. For review, enter review@lunchlyapp.fyi, tap "Kod gönder" (Send code), then type the code given in the password field above; it works at any time. The account is already in "Demo Group" (Ankara). The daily poll opens at 10:30 and closes at 11:45 Turkey time (UTC+3), on weekdays. Places, menu, history and settings can be explored at any time. The app's default language follows the device (Turkish or English).
 
 ## 3. Google Play: internal testing
 

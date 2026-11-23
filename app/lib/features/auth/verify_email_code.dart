@@ -3,10 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Signs in with the 6-digit code from the sign-in email.
 ///
 /// If the code is wrong or expired, it is tried once more as the account's
-/// password. Only the store review account has a password: App Review can't
-/// read our sign-in emails, so it gets a fixed code instead (see
-/// docs/release-checklist.md). Every other account has no password, so the
-/// second try fails and the original `otp_expired` error is rethrown.
+/// password. The store review account's password is a fixed 6-digit code:
+/// App Review can't read our sign-in emails (see docs/release-checklist.md).
+/// Every other account only has the random password Supabase Auth set at
+/// sign-up, so the second try fails and the original `otp_expired` error is
+/// rethrown.
 Future<void> verifyEmailCode(
   GoTrueClient auth, {
   required String email,
