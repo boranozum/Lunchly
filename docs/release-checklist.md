@@ -14,13 +14,14 @@ Status of the app as of 2026-11-22, checked in the code:
 | iOS permission texts | Present (camera, photo library, location) in English and Turkish (`en.lproj`/`tr.lproj` `InfoPlist.strings`). |
 | Android permissions | Internet, camera, notifications, coarse + fine location. |
 | iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Verified on the iOS simulator (sandbox APNs) on 2026-11-23; production APNs gets checked with the first TestFlight build. |
+| Crash reporting | **Done in code** (2026-11-23). Firebase Crashlytics, release builds only (`lib/core/crash_reporting.dart`): crashes, uncaught errors, and errors the app shows as "something went wrong". Reports carry the Supabase user id. Android: Crashlytics Gradle plugin; iOS: "Upload Crashlytics Symbols" build phase (SPM path). Still to do: enable Crashlytics in the Firebase console and check a test crash from a release build on each platform. |
 
 ---
 
 ## 1. Before either store
 
 - [x] **Account deletion in the app.** "Hesabı sil" row in the profile sheet with a hand-over step and type-to-confirm. Server side: `delete_my_account()` RPC (same rules as leaving a group; the last admin hands over first) and the `delete-account` Edge Function, which also removes photos and the auth user. Covered by `account_deletion_test.sql` and `app/test/account_deletion_test.dart`. Migration and function are deployed to production.
-- [x] **Privacy policy** page on lunchlyapp.fyi (TR + EN): https://lunchlyapp.fyi/privacy, source `site/privacy.html`, deployed by the `lunchly-site` Worker on push to `main`. Linked in the app (sign-in email step, profile sheet). Covers: email (sign-in), display name and optional photo, votes and ratings, the group's office location, push tokens, menu screenshots sent to Google Gemini, Google Places lookups, Supabase hosting in Frankfurt (EU), in-app feedback (text, optional screenshot, name, group, app version, device) with a copy in Notion (USA), how to delete the account.
+- [x] **Privacy policy** page on lunchlyapp.fyi (TR + EN): https://lunchlyapp.fyi/privacy, source `site/privacy.html`, deployed by the `lunchly-site` Worker on push to `main`. Linked in the app (sign-in email step, profile sheet). Covers: email (sign-in), display name and optional photo, votes and ratings, the group's office location, push tokens, menu screenshots sent to Google Gemini, Google Places lookups, Supabase hosting in Frankfurt (EU), in-app feedback (text, optional screenshot, name, group, app version, device) with a copy in Notion (USA), crash and error reports (Firebase Crashlytics, kept 90 days), how to delete the account.
 - [x] **Support URL and email:** https://lunchlyapp.fyi/support, and support@lunchlyapp.fyi (Cloudflare Email Routing).
 - [ ] Bump `version:` for every upload (for example `1.0.0+2`, `1.0.0+3`, …).
 - [ ] Run `flutter analyze` and `flutter test`, and do a final pass on a real phone.
@@ -44,7 +45,7 @@ Xcode project
 
 App Store Connect
 - [x] **My Apps › +** to create a new app: name "Lunchly", primary language Turkish, bundle ID `com.boranozum.lunchly`, SKU `lunchly`.
-- [ ] Fill in **App Privacy** (the same data as the privacy manifest) and the privacy policy URL.
+- [ ] Fill in **App Privacy** (the same data as the privacy manifest) and the privacy policy URL. Include **Crash Data** and **Other Diagnostic Data** (Crashlytics) and **Customer Support** (in-app feedback), all linked to the user, not used for tracking, purpose App Functionality.
 - [ ] Build and upload: `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
 - [x] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
 - [ ] **TestFlight › Internal testing:** add up to 100 people who are members of your App Store Connect team. No review needed.
@@ -78,7 +79,7 @@ Signing
 Build and upload
 - [x] `cd app && flutter build appbundle --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`
 - [x] In Play Console, **Create app**: name "Lunchly", default language Turkish, app (not a game), free.
-- [ ] Complete **App content**: privacy policy URL, **Data safety** (the same data as Apple's), ads: none, target audience: 18+ (it's a workplace app), and **app access** with the same review sign-in instructions as Apple.
+- [ ] Complete **App content**: privacy policy URL, **Data safety** (the same data as Apple's; under *App info and performance*: **Crash logs** and **Diagnostics** from Crashlytics; under *App activity*: **Other user-generated content** for the in-app feedback), ads: none, target audience: 18+ (it's a workplace app), and **app access** with the same review sign-in instructions as Apple.
 - [x] **Testing › Internal testing:** create an email list of the office group, upload the `.aab`, and share the opt-in link.
 - [ ] If you use Google Sign-In or Maps keys restricted by SHA-1, add the **Play app signing SHA-1** to those keys (Google Cloud console). The places/geo keys are called server-side, so this probably isn't needed; check the CARTO tiles key in `config/maps.json`.
 

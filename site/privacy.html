@@ -52,8 +52,9 @@
       <tr><td>Menü ekran görüntüleri</td><td>Yemekhane menüsünü okumak için. Yalnızca sizin seçtiğiniz veya paylaştığınız görseller yüklenir.</td></tr>
       <tr><td>Bildirim jetonu (push token) ve bildirim tercihleriniz</td><td>Oylama açıldığında ve sonuç çıktığında size bildirim göndermek.</td></tr>
       <tr><td>Geri bildirimleriniz: yazdığınız metin, isteğe bağlı ekran görüntüsü; bunlarla birlikte adınız, o an açık olan grup, uygulama sürümü, cihaz modeli ve işletim sistemi sürümü</td><td>Bildirdiğiniz hataları bulup düzeltmek ve uygulamayı geliştirmek. Yalnızca siz göndermeyi seçtiğinizde toplanır ve yalnızca geliştirici görür. Ekran görüntüsünü siz eklersiniz; uygulama kendiliğinden ekran görüntüsü almaz veya göndermez.</td></tr>
+      <tr><td>Çökme ve hata raporları: hatanın teknik ayrıntısı, cihaz modeli, işletim sistemi, uygulama sürümü ve hesap kimliğiniz (e-postanız veya adınız değil)</td><td>Uygulama çöktüğünde veya beklenmeyen bir hata olduğunda sorunu bulup düzeltmek.</td></tr>
     </table>
-    <p>Lunchly’de reklam, analitik veya takip aracı yoktur. Verilerinizi satmayız ve reklam amacıyla kullanmayız.</p>
+    <p>Lunchly’de reklam, analitik veya takip aracı yoktur. Yalnızca hataları düzeltmek için çökme raporu toplanır. Verilerinizi satmayız ve reklam amacıyla kullanmayız.</p>
     <p>Bir gruba katıldığınızda adınız, fotoğrafınız ve o gruptaki etkinliğiniz (örneğin oylarınız) grubun diğer üyelerine görünür.</p>
 
     <h2>Hukuki sebep</h2>
@@ -65,6 +66,7 @@
       <tr><td>Supabase</td><td>Veritabanı, giriş, dosya depolama ve sunucu fonksiyonları. Tüm hesap verileriniz burada tutulur.</td><td>Frankfurt, Almanya (AB)</td></tr>
       <tr><td>Resend</td><td>Giriş kodu e-postalarını göndermek.</td><td>İrlanda (AB) üzerinden gönderim</td></tr>
       <tr><td>Google Firebase Cloud Messaging</td><td>Bildirim göndermek (bildirim jetonu).</td><td>Google altyapısı</td></tr>
+      <tr><td>Google Firebase Crashlytics</td><td>Çökme ve hata raporlarını toplamak. Raporlar 90 gün sonra kendiliğinden silinir.</td><td>Google altyapısı</td></tr>
       <tr><td>Google Gemini API</td><td>Menü ekran görüntülerindeki yazıyı okumak ve yemek adlarını çevirmek. Ücretli API koşullarında Google bu içeriği ürünlerini geliştirmek için kullanmaz.</td><td>Google altyapısı</td></tr>
       <tr><td>Google Maps Platform (Places, Geocoding)</td><td>Ofis adresini ve yakındaki mekânları bulmak. Sunucumuz üzerinden çağrılır; e-postanız veya adınız gönderilmez.</td><td>Google altyapısı</td></tr>
       <tr><td>Open-Meteo</td><td>Ofis konumu için hava durumu. Yalnızca koordinatlar gönderilir.</td><td>Avrupa</td></tr>
@@ -77,7 +79,7 @@
     <p>Yukarıdaki sağlayıcıların sunucuları Türkiye dışındadır; bu nedenle verileriniz yurt dışına aktarılır. Hesap verileriniz Avrupa Birliği’nde (Frankfurt) saklanır; gönderdiğiniz geri bildirimlerin bir kopyası ABD’de (Notion) tutulur. Aktarım, hizmetin sunulması için zorunludur ve KVKK md. 9’daki güvencelere uygun şekilde yapılır.</p>
 
     <h2>Saklama süresi ve hesabın silinmesi</h2>
-    <p>Verileriniz hesabınız açık olduğu sürece saklanır. Hesabınızı istediğiniz zaman uygulamadan silebilirsiniz: <strong>Profil › Hesabı sil</strong>. Silme işlemi giriş hesabınızı, profilinizi, fotoğrafınızı, üyeliklerinizi, oylarınızı, puanlarınızı, notlarınızı, geri bildirimlerinizi (Notion’daki kopyaları dahil) ve bildirim jetonlarınızı kalıcı olarak siler. Gruba eklediğiniz ortak içerik (örneğin önerdiğiniz mekânlar veya yüklediğiniz menüler) grupta kalır, ancak artık sizinle ilişkilendirilmez. Bir grubun tek yöneticisiyseniz önce yöneticiliği devretmeniz istenir. Uygulamaya erişemiyorsanız <a href="mailto:support@lunchlyapp.fyi">support@lunchlyapp.fyi</a> adresine yazın.</p>
+    <p>Verileriniz hesabınız açık olduğu sürece saklanır. Hesabınızı istediğiniz zaman uygulamadan silebilirsiniz: <strong>Profil › Hesabı sil</strong>. Silme işlemi giriş hesabınızı, profilinizi, fotoğrafınızı, üyeliklerinizi, oylarınızı, puanlarınızı, notlarınızı, geri bildirimlerinizi (Notion’daki kopyaları dahil) ve bildirim jetonlarınızı kalıcı olarak siler. Çökme ve hata raporları hesapla birlikte silinmez; 90 gün sonra kendiliğinden silinir. Gruba eklediğiniz ortak içerik (örneğin önerdiğiniz mekânlar veya yüklediğiniz menüler) grupta kalır, ancak artık sizinle ilişkilendirilmez. Bir grubun tek yöneticisiyseniz önce yöneticiliği devretmeniz istenir. Uygulamaya erişemiyorsanız <a href="mailto:support@lunchlyapp.fyi">support@lunchlyapp.fyi</a> adresine yazın.</p>
 
     <h2>Haklarınız</h2>
     <p>KVKK md. 11 kapsamında verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme, aktarıldığı üçüncü kişileri öğrenme ve itiraz etme haklarına sahipsiniz. Taleplerinizi <a href="mailto:support@lunchlyapp.fyi">support@lunchlyapp.fyi</a> adresine iletebilirsiniz; en geç 30 gün içinde yanıtlarız.</p>
@@ -112,8 +114,9 @@
       <tr><td>Menu screenshots</td><td>To read the cafeteria menu. Only images you pick or share are uploaded.</td></tr>
       <tr><td>Push token and notification preferences</td><td>To notify you when the poll opens and when the result is in.</td></tr>
       <tr><td>Your feedback: the text you write and an optional screenshot, sent with your name, the group that was open, the app version, device model and OS version</td><td>To find and fix the problems you report and improve the app. Collected only when you choose to send feedback, and seen only by the developer. You add the screenshot yourself; the app never takes or sends one on its own.</td></tr>
+      <tr><td>Crash and error reports: technical details of the error, device model, operating system, app version and your account ID (not your email or name)</td><td>To find and fix the problem when the app crashes or hits an unexpected error.</td></tr>
     </table>
-    <p>Lunchly has no ads, analytics or tracking. We do not sell your data or use it for advertising.</p>
+    <p>Lunchly has no ads, analytics or tracking. Crash reports are collected only to fix bugs. We do not sell your data or use it for advertising.</p>
     <p>When you join a group, your name, photo and your activity in that group (for example your votes) are visible to the group’s other members.</p>
 
     <h2>Legal basis</h2>
@@ -125,6 +128,7 @@
       <tr><td>Supabase</td><td>Database, sign-in, file storage and server functions. All your account data is stored here.</td><td>Frankfurt, Germany (EU)</td></tr>
       <tr><td>Resend</td><td>Sending sign-in code emails.</td><td>Sent from Ireland (EU)</td></tr>
       <tr><td>Google Firebase Cloud Messaging</td><td>Delivering notifications (push token).</td><td>Google infrastructure</td></tr>
+      <tr><td>Google Firebase Crashlytics</td><td>Collecting crash and error reports. Reports are deleted automatically after 90 days.</td><td>Google infrastructure</td></tr>
       <tr><td>Google Gemini API</td><td>Reading the text in menu screenshots and translating dish names. Under the paid API terms, Google does not use this content to improve its products.</td><td>Google infrastructure</td></tr>
       <tr><td>Google Maps Platform (Places, Geocoding)</td><td>Finding the office address and nearby places. Called from our server; your email or name is not sent.</td><td>Google infrastructure</td></tr>
       <tr><td>Open-Meteo</td><td>Weather for the office location. Only coordinates are sent.</td><td>Europe</td></tr>
@@ -137,7 +141,7 @@
     <p>These providers’ servers are outside Turkey, so your data is transferred abroad. Your account data is stored in the European Union (Frankfurt); a copy of the feedback you send is kept in the USA (Notion). The transfer is necessary to provide the service and follows the safeguards in Article 9 of KVKK.</p>
 
     <h2>Retention and deleting your account</h2>
-    <p>We keep your data while your account exists. You can delete your account at any time in the app: <strong>Profile › Delete account</strong>. This permanently deletes your sign-in account, profile, photo, memberships, votes, ratings, notes, feedback (including the copies in Notion) and push tokens. Shared content you added to a group (for example places you proposed or menus you uploaded) stays with the group but is no longer linked to you. If you are the only admin of a group, you are asked to hand over first. If you cannot reach the app, email <a href="mailto:support@lunchlyapp.fyi">support@lunchlyapp.fyi</a>.</p>
+    <p>We keep your data while your account exists. You can delete your account at any time in the app: <strong>Profile › Delete account</strong>. This permanently deletes your sign-in account, profile, photo, memberships, votes, ratings, notes, feedback (including the copies in Notion) and push tokens. Crash and error reports are not deleted with the account; they are deleted automatically after 90 days. Shared content you added to a group (for example places you proposed or menus you uploaded) stays with the group but is no longer linked to you. If you are the only admin of a group, you are asked to hand over first. If you cannot reach the app, email <a href="mailto:support@lunchlyapp.fyi">support@lunchlyapp.fyi</a>.</p>
 
     <h2>Your rights</h2>
     <p>You can ask whether we process your data, get a copy of it, have it corrected or deleted, learn which third parties receive it, and object to processing. Send requests to <a href="mailto:support@lunchlyapp.fyi">support@lunchlyapp.fyi</a>; we reply within 30 days.</p>
