@@ -8,7 +8,7 @@ Status of the app as of 2026-11-22, checked in the code:
 | Item | State |
 |---|---|
 | In-app account deletion | **Done** (2026-11-23, commit `6252abc`). "Hesabı sil" in the profile sheet; `delete_my_account` RPC and `delete-account` Edge Function, both deployed. Apple requires it for any app with sign-up (Guideline 5.1.1(v)). |
-| Android release signing | **Code done** (2026-11-23). `build.gradle.kts` signs with `android/key.properties` when it exists (see `key.properties.example`), otherwise with the debug key. The upload keystore itself still has to be created. |
+| Android release signing | **Done** (2026-11-23). Upload key `~/lunchly-upload.jks` (alias `upload`, outside the repo). `build.gradle.kts` signs with `android/key.properties` when it exists (see `key.properties.example`), otherwise with the debug key. The upload keystore itself still has to be created. |
 | iOS privacy manifest (`PrivacyInfo.xcprivacy`) | **Done** (2026-11-23). `ios/Runner/PrivacyInfo.xcprivacy`, in the Runner target's resources. |
 | Privacy policy URL | **Done** (2026-11-23). https://lunchlyapp.fyi/privacy (TR + EN), support at https://lunchlyapp.fyi/support. |
 | iOS permission texts | Present (camera, photo library, location) in English and Turkish (`en.lproj`/`tr.lproj` `InfoPlist.strings`). |
@@ -56,8 +56,8 @@ Account
 - [ ] Create a **Google Play Console** developer account ($25 once). New personal accounts must run a closed test with at least 12 testers for 14 days before a production release. Internal testing has no such rule.
 
 Signing
-- [ ] Create an upload key: `keytool -genkey -v -keystore ~/lunchly-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. Keep it **out of the repo** and back it up.
-- [ ] Add `app/android/key.properties` (copy `key.properties.example`) (git-ignored) pointing at it, and the `release` signing config in `android/app/build.gradle.kts` already reads it.
+- [x] Create an upload key: `keytool -genkey -v -keystore ~/lunchly-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`. Keep it **out of the repo** and back it up.
+- [x] Add `app/android/key.properties` (copy `key.properties.example`) (git-ignored) pointing at it, and the `release` signing config in `android/app/build.gradle.kts` already reads it.
 - [ ] Turn on **Play App Signing** when you create the app (Google keeps the app signing key).
 
 Build and upload
