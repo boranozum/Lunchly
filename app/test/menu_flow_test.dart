@@ -543,6 +543,11 @@ void main() {
                   nameEn: 'Ezogelin soup',
                 ),
                 MenuItem(category: MenuCategory.dessert, nameTr: 'Sütlaç'),
+                MenuItem(
+                  category: MenuCategory.soup,
+                  nameTr: 'Yayla çorbası',
+                  nameEn: 'Yogurt soup',
+                ),
               ],
             ),
           ),
@@ -551,7 +556,9 @@ void main() {
     );
     expect(find.text('Cafeteria menu'), findsOneWidget);
     expect(find.text('Added by Ayşe · 09:52'), findsOneWidget);
-    expect(find.text('Ezogelin soup'), findsOneWidget);
+    // One row per category: the label once, its dishes joined with " · ".
+    expect(find.text('Ezogelin soup · Yogurt soup'), findsOneWidget);
+    expect(find.text('SOUP'), findsOneWidget);
     expect(find.text('Sütlaç'), findsOneWidget);
     expect(find.text('DESSERT'), findsOneWidget);
   });

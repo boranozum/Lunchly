@@ -58,6 +58,16 @@ class MenuCard extends StatelessWidget {
           menu.publishedByName ?? '—',
           menuTime(context, menu.publishedAt),
         );
+    final groups = [
+      for (final category in MenuCategory.values)
+        (
+          category,
+          [
+            for (final item in menu.items)
+              if (item.category == category) item.name(lang),
+          ],
+        ),
+    ].where((g) => g.$2.isNotEmpty).toList();
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -114,43 +124,51 @@ class MenuCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          LayoutBuilder(
-            builder: (context, box) {
-              final width = (box.maxWidth - 12) / 2;
-              return Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final item in menu.items)
-                    SizedBox(
-                      width: width,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            menuCategoryLabel(l10n, item.category),
-                            style: TextStyle(
-                              color: c.ink3,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.66,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            item.name(lang),
-                            style: TextStyle(
-                              color: c.ink,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+          // One row per category: the label once, then its dishes joined
+          // with " · ".
+          Table(
+            columnWidths: const {
+              0: IntrinsicColumnWidth(),
+              1: FlexColumnWidth(),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              for (final (i, group) in groups.indexed)
+                TableRow(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(
+                        right: 12,
+                        bottom: i == groups.length - 1 ? 0 : 10,
+                      ),
+                      child: Text(
+                        menuCategoryLabel(l10n, group.$1),
+                        style: TextStyle(
+                          color: c.ink3,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.66,
+                        ),
                       ),
                     ),
-                ],
-              );
-            },
+                    Padding(
+                      padding: EdgeInsets.only(
+                        bottom: i == groups.length - 1 ? 0 : 10,
+                      ),
+                      child: Text(
+                        group.$2.join(' · '),
+                        style: TextStyle(
+                          color: c.ink,
+                          fontSize: 13,
+                          height: 1.45,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
           ),
         ],
       ),
