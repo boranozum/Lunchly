@@ -13,7 +13,7 @@ Status of the app as of 2026-11-22, checked in the code:
 | Privacy policy URL | **Done** (2026-11-23). https://lunchlyapp.fyi/privacy (TR + EN), support at https://lunchlyapp.fyi/support. Linked on the sign-in screen and in the profile sheet. |
 | iOS permission texts | Present (camera, photo library, location) in English and Turkish (`en.lproj`/`tr.lproj` `InfoPlist.strings`). |
 | Android permissions | Internet, camera, notifications, coarse + fine location. |
-| iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Verified on the iOS simulator (sandbox APNs) on 2026-11-23; production APNs gets checked with the first TestFlight build. |
+| iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Verified on the iOS simulator (sandbox APNs) on 2026-11-23; production APNs verified on 2026-11-24 with the first TestFlight build (`1.0.0+3`, internal testing). |
 | Crash reporting | **Done in code** (2026-11-23). Firebase Crashlytics, release builds only (`lib/core/crash_reporting.dart`): crashes, uncaught errors, and errors the app shows as "something went wrong". Reports carry the Supabase user id. Android: Crashlytics Gradle plugin; iOS: "Upload Crashlytics Symbols" build phase (SPM path). Enabled in the Firebase console and test crashes checked on both platforms (2026-11-24). |
 
 ---
@@ -24,7 +24,7 @@ Status of the app as of 2026-11-22, checked in the code:
 - [x] **Privacy policy** page on lunchlyapp.fyi (TR + EN): https://lunchlyapp.fyi/privacy, source `site/privacy.html`, deployed by the `lunchly-site` Worker on push to `main`. Linked in the app (sign-in email step, profile sheet). Covers: email (sign-in), display name and optional photo, votes and ratings, the group's office location, push tokens, menu screenshots sent to Google Gemini, Google Places lookups, Supabase hosting in Frankfurt (EU), in-app feedback (text, optional screenshot, name, group, app version, device) with a copy in Notion (USA), crash and error reports (Firebase Crashlytics, kept 90 days), how to delete the account.
 - [x] **Support URL and email:** https://lunchlyapp.fyi/support, and support@lunchlyapp.fyi (Cloudflare Email Routing).
 - [ ] Bump `version:` for every upload (for example `1.0.0+2`, `1.0.0+3`, …).
-- [ ] Run `flutter analyze` and `flutter test`, and do a final pass on a real phone.
+- [x] Run `flutter analyze` and `flutter test`, and do a final pass on a real phone (2026-11-24, iPhone via TestFlight: offline vote synced, splash/logo, account deletion, Crashlytics).
 
 ## 2. Apple: TestFlight
 
@@ -49,8 +49,8 @@ App Store Connect
 - [x] **Local Apple Distribution certificate** (created 2026-11-24) (Xcode › Settings › Accounts › Manage Certificates › + › Apple Distribution). Without it, export uses Xcode's cloud-managed distribution signing, which writes the certificate name into the designated requirement with a decomposed "Ö" (O + U+0308) while the certificate has the precomposed one. App Store Connect then rejects every binary with 90035 "Invalid Signature" (seen 2026-11-24). Check before uploading: unzip the .ipa and run `codesign --verify --strict -vv Payload/Runner.app`; it must say "satisfies its Designated Requirement".
 - [x] Build and upload (first build `1.0.0+3` uploaded 2026-11-24): `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
 - [x] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
-- [ ] **TestFlight › Internal testing:** add up to 100 people who are members of your App Store Connect team. No review needed.
-- [ ] Or **External testing** (chosen): invite by email or a public link. The first build needs a short Beta App Review, which needs the **review account** below.
+- [x] **TestFlight › Internal testing:** (developer's own iPhone, 2026-11-24; production push arrived) add up to 100 people who are members of your App Store Connect team. No review needed.
+- [x] Or **External testing** (chosen; group "Ofis", build 1.0.0 (3) submitted for Beta App Review 2026-11-24, no testers added yet so no invites go out; share a public link when ready): invite by email or a public link. The first build needs a short Beta App Review, which needs the **review account** below.
 
 ### App Review account
 
