@@ -1,7 +1,15 @@
 // Cloudflare Workers config for the lunchlyapp.fyi website (static files in site/).
-// Deployed by Workers Builds on every push to main that touches site/ or this file.
+// Deployed by Workers Builds on every push to main that touches site/ or this file
+// (a change to site-worker.js alone doesn't trigger a build: touch this file too).
 {
   "name": "lunchly-site",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./site" }
+  // Only /media/* goes through the Worker, which adds HTTP byte ranges so iOS
+  // Safari can play the videos there. Everything else is served as static files.
+  "main": "site-worker.js",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/media/*"]
+  }
 }
