@@ -1,4 +1,5 @@
 /* İzin metinleri (Türkçe). */
 "NSCameraUsageDescription" = "Lunchly, profil fotoğrafını çekmek için kamerayı kullanır.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Lunchly, konumunu yalnızca uygulama açıkken, grup oluştururken ofisini haritada işaretlemek için kullanır.";
 "NSLocationWhenInUseUsageDescription" = "Lunchly, grup oluştururken ofisini haritada işaretlemek için konumunu kullanır.";
 "NSPhotoLibraryUsageDescription" = "Lunchly, profil fotoğrafı veya menü ekran görüntüsü seçmek için fotoğraf arşivini kullanır.";

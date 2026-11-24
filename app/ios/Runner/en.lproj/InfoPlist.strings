@@ -1,4 +1,5 @@
 /* Permission texts (English). Keep in step with Info.plist. */
 "NSCameraUsageDescription" = "Lunchly uses the camera to take your profile photo.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Lunchly uses your location only while the app is open, to place your office on the map when you create a group.";
 "NSLocationWhenInUseUsageDescription" = "Lunchly uses your location to place your office on the map when you create a group.";
 "NSPhotoLibraryUsageDescription" = "Lunchly uses your photo library to choose a profile photo or menu screenshots.";

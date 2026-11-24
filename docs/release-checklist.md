@@ -14,7 +14,7 @@ Status of the app as of 2026-11-22, checked in the code:
 | iOS permission texts | Present (camera, photo library, location) in English and Turkish (`en.lproj`/`tr.lproj` `InfoPlist.strings`). |
 | Android permissions | Internet, camera, notifications, coarse + fine location. |
 | iOS push | **Done in code** (2026-11-23). APNs key uploaded to Firebase, App ID registered with Push; entitlements, background mode and FID flag in the app. Verified on the iOS simulator (sandbox APNs) on 2026-11-23; production APNs gets checked with the first TestFlight build. |
-| Crash reporting | **Done in code** (2026-11-23). Firebase Crashlytics, release builds only (`lib/core/crash_reporting.dart`): crashes, uncaught errors, and errors the app shows as "something went wrong". Reports carry the Supabase user id. Android: Crashlytics Gradle plugin; iOS: "Upload Crashlytics Symbols" build phase (SPM path). Still to do: enable Crashlytics in the Firebase console and check a test crash from a release build on each platform. |
+| Crash reporting | **Done in code** (2026-11-23). Firebase Crashlytics, release builds only (`lib/core/crash_reporting.dart`): crashes, uncaught errors, and errors the app shows as "something went wrong". Reports carry the Supabase user id. Android: Crashlytics Gradle plugin; iOS: "Upload Crashlytics Symbols" build phase (SPM path). Enabled in the Firebase console and test crashes checked on both platforms (2026-11-24). |
 
 ---
 
@@ -38,7 +38,7 @@ Push (unblocks iOS notifications)
 
 Xcode project
 - [x] Open `app/ios/Runner.xcworkspace`, then **Runner › Signing & Capabilities**: pick your team and keep automatic signing. (Team `33U43K6Q78`, set 2026-11-23.)
-- [ ] **Register at least one iPhone** with the team: connect any iPhone once and press **Try Again** in Signing. Without a registered device, automatic signing can't make the development profile and `flutter build ipa` fails at archive ("Your team has no devices"), checked 2026-11-23. Fallback without a device: manual Release signing with an Apple Distribution certificate and an App Store Connect profile.
+- [x] **Register at least one iPhone** with the team (done 2026-11-24: select the phone as the run destination before **Try Again**, or Xcode won't register it): connect any iPhone once and press **Try Again** in Signing. Without a registered device, automatic signing can't make the development profile and `flutter build ipa` fails at archive ("Your team has no devices"), checked 2026-11-23. Fallback without a device: manual Release signing with an Apple Distribution certificate and an App Store Connect profile.
 - [x] Add `PrivacyInfo.xcprivacy` to Runner: declare the data collected (email, name, photo, user content such as votes, coarse location of the office, device ID for push), "not used for tracking", and the required-reason APIs the plugins use (UserDefaults through shared_preferences, file timestamps). Check that each plugin ships its own manifest.
 - [x] Optional: Turkish permission texts through `tr.lproj/InfoPlist.strings`.
 - [ ] Check that `NSAllowsLocalNetworking` stays acceptable. It only allows local-network HTTP, which Apple accepts, but you can limit it to Debug builds if you prefer.
@@ -46,7 +46,8 @@ Xcode project
 App Store Connect
 - [x] **My Apps › +** to create a new app: name "Lunchly", primary language Turkish, bundle ID `com.boranozum.lunchly`, SKU `lunchly`.
 - [ ] Fill in **App Privacy** (the same data as the privacy manifest) and the privacy policy URL. Include **Crash Data** and **Other Diagnostic Data** (Crashlytics) and **Customer Support** (in-app feedback), all linked to the user, not used for tracking, purpose App Functionality.
-- [ ] Build and upload: `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
+- [x] **Local Apple Distribution certificate** (created 2026-11-24) (Xcode › Settings › Accounts › Manage Certificates › + › Apple Distribution). Without it, export uses Xcode's cloud-managed distribution signing, which writes the certificate name into the designated requirement with a decomposed "Ö" (O + U+0308) while the certificate has the precomposed one. App Store Connect then rejects every binary with 90035 "Invalid Signature" (seen 2026-11-24). Check before uploading: unzip the .ipa and run `codesign --verify --strict -vv Payload/Runner.app`; it must say "satisfies its Designated Requirement".
+- [x] Build and upload (first build `1.0.0+3` uploaded 2026-11-24): `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
 - [x] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
 - [ ] **TestFlight › Internal testing:** add up to 100 people who are members of your App Store Connect team. No review needed.
 - [ ] Or **External testing** (chosen): invite by email or a public link. The first build needs a short Beta App Review, which needs the **review account** below.
@@ -79,7 +80,7 @@ Signing
 Build and upload
 - [x] `cd app && flutter build appbundle --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`
 - [x] In Play Console, **Create app**: name "Lunchly", default language Turkish, app (not a game), free.
-- [ ] Complete **App content**: privacy policy URL, **Data safety** (the same data as Apple's; under *App info and performance*: **Crash logs** and **Diagnostics** from Crashlytics; under *App activity*: **Other user-generated content** for the in-app feedback), ads: none, target audience: 18+ (it's a workplace app), and **app access** with the same review sign-in instructions as Apple.
+- [ ] (Not needed for internal testing, per Play Console on 2026-11-24; required before closed/production.) Complete **App content**: privacy policy URL, **Data safety** (the same data as Apple's; under *App info and performance*: **Crash logs** and **Diagnostics** from Crashlytics; under *App activity*: **Other user-generated content** for the in-app feedback), ads: none, target audience: 18+ (it's a workplace app), and **app access** with the same review sign-in instructions as Apple.
 - [x] **Testing › Internal testing:** create an email list of the office group, upload the `.aab`, and share the opt-in link.
 - [ ] If you use Google Sign-In or Maps keys restricted by SHA-1, add the **Play app signing SHA-1** to those keys (Google Cloud console). The places/geo keys are called server-side, so this probably isn't needed; check the CARTO tiles key in `config/maps.json`.
 
