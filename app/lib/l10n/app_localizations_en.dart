@@ -2737,7 +2737,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileNameSaved => 'Your name was updated.';
+  String get profileSaved => 'Your profile was updated.';
+
+  @override
+  String get editProfileTitle => 'Edit profile';
+
+  @override
+  String get editProfileHint => 'This name and photo show in all your groups.';
 
   @override
   String get weatherSettingsIntro =>

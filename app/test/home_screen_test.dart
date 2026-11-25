@@ -684,7 +684,7 @@ void main() {
     await setThemeMode(ThemeMode.system);
   });
 
-  testWidgets('edit my name from the profile sheet', (tester) async {
+  testWidgets('99: edit my name from the profile sheet', (tester) async {
     final server = _Server()..poll = _openPoll();
     await _pump(tester, server);
     await tester.tap(find.byTooltip('Profil'));
@@ -692,13 +692,14 @@ void main() {
 
     await tester.tap(find.text('Düzenle'));
     await tester.pumpAndSettle();
+    expect(find.text('Profili düzenle'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '  Boran Ö ');
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
 
     expect(server.savedNames, ['Boran Ö']);
     expect(find.text('Boran Ö'), findsOneWidget);
-    expect(find.text('Adın güncellendi.'), findsOneWidget);
+    expect(find.text('Profilin güncellendi.'), findsOneWidget);
   });
 
   testWidgets('34: members do not see the admin rows', (tester) async {

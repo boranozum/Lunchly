@@ -1788,7 +1788,9 @@
       }
     }
   },
-  "profileNameSaved": "Adın güncellendi.",
+  "profileSaved": "Profilin güncellendi.",
+  "editProfileTitle": "Profili düzenle",
+  "editProfileHint": "Tüm gruplarında bu ad ve fotoğrafla görünürsün.",
   "weatherSettingsIntro": "Kötü hava günlerinde eşitlikte yemekhane kazanır ve listeye yalnızca yakın yerler girer. Öğle saatinin tahmini bu eşiklerden birini geçerse gün kötü hava sayılır.",
   "weatherSettingsCold": "Soğuk",
   "weatherSettingsColdHint": "Hissedilen bunun altındaysa",

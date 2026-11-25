@@ -4472,11 +4472,23 @@ abstract class AppLocalizations {
   /// **'👎 nedenleri: {reasons}'**
   String historyReasons(String reasons);
 
-  /// No description provided for @profileNameSaved.
+  /// No description provided for @profileSaved.
   ///
   /// In tr, this message translates to:
-  /// **'Adın güncellendi.'**
-  String get profileNameSaved;
+  /// **'Profilin güncellendi.'**
+  String get profileSaved;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili düzenle'**
+  String get editProfileTitle;
+
+  /// No description provided for @editProfileHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm gruplarında bu ad ve fotoğrafla görünürsün.'**
+  String get editProfileHint;
 
   /// No description provided for @weatherSettingsIntro.
   ///

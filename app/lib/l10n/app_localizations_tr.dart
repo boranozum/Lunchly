@@ -2592,7 +2592,14 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get profileNameSaved => 'Adın güncellendi.';
+  String get profileSaved => 'Profilin güncellendi.';
+
+  @override
+  String get editProfileTitle => 'Profili düzenle';
+
+  @override
+  String get editProfileHint =>
+      'Tüm gruplarında bu ad ve fotoğrafla görünürsün.';
 
   @override
   String get weatherSettingsIntro =>

@@ -278,6 +278,13 @@ class GroupRepository {
   }
 
   /// Points the profile at an uploaded photo, or removes it with null.
+  /// Deletes one of the user's own photos from storage (after it was
+  /// replaced or removed).
+  Future<void> deleteAvatar(String path) async {
+    await _client.storage.from(avatarBucket).remove([path]);
+    _avatarUrls.remove(path);
+  }
+
   Future<Profile> setMyAvatar(String? path) async {
     final row = await _client.rpc<Map<String, dynamic>>(
       'set_my_avatar',

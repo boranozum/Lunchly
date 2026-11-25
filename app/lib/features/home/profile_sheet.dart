@@ -21,13 +21,13 @@ import '../feedback/feedback_repository.dart';
 import '../feedback/feedback_screen.dart';
 import '../group/group_repository.dart';
 import '../settings/account_deletion.dart';
-import '../settings/group_settings_screen.dart' show TextEntrySheet;
 import '../settings/notification_prefs.dart';
 import '../settings/notification_settings_screen.dart';
+import 'edit_profile_sheet.dart';
 import 'version_footer.dart';
 
 /// Profile sheet behind the avatar (design board 14): the user's global
-/// settings, the same in every group. Name, language, theme, notifications,
+/// settings, the same in every group. Profile (photo, color, name), language, theme, notifications,
 /// sign out, delete account, privacy policy and support links. Group
 /// settings live in the group sheet.
 class ProfileSheet extends StatefulWidget {
@@ -98,39 +98,17 @@ class _ProfileSheetState extends State<ProfileSheet> {
     } catch (_) {}
   }
 
-  Future<void> _editName() async {
+  Future<void> _editProfile() async {
     final l10n = AppLocalizations.of(context);
-    final name = await showLunchlySheet<String>(
+    final updated = await EditProfileSheet.show(
       context,
-      builder: (_) => TextEntrySheet(
-        label: l10n.displayNameLabel,
-        hint: l10n.displayNameHint,
-        maxLength: 40,
-        initial: _profile.displayName,
-      ),
+      profile: _profile,
+      repository: _repo,
     );
-    if (name == null || name == _profile.displayName || !mounted) return;
-    try {
-      await _repo.saveMyProfile(
-        displayName: name,
-        locale: Localizations.localeOf(context).languageCode,
-        avatarColor: _profile.avatarColor,
-      );
-      if (!mounted) return;
-      setState(
-        () => _profile = Profile(
-          id: _profile.id,
-          displayName: name,
-          locale: _profile.locale,
-          avatarColor: _profile.avatarColor,
-          avatarPath: _profile.avatarPath,
-        ),
-      );
-      showMessage(context, l10n.profileNameSaved);
-      widget.onProfileChanged?.call();
-    } catch (e, st) {
-      if (mounted) showError(context, e, st);
-    }
+    if (updated == null || !mounted) return;
+    setState(() => _profile = updated);
+    showMessage(context, l10n.profileSaved);
+    widget.onProfileChanged?.call();
   }
 
   Future<void> _setLanguage(String code) async {
@@ -269,7 +247,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
                 ),
               ),
               OutlinedButton(
-                onPressed: _editName,
+                onPressed: _editProfile,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 16),

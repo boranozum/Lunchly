@@ -1,15 +1,14 @@
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/app_locale.dart';
-import '../../core/app_permissions.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/onboarding_widgets.dart';
+import 'avatar_editor.dart';
 import 'group_repository.dart';
 
 /// One-time profile step after the first sign-in (F-03): display name, avatar
@@ -89,93 +88,19 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 
   Future<void> _choosePhoto() async {
-    final l10n = AppLocalizations.of(context);
-    final c = LunchlyColors.of(context);
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: c.surface,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: Icon(Icons.photo_camera_outlined, color: c.ink),
-              title: Text(l10n.takePhoto),
-              onTap: () => Navigator.pop(sheetContext, 'camera'),
-            ),
-            ListTile(
-              leading: Icon(Icons.photo_library_outlined, color: c.ink),
-              title: Text(l10n.chooseFromLibrary),
-              onTap: () => Navigator.pop(sheetContext, 'gallery'),
-            ),
-            if (_photo != null)
-              ListTile(
-                leading: Icon(Icons.delete_outline, color: c.veto),
-                title: Text(l10n.removePhoto, style: TextStyle(color: c.veto)),
-                onTap: () => Navigator.pop(sheetContext, 'remove'),
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
+    final choice = await chooseAvatarPhoto(context, hasPhoto: _photo != null);
     if (choice == null || !mounted) return;
-    if (choice == 'remove') {
-      setState(() {
-        _photo = null;
-        _photoExtension = null;
-        _uploadedPath = null;
-      });
-      return;
-    }
-    await _pick(choice == 'camera' ? ImageSource.camera : ImageSource.gallery);
-  }
-
-  Future<void> _pick(ImageSource source) async {
-    final allowed = await ensurePermission(
-      context,
-      source == ImageSource.camera
-          ? AppPermission.camera
-          : AppPermission.photos,
-    );
-    if (!allowed || !mounted) return;
-    final l10n = AppLocalizations.of(context);
-    try {
-      // Downscaled on the device: small uploads, and iOS returns JPEG
-      // (not HEIC) when resizing.
-      final file = await ImagePicker().pickImage(
-        source: source,
-        maxWidth: 512,
-        maxHeight: 512,
-        imageQuality: 85,
-        preferredCameraDevice: CameraDevice.front,
-      );
-      if (file == null) return;
-      final ext = file.name.split('.').last.toLowerCase();
-      if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)) {
-        if (mounted) showMessage(context, l10n.errorPhotoFormat);
-        return;
+    setState(() {
+      switch (choice) {
+        case AvatarPhotoPicked(:final photo):
+          _photo = photo.bytes;
+          _photoExtension = photo.extension;
+        case AvatarPhotoRemoved():
+          _photo = null;
+          _photoExtension = null;
       }
-      final bytes = await file.readAsBytes();
-      if (!mounted) return;
-      setState(() {
-        _photo = bytes;
-        _photoExtension = ext;
-        _uploadedPath = null;
-      });
-    } on PlatformException catch (e, st) {
-      if (!mounted) return;
-      switch (e.code) {
-        case 'camera_access_denied':
-        case 'photo_access_denied':
-          showMessage(context, l10n.errorPhotoAccess);
-        case 'no_available_camera':
-          showMessage(context, l10n.errorNoCamera);
-        default:
-          showError(context, e, st);
-      }
-    }
+      _uploadedPath = null;
+    });
   }
 
   String _initial() {
@@ -188,16 +113,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     }
     return first.toUpperCase();
   }
-
-  String _colorLabel(AppLocalizations l10n, AvatarColor color) =>
-      switch (color) {
-        AvatarColor.terracotta => l10n.avatarColorTerracotta,
-        AvatarColor.blue => l10n.avatarColorBlue,
-        AvatarColor.green => l10n.avatarColorGreen,
-        AvatarColor.purple => l10n.avatarColorPurple,
-        AvatarColor.pink => l10n.avatarColorPink,
-        AvatarColor.slate => l10n.avatarColorSlate,
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -220,30 +135,22 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           ),
           const SizedBox(height: 24),
           Center(
-            child: _AvatarButton(
-              photo: _photo,
+            child: AvatarEditButton(
+              image: _photo == null ? null : MemoryImage(_photo!),
               color: _color.color,
               initial: _initial(),
               label: _photo == null ? l10n.addPhoto : l10n.changePhoto,
+              backdrop: c.bg,
               onTap: _busy ? null : _choosePhoto,
             ),
           ),
           const SizedBox(height: 16),
-          Semantics(
-            label: l10n.avatarColorLabel,
-            container: true,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (final color in AvatarColor.values)
-                  _Swatch(
-                    color: color.color,
-                    label: _colorLabel(l10n, color),
-                    selected: color == _color,
-                    onTap: _busy ? null : () => setState(() => _color = color),
-                  ),
-              ],
-            ),
+          AvatarColorPicker(
+            selected: _color,
+            backdrop: c.bg,
+            onSelected: _busy
+                ? null
+                : (color) => setState(() => _color = color),
           ),
           const SizedBox(height: 24),
           FieldLabel(l10n.displayNameLabel),
@@ -331,144 +238,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 : () => Supabase.instance.client.auth.signOut(),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _AvatarButton extends StatelessWidget {
-  const _AvatarButton({
-    required this.photo,
-    required this.color,
-    required this.initial,
-    required this.label,
-    required this.onTap,
-  });
-
-  final Uint8List? photo;
-  final Color color;
-  final String initial;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = LunchlyColors.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: 112,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 112,
-                height: 112,
-                alignment: Alignment.center,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x1F000000),
-                      offset: Offset(0, 8),
-                      blurRadius: 24,
-                    ),
-                  ],
-                ),
-                child: ExcludeSemantics(
-                  child: photo != null
-                      ? Image.memory(
-                          photo!,
-                          width: 112,
-                          height: 112,
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                        )
-                      : Text(
-                          initial,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 32,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                ),
-              ),
-              Positioned(
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: c.bg, spreadRadius: 4)],
-                  ),
-                  child: Icon(
-                    Icons.photo_camera_outlined,
-                    size: 20,
-                    color: c.ink,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch({
-    required this.color,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final Color color;
-  final String label;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = LunchlyColors.of(context);
-    return Semantics(
-      button: true,
-      inMutuallyExclusiveGroup: true,
-      selected: selected,
-      label: label,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 22,
-        child: SizedBox.square(
-          dimension: 44,
-          child: Center(
-            child: Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: selected ? c.ink : Colors.transparent,
-                    spreadRadius: 4,
-                  ),
-                  BoxShadow(color: c.bg, spreadRadius: 2),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
