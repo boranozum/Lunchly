@@ -9,6 +9,9 @@
 //
 // Secrets: NOTION_TOKEN (the "Lunchly Feedback" connection's API token, with
 // access to the database), NOTION_FEEDBACK_DB (database id), CRON_SECRET.
+// Optional: RESEND_API_KEY and FEEDBACK_NOTIFY_EMAIL. When both are set, each
+// new Notion page is also announced by email (sent once, after the page is
+// saved; a failed email is logged, not retried, so nobody gets duplicates).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
@@ -114,7 +117,7 @@ async function createPage(
   token: string,
   databaseId: string,
   f: Feedback,
-): Promise<string> {
+): Promise<{ id: string; url: string }> {
   const ctx = f.context ?? {};
   const properties: Record<string, unknown> = {
     "Özet": { title: text(summary(f.message)) },
@@ -149,7 +152,57 @@ async function createPage(
       children: [{ object: "block", type: "paragraph", paragraph: { rich_text: text(f.message) } }],
     },
   });
-  return page.id;
+  return { id: page.id, url: page.url };
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/// Emails the notify address about a new feedback page, through Resend.
+async function sendNotification(
+  apiKey: string,
+  to: string,
+  f: Feedback,
+  pageUrl: string,
+): Promise<void> {
+  const ctx = f.context ?? {};
+  const rows: [string, string][] = [
+    ["Tür", KIND[f.kind]],
+    ["Gönderen", f.author],
+    ["Grup", f.group_name ?? ""],
+    ["Sürüm", ctx.app_version ? `${ctx.app_version} (${ctx.build ?? "?"})` : ""],
+    ["Cihaz", deviceLine(ctx)],
+    ["Ekran görüntüsü", f.screenshot_path ? "Var" : ""],
+  ];
+  const table = rows
+    .filter(([, v]) => v)
+    .map(([k, v]) =>
+      `<tr><td style="padding:2px 12px 2px 0;color:#666">${k}</td><td>${escapeHtml(v)}</td></tr>`
+    )
+    .join("");
+  const html = `<p style="white-space:pre-wrap;font-size:15px">${escapeHtml(f.message)}</p>
+<table style="font-size:13px;margin:16px 0">${table}</table>
+<p><a href="${escapeHtml(pageUrl)}">Notion'da aç</a></p>`;
+  const plain = [
+    f.message,
+    "",
+    ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+    "",
+    pageUrl,
+  ].join("\n");
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: "Lunchly <noreply@lunchlyapp.fyi>",
+      to: [to],
+      subject: `Yeni geri bildirim (${KIND[f.kind]}): ${summary(f.message)}`,
+      html,
+      text: plain,
+    }),
+  });
+  if (!res.ok) throw new Error(`resend ${res.status}: ${await res.text()}`);
 }
 
 Deno.serve(async (req) => {
@@ -160,6 +213,8 @@ Deno.serve(async (req) => {
   const token = Deno.env.get("NOTION_TOKEN");
   const databaseId = Deno.env.get("NOTION_FEEDBACK_DB");
   if (!token || !databaseId) return json({ error: "notion_not_configured" }, 500);
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  const notifyTo = Deno.env.get("FEEDBACK_NOTIFY_EMAIL");
 
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -167,7 +222,7 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
 
-  const result = { created: 0, failed: 0, trashed: 0, trashFailed: 0 };
+  const result = { created: 0, failed: 0, emailed: 0, emailFailed: 0, trashed: 0, trashFailed: 0 };
 
   // 1. New feedback → Notion pages.
   const { data: rows, error } = await admin.rpc("claim_feedback_for_notion", { p_limit: 10 });
@@ -176,15 +231,27 @@ Deno.serve(async (req) => {
     return json({ error: "claim_failed" }, 500);
   }
   for (const f of (rows ?? []) as Feedback[]) {
+    let page: { id: string; url: string };
     try {
-      const pageId = await createPage(admin, token, databaseId, f);
-      await admin.rpc("finish_feedback_notion", { p_id: f.id, p_page_id: pageId });
+      page = await createPage(admin, token, databaseId, f);
+      await admin.rpc("finish_feedback_notion", { p_id: f.id, p_page_id: page.id });
       result.created++;
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       console.error(`feedback ${f.id}:`, message);
       await admin.rpc("finish_feedback_notion", { p_id: f.id, p_error: message });
       result.failed++;
+      continue;
+    }
+    // The page is saved, so this feedback won't be claimed again: one email.
+    if (resendKey && notifyTo) {
+      try {
+        await sendNotification(resendKey, notifyTo, f, page.url);
+        result.emailed++;
+      } catch (e) {
+        console.error(`feedback ${f.id} email:`, e instanceof Error ? e.message : String(e));
+        result.emailFailed++;
+      }
     }
   }
 
