@@ -50,7 +50,7 @@ App Store Connect
 - [x] Build and upload (first build `1.0.0+3` uploaded 2026-11-24): `cd app && flutter build ipa --dart-define-from-file=config/prod.json --dart-define-from-file=config/maps.json`, then upload the `.ipa` with **Transporter** (or Xcode › Organizer).
 - [x] **Export compliance:** the app uses only standard HTTPS. Answer "uses standard encryption only / exempt", or set `ITSAppUsesNonExemptEncryption = NO` in Info.plist to skip the question every time.
 - [x] **TestFlight › Internal testing:** (developer's own iPhone, 2026-11-24; production push arrived) add up to 100 people who are members of your App Store Connect team. No review needed.
-- [x] Or **External testing** (chosen; group "Ofis", build 1.0.0 (3) submitted for Beta App Review 2026-11-24, no testers added yet so no invites go out; share a public link when ready): invite by email or a public link. The first build needs a short Beta App Review, which needs the **review account** below.
+- [x] Or **External testing** (chosen; group "Ofis", build 1.0.0 (3) submitted for Beta App Review 2026-11-24 and approved the same day, build expires 2027-02-22; no testers added yet so no invites go out; share a public link when ready): invite by email or a public link. The first build needs a short Beta App Review, which needs the **review account** below.
 
 ### App Review account
 
