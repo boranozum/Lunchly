@@ -14,3 +14,9 @@ supabase/functions/.env
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Cloudflare Wrangler local state
+.wrangler/
+
+# Generated launch video output (/brag)
+brag-output/
