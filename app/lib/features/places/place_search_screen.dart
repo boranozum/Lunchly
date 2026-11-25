@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/brand.dart';
+import '../../core/result_route.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
@@ -16,7 +17,8 @@ import 'places_repository.dart';
 
 /// Add a place from Google (design boards 47–48): search near the office,
 /// then confirm in a sheet with tags and "propose for today". Falls back to
-/// adding by hand. Pops with true if anything was added.
+/// adding by hand. Pops with true if anything was added, also when closed
+/// by swipe-back.
 class PlaceSearchScreen extends StatefulWidget {
   const PlaceSearchScreen({
     super.key,
@@ -24,6 +26,7 @@ class PlaceSearchScreen extends StatefulWidget {
     required this.repository,
     required this.googleIdsInList,
     required this.today,
+    this.closeOnPropose = false,
   });
 
   final Group group;
@@ -31,20 +34,27 @@ class PlaceSearchScreen extends StatefulWidget {
   final Set<String> googleIdsInList;
   final TodayShortlist today;
 
+  /// Opened from today's "Yer öner": go back to the poll once the place is
+  /// proposed, since that was the point.
+  final bool closeOnPropose;
+
   static Future<bool> push(
     BuildContext context, {
     required Group group,
     required PlacesRepository repository,
     required Set<String> googleIdsInList,
     required TodayShortlist today,
+    bool closeOnPropose = false,
   }) async =>
       await Navigator.of(context).push<bool>(
-        MaterialPageRoute(
+        ResultPageRoute(
+          pendingResult: false,
           builder: (_) => PlaceSearchScreen(
             group: group,
             repository: repository,
             googleIdsInList: googleIdsInList,
             today: today,
+            closeOnPropose: closeOnPropose,
           ),
         ),
       ) ??
@@ -63,7 +73,6 @@ class _PlaceSearchScreenState extends State<PlaceSearchScreen> {
   bool _unavailable = false;
   late final Set<String> _inList = {...widget.googleIdsInList};
   late TodayShortlist _today = widget.today;
-  bool _added = false;
 
   @override
   void dispose() {
@@ -116,8 +125,8 @@ class _PlaceSearchScreenState extends State<PlaceSearchScreen> {
         widget.group.id,
         g.toDraft(tags: choice.tags),
       );
-      _added = true;
       if (!mounted) return;
+      setPendingResult(context, true);
       setState(() => _inList.add(g.googlePlaceId));
       if (choice.propose && _today.openPollId != null) {
         await widget.repository.propose(_today.openPollId!, place.id);
@@ -126,7 +135,9 @@ class _PlaceSearchScreenState extends State<PlaceSearchScreen> {
           placeIds: {..._today.placeIds, place.id},
           myProposal: place.id,
         );
-        if (mounted) showMessage(context, l10n.placeProposedToast(place.name));
+        if (!mounted) return;
+        showMessage(context, l10n.placeProposedToast(place.name));
+        if (widget.closeOnPropose) Navigator.pop(context, true);
       } else if (mounted) {
         showMessage(context, l10n.placeAddedToast(place.name));
       }
@@ -151,84 +162,78 @@ class _PlaceSearchScreenState extends State<PlaceSearchScreen> {
     final l10n = AppLocalizations.of(context);
     final results = _results;
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) Navigator.pop(context, _added);
-      },
-      child: OnboardingScaffold(
-        topBar: PlacesHeader(
-          title: l10n.placesSearchTitle,
-          subtitle: l10n.placesSearchSubtitle,
-        ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _query,
-              autofocus: true,
-              onChanged: _onChanged,
-              onSubmitted: (_) => _search(),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l10n.placesSearchHint,
-                prefixIcon: Icon(Icons.search, color: c.ink3),
+    return OnboardingScaffold(
+      topBar: PlacesHeader(
+        title: l10n.placesSearchTitle,
+        subtitle: l10n.placesSearchSubtitle,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _query,
+            autofocus: true,
+            onChanged: _onChanged,
+            onSubmitted: (_) => _search(),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.placesSearchHint,
+              prefixIcon: Icon(Icons.search, color: c.ink3),
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: LunchlyLoader(size: 72)),
+            )
+          else if (_unavailable)
+            Text(
+              l10n.placesSearchUnavailable,
+              style: TextStyle(color: c.ink2, fontSize: 13, height: 1.5),
+            )
+          else if (results != null && results.isEmpty)
+            Text(
+              l10n.placesSearchNone(_searched),
+              style: TextStyle(color: c.ink3, fontSize: 13),
+            )
+          else if (results != null) ...[
+            Text(
+              l10n.placesSearchResults(_searched, results.length),
+              style: TextStyle(
+                color: c.ink3,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 12),
-            if (_loading)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: LunchlyLoader(size: 72)),
-              )
-            else if (_unavailable)
-              Text(
-                l10n.placesSearchUnavailable,
-                style: TextStyle(color: c.ink2, fontSize: 13, height: 1.5),
-              )
-            else if (results != null && results.isEmpty)
-              Text(
-                l10n.placesSearchNone(_searched),
-                style: TextStyle(color: c.ink3, fontSize: 13),
-              )
-            else if (results != null) ...[
-              Text(
-                l10n.placesSearchResults(_searched, results.length),
-                style: TextStyle(
-                  color: c.ink3,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+            RowsCard(
+              children: [
+                for (final g in results)
+                  _ResultRow(
+                    place: g,
+                    inList: _inList.contains(g.googlePlaceId),
+                    onAdd: () => _import(g),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.placesSearchFooter,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: c.ink3,
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
               ),
-              const SizedBox(height: 12),
-              RowsCard(
-                children: [
-                  for (final g in results)
-                    _ResultRow(
-                      place: g,
-                      inList: _inList.contains(g.googlePlaceId),
-                      onAdd: () => _import(g),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.placesSearchFooter,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: c.ink3,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+            ),
           ],
-        ),
-        footer: QuietTextButton(
-          label: l10n.placesAddManually,
-          prominent: true,
-          onPressed: _addManually,
-        ),
+        ],
+      ),
+      footer: QuietTextButton(
+        label: l10n.placesAddManually,
+        prominent: true,
+        onPressed: _addManually,
       ),
     );
   }

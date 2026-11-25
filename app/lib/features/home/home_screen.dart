@@ -293,6 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
             placeIds: onToday,
             myProposal: _today.myProposal,
           ),
+          closeOnPropose: true,
         );
         await _today.load();
       case null:

@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/group/group_repository.dart';
+import 'package:lunchly/features/places/place_search_screen.dart';
 import 'package:lunchly/features/places/places_repository.dart';
 import 'package:lunchly/features/places/places_screen.dart';
 import 'package:lunchly/l10n/app_localizations.dart';
@@ -40,9 +41,13 @@ class _FakePlaces extends PlacesRepository {
   final updated = <(int, PlaceDraft)>[];
   final archived = <(int, bool)>[];
   final proposed = <(int, int)>[];
+  int loads = 0;
 
   @override
-  Future<List<Place>> fetchPlaces(String groupId) async => [...places];
+  Future<List<Place>> fetchPlaces(String groupId) async {
+    loads++;
+    return [...places];
+  }
 
   @override
   Future<Map<int, PlaceStats>> fetchStats(String groupId) async => stats;
@@ -165,7 +170,11 @@ final _stats = {
   2: PlaceStats(visits: [DateTime(2026, 10, 20)]),
 };
 
-Future<void> _pump(WidgetTester tester, _FakePlaces repo) async {
+Future<void> _pump(
+  WidgetTester tester,
+  _FakePlaces repo, {
+  Widget? home,
+}) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
   addTearDown(tester.view.reset);
@@ -180,9 +189,29 @@ Future<void> _pump(WidgetTester tester, _FakePlaces repo) async {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      home: PlacesScreen(group: _group, repository: repo, clock: () => _now),
+      home:
+          home ??
+          PlacesScreen(group: _group, repository: repo, clock: () => _now),
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+/// iOS swipe-back: a drag from the left edge.
+Future<void> _swipeBack(WidgetTester tester) async {
+  await tester.dragFrom(const Offset(4, 420), const Offset(380, 0));
+  await tester.pumpAndSettle();
+}
+
+/// Searches and adds Köfte Durağı with "propose for today" left on.
+Future<void> _addAndPropose(WidgetTester tester) async {
+  await tester.enterText(find.byType(TextField), 'köfte');
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byTooltip('Köfte Durağı: listeye ekle'));
+  await tester.pumpAndSettle();
+  expect(find.text('Bugünkü ankete de öner'), findsOneWidget);
+  await tester.tap(find.text('Listeye ekle'));
   await tester.pumpAndSettle();
 }
 
@@ -447,5 +476,84 @@ void main() {
     expect(repo.added.single.name, 'Pideci');
     expect(repo.added.single.googlePlaceId, isNull);
     expect(find.text('4 mekân'), findsOneWidget, reason: 'back on the list');
+  });
+
+  testWidgets(
+    'detail: iOS swipe-back works and the list reloads after a change',
+    (tester) async {
+      final repo = _FakePlaces(
+        places: [..._places],
+        stats: _stats,
+        today: const TodayShortlist(openPollId: 7),
+      );
+      await _pump(tester, repo);
+      await tester.tap(find.text('Çorbacı Ömer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bugün öner'));
+      await tester.pumpAndSettle();
+      final loads = repo.loads;
+
+      await _swipeBack(tester);
+      expect(find.text('Bugün öner'), findsNothing, reason: 'back on the list');
+      expect(find.text('Green Bowl'), findsOneWidget);
+      expect(repo.loads, greaterThan(loads), reason: 'reloaded after propose');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'search from the places list: stays open after proposing, swipe goes back',
+    (tester) async {
+      final repo = _FakePlaces(
+        places: [..._places],
+        today: const TodayShortlist(openPollId: 7),
+      );
+      await _pump(tester, repo);
+      await tester.tap(find.text('Mekân ekle'));
+      await tester.pumpAndSettle();
+      await _addAndPropose(tester);
+      expect(repo.proposed, [(7, 101)]);
+      expect(find.text('Listede'), findsOneWidget, reason: 'still searching');
+
+      await _swipeBack(tester);
+      expect(find.text('4 mekân'), findsOneWidget, reason: 'list reloaded');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('search from today\'s "Yer öner" closes after proposing', (
+    tester,
+  ) async {
+    final repo = _FakePlaces(places: [..._places]);
+    bool? result;
+    await _pump(
+      tester,
+      repo,
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Center(
+            child: TextButton(
+              onPressed: () async => result = await PlaceSearchScreen.push(
+                context,
+                group: _group,
+                repository: repo,
+                googleIdsInList: const {},
+                today: const TodayShortlist(openPollId: 7),
+                closeOnPropose: true,
+              ),
+              child: const Text('Bugün'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Bugün'));
+    await tester.pumpAndSettle();
+    await _addAndPropose(tester);
+
+    expect(repo.proposed, [(7, 101)]);
+    expect(result, isTrue);
+    expect(find.text('Bugün'), findsOneWidget, reason: 'back on today');
+    expect(find.text('Köfte Durağı bugünkü listeye eklendi.'), findsOneWidget);
   });
 }
