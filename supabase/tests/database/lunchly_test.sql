@@ -316,6 +316,46 @@ select is((select outcome from public.polls where id = (select v from tests.ids 
 select lives_ok($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-01'), (select v from tests.ids where k = 'Pideci')) $$,
   'super-like refunded after a no_decision day');
 
+-- Veto refund: a veto discards the super-likes on that place, so the
+-- super-likers get them back (same day and for the rest of the week).
+select tests.login(null);
+with x as (
+  insert into public.polls (group_id, poll_date, opens_at, closes_at) values
+    ((select a_id from tests.g), '2026-12-07', now() - interval '1 hour', now() + interval '1 hour'),
+    ((select a_id from tests.g), '2026-12-08', now() - interval '1 hour', now() + interval '1 hour')
+  returning id, 'A-' || poll_date as k
+)
+insert into tests.ids select k, id from x;
+insert into public.poll_candidates (poll_id, place_id, source)
+select i.v, pl.id, 'rotation' from tests.ids i cross join public.places pl
+where i.k in ('A-2026-12-07', 'A-2026-12-08') and pl.group_id = (select a_id from tests.g);
+select tests.login(tests.a());
+select public.set_super_like((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Kebapci'));
+select tests.login(tests.c());
+select public.set_super_like((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Kebapci'));
+select tests.login(tests.b());
+select lives_ok($$ select public.veto_place((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Kebapci')) $$,
+  'Bob vetoes the super-liked Kebapci');
+select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-12-07'), 'outside');
+select is((select count(*)::int from public.approvals
+           where poll_id = (select v from tests.ids where k = 'A-2026-12-07')
+             and place_id = (select v from tests.ids where k = 'Kebapci')), 0,
+  'veto discards the super-likes on the vetoed place');
+select tests.login(tests.c());
+select lives_ok($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Pideci')) $$,
+  'super-like is back the same day after its place is vetoed');
+select tests.login(tests.a());
+select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-12-07'), 'outside');
+select public.set_approval((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Pideci'), true);
+select public.force_close_poll((select v from tests.ids where k = 'A-2026-12-07'));
+select is((select outcome from public.polls where id = (select v from tests.ids where k = 'A-2026-12-07')), 'outside',
+  'veto-refund day is decided (not no_decision)');
+select lives_ok($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Pideci')) $$,
+  'super-like on a vetoed place is refunded for the rest of the week');
+select tests.login(tests.c());
+select throws_like($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Pideci')) $$,
+  '%super_like_used_this_week%', 'the re-spent super-like still counts for the week');
+
 -- -----------------------------------------------------------------------------
 -- Menus
 -- -----------------------------------------------------------------------------
