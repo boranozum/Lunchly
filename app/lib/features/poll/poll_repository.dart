@@ -29,6 +29,8 @@ class Poll {
     this.closedBy,
     this.isBadWeather = false,
     this.weather,
+    this.isManual = false,
+    this.openedBy,
   });
 
   final int id;
@@ -60,7 +62,16 @@ class Poll {
   /// Set by the weather job a few minutes after the poll opens.
   final PollWeather? weather;
 
+  /// Opened by hand by an admin rather than by the schedule.
+  final bool isManual;
+
+  /// The admin who opened it by hand.
+  final String? openedBy;
+
   bool isOpenAt(DateTime now) => !isClosed && now.isBefore(closesAt);
+
+  /// Opened by hand for later today: it exists but takes no votes yet.
+  bool isScheduledAt(DateTime now) => !isClosed && now.isBefore(opensAt);
 
   factory Poll.fromJson(Map<String, dynamic> json) => Poll(
     id: json['id'] as int,
@@ -97,6 +108,8 @@ class Poll {
       final Map<String, dynamic> w => PollWeather.fromJson(w),
       _ => null,
     },
+    isManual: json['is_manual'] as bool? ?? false,
+    openedBy: json['opened_by'] as String?,
   );
 
   /// The shape [Poll.fromJson] reads (for the offline cache).
@@ -129,6 +142,8 @@ class Poll {
     'closed_by': closedBy,
     'is_bad_weather': isBadWeather,
     'weather': weather?.toJson(),
+    'is_manual': isManual,
+    'opened_by': openedBy,
   };
 }
 
@@ -206,7 +221,15 @@ class SkipDay {
 }
 
 /// Why a place is on today's shortlist.
-enum CandidateSource { favourite, rotation, discovery, proposal }
+enum CandidateSource {
+  favourite,
+  rotation,
+  discovery,
+  proposal,
+
+  /// Picked by the admin who opened the poll by hand.
+  manual,
+}
 
 /// A place on today's Step 2 shortlist.
 class Candidate {
@@ -233,7 +256,10 @@ class Candidate {
 
   factory Candidate.fromJson(Map<String, dynamic> json) => Candidate(
     place: Place.fromJson(json['places'] as Map<String, dynamic>),
-    source: CandidateSource.values.byName(json['source'] as String),
+    // An unknown source (from a newer server) reads as rotation.
+    source:
+        CandidateSource.values.asNameMap()[json['source']] ??
+        CandidateSource.rotation,
     proposedBy: json['proposed_by'] as String?,
     vetoedBy: json['vetoed_by'] as String?,
   );
@@ -349,7 +375,8 @@ class PollRepository {
         .from('polls')
         .select(
           'id, status, opens_at, closes_at, closed_at, outcome, close_reason, '
-          'winner_place_id, tie_break, closed_by, is_bad_weather, weather',
+          'winner_place_id, tie_break, closed_by, is_bad_weather, weather, '
+          'is_manual, opened_by',
         )
         .eq('group_id', groupId)
         .eq('poll_date', day)
@@ -581,6 +608,30 @@ class PollRepository {
 
   Future<void> forceClose(int pollId) =>
       _client.rpc<void>('force_close_poll', params: {'p_poll_id': pollId});
+
+  /// Opens today's poll by hand (admins only): from [opensAt] (null: now)
+  /// until [closesAt], with [placeIds] as the whole list or, when null, the
+  /// usual shortlist. Raises `invalid_poll_times`, `invalid_place_picks`,
+  /// `place_not_found` or `poll_exists`.
+  Future<void> openPoll(
+    String groupId, {
+    required DateTime closesAt,
+    DateTime? opensAt,
+    List<int>? placeIds,
+  }) => _client.rpc<void>(
+    'open_poll',
+    params: {
+      'p_group_id': groupId,
+      'p_closes_at': closesAt.toUtc().toIso8601String(),
+      if (opensAt != null) 'p_opens_at': opensAt.toUtc().toIso8601String(),
+      'p_place_ids': ?placeIds,
+    },
+  );
+
+  /// Deletes a poll opened by hand for later, before it starts. Raises
+  /// `poll_already_open`.
+  Future<void> cancelPoll(int pollId) =>
+      _client.rpc<void>('cancel_poll', params: {'p_poll_id': pollId});
 
   /// Calls [onChange] when today's poll, its votes, shortlist or approvals,
   /// absences, or the group's menu change.

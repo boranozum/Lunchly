@@ -37,6 +37,8 @@ class _FakeRepo extends GroupRepository {
   final offices = <LatLng?>[];
   final searches = <String>[];
 
+  final autoPollsSent = <bool>[];
+
   @override
   Future<Group> joinGroup(String inviteCode) async {
     joined.add(inviteCode);
@@ -51,8 +53,10 @@ class _FakeRepo extends GroupRepository {
     String name, {
     GroupSchedule schedule = const GroupSchedule(),
     LatLng? office,
+    bool autoPolls = true,
   }) async {
     created.add(name);
+    autoPollsSent.add(autoPolls);
     schedules.add(schedule);
     offices.add(office);
     return _group;
@@ -525,8 +529,30 @@ void main() {
       'p_poll_close_time': '11:45',
     });
     expect(repo.offices, [_kizilay]);
+    expect(repo.autoPollsSent, [true]);
     expect(find.text('Grubun hazır'), findsOneWidget, reason: 'goes to 31');
     expect(done, isEmpty);
+  });
+
+  testWidgets('118: without automatic polls no schedule is asked', (
+    tester,
+  ) async {
+    final (repo, _) = await _pump(tester);
+    await _toSchedule(tester);
+    expect(find.text('Her gün otomatik aç'), findsOneWidget);
+    expect(find.text('İş günleri'), findsOneWidget);
+
+    await tester.tap(find.text('Her gün otomatik aç'));
+    await tester.pumpAndSettle();
+    expect(find.text('İş günleri'), findsNothing);
+    expect(find.text('10:30'), findsNothing);
+    expect(find.textContaining('Anket saatleri ve günleri sorulmaz'), findsOneWidget);
+
+    await tester.tap(find.text('Grubu oluştur'));
+    await tester.pumpAndSettle();
+    expect(repo.created, ['Kızılay Ofis']);
+    expect(repo.autoPollsSent, [false]);
+    expect(find.text('Grubun hazır'), findsOneWidget);
   });
 
   testWidgets('31: the logo badge celebrates the new group, at rest', (

@@ -2194,5 +2194,212 @@
   "placeBadgeNew": "Yeni",
   "placeTravelPending": "Süre hesaplanıyor…",
   "errorInvalidImport": "1 ile 100 arasında mekân seç.",
-  "errorPlaceNotFound": "Seçtiğin mekânlardan biri artık yok ya da arşivlendi. Listeyi yenileyip tekrar dene."
+  "errorPlaceNotFound": "Seçtiğin mekânlardan biri artık yok ya da arşivlendi. Listeyi yenileyip tekrar dene.",
+  "sourceManual": "Yönetici seçti",
+  "sourcePickedBy": "{name} seçti",
+  "@sourcePickedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorInvalidPollTimes": "Anket bugün açılıp gece yarısından önce kapanmalı ve en az 5 dakika sürmeli.",
+  "errorInvalidPlacePicks": "2 ile 20 arasında mekân seç.",
+  "errorPollExists": "Bugün bu grupta zaten bir anket var.",
+  "errorPollNotOpenYet": "Anket henüz açılmadı.",
+  "errorPollAlreadyOpen": "Anket açıldı; artık iptal edilemez.",
+  "manualPollsEyebrow": "Bu grupta anketler elle açılır",
+  "noPollOpenedTitle": "Bugün anket açılmadı",
+  "manualNoPollAdminBody": "Bugün buluşuyorsanız anketi sen aç: menüyü ekle, mekânları seç, süreyi belirle.",
+  "manualNoPollMemberBody": "Bugün buluşulacaksa yöneticiler anketi açar. Açılınca bildirim gelecek.",
+  "noPollAdminHint": "Bugün buluşuyorsanız anketi elle açabilirsin.",
+  "openPollCta": "Anket aç",
+  "scheduledEyebrow": "Anket açılıyor · {name} planladı",
+  "@scheduledEyebrow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledBody": "Açılınca herkese bildirim gelecek. Kapanış saati {time}.",
+  "@scheduledBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduledPlaces": "Mekânlar",
+  "scheduledMenu": "Menü",
+  "scheduledMenuAdded": "Eklendi",
+  "scheduledMenuMissing": "Eklenmedi",
+  "scheduledCancel": "Anketi iptal et",
+  "scheduledCancelTitle": "Anket iptal edilsin mi?",
+  "scheduledCancelBody": "Planlanan anket silinir ve kimseye bildirim gitmez. Bugün yeniden açabilirsin.",
+  "scheduledCancelConfirm": "İptal et",
+  "scheduledCancelledToast": "Anket iptal edildi.",
+  "pollOpenedToast": "Anket açıldı. Herkese bildirim gidiyor.",
+  "pollScheduledToast": "Anket planlandı. Saat {time} olunca herkese bildirim gidecek.",
+  "@pollScheduledToast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offDayHolidayTitle": "Bugün resmî tatil",
+  "offDayHolidayBody": "{name} günü anket otomatik açılmaz. Ofis açıksa yine de anket açabilirsin.",
+  "@offDayHolidayBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "offDayNotPollDayTitle": "Bugün anket günü değil",
+  "offDayNotPollDayBody": "{group} grubunun anketi bugün otomatik açılmaz. Bugün buluşuyorsanız yine de anket açabilirsin.",
+  "@offDayNotPollDayBody": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "offDayGo": "Yine de anket aç",
+  "openPollTitle": "Anket aç",
+  "openPollProgress": "Adım {step}/{total}",
+  "@openPollProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "openPollStepMenu": "Menü",
+  "openPollStepPlaces": "Mekânlar",
+  "openPollStepTime": "Saat",
+  "openPollMenuTitle": "Yemekhane menüsü",
+  "openPollMenuBody": "İlk adımda herkes yemekhane mi dışarı mı diye oy verir. Menüyü görmek kararı kolaylaştırır.",
+  "openPollAddMenu": "Menüyü ekle",
+  "openPollAddMenuHint": "Instagram hikâyesinin ekran görüntüsünden okunur ya da elle yazılır",
+  "openPollMenuAdded": "Bugünün menüsü eklendi",
+  "openPollMenuChange": "Değiştir",
+  "openPollMenuLater": "Menüyü sonra da ekleyebilirsin; anket açıkken Bugün ekranından eklenir.",
+  "openPollSkipMenu": "Menüsüz devam et",
+  "openPollPlacesTitle": "Hangi mekânlar oylansın?",
+  "openPollPlacesBody": "Dışarı çıkılırsa ikinci adımda bu listeden seçilecek.",
+  "openPollModeApp": "Uygulama seçsin",
+  "openPollModePick": "Ben seçeyim",
+  "openPollAppPicksTitle": "Her günkü gibi bir liste hazırlanır",
+  "openPollSlotFavourites": "Favoriler",
+  "openPollSlotFavouritesBody": "En çok beğenilenler",
+  "openPollSlotRotation": "Uzun süredir gidilmeyenler",
+  "openPollSlotRotationBody": "Bir süredir uğranmayan yerler",
+  "openPollSlotDiscovery": "Keşif",
+  "openPollSlotDiscoveryBody": "Henüz hiç gidilmemiş bir yer",
+  "openPollAppPicksNote": "Hava kötüyse uzak yürüme mesafesindekiler çıkarılır. Üyeler yine günde bir yer önerebilir.",
+  "openPollPickedCount": "{count, plural, =0{Mekân seçilmedi} other{{count} mekân seçili}}",
+  "@openPollPickedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openPollPickMin": "en az {count}",
+  "@openPollPickMin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openPollPickAtLeast": "En az 2 mekân seç.",
+  "openPollPickAtMost": "En fazla {count} mekân seçebilirsin.",
+  "@openPollPickAtMost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openPollNotEnoughPlaces": "Listede en az 2 mekân olmalı. Önce Mekânlar'dan ekle ya da uygulama seçsin.",
+  "openPollPickNote": "Seçtiğin yerler kötü havada da listede kalır. Üyeler yine günde bir yer önerebilir.",
+  "openPollTimesTitle": "Ne zaman açılsın?",
+  "openPollTimesBody": "Anket bitiş saatinde kendiliğinden kapanır.",
+  "openPollStart": "Başlangıç",
+  "openPollStartNow": "Şimdi · {time}",
+  "@openPollStartNow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "openPollStartLater": "Saat seç",
+  "openPollToday": "Bugün",
+  "openPollStartEarlier": "Başlangıcı 5 dakika erkene al",
+  "openPollStartLaterBy5": "Başlangıcı 5 dakika ileri al",
+  "openPollStartTooEarly": "Başlangıç en erken 5 dakika sonra olabilir.",
+  "openPollEnd": "Bitiş",
+  "openPollStaysOpen": "{duration} açık kalır",
+  "@openPollStaysOpen": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "openPollEndEarlier": "Bitişi 5 dakika erkene al",
+  "openPollEndLater": "Bitişi 5 dakika ileri al",
+  "openPollMinLength": "Anket en az 5 dakika açık kalmalı.",
+  "openPollCloseBeforeMidnight": "Anket gece yarısından önce kapanmalı.",
+  "openPollQuickLength": "Hızlı süre",
+  "openPollPlusMinutes": "+{minutes} dk",
+  "@openPollPlusMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "openPollSummaryMenu": "{count, plural, =0{Eklendi} other{Eklendi · {count} yemek}}",
+  "@openPollSummaryMenu": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openPollSummaryApp": "Uygulama seçecek",
+  "openPollSummaryPicked": "{count} mekân seçildi",
+  "@openPollSummaryPicked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openPollSummaryVoting": "Oylama",
+  "openPollNowNote": "Anket hemen açılır ve herkese bildirim gider.",
+  "openPollLaterNote": "Başlangıç saatinde herkese bildirim gider, sana da. O saate kadar oy verilemez.",
+  "openPollNowCta": "Anketi şimdi aç",
+  "openPollScheduleCta": "Anketi planla · {time}",
+  "@openPollScheduleCta": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPollsLabel": "Her gün otomatik aç",
+  "autoPollsOnHint": "Anket iş günlerinde saatinde kendiliğinden açılır.",
+  "autoPollsOffHint": "Kapalı: anketi yöneticiler gerektiğinde açar.",
+  "manualPollsCreateNote": "Anket saatleri ve günleri sorulmaz. Buluştuğunuz günlerde yöneticiler Bugün ekranından anketi açar; saatini o an seçerler.",
+  "settingsPollTimesManual": "Elle açılır"
 }

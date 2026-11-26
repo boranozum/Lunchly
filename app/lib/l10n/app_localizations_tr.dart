@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16,8 +15,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get signInTitle => 'E-postanı yaz';
 
   @override
-  String get signInSubtitle =>
-      'Şifre yok. E-postana 6 haneli bir giriş kodu göndereceğiz.';
+  String get signInSubtitle => 'Şifre yok. E-postana 6 haneli bir giriş kodu göndereceğiz.';
 
   @override
   String get emailLabel => 'E-posta';
@@ -81,15 +79,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorGeneric => 'Bir şeyler ters gitti. Tekrar dene.';
 
   @override
-  String get errorNetwork =>
-      'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.';
+  String get errorNetwork => 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.';
 
   @override
   String get errorCodeExpired => 'Kod hatalı veya süresi dolmuş.';
 
   @override
-  String get errorRateLimit =>
-      'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
+  String get errorRateLimit => 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.';
 
   @override
   String get errorInvalidInviteCode => 'Davet kodu hatalı.';
@@ -98,8 +94,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileSetupTitle => 'Adın ne?';
 
   @override
-  String get profileSetupSubtitle =>
-      'Tüm gruplarında bu adla görüneceksin. Oylar grupta herkese açık.';
+  String get profileSetupSubtitle => 'Tüm gruplarında bu adla görüneceksin. Oylar grupta herkese açık.';
 
   @override
   String get continueButton => 'Devam';
@@ -152,12 +147,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get emailHint => 'ad@sirket.com';
 
   @override
-  String get codeAutofillHint =>
-      'Telefonun, kodu e-postandan otomatik olarak önerebilir.';
+  String get codeAutofillHint => 'Telefonun, kodu e-postandan otomatik olarak önerebilir.';
 
   @override
-  String get codeWrong =>
-      'Kod hatalı veya süresi dolmuş. Yeni kod isteyebilirsin.';
+  String get codeWrong => 'Kod hatalı veya süresi dolmuş. Yeni kod isteyebilirsin.';
 
   @override
   String resendCodeIn(String time) {
@@ -174,8 +167,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get welcomeHeadline => 'Öğle yemeği kararı, günde bir dokunuşla.';
 
   @override
-  String get welcomeBody =>
-      'Her iş günü 10:30’da grubunla oy ver, 11:45’te karar çıksın. Yemekhane mi, dışarı mı? Dışarıysa nereye?';
+  String get welcomeBody => 'Her iş günü 10:30’da grubunla oy ver, 11:45’te karar çıksın. Yemekhane mi, dışarı mı? Dışarıysa nereye?';
 
   @override
   String get welcomeCardPollLabel => '10:30 · ANKET';
@@ -250,8 +242,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get removePhoto => 'Fotoğrafı kaldır';
 
   @override
-  String get errorPhotoAccess =>
-      'Kameraya veya fotoğraflara erişim izni yok. Ayarlar’dan izin verebilirsin.';
+  String get errorPhotoAccess => 'Kameraya veya fotoğraflara erişim izni yok. Ayarlar’dan izin verebilirsin.';
 
   @override
   String get errorNoCamera => 'Bu cihazda kamera bulunamadı.';
@@ -297,12 +288,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get permissionOff => 'Kapalı';
 
   @override
-  String get permissionPhotosAndroidNote =>
-      'İzin gerekmez: sistem seçicisi yalnızca seçtiğin fotoğrafı paylaşır.';
+  String get permissionPhotosAndroidNote => 'İzin gerekmez: sistem seçicisi yalnızca seçtiğin fotoğrafı paylaşır.';
 
   @override
-  String get permissionsFooter =>
-      'Bu izinleri istediğin zaman telefonunun Ayarlar’ından da değiştirebilirsin.';
+  String get permissionsFooter => 'Bu izinleri istediğin zaman telefonunun Ayarlar’ından da değiştirebilirsin.';
 
   @override
   String get allow => 'İzin ver';
@@ -319,8 +308,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get groupChoiceSubtitle =>
-      'Her grubun kendi anketi, mekânları ve menüsü olur. En fazla 10 gruba katılabilirsin.';
+  String get groupChoiceSubtitle => 'Her grubun kendi anketi, mekânları ve menüsü olur. En fazla 10 gruba katılabilirsin.';
 
   @override
   String get joinWithCode => 'Davet koduyla katıl';
@@ -332,15 +320,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get joinTitle => 'Davet kodunu gir';
 
   @override
-  String get joinSubtitle =>
-      'Kodu gruptaki herhangi birinden isteyebilirsin. Grup ayarlarında herkes görebilir.';
+  String get joinSubtitle => 'Kodu gruptaki herhangi birinden isteyebilirsin. Grup ayarlarında herkes görebilir.';
 
   @override
   String get inviteCodeFieldLabel => 'Davet kodu · 10 karakter';
 
   @override
-  String get inviteCodeWrong =>
-      'Davet kodu hatalı. Kod yenilenmiş olabilir; gruptan güncel kodu iste.';
+  String get inviteCodeWrong => 'Davet kodu hatalı. Kod yenilenmiş olabilir; gruptan güncel kodu iste.';
 
   @override
   String get pasteFromClipboard => 'Panodan yapıştır';
@@ -360,8 +346,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduleTitle => 'Anket saatleri';
 
   @override
-  String get scheduleSubtitle =>
-      'Varsayılanlar çoğu ofise uyar. Hepsini sonra grup ayarlarından değiştirebilirsin.';
+  String get scheduleSubtitle => 'Varsayılanlar çoğu ofise uyar. Hepsini sonra grup ayarlarından değiştirebilirsin.';
 
   @override
   String get workdaysLabel => 'İş günleri';
@@ -388,8 +373,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduleNoWorkdays => 'En az bir iş günü seç.';
 
   @override
-  String get errorInvalidSchedule =>
-      'Saatler sırayla olmalı: açılış, menü hatırlatması, kapanış.';
+  String get errorInvalidSchedule => 'Saatler sırayla olmalı: açılış, menü hatırlatması, kapanış.';
 
   @override
   String get createGroupCta => 'Grubu oluştur';
@@ -398,8 +382,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get createNameTitle => 'Grubun adı ne?';
 
   @override
-  String get createNameSubtitle =>
-      'Üyeler bu adı görecek. Sonra değiştirebilirsin.';
+  String get createNameSubtitle => 'Üyeler bu adı görecek. Sonra değiştirebilirsin.';
 
   @override
   String get groupNameHint => 'ör. Kızılay Ofis Öğle';
@@ -411,8 +394,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get permissionNotifications => 'Bildirimler';
 
   @override
-  String get permissionNotificationsPurpose =>
-      'Anket, menü ve karar bildirimlerini almak';
+  String get permissionNotificationsPurpose => 'Anket, menü ve karar bildirimlerini almak';
 
   @override
   String get groupReadyEyebrow => 'Grubun hazır';
@@ -432,8 +414,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get inviteCodeCopied => 'Davet kodu kopyalandı.';
 
   @override
-  String get groupReadyAdminNote =>
-      'Yöneticisi sensin. Kodu istediğin zaman grup ayarlarında bulabilirsin.';
+  String get groupReadyAdminNote => 'Yöneticisi sensin. Kodu istediğin zaman grup ayarlarında bulabilirsin.';
 
   @override
   String get shareInviteCode => 'Davet kodunu paylaş';
@@ -450,8 +431,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notifyTitle => 'Kararı kaçırma';
 
   @override
-  String get notifyBody =>
-      'Lunchly bildirimlerle çalışır. Günde birkaç tane gelir, her birini sonra ayrı ayrı kapatabilirsin.';
+  String get notifyBody => 'Lunchly bildirimlerle çalışır. Günde birkaç tane gelir, her birini sonra ayrı ayrı kapatabilirsin.';
 
   @override
   String get notifySamplesLabel => 'Örnek bildirimler';
@@ -460,8 +440,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notifySamplePollTitle => 'Anket açıldı';
 
   @override
-  String get notifySamplePollBody =>
-      'Yemekhane mi, dışarı mı? Son oy saati 11:45.';
+  String get notifySamplePollBody => 'Yemekhane mi, dışarı mı? Son oy saati 11:45.';
 
   @override
   String get notifySampleMenuTitle => 'Menü henüz yok';
@@ -605,8 +584,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get themeDark => 'Koyu';
 
   @override
-  String get signOutConfirmBody =>
-      'Tekrar girmek için e-postana yeni bir kod göndereceğiz.';
+  String get signOutConfirmBody => 'Tekrar girmek için e-postana yeni bir kod göndereceğiz.';
 
   @override
   String get comingSoon => 'Bu bölüm yakında geliyor.';
@@ -615,8 +593,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get locationTitle => 'Ofis nerede?';
 
   @override
-  String get locationSubtitle =>
-      'Yürüme ve araba süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.';
+  String get locationSubtitle => 'Yürüme ve araba süreleri, hava durumu ve yakındaki mekânlar bu noktaya göre hesaplanır.';
 
   @override
   String get locationSearchHint => 'Adres veya bina ara';
@@ -646,23 +623,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get locationNoResults => 'Sonuç bulunamadı.';
 
   @override
-  String get locationSearchFailed =>
-      'Arama şu an çalışmıyor. Haritaya dokunarak pin koyabilirsin.';
+  String get locationSearchFailed => 'Arama şu an çalışmıyor. Haritaya dokunarak pin koyabilirsin.';
 
   @override
-  String get locationUnavailable =>
-      'Konumun alınamadı. Adres arayabilir ya da haritaya dokunabilirsin.';
+  String get locationUnavailable => 'Konumun alınamadı. Adres arayabilir ya da haritaya dokunabilirsin.';
 
   @override
-  String get errorInvalidLocation =>
-      'Bu konum geçerli değil. Haritada başka bir nokta seç.';
+  String get errorInvalidLocation => 'Bu konum geçerli değil. Haritada başka bir nokta seç.';
 
   @override
   String get permissionLocation => 'Konum';
 
   @override
-  String get permissionLocationPurpose =>
-      'Yeni grup kurarken ofisi haritada bulmak';
+  String get permissionLocationPurpose => 'Yeni grup kurarken ofisi haritada bulmak';
 
   @override
   String get step1Heading => '1 · YEMEKHANE Mİ, DIŞARI MI?';
@@ -753,8 +726,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get absentBannerTitle => 'Bugün katılmıyorsun';
 
   @override
-  String get absentBannerBody =>
-      'Oy sayımına ve hatırlatmalara dâhil değilsin. Sonucu buradan canlı izleyebilirsin.';
+  String get absentBannerBody => 'Oy sayımına ve hatırlatmalara dâhil değilsin. Sonucu buradan canlı izleyebilirsin.';
 
   @override
   String get imIn => 'Katılıyorum';
@@ -763,8 +735,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get imInToast => 'Tekrar katılıyorsun. Oyunu ver!';
 
   @override
-  String get absentBlocksVote =>
-      'Bugün katılmıyor olarak işaretlisin. Oy vermek için “Katılıyorum”a dokun.';
+  String get absentBlocksVote => 'Bugün katılmıyor olarak işaretlisin. Oy vermek için “Katılıyorum”a dokun.';
 
   @override
   String get holidayEyebrow => 'Resmî tatil · anket açılmayacak';
@@ -846,8 +817,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get devForgetAccount => 'Listeden çıkar';
 
   @override
-  String get devAccountSwitchFailed =>
-      'Bu hesabın oturumu sona ermiş; listeden çıkarıldı. Yeniden eklemek için tekrar giriş yap.';
+  String get devAccountSwitchFailed => 'Bu hesabın oturumu sona ermiş; listeden çıkarıldı. Yeniden eklemek için tekrar giriş yap.';
 
   @override
   String get placesTitle => 'Mekânlar';
@@ -935,8 +905,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placesEmptyTitle => 'Gidilecek yerleri ekle';
 
   @override
-  String get placesEmptyBody =>
-      'Anket her gün bu listeden 5 yer önerir. İlk anketten önce en az 5 mekân eklemeni öneririz.';
+  String get placesEmptyBody => 'Anket her gün bu listeden 5 yer önerir. İlk anketten önce en az 5 mekân eklemeni öneririz.';
 
   @override
   String placesStarterProgress(int count) {
@@ -1100,8 +1069,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get placesSearchFooter =>
-      'Kaynak: Google Places · süreler ofisten yürüyerek';
+  String get placesSearchFooter => 'Kaynak: Google Places · süreler ofisten yürüyerek';
 
   @override
   String get placeInList => 'Listede';
@@ -1112,8 +1080,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get placesSearchUnavailable =>
-      'Google araması şu an kullanılamıyor. Mekânı elle ekleyebilirsin.';
+  String get placesSearchUnavailable => 'Google araması şu an kullanılamıyor. Mekânı elle ekleyebilirsin.';
 
   @override
   String get placesAddManually => 'Elle ekle';
@@ -1148,8 +1115,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorPlaceExists => 'Bu mekân zaten listede.';
 
   @override
-  String get errorProposalUsed =>
-      'Bugünkü önerini kullandın. Bir sonraki ankette yeni hakkın olur.';
+  String get errorProposalUsed => 'Bugünkü önerini kullandın. Bir sonraki ankette yeni hakkın olur.';
 
   @override
   String get errorAlreadyOnShortlist => 'Bu mekân bugünkü listede zaten var.';
@@ -1258,12 +1224,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get step2Heading => '2 · DIŞARI ÇIKARSAK NEREYE?';
 
   @override
-  String get step2Hint =>
-      'Uygun olan her yeri işaretle. Yalnızca Dışarı kazanırsa sayılır.';
+  String get step2Hint => 'Uygun olan her yeri işaretle. Yalnızca Dışarı kazanırsa sayılır.';
 
   @override
-  String get step2Empty =>
-      'Bugünkü listede henüz yer yok. Bir yer öner ya da Mekânlar’dan ekle.';
+  String get step2Empty => 'Bugünkü listede henüz yer yok. Bir yer öner ya da Mekânlar’dan ekle.';
 
   @override
   String get superTokenAvailable => 'Süper beğeni · 1 hak';
@@ -1360,20 +1324,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get superBlockedVeto =>
-      'Aynı gün hem süper beğeni hem veto kullanılamaz.';
+  String get superBlockedVeto => 'Aynı gün hem süper beğeni hem veto kullanılamaz.';
 
   @override
-  String get superBlockedWeek =>
-      'Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.';
+  String get superBlockedWeek => 'Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.';
 
   @override
-  String get vetoBlockedSuper =>
-      'Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu başka bir gün kullanabilirsin.';
+  String get vetoBlockedSuper => 'Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu başka bir gün kullanabilirsin.';
 
   @override
-  String get vetoBlockedWeek =>
-      'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.';
+  String get vetoBlockedWeek => 'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.';
 
   @override
   String get vetoBlockedLast => 'Son kalan yer veto edilemez.';
@@ -1403,8 +1363,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get vetoRuleWeekly =>
-      'Haftalık tek veto hakkın kullanılır (Pazartesi yenilenir)';
+  String get vetoRuleWeekly => 'Haftalık tek veto hakkın kullanılır (Pazartesi yenilenir)';
 
   @override
   String get vetoRuleNoSuper => 'Bugün süper beğeni kullanamazsın';
@@ -1436,8 +1395,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get proposeTitle => 'Bugün için yer öner';
 
   @override
-  String get proposeBody =>
-      'Günde 1 öneri hakkın var. Önerdiğin yer bugünkü listeye girer, herkes oylayabilir.';
+  String get proposeBody => 'Günde 1 öneri hakkın var. Önerdiğin yer bugünkü listeye girer, herkes oylayabilir.';
 
   @override
   String proposeUsedNote(String place) {
@@ -1501,8 +1459,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resultNoneTitle => 'Karar çıkmadı';
 
   @override
-  String get resultNoneBody =>
-      'Bugün kimse oy vermedi. Herkes kendi planını yapıyor.';
+  String get resultNoneBody => 'Bugün kimse oy vermedi. Herkes kendi planını yapıyor.';
 
   @override
   String get resultNoneTokens => 'Süper beğeni ve veto hakların duruyor';
@@ -1537,12 +1494,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get noticeTieBadWeather =>
-      'Hava kötü olduğu için eşitlikte yemekhane kazandı.';
+  String get noticeTieBadWeather => 'Hava kötü olduğu için eşitlikte yemekhane kazandı.';
 
   @override
-  String get noticeTieGoodWeather =>
-      'Hava iyi olduğu için eşitlikte dışarı kazandı.';
+  String get noticeTieGoodWeather => 'Hava iyi olduğu için eşitlikte dışarı kazandı.';
 
   @override
   String noticePlaceTieLongest(String other) {
@@ -1568,8 +1523,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noticeFallbackTitle => 'Yemekhaneye dönüldü';
 
   @override
-  String get noticeFallbackBody =>
-      'Dışarı kazandı ama listede gidilecek yer kalmadı. Liste boş kalınca kural gereği yemekhane seçilir.';
+  String get noticeFallbackBody => 'Dışarı kazandı ama listede gidilecek yer kalmadı. Liste boş kalınca kural gereği yemekhane seçilir.';
 
   @override
   String get breakdownHeading => 'NASIL KARAR VERİLDİ';
@@ -1584,8 +1538,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tieBadge => 'Berabere';
 
   @override
-  String get breakdownNotCounted =>
-      'Dışarı kazanmadığı için yer oyları sayılmadı. Kullanılan süper beğeni ve vetolar bu hafta için harcandı.';
+  String get breakdownNotCounted => 'Dışarı kazanmadığı için yer oyları sayılmadı. Kullanılan süper beğeni ve vetolar bu hafta için harcandı.';
 
   @override
   String get breakdownEmpty => 'Bugünkü listede yer yoktu.';
@@ -1620,16 +1573,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorCandidateUnavailable => 'Bu yer artık bugünkü listede değil.';
 
   @override
-  String get errorSuperUsedWeek =>
-      'Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.';
+  String get errorSuperUsedWeek => 'Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.';
 
   @override
-  String get errorVetoUsedWeek =>
-      'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.';
+  String get errorVetoUsedWeek => 'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.';
 
   @override
-  String get errorSuperVetoSameDay =>
-      'Aynı gün hem süper beğeni hem veto kullanılamaz.';
+  String get errorSuperVetoSameDay => 'Aynı gün hem süper beğeni hem veto kullanılamaz.';
 
   @override
   String get errorLastPlace => 'Son kalan yer veto edilemez.';
@@ -1733,8 +1683,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get notifBlockedTitle => 'Bildirimler kapalı';
 
   @override
-  String get notifBlockedBody =>
-      'Telefonun Lunchly bildirimlerini göstermiyor. Açarsan anket ve karar bildirimleri gelir.';
+  String get notifBlockedBody => 'Telefonun Lunchly bildirimlerini göstermiyor. Açarsan anket ve karar bildirimleri gelir.';
 
   @override
   String get notifBlockedAction => 'Aç';
@@ -1760,8 +1709,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuEmptyTitle => 'Menü henüz yüklenmedi';
 
   @override
-  String get menuEmptyBody =>
-      'Yemekhanenin Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.';
+  String get menuEmptyBody => 'Yemekhanenin Instagram hikâyesinin ekran görüntüsünü paylaş, menüyü Lunchly çıkarsın.';
 
   @override
   String get menuAdd => 'Menüyü ekle';
@@ -1800,15 +1748,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuSourceTitle => 'Bugünün menüsünü ekle';
 
   @override
-  String get menuSourceBody =>
-      'Yemekhane menüyü Instagram hikâyelerinde paylaşıyor. Ekran görüntülerini ver, gerisini Lunchly halletsin.';
+  String get menuSourceBody => 'Yemekhane menüyü Instagram hikâyelerinde paylaşıyor. Ekran görüntülerini ver, gerisini Lunchly halletsin.';
 
   @override
   String get menuHowTo1 => 'Instagram’da yemekhanenin hikâyelerini aç';
 
   @override
-  String get menuHowTo2 =>
-      'Menünün olduğu her hikâyenin ekran görüntüsünü al (ana yemek, tatlılar…)';
+  String get menuHowTo2 => 'Menünün olduğu her hikâyenin ekran görüntüsünü al (ana yemek, tatlılar…)';
 
   @override
   String get menuHowTo3 => 'Ekran görüntülerini buradan seç';
@@ -1817,8 +1763,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuHowTo3Share => 'Buradan hepsini seç ya da Paylaş → Lunchly';
 
   @override
-  String get menuShareUnusable =>
-      'Paylaşılan görseli açamadık. 10 MB’tan küçük bir PNG, JPG ya da WebP ekran görüntüsü paylaş.';
+  String get menuShareUnusable => 'Paylaşılan görseli açamadık. 10 MB’tan küçük bir PNG, JPG ya da WebP ekran görüntüsü paylaş.';
 
   @override
   String get menuPickGallery => 'Galeriden ekran görüntüleri seç';
@@ -1859,8 +1804,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuIntakeTitleMany => 'Bugünün menüsü bunlar mı?';
 
   @override
-  String get menuIntakeBody =>
-      'Yemekleri okuyup Türkçe ve İngilizce listeleriz. Menü birden fazla hikâyedeyse hepsini ekle; aynı yemek bir kez yazılır. Yayınlamadan önce kontrol edersin.';
+  String get menuIntakeBody => 'Yemekleri okuyup Türkçe ve İngilizce listeleriz. Menü birden fazla hikâyedeyse hepsini ekle; aynı yemek bir kez yazılır. Yayınlamadan önce kontrol edersin.';
 
   @override
   String menuShotsLabel(int count, int max) {
@@ -1953,23 +1897,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuNotFoundTitle => 'Bu görselde menü bulamadık';
 
   @override
-  String get menuNotFoundBody =>
-      'Görsel bulanık olabilir ya da menünün olduğu kısım kesilmiş olabilir. Hikâyenin tamamı görünecek şekilde yeni bir ekran görüntüsü dene.';
+  String get menuNotFoundBody => 'Görsel bulanık olabilir ya da menünün olduğu kısım kesilmiş olabilir. Hikâyenin tamamı görünecek şekilde yeni bir ekran görüntüsü dene.';
 
   @override
   String get menuReadErrorTitle => 'Menüyü şu an okuyamadık';
 
   @override
-  String get menuReadErrorBody =>
-      'Bağlantı ya da okuma servisi yanıt vermedi. Biraz sonra tekrar dene ya da menüyü elle yaz.';
+  String get menuReadErrorBody => 'Bağlantı ya da okuma servisi yanıt vermedi. Biraz sonra tekrar dene ya da menüyü elle yaz.';
 
   @override
-  String get menuReadLimitBody =>
-      'Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.';
+  String get menuReadLimitBody => 'Bugün çok sayıda menü okuttun. Yarın tekrar dene ya da menüyü elle yaz.';
 
   @override
-  String get menuImagesTooLarge =>
-      'Görsellerin toplam boyutu çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.';
+  String get menuImagesTooLarge => 'Görsellerin toplam boyutu çok büyük. Daha az görselle tekrar dene ya da menüyü elle yaz.';
 
   @override
   String get menuPickOther => 'Başka görsel seç';
@@ -2006,8 +1946,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuFresh => 'YENİ';
 
   @override
-  String get menuReviewHint =>
-      'Yanlış okunan varsa düzelt. İngilizce adları otomatik çevirdik.';
+  String get menuReviewHint => 'Yanlış okunan varsa düzelt. İngilizce adları otomatik çevirdik.';
 
   @override
   String menuUnsureCount(int count) {
@@ -2015,8 +1954,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get menuManualHint =>
-      'Kategoriye göre ekle. İngilizce boş kalırsa yayınlarken otomatik çevrilir.';
+  String get menuManualHint => 'Kategoriye göre ekle. İngilizce boş kalırsa yayınlarken otomatik çevrilir.';
 
   @override
   String get menuNameTrHint => 'Türkçe adı';
@@ -2042,8 +1980,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuPublish => 'Menüyü yayınla';
 
   @override
-  String get menuPublishNote =>
-      'Bu grubun bugünkü menü hatırlatması gönderilmez';
+  String get menuPublishNote => 'Bu grubun bugünkü menü hatırlatması gönderilmez';
 
   @override
   String get menuAddToMenu => 'Menüye ekle';
@@ -2089,8 +2026,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuReplaceYou => 'Sen · şimdi';
 
   @override
-  String get menuReplaceBody =>
-      'Gruba bildirim gitmez; menü kartı sessizce güncellenir.';
+  String get menuReplaceBody => 'Gruba bildirim gitmez; menü kartı sessizce güncellenir.';
 
   @override
   String get menuPublishedTitle => 'Menü yayınlandı';
@@ -2117,8 +2053,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get menuBackToToday => 'Bugün’e dön';
 
   @override
-  String get errorMenuReadLimit =>
-      'Bugün çok sayıda menü okuttun. Yarın tekrar dene.';
+  String get errorMenuReadLimit => 'Bugün çok sayıda menü okuttun. Yarın tekrar dene.';
 
   @override
   String get errorMenuItemsRequired => 'En az bir yemek ekle.';
@@ -2156,8 +2091,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get membersSelfHint =>
-      'Kendi rolünü burada değiştiremezsin; “Gruptan ayrıl”ı kullan.';
+  String get membersSelfHint => 'Kendi rolünü burada değiştiremezsin; “Gruptan ayrıl”ı kullan.';
 
   @override
   String get membersMakeAdmin => 'Yönetici yap';
@@ -2169,8 +2103,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get membersRemove => 'Gruptan çıkar';
 
   @override
-  String get membersRemoveFoot =>
-      'Çıkarılan kişi davet koduyla yeniden katılabilir. Tekrar katılmasını önlemek için kodu yenile.';
+  String get membersRemoveFoot => 'Çıkarılan kişi davet koduyla yeniden katılabilir. Tekrar katılmasını önlemek için kodu yenile.';
 
   @override
   String membersRemoveTitle(String name) {
@@ -2178,8 +2111,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get membersRemoveBody =>
-      'Bugünkü açık anketteki oyları silinir. Geçmiş günler olduğu gibi kalır.';
+  String get membersRemoveBody => 'Bugünkü açık anketteki oyları silinir. Geçmiş günler olduğu gibi kalır.';
 
   @override
   String get membersRemoveConfirm => 'Çıkar';
@@ -2206,8 +2138,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get membersRegenTitle => 'Davet kodu yenilensin mi?';
 
   @override
-  String get membersRegenBody =>
-      'Eski kod çalışmayı bırakır. Mevcut üyeler etkilenmez.';
+  String get membersRegenBody => 'Eski kod çalışmayı bırakır. Mevcut üyeler etkilenmez.';
 
   @override
   String get membersRegenConfirm => 'Yenile';
@@ -2219,8 +2150,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get leaveHeirTitle => 'Ayrılmadan önce yönetici seç';
 
   @override
-  String get leaveHeirBody =>
-      'Grubun tek yöneticisi sensin. Grubun devam edebilmesi için birini yönetici yap.';
+  String get leaveHeirBody => 'Grubun tek yöneticisi sensin. Grubun devam edebilmesi için birini yönetici yap.';
 
   @override
   String leaveHeirCta(String name) {
@@ -2244,8 +2174,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get deleteGroupData =>
-      'Mekânlar, anket geçmişi ve tüm menüler silinir';
+  String get deleteGroupData => 'Mekânlar, anket geçmişi ve tüm menüler silinir';
 
   @override
   String get deleteGroupIrreversible => 'Bu işlem geri alınamaz';
@@ -2427,8 +2356,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduleLineVoted => 'Oylarını kapanışa kadar değiştirebilirsin';
 
   @override
-  String get scheduleLineAbsent =>
-      'Bugün katılmıyorsun; sonucu canlı izleyebilirsin';
+  String get scheduleLineAbsent => 'Bugün katılmıyorsun; sonucu canlı izleyebilirsin';
 
   @override
   String get scheduleLineClosed => 'Bugünkü anket bitti';
@@ -2485,8 +2413,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ratingReasonsTitle => 'Neyi beğenmedin?';
 
   @override
-  String get ratingReasonsHint =>
-      'İsteğe bağlı. Gruba isimsiz özet olarak görünür, kim ne dedi gösterilmez.';
+  String get ratingReasonsHint => 'İsteğe bağlı. Gruba isimsiz özet olarak görünür, kim ne dedi gösterilmez.';
 
   @override
   String get ratingReasonSlow => 'Servis yavaştı';
@@ -2527,15 +2454,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ratingDoneDownTitle => 'Not aldık';
 
   @override
-  String get ratingDoneDownBody =>
-      'Bir süre bu yer günlük listeye daha seyrek girer. Fikrini her zaman değiştirebilirsin.';
+  String get ratingDoneDownBody => 'Bir süre bu yer günlük listeye daha seyrek girer. Fikrini her zaman değiştirebilirsin.';
 
   @override
   String get ratingDoneNotWentTitle => 'Anlaşıldı';
 
   @override
-  String get ratingDoneNotWentBody =>
-      'Bugün gitmediğin için oyun sayılmaz. Bir sonraki ankette görüşürüz.';
+  String get ratingDoneNotWentBody => 'Bugün gitmediğin için oyun sayılmaz. Bir sonraki ankette görüşürüz.';
 
   @override
   String get ratingGroupVotes => 'Grubun oyları · şimdiye kadar';
@@ -2598,12 +2523,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get editProfileTitle => 'Profili düzenle';
 
   @override
-  String get editProfileHint =>
-      'Tüm gruplarında bu ad ve fotoğrafla görünürsün.';
+  String get editProfileHint => 'Tüm gruplarında bu ad ve fotoğrafla görünürsün.';
 
   @override
-  String get weatherSettingsIntro =>
-      'Kötü hava günlerinde eşitlikte yemekhane kazanır ve listeye yalnızca yakın yerler girer. Öğle saatinin tahmini bu eşiklerden birini geçerse gün kötü hava sayılır.';
+  String get weatherSettingsIntro => 'Kötü hava günlerinde eşitlikte yemekhane kazanır ve listeye yalnızca yakın yerler girer. Öğle saatinin tahmini bu eşiklerden birini geçerse gün kötü hava sayılır.';
 
   @override
   String get weatherSettingsCold => 'Soğuk';
@@ -2650,19 +2573,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get weatherSettingsFootnote =>
-      'Kar her zaman kötü hava sayılır. Değişiklik bir sonraki hava kontrolünden itibaren geçerli olur.';
+  String get weatherSettingsFootnote => 'Kar her zaman kötü hava sayılır. Değişiklik bir sonraki hava kontrolünden itibaren geçerli olur.';
 
   @override
-  String get holidaysIntro =>
-      'Resmî tatillerde anket otomatik açılmaz. Ofisin o gün açıksa anketi yine de açabilirsin. Ofisin kapalı olduğu başka günleri de ekleyebilirsin.';
+  String get holidaysIntro => 'Resmî tatillerde anket otomatik açılmaz. Ofisin o gün açıksa anketi yine de açabilirsin. Ofisin kapalı olduğu başka günleri de ekleyebilirsin.';
 
   @override
   String get holidaysUpcoming => 'YAKLAŞAN TATİLLER';
 
   @override
-  String get holidaysNone =>
-      'Önümüzdeki 12 ayda iş günlerine denk gelen tatil yok.';
+  String get holidaysNone => 'Önümüzdeki 12 ayda iş günlerine denk gelen tatil yok.';
 
   @override
   String holidaysMetaOpen(String dates) {
@@ -2693,8 +2613,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get holidaysSwitchHint =>
-      'Anahtar açıksa o gün anket her zamanki gibi açılır.';
+  String get holidaysSwitchHint => 'Anahtar açıksa o gün anket her zamanki gibi açılır.';
 
   @override
   String get holidaysAddClosed => 'Ofisin kapalı olduğu gün ekle';
@@ -2718,8 +2637,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get holidaysRemoved => 'Kaldırıldı. O gün anket açılır.';
 
   @override
-  String get holidaysClosedAdded =>
-      'Eklendi. O gün bu grup için anket açılmaz.';
+  String get holidaysClosedAdded => 'Eklendi. O gün bu grup için anket açılmaz.';
 
   @override
   String get errorDateInPast => 'Geçmiş bir gün seçilemez.';
@@ -2752,12 +2670,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placeTravelDrive => 'Arabayla';
 
   @override
-  String get placeTravelAutoHint =>
-      'Yürüme sınırından uzaksa arabayla gidilir.';
+  String get placeTravelAutoHint => 'Yürüme sınırından uzaksa arabayla gidilir.';
 
   @override
-  String get placeTravelWalkHint =>
-      'Uzak olsa da hep yürünür (ör. park yeri yoksa).';
+  String get placeTravelWalkHint => 'Uzak olsa da hep yürünür (ör. park yeri yoksa).';
 
   @override
   String get placeTravelDriveHint => 'Yakın olsa da hep arabayla gidilir.';
@@ -2782,8 +2698,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get travelSettingsIntro =>
-      'Yürüme sınırına kadar olan yerlere yürünür, daha uzaklara arabayla gidilir. Bir mekânın düzenleme ekranından hep yürüyerek ya da hep arabayla gidilecek şekilde sabitlenebilir.';
+  String get travelSettingsIntro => 'Yürüme sınırına kadar olan yerlere yürünür, daha uzaklara arabayla gidilir. Bir mekânın düzenleme ekranından hep yürüyerek ya da hep arabayla gidilecek şekilde sabitlenebilir.';
 
   @override
   String get travelSettingsWalk => 'Yürüme sınırı';
@@ -2798,8 +2713,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get travelSettingsDriveHint => 'Listeye girmek için en fazla';
 
   @override
-  String get travelSettingsFootnote =>
-      'Araba sınırını aşan yerler listeye kendiliğinden girmez ama önerilebilir. Kötü havada yalnızca yürünen yerler kısıtlanır (Kötü hava eşiği); arabayla gidilenler listede kalır.';
+  String get travelSettingsFootnote => 'Araba sınırını aşan yerler listeye kendiliğinden girmez ama önerilebilir. Kötü havada yalnızca yürünen yerler kısıtlanır (Kötü hava eşiği); arabayla gidilenler listede kalır.';
 
   @override
   String get errorTravelSettings => 'Bu değerler geçerli değil.';
@@ -2830,8 +2744,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get offlineNeedsConnection =>
-      'Çevrimdışısın. Bunun için bağlantı gerekiyor.';
+  String get offlineNeedsConnection => 'Çevrimdışısın. Bunun için bağlantı gerekiyor.';
 
   @override
   String get deleteAccount => 'Hesabı sil';
@@ -2843,19 +2756,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deleteAccountHandOverTitle => 'Önce yöneticiliği devret';
 
   @override
-  String get deleteAccountHandOverBody =>
-      'Bu grupların tek yöneticisi sensin. Hesabını silmeden önce her biri için yeni bir yönetici seç ya da grubu sil.';
+  String get deleteAccountHandOverBody => 'Bu grupların tek yöneticisi sensin. Hesabını silmeden önce her biri için yeni bir yönetici seç ya da grubu sil.';
 
   @override
   String get deleteAccountTitle => 'Hesabın silinsin mi?';
 
   @override
-  String get deleteAccountPersonal =>
-      'Profilin, fotoğrafın, oyların ve değerlendirmelerin silinir';
+  String get deleteAccountPersonal => 'Profilin, fotoğrafın, oyların ve değerlendirmelerin silinir';
 
   @override
-  String get deleteAccountShared =>
-      'Tüm gruplarından ayrılırsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır';
+  String get deleteAccountShared => 'Tüm gruplarından ayrılırsın; grupların geçmişi, eklediğin mekânlar ve menüler kalır';
 
   @override
   String deleteAccountSoloGroups(String names) {
@@ -2874,8 +2784,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deleteAccountConfirm => 'Hesabımı kalıcı olarak sil';
 
   @override
-  String get errorAccountLastAdmin =>
-      'Hesabını silmeden önce tek yöneticisi olduğun gruplara yeni bir yönetici seç.';
+  String get errorAccountLastAdmin => 'Hesabını silmeden önce tek yöneticisi olduğun gruplara yeni bir yönetici seç.';
 
   @override
   String get privacyPolicy => 'Gizlilik politikası';
@@ -2893,8 +2802,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get feedbackTitle => 'Geri bildirim';
 
   @override
-  String get feedbackIntro =>
-      'Lunchly’nin test sürümündesin. Takıldığın, garip bulduğun ya da daha iyi olabilecek her şeyi yaz. Küçük şeyler de işe yarar.';
+  String get feedbackIntro => 'Lunchly’nin test sürümündesin. Takıldığın, garip bulduğun ya da daha iyi olabilecek her şeyi yaz. Küçük şeyler de işe yarar.';
 
   @override
   String get feedbackKindHeading => 'NE HAKKINDA?';
@@ -2974,15 +2882,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get feedbackNeedText => 'Önce birkaç kelime yaz.';
 
   @override
-  String get feedbackOffline =>
-      'Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene. Yazdıkların silinmedi.';
+  String get feedbackOffline => 'Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene. Yazdıkların silinmedi.';
 
   @override
   String get feedbackThanksTitle => 'Teşekkürler!';
 
   @override
-  String get feedbackThanksBody =>
-      'Geri bildirimin geliştiriciye ulaştı. Her biri tek tek okunuyor.';
+  String get feedbackThanksBody => 'Geri bildirimin geliştiriciye ulaştı. Her biri tek tek okunuyor.';
 
   @override
   String get feedbackBackToToday => 'Bugün’e dön';
@@ -3021,8 +2927,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get feedbackPenBlack => 'Siyah kalem';
 
   @override
-  String get errorFeedbackRateLimited =>
-      'Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene.';
+  String get errorFeedbackRateLimited => 'Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene.';
 
   @override
   String get peopleOpenHint => 'Kimlerin oy verdiğini gör';
@@ -3060,8 +2965,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get peopleYouWaiting => 'Oy vermedin';
 
   @override
-  String get peopleFootOpen =>
-      'Oylar grupta herkese açık. Anket kapanana kadar değişebilir.';
+  String get peopleFootOpen => 'Oylar grupta herkese açık. Anket kapanana kadar değişebilir.';
 
   @override
   String get peopleFootClosed => 'Anket kapandı; bunlar son oylar.';
@@ -3103,8 +3007,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placesImportSameOfficeTitle => 'Ofisler aynı yerde';
 
   @override
-  String get placesImportSameOfficeBody =>
-      'Yürüme ve araç süreleri olduğu gibi gelir.';
+  String get placesImportSameOfficeBody => 'Yürüme ve araç süreleri olduğu gibi gelir.';
 
   @override
   String placesImportFarOfficeTitle(String distance) {
@@ -3115,8 +3018,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placesImportOtherOfficeTitle => 'Süreler yeniden hesaplanacak';
 
   @override
-  String get placesImportFarOfficeBody =>
-      'Yürüme ve araç süreleri bu grubun ofisine göre yeniden hesaplanır.';
+  String get placesImportFarOfficeBody => 'Yürüme ve araç süreleri bu grubun ofisine göre yeniden hesaplanır.';
 
   @override
   String placesImportSelected(int selected, int total) {
@@ -3136,8 +3038,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placesImportManual => 'elle eklendi';
 
   @override
-  String get placesImportFootnote =>
-      'Notlar, puanlar ve gidiş geçmişi aktarılmaz. Arşivdeki mekânlar listelenmez.';
+  String get placesImportFootnote => 'Notlar, puanlar ve gidiş geçmişi aktarılmaz. Arşivdeki mekânlar listelenmez.';
 
   @override
   String placesImportCta(int count) {
@@ -3191,8 +3092,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placesAddChoiceImport => 'Diğer gruplarından al';
 
   @override
-  String get placesAddChoiceImportBody =>
-      'Üyesi olduğun gruplardaki mekânları bu listeye kopyala';
+  String get placesAddChoiceImportBody => 'Üyesi olduğun gruplardaki mekânları bu listeye kopyala';
 
   @override
   String get placeBadgeNew => 'Yeni';
@@ -3204,6 +3104,325 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorInvalidImport => '1 ile 100 arasında mekân seç.';
 
   @override
-  String get errorPlaceNotFound =>
-      'Seçtiğin mekânlardan biri artık yok ya da arşivlendi. Listeyi yenileyip tekrar dene.';
+  String get errorPlaceNotFound => 'Seçtiğin mekânlardan biri artık yok ya da arşivlendi. Listeyi yenileyip tekrar dene.';
+
+  @override
+  String get sourceManual => 'Yönetici seçti';
+
+  @override
+  String sourcePickedBy(String name) {
+    return '$name seçti';
+  }
+
+  @override
+  String get errorInvalidPollTimes => 'Anket bugün açılıp gece yarısından önce kapanmalı ve en az 5 dakika sürmeli.';
+
+  @override
+  String get errorInvalidPlacePicks => '2 ile 20 arasında mekân seç.';
+
+  @override
+  String get errorPollExists => 'Bugün bu grupta zaten bir anket var.';
+
+  @override
+  String get errorPollNotOpenYet => 'Anket henüz açılmadı.';
+
+  @override
+  String get errorPollAlreadyOpen => 'Anket açıldı; artık iptal edilemez.';
+
+  @override
+  String get manualPollsEyebrow => 'Bu grupta anketler elle açılır';
+
+  @override
+  String get noPollOpenedTitle => 'Bugün anket açılmadı';
+
+  @override
+  String get manualNoPollAdminBody => 'Bugün buluşuyorsanız anketi sen aç: menüyü ekle, mekânları seç, süreyi belirle.';
+
+  @override
+  String get manualNoPollMemberBody => 'Bugün buluşulacaksa yöneticiler anketi açar. Açılınca bildirim gelecek.';
+
+  @override
+  String get noPollAdminHint => 'Bugün buluşuyorsanız anketi elle açabilirsin.';
+
+  @override
+  String get openPollCta => 'Anket aç';
+
+  @override
+  String scheduledEyebrow(String name) {
+    return 'Anket açılıyor · $name planladı';
+  }
+
+  @override
+  String scheduledBody(String time) {
+    return 'Açılınca herkese bildirim gelecek. Kapanış saati $time.';
+  }
+
+  @override
+  String get scheduledPlaces => 'Mekânlar';
+
+  @override
+  String get scheduledMenu => 'Menü';
+
+  @override
+  String get scheduledMenuAdded => 'Eklendi';
+
+  @override
+  String get scheduledMenuMissing => 'Eklenmedi';
+
+  @override
+  String get scheduledCancel => 'Anketi iptal et';
+
+  @override
+  String get scheduledCancelTitle => 'Anket iptal edilsin mi?';
+
+  @override
+  String get scheduledCancelBody => 'Planlanan anket silinir ve kimseye bildirim gitmez. Bugün yeniden açabilirsin.';
+
+  @override
+  String get scheduledCancelConfirm => 'İptal et';
+
+  @override
+  String get scheduledCancelledToast => 'Anket iptal edildi.';
+
+  @override
+  String get pollOpenedToast => 'Anket açıldı. Herkese bildirim gidiyor.';
+
+  @override
+  String pollScheduledToast(String time) {
+    return 'Anket planlandı. Saat $time olunca herkese bildirim gidecek.';
+  }
+
+  @override
+  String get offDayHolidayTitle => 'Bugün resmî tatil';
+
+  @override
+  String offDayHolidayBody(String name) {
+    return '$name günü anket otomatik açılmaz. Ofis açıksa yine de anket açabilirsin.';
+  }
+
+  @override
+  String get offDayNotPollDayTitle => 'Bugün anket günü değil';
+
+  @override
+  String offDayNotPollDayBody(String group) {
+    return '$group grubunun anketi bugün otomatik açılmaz. Bugün buluşuyorsanız yine de anket açabilirsin.';
+  }
+
+  @override
+  String get offDayGo => 'Yine de anket aç';
+
+  @override
+  String get openPollTitle => 'Anket aç';
+
+  @override
+  String openPollProgress(int step, int total) {
+    return 'Adım $step/$total';
+  }
+
+  @override
+  String get openPollStepMenu => 'Menü';
+
+  @override
+  String get openPollStepPlaces => 'Mekânlar';
+
+  @override
+  String get openPollStepTime => 'Saat';
+
+  @override
+  String get openPollMenuTitle => 'Yemekhane menüsü';
+
+  @override
+  String get openPollMenuBody => 'İlk adımda herkes yemekhane mi dışarı mı diye oy verir. Menüyü görmek kararı kolaylaştırır.';
+
+  @override
+  String get openPollAddMenu => 'Menüyü ekle';
+
+  @override
+  String get openPollAddMenuHint => 'Instagram hikâyesinin ekran görüntüsünden okunur ya da elle yazılır';
+
+  @override
+  String get openPollMenuAdded => 'Bugünün menüsü eklendi';
+
+  @override
+  String get openPollMenuChange => 'Değiştir';
+
+  @override
+  String get openPollMenuLater => 'Menüyü sonra da ekleyebilirsin; anket açıkken Bugün ekranından eklenir.';
+
+  @override
+  String get openPollSkipMenu => 'Menüsüz devam et';
+
+  @override
+  String get openPollPlacesTitle => 'Hangi mekânlar oylansın?';
+
+  @override
+  String get openPollPlacesBody => 'Dışarı çıkılırsa ikinci adımda bu listeden seçilecek.';
+
+  @override
+  String get openPollModeApp => 'Uygulama seçsin';
+
+  @override
+  String get openPollModePick => 'Ben seçeyim';
+
+  @override
+  String get openPollAppPicksTitle => 'Her günkü gibi bir liste hazırlanır';
+
+  @override
+  String get openPollSlotFavourites => 'Favoriler';
+
+  @override
+  String get openPollSlotFavouritesBody => 'En çok beğenilenler';
+
+  @override
+  String get openPollSlotRotation => 'Uzun süredir gidilmeyenler';
+
+  @override
+  String get openPollSlotRotationBody => 'Bir süredir uğranmayan yerler';
+
+  @override
+  String get openPollSlotDiscovery => 'Keşif';
+
+  @override
+  String get openPollSlotDiscoveryBody => 'Henüz hiç gidilmemiş bir yer';
+
+  @override
+  String get openPollAppPicksNote => 'Hava kötüyse uzak yürüme mesafesindekiler çıkarılır. Üyeler yine günde bir yer önerebilir.';
+
+  @override
+  String openPollPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mekân seçili',
+      zero: 'Mekân seçilmedi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openPollPickMin(int count) {
+    return 'en az $count';
+  }
+
+  @override
+  String get openPollPickAtLeast => 'En az 2 mekân seç.';
+
+  @override
+  String openPollPickAtMost(int count) {
+    return 'En fazla $count mekân seçebilirsin.';
+  }
+
+  @override
+  String get openPollNotEnoughPlaces => 'Listede en az 2 mekân olmalı. Önce Mekânlar\'dan ekle ya da uygulama seçsin.';
+
+  @override
+  String get openPollPickNote => 'Seçtiğin yerler kötü havada da listede kalır. Üyeler yine günde bir yer önerebilir.';
+
+  @override
+  String get openPollTimesTitle => 'Ne zaman açılsın?';
+
+  @override
+  String get openPollTimesBody => 'Anket bitiş saatinde kendiliğinden kapanır.';
+
+  @override
+  String get openPollStart => 'Başlangıç';
+
+  @override
+  String openPollStartNow(String time) {
+    return 'Şimdi · $time';
+  }
+
+  @override
+  String get openPollStartLater => 'Saat seç';
+
+  @override
+  String get openPollToday => 'Bugün';
+
+  @override
+  String get openPollStartEarlier => 'Başlangıcı 5 dakika erkene al';
+
+  @override
+  String get openPollStartLaterBy5 => 'Başlangıcı 5 dakika ileri al';
+
+  @override
+  String get openPollStartTooEarly => 'Başlangıç en erken 5 dakika sonra olabilir.';
+
+  @override
+  String get openPollEnd => 'Bitiş';
+
+  @override
+  String openPollStaysOpen(String duration) {
+    return '$duration açık kalır';
+  }
+
+  @override
+  String get openPollEndEarlier => 'Bitişi 5 dakika erkene al';
+
+  @override
+  String get openPollEndLater => 'Bitişi 5 dakika ileri al';
+
+  @override
+  String get openPollMinLength => 'Anket en az 5 dakika açık kalmalı.';
+
+  @override
+  String get openPollCloseBeforeMidnight => 'Anket gece yarısından önce kapanmalı.';
+
+  @override
+  String get openPollQuickLength => 'Hızlı süre';
+
+  @override
+  String openPollPlusMinutes(int minutes) {
+    return '+$minutes dk';
+  }
+
+  @override
+  String openPollSummaryMenu(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eklendi · $count yemek',
+      zero: 'Eklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openPollSummaryApp => 'Uygulama seçecek';
+
+  @override
+  String openPollSummaryPicked(int count) {
+    return '$count mekân seçildi';
+  }
+
+  @override
+  String get openPollSummaryVoting => 'Oylama';
+
+  @override
+  String get openPollNowNote => 'Anket hemen açılır ve herkese bildirim gider.';
+
+  @override
+  String get openPollLaterNote => 'Başlangıç saatinde herkese bildirim gider, sana da. O saate kadar oy verilemez.';
+
+  @override
+  String get openPollNowCta => 'Anketi şimdi aç';
+
+  @override
+  String openPollScheduleCta(String time) {
+    return 'Anketi planla · $time';
+  }
+
+  @override
+  String get autoPollsLabel => 'Her gün otomatik aç';
+
+  @override
+  String get autoPollsOnHint => 'Anket iş günlerinde saatinde kendiliğinden açılır.';
+
+  @override
+  String get autoPollsOffHint => 'Kapalı: anketi yöneticiler gerektiğinde açar.';
+
+  @override
+  String get manualPollsCreateNote => 'Anket saatleri ve günleri sorulmaz. Buluştuğunuz günlerde yöneticiler Bugün ekranından anketi açar; saatini o an seçerler.';
+
+  @override
+  String get settingsPollTimesManual => 'Elle açılır';
 }

@@ -36,6 +36,12 @@ class _FakeRepo extends GroupRepository {
 
   final saved = <_Saved>[];
   final left = <String>[];
+  final autoPolls = <bool>[];
+
+  @override
+  Future<void> setAutoPolls(String groupId, bool on) async {
+    autoPolls.add(on);
+  }
   String? failWith;
 
   @override
@@ -258,6 +264,20 @@ void main() {
     expect(find.text('Yağmur / < 5°C'), findsOneWidget);
     expect(find.text('8 kişi'), findsOneWidget);
     expect(find.text('Herkes için, geri alınamaz'), findsOneWidget);
+  });
+
+  testWidgets('116: turning automatic polls off greys the poll times', (
+    tester,
+  ) async {
+    final (repo, _) = await _pump(tester);
+    expect(find.text('Her gün otomatik aç'), findsOneWidget);
+    expect(find.text('10:30–11:45'), findsOneWidget);
+    await tester.tap(find.text('Her gün otomatik aç'));
+    await tester.pumpAndSettle();
+    expect(repo.autoPolls, [false]);
+    expect(find.text('Elle açılır'), findsOneWidget);
+    expect(find.text('10:30–11:45'), findsNothing);
+    expect(find.text('Kapalı: anketi yöneticiler gerektiğinde açar.'), findsOneWidget);
   });
 
   testWidgets('68: rows not built yet say so', (tester) async {

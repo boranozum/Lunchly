@@ -233,6 +233,11 @@ String sourceLabel(
       return by == null
           ? l10n.sourceDiscovery
           : l10n.sourceProposedBy(by.displayName);
+    case CandidateSource.manual:
+      final opener = controller.memberById(controller.snapshot?.poll?.openedBy);
+      return opener == null
+          ? l10n.sourceManual
+          : l10n.sourcePickedBy(opener.displayName);
   }
 }
 

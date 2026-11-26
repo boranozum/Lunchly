@@ -138,4 +138,29 @@ void main() {
     await cache.writePending('g1', PendingChanges());
     expect((await cache.readPending('g1')).isEmpty, isTrue);
   });
+
+  test('a poll opened by hand keeps its opener; unknown sources read', () {
+    final poll = Poll(
+      id: 8,
+      opensAt: DateTime(2026, 11, 28, 14),
+      closesAt: DateTime(2026, 11, 28, 14, 15),
+      isClosed: false,
+      isManual: true,
+      openedBy: 'u1',
+    );
+    final back = Poll.fromJson(
+      jsonDecode(jsonEncode(poll.toJson())) as Map<String, dynamic>,
+    );
+    expect(back.isManual, isTrue);
+    expect(back.openedBy, 'u1');
+    expect(back.isScheduledAt(DateTime(2026, 11, 28, 13, 59)), isTrue);
+    expect(back.isScheduledAt(DateTime(2026, 11, 28, 14)), isFalse);
+
+    Candidate candidate(String source) => Candidate.fromJson({
+      'source': source,
+      'places': {'id': 1, 'name': 'Usta Dürüm'},
+    });
+    expect(candidate('manual').source, CandidateSource.manual);
+    expect(candidate('something_new').source, CandidateSource.rotation);
+  });
 }

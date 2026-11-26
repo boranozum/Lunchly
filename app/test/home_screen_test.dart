@@ -25,6 +25,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _office = Group(id: 'g1', name: 'Kızılay Ofis', inviteCode: 'K7XP4MNZ3Q');
 const _team = Group(id: 'g2', name: 'Yazılım Ekibi', inviteCode: 'R8TW2HC5VE');
+const _manual = Group(
+  id: 'g1',
+  name: 'Kızılay Ofis',
+  inviteCode: 'K7XP4MNZ3Q',
+  autoPolls: false,
+);
 
 Profile _person(String id, String name, [String color = 'terracotta']) =>
     Profile(id: id, displayName: name, locale: 'tr', avatarColor: color);
@@ -58,6 +64,10 @@ class _Server {
   final absentCalls = <bool>[];
   int forceCloses = 0;
   Object? voteError;
+
+  /// open_poll calls: (opensAt, closesAt, placeIds).
+  final opened = <(DateTime?, DateTime, List<int>?)>[];
+  int cancels = 0;
 
   /// No connection: every request fails like a dropped network would.
   bool offline = false;
@@ -183,11 +193,53 @@ class _FakePolls extends PollRepository {
   }
 
   @override
+  Future<void> openPoll(
+    String groupId, {
+    required DateTime closesAt,
+    DateTime? opensAt,
+    List<int>? placeIds,
+  }) async {
+    server.opened.add((opensAt, closesAt, placeIds));
+    server.poll = Poll(
+      id: 8,
+      opensAt: opensAt ?? _at(11, 7),
+      closesAt: closesAt,
+      isClosed: false,
+      isManual: true,
+      openedBy: 'u1',
+    );
+    server.candidates
+      ..clear()
+      ..addAll([
+        for (final p in [_usta, _bereket, _pide])
+          if (placeIds == null || placeIds.contains(p.id))
+            Candidate(place: p, source: CandidateSource.manual),
+      ]);
+  }
+
+  @override
+  Future<void> cancelPoll(int pollId) async {
+    server.cancels++;
+    server.poll = null;
+    server.candidates.clear();
+  }
+
+  @override
   VoidCallback watch(
     String groupId, {
     required int? pollId,
     required VoidCallback onChange,
   }) => () {};
+}
+
+class _FakeMenus extends MenuRepository {
+  _FakeMenus() : super(_client());
+
+  @override
+  Future<Map<String, Menu>> fetchMenus(
+    List<String> groupIds,
+    DateTime day,
+  ) async => {};
 }
 
 class _FakePlaces extends PlacesRepository {
@@ -277,6 +329,7 @@ Future<List<Group>> _pump(
   _Server server, {
   DateTime? now,
   String role = 'admin',
+  Group group = _office,
   bool openGroupSheet = false,
   // On by default: the open poll's steam dots loop forever otherwise, and
   // pumpAndSettle would never return. They still show, at rest.
@@ -308,14 +361,14 @@ Future<List<Group>> _pump(
       home: HomeScreen(
         profile: _me,
         memberships: [
-          Membership(group: _office, role: role),
+          Membership(group: group, role: role),
           const Membership(group: _team, role: 'member'),
         ],
-        active: Membership(group: _office, role: role),
+        active: Membership(group: group, role: role),
         repository: _FakeGroups(server),
         pollRepository: _FakePolls(server),
         placesRepository: _FakePlaces(server),
-        menuRepository: MenuRepository(_client()),
+        menuRepository: _FakeMenus(),
         historyRepository: HistoryRepository(_client()),
         ratingRepository: RatingRepository(_client()),
         onGroupSelected: selected.add,
@@ -1351,6 +1404,135 @@ void main() {
       await retry(tester);
       expect(server.approvals[1], {'u2': false, 'u1': false});
       expect(notSynced, findsNothing);
+    });
+  });
+
+  group('manual polls', () {
+    testWidgets('107: no poll in a manual group; admins can open one', (
+      tester,
+    ) async {
+      await _pump(tester, _Server(), group: _manual);
+      expect(find.text('Bu grupta anketler elle açılır'), findsOneWidget);
+      expect(find.text('Bugün anket açılmadı'), findsOneWidget);
+      expect(find.text('Anket aç'), findsOneWidget);
+      expect(find.text('Anket açılıyor…'), findsNothing);
+      expect(_rich('Sonraki anket'), findsNothing);
+    });
+
+    testWidgets('108: members only learn an admin opens it', (tester) async {
+      await _pump(tester, _Server(), group: _manual, role: 'member');
+      expect(find.text('Bugün anket açılmadı'), findsOneWidget);
+      expect(find.text('Anket aç'), findsNothing);
+      expect(find.textContaining('yöneticiler anketi açar'), findsOneWidget);
+    });
+
+    testWidgets('110–113: open now with two picked places', (tester) async {
+      final server = _Server();
+      await _pump(tester, server, group: _manual);
+      await tester.tap(find.text('Anket aç'));
+      await tester.pumpAndSettle();
+
+      // 1: menu, skipped.
+      expect(find.text('Yemekhane menüsü'), findsOneWidget);
+      await tester.tap(find.text('Menüsüz devam et'));
+      await tester.pumpAndSettle();
+
+      // 2: places, picked by hand; one is not enough.
+      expect(find.text('Hangi mekânlar oylansın?'), findsOneWidget);
+      await tester.tap(find.text('Ben seçeyim'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Usta Dürüm'));
+      await tester.pump();
+      expect(find.text('1 mekân seçili'), findsOneWidget);
+      await tester.tap(find.text('Devam'));
+      await tester.pump();
+      expect(find.text('En az 2 mekân seç.'), findsOneWidget);
+      await tester.tap(find.text('Lokanta Bereket'));
+      await tester.pump();
+      await tester.tap(find.text('Devam'));
+      await tester.pumpAndSettle();
+
+      // 3: times, from now for 10 minutes.
+      expect(find.text('Ne zaman açılsın?'), findsOneWidget);
+      expect(find.text('11:17'), findsOneWidget);
+      expect(find.text('2 mekân seçildi'), findsOneWidget);
+      await tester.tap(find.text('+15 dk'));
+      await tester.pump();
+      expect(find.text('11:22'), findsOneWidget);
+      await tester.tap(find.text('Anketi şimdi aç'));
+      await tester.pumpAndSettle();
+
+      final (opensAt, closesAt, placeIds) = server.opened.single;
+      expect(opensAt, isNull);
+      expect(closesAt, _at(11, 22));
+      expect(placeIds, [1, 2]);
+      expect(find.text('Anket açıldı. Herkese bildirim gidiyor.'), findsOneWidget);
+      expect(find.text('Yönetici seçti'), findsNothing);
+      expect(find.text('Boran seçti'), findsWidgets);
+    });
+
+    testWidgets('114–115: schedule for later, then cancel', (tester) async {
+      final server = _Server();
+      await _pump(tester, server, group: _manual);
+      await tester.tap(find.text('Anket aç'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Menüsüz devam et'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Devam')); // the app picks
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saat seç'));
+      await tester.pump();
+      // Earliest later start: the next 5-minute mark 5+ minutes away.
+      expect(find.text('11:15'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Başlangıcı 5 dakika ileri al'));
+      await tester.pump();
+      expect(find.text('11:20'), findsOneWidget);
+      expect(find.text('11:30'), findsOneWidget);
+      await tester.tap(find.text('Anketi planla · 11:20'));
+      await tester.pumpAndSettle();
+
+      final (opensAt, closesAt, placeIds) = server.opened.single;
+      expect(opensAt, _at(11, 20));
+      expect(closesAt, _at(11, 30));
+      expect(placeIds, isNull);
+
+      // The Today screen waits for the start.
+      expect(find.text('Anket açılıyor · Boran planladı'), findsOneWidget);
+      expect(find.text('Kapanış saati 11:30.', findRichText: true), findsNothing);
+      expect(find.textContaining('Kapanış saati 11:30.'), findsOneWidget);
+      await tester.ensureVisible(find.text('Anketi iptal et'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Anketi iptal et'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('İptal et'));
+      await tester.pumpAndSettle();
+      expect(server.cancels, 1);
+      expect(find.text('Bugün anket açılmadı'), findsOneWidget);
+    });
+
+    testWidgets('109: weekend in an automatic group asks first', (
+      tester,
+    ) async {
+      final server = _Server();
+      await _pump(tester, server, now: _at(12, 0, day: 28));
+      expect(find.text('Çalışma günü değil'), findsOneWidget);
+      await tester.tap(find.text('Anket aç'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bugün anket günü değil'), findsOneWidget);
+      await tester.tap(find.text('Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(find.text('Yemekhane menüsü'), findsNothing);
+
+      await tester.tap(find.text('Anket aç'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Yine de anket aç'));
+      await tester.pumpAndSettle();
+      expect(find.text('Yemekhane menüsü'), findsOneWidget);
+    });
+
+    testWidgets('no "Anket aç" for members on a weekend', (tester) async {
+      await _pump(tester, _Server(), now: _at(12, 0, day: 28), role: 'member');
+      expect(find.text('Anket aç'), findsNothing);
     });
   });
 }

@@ -62,8 +62,7 @@ import 'app_localizations_tr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,18 +82,17 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('tr'),
+    Locale('tr')
   ];
 
   /// No description provided for @appTitle.
@@ -5467,10 +5464,561 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Seçtiğin mekânlardan biri artık yok ya da arşivlendi. Listeyi yenileyip tekrar dene.'**
   String get errorPlaceNotFound;
+
+  /// No description provided for @sourceManual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici seçti'**
+  String get sourceManual;
+
+  /// No description provided for @sourcePickedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} seçti'**
+  String sourcePickedBy(String name);
+
+  /// No description provided for @errorInvalidPollTimes.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket bugün açılıp gece yarısından önce kapanmalı ve en az 5 dakika sürmeli.'**
+  String get errorInvalidPollTimes;
+
+  /// No description provided for @errorInvalidPlacePicks.
+  ///
+  /// In tr, this message translates to:
+  /// **'2 ile 20 arasında mekân seç.'**
+  String get errorInvalidPlacePicks;
+
+  /// No description provided for @errorPollExists.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün bu grupta zaten bir anket var.'**
+  String get errorPollExists;
+
+  /// No description provided for @errorPollNotOpenYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket henüz açılmadı.'**
+  String get errorPollNotOpenYet;
+
+  /// No description provided for @errorPollAlreadyOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açıldı; artık iptal edilemez.'**
+  String get errorPollAlreadyOpen;
+
+  /// No description provided for @manualPollsEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grupta anketler elle açılır'**
+  String get manualPollsEyebrow;
+
+  /// No description provided for @noPollOpenedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün anket açılmadı'**
+  String get noPollOpenedTitle;
+
+  /// No description provided for @manualNoPollAdminBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün buluşuyorsanız anketi sen aç: menüyü ekle, mekânları seç, süreyi belirle.'**
+  String get manualNoPollAdminBody;
+
+  /// No description provided for @manualNoPollMemberBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün buluşulacaksa yöneticiler anketi açar. Açılınca bildirim gelecek.'**
+  String get manualNoPollMemberBody;
+
+  /// No description provided for @noPollAdminHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün buluşuyorsanız anketi elle açabilirsin.'**
+  String get noPollAdminHint;
+
+  /// No description provided for @openPollCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket aç'**
+  String get openPollCta;
+
+  /// No description provided for @scheduledEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açılıyor · {name} planladı'**
+  String scheduledEyebrow(String name);
+
+  /// No description provided for @scheduledBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılınca herkese bildirim gelecek. Kapanış saati {time}.'**
+  String scheduledBody(String time);
+
+  /// No description provided for @scheduledPlaces.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekânlar'**
+  String get scheduledPlaces;
+
+  /// No description provided for @scheduledMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü'**
+  String get scheduledMenu;
+
+  /// No description provided for @scheduledMenuAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklendi'**
+  String get scheduledMenuAdded;
+
+  /// No description provided for @scheduledMenuMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenmedi'**
+  String get scheduledMenuMissing;
+
+  /// No description provided for @scheduledCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anketi iptal et'**
+  String get scheduledCancel;
+
+  /// No description provided for @scheduledCancelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket iptal edilsin mi?'**
+  String get scheduledCancelTitle;
+
+  /// No description provided for @scheduledCancelBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlanan anket silinir ve kimseye bildirim gitmez. Bugün yeniden açabilirsin.'**
+  String get scheduledCancelBody;
+
+  /// No description provided for @scheduledCancelConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal et'**
+  String get scheduledCancelConfirm;
+
+  /// No description provided for @scheduledCancelledToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket iptal edildi.'**
+  String get scheduledCancelledToast;
+
+  /// No description provided for @pollOpenedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket açıldı. Herkese bildirim gidiyor.'**
+  String get pollOpenedToast;
+
+  /// No description provided for @pollScheduledToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket planlandı. Saat {time} olunca herkese bildirim gidecek.'**
+  String pollScheduledToast(String time);
+
+  /// No description provided for @offDayHolidayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün resmî tatil'**
+  String get offDayHolidayTitle;
+
+  /// No description provided for @offDayHolidayBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} günü anket otomatik açılmaz. Ofis açıksa yine de anket açabilirsin.'**
+  String offDayHolidayBody(String name);
+
+  /// No description provided for @offDayNotPollDayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün anket günü değil'**
+  String get offDayNotPollDayTitle;
+
+  /// No description provided for @offDayNotPollDayBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{group} grubunun anketi bugün otomatik açılmaz. Bugün buluşuyorsanız yine de anket açabilirsin.'**
+  String offDayNotPollDayBody(String group);
+
+  /// No description provided for @offDayGo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yine de anket aç'**
+  String get offDayGo;
+
+  /// No description provided for @openPollTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket aç'**
+  String get openPollTitle;
+
+  /// No description provided for @openPollProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım {step}/{total}'**
+  String openPollProgress(int step, int total);
+
+  /// No description provided for @openPollStepMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü'**
+  String get openPollStepMenu;
+
+  /// No description provided for @openPollStepPlaces.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekânlar'**
+  String get openPollStepPlaces;
+
+  /// No description provided for @openPollStepTime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat'**
+  String get openPollStepTime;
+
+  /// No description provided for @openPollMenuTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yemekhane menüsü'**
+  String get openPollMenuTitle;
+
+  /// No description provided for @openPollMenuBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk adımda herkes yemekhane mi dışarı mı diye oy verir. Menüyü görmek kararı kolaylaştırır.'**
+  String get openPollMenuBody;
+
+  /// No description provided for @openPollAddMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü ekle'**
+  String get openPollAddMenu;
+
+  /// No description provided for @openPollAddMenuHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Instagram hikâyesinin ekran görüntüsünden okunur ya da elle yazılır'**
+  String get openPollAddMenuHint;
+
+  /// No description provided for @openPollMenuAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün menüsü eklendi'**
+  String get openPollMenuAdded;
+
+  /// No description provided for @openPollMenuChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get openPollMenuChange;
+
+  /// No description provided for @openPollMenuLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü sonra da ekleyebilirsin; anket açıkken Bugün ekranından eklenir.'**
+  String get openPollMenuLater;
+
+  /// No description provided for @openPollSkipMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüsüz devam et'**
+  String get openPollSkipMenu;
+
+  /// No description provided for @openPollPlacesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi mekânlar oylansın?'**
+  String get openPollPlacesTitle;
+
+  /// No description provided for @openPollPlacesBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışarı çıkılırsa ikinci adımda bu listeden seçilecek.'**
+  String get openPollPlacesBody;
+
+  /// No description provided for @openPollModeApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama seçsin'**
+  String get openPollModeApp;
+
+  /// No description provided for @openPollModePick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ben seçeyim'**
+  String get openPollModePick;
+
+  /// No description provided for @openPollAppPicksTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her günkü gibi bir liste hazırlanır'**
+  String get openPollAppPicksTitle;
+
+  /// No description provided for @openPollSlotFavourites.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favoriler'**
+  String get openPollSlotFavourites;
+
+  /// No description provided for @openPollSlotFavouritesBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok beğenilenler'**
+  String get openPollSlotFavouritesBody;
+
+  /// No description provided for @openPollSlotRotation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun süredir gidilmeyenler'**
+  String get openPollSlotRotation;
+
+  /// No description provided for @openPollSlotRotationBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir süredir uğranmayan yerler'**
+  String get openPollSlotRotationBody;
+
+  /// No description provided for @openPollSlotDiscovery.
+  ///
+  /// In tr, this message translates to:
+  /// **'Keşif'**
+  String get openPollSlotDiscovery;
+
+  /// No description provided for @openPollSlotDiscoveryBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz hiç gidilmemiş bir yer'**
+  String get openPollSlotDiscoveryBody;
+
+  /// No description provided for @openPollAppPicksNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hava kötüyse uzak yürüme mesafesindekiler çıkarılır. Üyeler yine günde bir yer önerebilir.'**
+  String get openPollAppPicksNote;
+
+  /// No description provided for @openPollPickedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Mekân seçilmedi} other{{count} mekân seçili}}'**
+  String openPollPickedCount(int count);
+
+  /// No description provided for @openPollPickMin.
+  ///
+  /// In tr, this message translates to:
+  /// **'en az {count}'**
+  String openPollPickMin(int count);
+
+  /// No description provided for @openPollPickAtLeast.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az 2 mekân seç.'**
+  String get openPollPickAtLeast;
+
+  /// No description provided for @openPollPickAtMost.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {count} mekân seçebilirsin.'**
+  String openPollPickAtMost(int count);
+
+  /// No description provided for @openPollNotEnoughPlaces.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listede en az 2 mekân olmalı. Önce Mekânlar\'dan ekle ya da uygulama seçsin.'**
+  String get openPollNotEnoughPlaces;
+
+  /// No description provided for @openPollPickNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğin yerler kötü havada da listede kalır. Üyeler yine günde bir yer önerebilir.'**
+  String get openPollPickNote;
+
+  /// No description provided for @openPollTimesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne zaman açılsın?'**
+  String get openPollTimesTitle;
+
+  /// No description provided for @openPollTimesBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket bitiş saatinde kendiliğinden kapanır.'**
+  String get openPollTimesBody;
+
+  /// No description provided for @openPollStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç'**
+  String get openPollStart;
+
+  /// No description provided for @openPollStartNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi · {time}'**
+  String openPollStartNow(String time);
+
+  /// No description provided for @openPollStartLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat seç'**
+  String get openPollStartLater;
+
+  /// No description provided for @openPollToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get openPollToday;
+
+  /// No description provided for @openPollStartEarlier.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıcı 5 dakika erkene al'**
+  String get openPollStartEarlier;
+
+  /// No description provided for @openPollStartLaterBy5.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıcı 5 dakika ileri al'**
+  String get openPollStartLaterBy5;
+
+  /// No description provided for @openPollStartTooEarly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç en erken 5 dakika sonra olabilir.'**
+  String get openPollStartTooEarly;
+
+  /// No description provided for @openPollEnd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş'**
+  String get openPollEnd;
+
+  /// No description provided for @openPollStaysOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duration} açık kalır'**
+  String openPollStaysOpen(String duration);
+
+  /// No description provided for @openPollEndEarlier.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitişi 5 dakika erkene al'**
+  String get openPollEndEarlier;
+
+  /// No description provided for @openPollEndLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitişi 5 dakika ileri al'**
+  String get openPollEndLater;
+
+  /// No description provided for @openPollMinLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket en az 5 dakika açık kalmalı.'**
+  String get openPollMinLength;
+
+  /// No description provided for @openPollCloseBeforeMidnight.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket gece yarısından önce kapanmalı.'**
+  String get openPollCloseBeforeMidnight;
+
+  /// No description provided for @openPollQuickLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı süre'**
+  String get openPollQuickLength;
+
+  /// No description provided for @openPollPlusMinutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'+{minutes} dk'**
+  String openPollPlusMinutes(int minutes);
+
+  /// No description provided for @openPollSummaryMenu.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Eklendi} other{Eklendi · {count} yemek}}'**
+  String openPollSummaryMenu(int count);
+
+  /// No description provided for @openPollSummaryApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama seçecek'**
+  String get openPollSummaryApp;
+
+  /// No description provided for @openPollSummaryPicked.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} mekân seçildi'**
+  String openPollSummaryPicked(int count);
+
+  /// No description provided for @openPollSummaryVoting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oylama'**
+  String get openPollSummaryVoting;
+
+  /// No description provided for @openPollNowNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket hemen açılır ve herkese bildirim gider.'**
+  String get openPollNowNote;
+
+  /// No description provided for @openPollLaterNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç saatinde herkese bildirim gider, sana da. O saate kadar oy verilemez.'**
+  String get openPollLaterNote;
+
+  /// No description provided for @openPollNowCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anketi şimdi aç'**
+  String get openPollNowCta;
+
+  /// No description provided for @openPollScheduleCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anketi planla · {time}'**
+  String openPollScheduleCta(String time);
+
+  /// No description provided for @autoPollsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün otomatik aç'**
+  String get autoPollsLabel;
+
+  /// No description provided for @autoPollsOnHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket iş günlerinde saatinde kendiliğinden açılır.'**
+  String get autoPollsOnHint;
+
+  /// No description provided for @autoPollsOffHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı: anketi yöneticiler gerektiğinde açar.'**
+  String get autoPollsOffHint;
+
+  /// No description provided for @manualPollsCreateNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket saatleri ve günleri sorulmaz. Buluştuğunuz günlerde yöneticiler Bugün ekranından anketi açar; saatini o an seçerler.'**
+  String get manualPollsCreateNote;
+
+  /// No description provided for @settingsPollTimesManual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elle açılır'**
+  String get settingsPollTimesManual;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -5479,26 +6027,25 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return AppLocalizationsEn();
-    case 'tr':
-      return AppLocalizationsTr();
+    case 'en': return AppLocalizationsEn();
+    case 'tr': return AppLocalizationsTr();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

@@ -43,6 +43,9 @@ enum TodayPhase {
   /// Before the open time.
   before,
 
+  /// An admin opened today's poll by hand for later; no votes yet.
+  scheduled,
+
   /// The open time has passed but the poll isn't there yet (the schedule runs
   /// once a minute).
   opening,
@@ -101,6 +104,7 @@ class TodayController extends ChangeNotifier {
   bool _watching = false;
 
   bool _offline = false;
+  bool _wasScheduled = false;
   DateTime? _syncedAt;
   PendingChanges _pending = PendingChanges();
   Future<void>? _restoring;
@@ -321,7 +325,12 @@ class TodayController extends ChangeNotifier {
     }
     final phase = this.phase;
     final poll = _snapshot?.poll;
-    final overdue = poll != null && !poll.isClosed && !poll.isOpenAt(clock());
+    final overdue =
+        poll != null && !poll.isClosed && !poll.isOpenAt(clock());
+    // A scheduled poll opens on the device by the clock; reload then for the
+    // weather and any proposals.
+    if (_wasScheduled && phase != TodayPhase.scheduled) load();
+    _wasScheduled = phase == TodayPhase.scheduled;
     if (phase == TodayPhase.opening || overdue) load();
     notifyListeners();
   }
@@ -343,9 +352,10 @@ class TodayController extends ChangeNotifier {
     final poll = snapshot.poll;
     final now = clock();
     if (poll != null) {
+      if (poll.isScheduledAt(now)) return TodayPhase.scheduled;
       return poll.isOpenAt(now) ? TodayPhase.open : TodayPhase.closed;
     }
-    if (!_isWorkday(now)) return TodayPhase.noPoll;
+    if (!group.autoPolls || !_isWorkday(now)) return TodayPhase.noPoll;
     if (now.isBefore(_at(now, group.pollOpen))) {
       return TodayPhase.before;
     }
@@ -361,6 +371,7 @@ class TodayController extends ChangeNotifier {
 
   /// When the next poll opens, looking past today if today's is done.
   DateTime? get nextPollAt {
+    if (!group.autoPolls) return null;
     final now = clock();
     final open = group.pollOpen;
     var day = _today;
@@ -379,6 +390,8 @@ class TodayController extends ChangeNotifier {
   /// its own, with its name.
   List<ScheduleDay> upcoming({int polls = 4}) {
     final result = <ScheduleDay>[];
+    // Without automatic polls there is no schedule to show.
+    if (!group.autoPolls) return result;
     var found = 0;
     for (var i = 1; i <= PollRepository.lookahead && found < polls; i++) {
       final d = DateTime(_today.year, _today.month, _today.day + i);
@@ -704,6 +717,20 @@ class TodayController extends ChangeNotifier {
     );
     notifyListeners();
     refreshSoon();
+  }
+
+  /// Today is a day the schedule would skip: not a workday (for a group with
+  /// automatic polls) or a holiday. Opening a poll by hand warns first.
+  bool get todayIsOff =>
+      todaySkip != null ||
+      (group.autoPolls && !group.workdays.contains(clock().weekday));
+
+  /// Deletes today's poll before it starts (admins only).
+  Future<void> cancelScheduled() async {
+    final poll = _snapshot?.poll;
+    if (poll == null) return;
+    await polls.cancelPoll(poll.id);
+    await load();
   }
 
   Future<void> forceClose() async {

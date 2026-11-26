@@ -79,7 +79,7 @@ class ScheduleSheet extends StatelessWidget {
         c.goldSoft,
         c.gold,
       ),
-      TodayPhase.before => (
+      TodayPhase.before || TodayPhase.scheduled => (
         l10n.scheduleChipOpensIn(
           formatDuration(l10n, minutesUntil(now, opensAt)),
         ),

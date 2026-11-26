@@ -36,7 +36,7 @@ select 'tok-' || p.display_name, p.id, 'android' from profiles p where p.id::tex
 insert into polls (id, group_id, poll_date, opens_at, closes_at) overriding system value
 values (900, '00000000-0000-0000-0000-0000000000e1',
         ((now() at time zone 'UTC') - interval '2 minutes')::date,
-        now() - interval '3 minutes', now() + interval '1 hour');
+        now() - interval '10 minutes', now() + interval '1 hour');
 insert into absences (group_id, user_id, absent_on)
 values ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-00000000e003',
         ((now() at time zone 'UTC') - interval '2 minutes')::date);

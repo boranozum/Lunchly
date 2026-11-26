@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16,8 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInTitle => 'What\'s your email?';
 
   @override
-  String get signInSubtitle =>
-      'No password. We\'ll email you a 6-digit sign-in code.';
+  String get signInSubtitle => 'No password. We\'ll email you a 6-digit sign-in code.';
 
   @override
   String get emailLabel => 'Email';
@@ -81,8 +79,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
-  String get errorNetwork =>
-      'Couldn\'t reach the server. Check your internet connection.';
+  String get errorNetwork => 'Couldn\'t reach the server. Check your internet connection.';
 
   @override
   String get errorCodeExpired => 'The code is wrong or has expired.';
@@ -97,8 +94,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSetupTitle => 'What\'s your name?';
 
   @override
-  String get profileSetupSubtitle =>
-      'You\'ll appear with this name in all your groups. Votes are visible to everyone in the group.';
+  String get profileSetupSubtitle => 'You\'ll appear with this name in all your groups. Votes are visible to everyone in the group.';
 
   @override
   String get continueButton => 'Continue';
@@ -151,12 +147,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailHint => 'name@company.com';
 
   @override
-  String get codeAutofillHint =>
-      'Your phone may suggest the code from your email automatically.';
+  String get codeAutofillHint => 'Your phone may suggest the code from your email automatically.';
 
   @override
-  String get codeWrong =>
-      'The code is wrong or has expired. You can request a new one.';
+  String get codeWrong => 'The code is wrong or has expired. You can request a new one.';
 
   @override
   String resendCodeIn(String time) {
@@ -173,8 +167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeHeadline => 'Lunch, decided in one tap a day.';
 
   @override
-  String get welcomeBody =>
-      'Vote with your group at 10:30 every workday and get a decision at 11:45. Cafeteria or outside, and if outside, where.';
+  String get welcomeBody => 'Vote with your group at 10:30 every workday and get a decision at 11:45. Cafeteria or outside, and if outside, where.';
 
   @override
   String get welcomeCardPollLabel => '10:30 · POLL';
@@ -249,8 +242,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removePhoto => 'Remove photo';
 
   @override
-  String get errorPhotoAccess =>
-      'No access to the camera or photos. You can allow it in Settings.';
+  String get errorPhotoAccess => 'No access to the camera or photos. You can allow it in Settings.';
 
   @override
   String get errorNoCamera => 'No camera found on this device.';
@@ -274,8 +266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionCameraPurpose => 'take your profile photo';
 
   @override
-  String get permissionPhotosPurpose =>
-      'choose a profile photo from your library';
+  String get permissionPhotosPurpose => 'choose a profile photo from your library';
 
   @override
   String permissionRationale(String purpose) {
@@ -297,12 +288,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionOff => 'Off';
 
   @override
-  String get permissionPhotosAndroidNote =>
-      'No permission needed: the system picker shares only the photo you pick.';
+  String get permissionPhotosAndroidNote => 'No permission needed: the system picker shares only the photo you pick.';
 
   @override
-  String get permissionsFooter =>
-      'You can also change these at any time in your phone\'s Settings.';
+  String get permissionsFooter => 'You can also change these at any time in your phone\'s Settings.';
 
   @override
   String get allow => 'Allow';
@@ -319,8 +308,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get groupChoiceSubtitle =>
-      'Each group has its own poll, places and menu. You can be in up to 10 groups.';
+  String get groupChoiceSubtitle => 'Each group has its own poll, places and menu. You can be in up to 10 groups.';
 
   @override
   String get joinWithCode => 'Join with an invite code';
@@ -332,15 +320,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinTitle => 'Enter the invite code';
 
   @override
-  String get joinSubtitle =>
-      'Ask anyone in the group for the code. Everyone can see it in the group settings.';
+  String get joinSubtitle => 'Ask anyone in the group for the code. Everyone can see it in the group settings.';
 
   @override
   String get inviteCodeFieldLabel => 'Invite code · 10 characters';
 
   @override
-  String get inviteCodeWrong =>
-      'That invite code is wrong. It may have been replaced; ask the group for the current one.';
+  String get inviteCodeWrong => 'That invite code is wrong. It may have been replaced; ask the group for the current one.';
 
   @override
   String get pasteFromClipboard => 'Paste from clipboard';
@@ -360,8 +346,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleTitle => 'Poll times';
 
   @override
-  String get scheduleSubtitle =>
-      'The defaults suit most offices. You can change all of them later in group settings.';
+  String get scheduleSubtitle => 'The defaults suit most offices. You can change all of them later in group settings.';
 
   @override
   String get workdaysLabel => 'Work days';
@@ -388,8 +373,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleNoWorkdays => 'Pick at least one work day.';
 
   @override
-  String get errorInvalidSchedule =>
-      'Times must be in order: opens, menu reminder, closes.';
+  String get errorInvalidSchedule => 'Times must be in order: opens, menu reminder, closes.';
 
   @override
   String get createGroupCta => 'Create the group';
@@ -398,8 +382,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createNameTitle => 'What\'s your group called?';
 
   @override
-  String get createNameSubtitle =>
-      'Members will see this name. You can change it later.';
+  String get createNameSubtitle => 'Members will see this name. You can change it later.';
 
   @override
   String get groupNameHint => 'e.g. Kızılay Office Lunch';
@@ -411,8 +394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionNotifications => 'Notifications';
 
   @override
-  String get permissionNotificationsPurpose =>
-      'get poll, menu and decision notifications';
+  String get permissionNotificationsPurpose => 'get poll, menu and decision notifications';
 
   @override
   String get groupReadyEyebrow => 'Your group is ready';
@@ -432,8 +414,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteCodeCopied => 'Invite code copied.';
 
   @override
-  String get groupReadyAdminNote =>
-      'You\'re the admin. The code is always in the group settings.';
+  String get groupReadyAdminNote => 'You\'re the admin. The code is always in the group settings.';
 
   @override
   String get shareInviteCode => 'Share invite code';
@@ -450,8 +431,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifyTitle => 'Don\'t miss the decision';
 
   @override
-  String get notifyBody =>
-      'Lunchly works through notifications. You\'ll get a few a day, and you can turn each one off later.';
+  String get notifyBody => 'Lunchly works through notifications. You\'ll get a few a day, and you can turn each one off later.';
 
   @override
   String get notifySamplesLabel => 'Sample notifications';
@@ -604,8 +584,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
-  String get signOutConfirmBody =>
-      'To sign back in, we\'ll email you a new code.';
+  String get signOutConfirmBody => 'To sign back in, we\'ll email you a new code.';
 
   @override
   String get comingSoon => 'This is coming soon.';
@@ -614,8 +593,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationTitle => 'Where\'s the office?';
 
   @override
-  String get locationSubtitle =>
-      'Walking and driving times, weather and nearby places are calculated from this point.';
+  String get locationSubtitle => 'Walking and driving times, weather and nearby places are calculated from this point.';
 
   @override
   String get locationSearchHint => 'Search for an address or building';
@@ -636,8 +614,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationNoPin => 'No location picked yet';
 
   @override
-  String get locationNoPinHint =>
-      'Search for an address or tap the map to drop a pin';
+  String get locationNoPinHint => 'Search for an address or tap the map to drop a pin';
 
   @override
   String get locationConfirm => 'Confirm location';
@@ -646,23 +623,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locationNoResults => 'No results.';
 
   @override
-  String get locationSearchFailed =>
-      'Search isn\'t working right now. You can tap the map to drop a pin.';
+  String get locationSearchFailed => 'Search isn\'t working right now. You can tap the map to drop a pin.';
 
   @override
-  String get locationUnavailable =>
-      'Couldn\'t get your location. Search for an address or tap the map.';
+  String get locationUnavailable => 'Couldn\'t get your location. Search for an address or tap the map.';
 
   @override
-  String get errorInvalidLocation =>
-      'This location isn\'t valid. Pick another spot on the map.';
+  String get errorInvalidLocation => 'This location isn\'t valid. Pick another spot on the map.';
 
   @override
   String get permissionLocation => 'Location';
 
   @override
-  String get permissionLocationPurpose =>
-      'find your office on the map when you create a group';
+  String get permissionLocationPurpose => 'find your office on the map when you create a group';
 
   @override
   String get step1Heading => '1 · CAFETERIA OR OUTSIDE?';
@@ -754,8 +727,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get absentBannerTitle => 'You\'re not joining today';
 
   @override
-  String get absentBannerBody =>
-      'You\'re not counted and won\'t get reminders. You can still follow the result live here.';
+  String get absentBannerBody => 'You\'re not counted and won\'t get reminders. You can still follow the result live here.';
 
   @override
   String get imIn => 'I\'m in';
@@ -764,8 +736,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imInToast => 'You\'re in again. Cast your vote!';
 
   @override
-  String get absentBlocksVote =>
-      'You\'re marked as not joining today. Tap “I\'m in” to vote.';
+  String get absentBlocksVote => 'You\'re marked as not joining today. Tap “I\'m in” to vote.';
 
   @override
   String get holidayEyebrow => 'Public holiday · no poll today';
@@ -847,8 +818,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devForgetAccount => 'Remove from list';
 
   @override
-  String get devAccountSwitchFailed =>
-      'That account\'s session has ended, so it was removed from the list. Sign in again to add it back.';
+  String get devAccountSwitchFailed => 'That account\'s session has ended, so it was removed from the list. Sign in again to add it back.';
 
   @override
   String get placesTitle => 'Places';
@@ -936,8 +906,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesEmptyTitle => 'Add places to go';
 
   @override
-  String get placesEmptyBody =>
-      'Each day the poll suggests 5 places from this list. We recommend adding at least 5 before the first poll.';
+  String get placesEmptyBody => 'Each day the poll suggests 5 places from this list. We recommend adding at least 5 before the first poll.';
 
   @override
   String placesStarterProgress(int count) {
@@ -1058,8 +1027,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeLinkedToGoogle => 'Linked to Google';
 
   @override
-  String get placeLinkedToGoogleHint =>
-      'Location and travel times come from there';
+  String get placeLinkedToGoogleHint => 'Location and travel times come from there';
 
   @override
   String get placeArchive => 'Archive';
@@ -1109,8 +1077,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placesSearchFooter =>
-      'Source: Google Places · times are walking from the office';
+  String get placesSearchFooter => 'Source: Google Places · times are walking from the office';
 
   @override
   String get placeInList => 'On the list';
@@ -1121,8 +1088,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placesSearchUnavailable =>
-      'Google search isn\'t available right now. You can add the place by hand.';
+  String get placesSearchUnavailable => 'Google search isn\'t available right now. You can add the place by hand.';
 
   @override
   String get placesAddManually => 'Add by hand';
@@ -1157,12 +1123,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorPlaceExists => 'This place is already on the list.';
 
   @override
-  String get errorProposalUsed =>
-      'You\'ve used today\'s proposal. You\'ll get a new one at the next poll.';
+  String get errorProposalUsed => 'You\'ve used today\'s proposal. You\'ll get a new one at the next poll.';
 
   @override
-  String get errorAlreadyOnShortlist =>
-      'This place is already on today\'s list.';
+  String get errorAlreadyOnShortlist => 'This place is already on today\'s list.';
 
   @override
   String get settingsYouAreAdmin => 'You\'re an admin';
@@ -1255,8 +1219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTimelineOpen => 'Poll opens, everyone is notified';
 
   @override
-  String get settingsTimelineMenu =>
-      'Reminder to upload the menu if there\'s none';
+  String get settingsTimelineMenu => 'Reminder to upload the menu if there\'s none';
 
   @override
   String get settingsTimelineNudge => 'Reminder to those who haven\'t voted';
@@ -1282,12 +1245,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get step2Heading => '2 · IF WE GO OUT, WHERE?';
 
   @override
-  String get step2Hint =>
-      'Mark every place you\'re OK with. It only counts if Outside wins.';
+  String get step2Hint => 'Mark every place you\'re OK with. It only counts if Outside wins.';
 
   @override
-  String get step2Empty =>
-      'No places on today\'s list yet. Propose one, or add some in Places.';
+  String get step2Empty => 'No places on today\'s list yet. Propose one, or add some in Places.';
 
   @override
   String get superTokenAvailable => 'Super-like · 1 left';
@@ -1384,20 +1345,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get superBlockedVeto =>
-      'You can\'t use a super-like and a veto on the same day.';
+  String get superBlockedVeto => 'You can\'t use a super-like and a veto on the same day.';
 
   @override
-  String get superBlockedWeek =>
-      'You\'ve used your super-like this week. It resets on Monday.';
+  String get superBlockedWeek => 'You\'ve used your super-like this week. It resets on Monday.';
 
   @override
-  String get vetoBlockedSuper =>
-      'You can\'t use a super-like and a veto on the same day. You can veto on another day.';
+  String get vetoBlockedSuper => 'You can\'t use a super-like and a veto on the same day. You can veto on another day.';
 
   @override
-  String get vetoBlockedWeek =>
-      'You\'ve used your veto this week. It resets on Monday.';
+  String get vetoBlockedWeek => 'You\'ve used your veto this week. It resets on Monday.';
 
   @override
   String get vetoBlockedLast => 'The last place left can\'t be vetoed.';
@@ -1428,8 +1385,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get vetoRuleWeekly =>
-      'Uses your one veto this week (resets on Monday)';
+  String get vetoRuleWeekly => 'Uses your one veto this week (resets on Monday)';
 
   @override
   String get vetoRuleNoSuper => 'You can\'t super-like today';
@@ -1461,8 +1417,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proposeTitle => 'Propose a place for today';
 
   @override
-  String get proposeBody =>
-      'You can propose one place a day. It goes on today\'s list and everyone can vote for it.';
+  String get proposeBody => 'You can propose one place a day. It goes on today\'s list and everyone can vote for it.';
 
   @override
   String proposeUsedNote(String place) {
@@ -1533,8 +1488,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultNoneTitle => 'No decision';
 
   @override
-  String get resultNoneBody =>
-      'Nobody voted today. Everyone makes their own plans.';
+  String get resultNoneBody => 'Nobody voted today. Everyone makes their own plans.';
 
   @override
   String get resultNoneTokens => 'Your super-like and veto are still available';
@@ -1548,8 +1502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get resultCafFallbackSub =>
-      'Outside won, but there was nowhere left to go';
+  String get resultCafFallbackSub => 'Outside won, but there was nowhere left to go';
 
   @override
   String get noticeForcedTitle => 'Poll closed early';
@@ -1570,12 +1523,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noticeTieBadWeather =>
-      'The weather was bad, so the tie went to the cafeteria.';
+  String get noticeTieBadWeather => 'The weather was bad, so the tie went to the cafeteria.';
 
   @override
-  String get noticeTieGoodWeather =>
-      'The weather was fine, so the tie went outside.';
+  String get noticeTieGoodWeather => 'The weather was fine, so the tie went outside.';
 
   @override
   String noticePlaceTieLongest(String other) {
@@ -1601,8 +1552,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticeFallbackTitle => 'Back to the cafeteria';
 
   @override
-  String get noticeFallbackBody =>
-      'Outside won, but there was no place left on the list. When the list is empty, the cafeteria wins.';
+  String get noticeFallbackBody => 'Outside won, but there was no place left on the list. When the list is empty, the cafeteria wins.';
 
   @override
   String get breakdownHeading => 'HOW IT WAS DECIDED';
@@ -1617,8 +1567,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tieBadge => 'Tie';
 
   @override
-  String get breakdownNotCounted =>
-      'Outside didn\'t win, so place votes weren\'t counted. Super-likes and vetoes used are spent for this week.';
+  String get breakdownNotCounted => 'Outside didn\'t win, so place votes weren\'t counted. Super-likes and vetoes used are spent for this week.';
 
   @override
   String get breakdownEmpty => 'There were no places on today\'s list.';
@@ -1656,20 +1605,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get errorCandidateUnavailable =>
-      'This place is no longer on today\'s list.';
+  String get errorCandidateUnavailable => 'This place is no longer on today\'s list.';
 
   @override
-  String get errorSuperUsedWeek =>
-      'You\'ve used your super-like this week. It resets on Monday.';
+  String get errorSuperUsedWeek => 'You\'ve used your super-like this week. It resets on Monday.';
 
   @override
-  String get errorVetoUsedWeek =>
-      'You\'ve used your veto this week. It resets on Monday.';
+  String get errorVetoUsedWeek => 'You\'ve used your veto this week. It resets on Monday.';
 
   @override
-  String get errorSuperVetoSameDay =>
-      'You can\'t use a super-like and a veto on the same day.';
+  String get errorSuperVetoSameDay => 'You can\'t use a super-like and a veto on the same day.';
 
   @override
   String get errorLastPlace => 'The last place left can\'t be vetoed.';
@@ -1773,8 +1718,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBlockedTitle => 'Notifications are off';
 
   @override
-  String get notifBlockedBody =>
-      'Your phone isn\'t showing Lunchly notifications. Turn them on to get poll and decision alerts.';
+  String get notifBlockedBody => 'Your phone isn\'t showing Lunchly notifications. Turn them on to get poll and decision alerts.';
 
   @override
   String get notifBlockedAction => 'Turn on';
@@ -1800,8 +1744,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuEmptyTitle => 'No menu yet';
 
   @override
-  String get menuEmptyBody =>
-      'Share a screenshot of the cafeteria\'s Instagram story and Lunchly will pull out the menu.';
+  String get menuEmptyBody => 'Share a screenshot of the cafeteria\'s Instagram story and Lunchly will pull out the menu.';
 
   @override
   String get menuAdd => 'Add menu';
@@ -1840,15 +1783,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuSourceTitle => 'Add today\'s menu';
 
   @override
-  String get menuSourceBody =>
-      'The cafeteria posts the menu in its Instagram stories. Give us the screenshots and Lunchly does the rest.';
+  String get menuSourceBody => 'The cafeteria posts the menu in its Instagram stories. Give us the screenshots and Lunchly does the rest.';
 
   @override
   String get menuHowTo1 => 'Open the cafeteria\'s stories on Instagram';
 
   @override
-  String get menuHowTo2 =>
-      'Screenshot every story that shows the menu (main course, desserts…)';
+  String get menuHowTo2 => 'Screenshot every story that shows the menu (main course, desserts…)';
 
   @override
   String get menuHowTo3 => 'Pick the screenshots here';
@@ -1857,8 +1798,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuHowTo3Share => 'Pick them here, or Share → Lunchly';
 
   @override
-  String get menuShareUnusable =>
-      'We couldn\'t open the shared image. Share a PNG, JPG or WebP screenshot under 10 MB.';
+  String get menuShareUnusable => 'We couldn\'t open the shared image. Share a PNG, JPG or WebP screenshot under 10 MB.';
 
   @override
   String get menuPickGallery => 'Pick screenshots';
@@ -1899,8 +1839,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuIntakeTitleMany => 'Is this today\'s menu?';
 
   @override
-  String get menuIntakeBody =>
-      'We read the dishes and list them in Turkish and English. If the menu spans several stories, add them all; each dish is listed once. You check before publishing.';
+  String get menuIntakeBody => 'We read the dishes and list them in Turkish and English. If the menu spans several stories, add them all; each dish is listed once. You check before publishing.';
 
   @override
   String menuShotsLabel(int count, int max) {
@@ -2005,23 +1944,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuNotFoundTitle => 'No menu found in this image';
 
   @override
-  String get menuNotFoundBody =>
-      'The image may be blurry, or the menu may be cut off. Try a new screenshot that shows the whole story.';
+  String get menuNotFoundBody => 'The image may be blurry, or the menu may be cut off. Try a new screenshot that shows the whole story.';
 
   @override
   String get menuReadErrorTitle => 'Couldn\'t read the menu right now';
 
   @override
-  String get menuReadErrorBody =>
-      'The connection or the reading service didn\'t respond. Try again in a bit, or type the menu in.';
+  String get menuReadErrorBody => 'The connection or the reading service didn\'t respond. Try again in a bit, or type the menu in.';
 
   @override
-  String get menuReadLimitBody =>
-      'You\'ve read a lot of menus today. Try again tomorrow, or type the menu in.';
+  String get menuReadLimitBody => 'You\'ve read a lot of menus today. Try again tomorrow, or type the menu in.';
 
   @override
-  String get menuImagesTooLarge =>
-      'The images are too large in total. Try again with fewer images, or type the menu in.';
+  String get menuImagesTooLarge => 'The images are too large in total. Try again with fewer images, or type the menu in.';
 
   @override
   String get menuPickOther => 'Pick another image';
@@ -2082,15 +2017,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get menuAddedNone =>
-      'Every dish in the new image is already on the list.';
+  String get menuAddedNone => 'Every dish in the new image is already on the list.';
 
   @override
   String get menuFresh => 'NEW';
 
   @override
-  String get menuReviewHint =>
-      'Fix anything read wrong. English names were translated automatically.';
+  String get menuReviewHint => 'Fix anything read wrong. English names were translated automatically.';
 
   @override
   String menuUnsureCount(int count) {
@@ -2098,8 +2031,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get menuManualHint =>
-      'Add dishes by category. Empty English names are translated when you publish.';
+  String get menuManualHint => 'Add dishes by category. Empty English names are translated when you publish.';
 
   @override
   String get menuNameTrHint => 'Turkish name';
@@ -2125,8 +2057,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuPublish => 'Publish menu';
 
   @override
-  String get menuPublishNote =>
-      'This group\'s menu reminder won\'t be sent today';
+  String get menuPublishNote => 'This group\'s menu reminder won\'t be sent today';
 
   @override
   String get menuAddToMenu => 'Add to menu';
@@ -2202,8 +2133,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuReplaceYou => 'You · just now';
 
   @override
-  String get menuReplaceBody =>
-      'No notification goes out; the menu card just updates.';
+  String get menuReplaceBody => 'No notification goes out; the menu card just updates.';
 
   @override
   String get menuPublishedTitle => 'Menu published';
@@ -2236,8 +2166,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuBackToToday => 'Back to Today';
 
   @override
-  String get errorMenuReadLimit =>
-      'You\'ve read a lot of menus today. Try again tomorrow.';
+  String get errorMenuReadLimit => 'You\'ve read a lot of menus today. Try again tomorrow.';
 
   @override
   String get errorMenuItemsRequired => 'Add at least one dish.';
@@ -2287,8 +2216,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get membersSelfHint =>
-      'You can\'t change your own role here; use “Leave group”.';
+  String get membersSelfHint => 'You can\'t change your own role here; use “Leave group”.';
 
   @override
   String get membersMakeAdmin => 'Make admin';
@@ -2300,8 +2228,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membersRemove => 'Remove from group';
 
   @override
-  String get membersRemoveFoot =>
-      'Removed people can rejoin with the invite code. To keep them out, get a new code.';
+  String get membersRemoveFoot => 'Removed people can rejoin with the invite code. To keep them out, get a new code.';
 
   @override
   String membersRemoveTitle(String name) {
@@ -2309,8 +2236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get membersRemoveBody =>
-      'Their votes in today\'s open poll are removed. Past days stay as they were.';
+  String get membersRemoveBody => 'Their votes in today\'s open poll are removed. Past days stay as they were.';
 
   @override
   String get membersRemoveConfirm => 'Remove';
@@ -2337,8 +2263,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membersRegenTitle => 'Get a new invite code?';
 
   @override
-  String get membersRegenBody =>
-      'The old code stops working. Current members aren\'t affected.';
+  String get membersRegenBody => 'The old code stops working. Current members aren\'t affected.';
 
   @override
   String get membersRegenConfirm => 'Get new code';
@@ -2350,8 +2275,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaveHeirTitle => 'Pick an admin before you leave';
 
   @override
-  String get leaveHeirBody =>
-      'You\'re the group\'s only admin. Make someone else admin so the group can carry on.';
+  String get leaveHeirBody => 'You\'re the group\'s only admin. Make someone else admin so the group can carry on.';
 
   @override
   String leaveHeirCta(String name) {
@@ -2381,8 +2305,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get deleteGroupData =>
-      'Places, poll history and all menus are deleted';
+  String get deleteGroupData => 'Places, poll history and all menus are deleted';
 
   @override
   String get deleteGroupIrreversible => 'This can\'t be undone';
@@ -2475,8 +2398,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyEmptyTitle => 'No history yet';
 
   @override
-  String get historyEmptyBody =>
-      'Results show up here once the first poll closes.';
+  String get historyEmptyBody => 'Results show up here once the first poll closes.';
 
   @override
   String get historyLoadMore => 'Older days';
@@ -2488,8 +2410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyStep2Heading => 'STEP 2 · SCORES';
 
   @override
-  String get historyNoStep2 =>
-      'Outside didn\'t win, so place votes didn\'t count.';
+  String get historyNoStep2 => 'Outside didn\'t win, so place votes didn\'t count.';
 
   @override
   String historyVetoNote(String name) {
@@ -2572,8 +2493,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduleLineVoted => 'You can change your votes until it closes';
 
   @override
-  String get scheduleLineAbsent =>
-      'You\'re not joining today; you can follow the result live';
+  String get scheduleLineAbsent => 'You\'re not joining today; you can follow the result live';
 
   @override
   String get scheduleLineClosed => 'Today\'s poll is over';
@@ -2630,8 +2550,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingReasonsTitle => 'What went wrong?';
 
   @override
-  String get ratingReasonsHint =>
-      'Optional. The group sees an anonymous summary, never who said what.';
+  String get ratingReasonsHint => 'Optional. The group sees an anonymous summary, never who said what.';
 
   @override
   String get ratingReasonSlow => 'Slow service';
@@ -2672,15 +2591,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingDoneDownTitle => 'Noted';
 
   @override
-  String get ratingDoneDownBody =>
-      'This place will come up on the daily list less often for a while. You can always change your mind.';
+  String get ratingDoneDownBody => 'This place will come up on the daily list less often for a while. You can always change your mind.';
 
   @override
   String get ratingDoneNotWentTitle => 'Got it';
 
   @override
-  String get ratingDoneNotWentBody =>
-      'You didn\'t go today, so there\'s nothing to rate. See you at the next poll.';
+  String get ratingDoneNotWentBody => 'You didn\'t go today, so there\'s nothing to rate. See you at the next poll.';
 
   @override
   String get ratingGroupVotes => 'Group ratings · so far';
@@ -2746,8 +2663,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileHint => 'This name and photo show in all your groups.';
 
   @override
-  String get weatherSettingsIntro =>
-      'On bad-weather days a tie goes to the cafeteria and only nearby places make the list. A day counts as bad weather when the lunchtime forecast crosses one of these thresholds.';
+  String get weatherSettingsIntro => 'On bad-weather days a tie goes to the cafeteria and only nearby places make the list. A day counts as bad weather when the lunchtime forecast crosses one of these thresholds.';
 
   @override
   String get weatherSettingsCold => 'Cold';
@@ -2794,19 +2710,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get weatherSettingsFootnote =>
-      'Snow always counts as bad weather. Changes apply from the next weather check.';
+  String get weatherSettingsFootnote => 'Snow always counts as bad weather. Changes apply from the next weather check.';
 
   @override
-  String get holidaysIntro =>
-      'On public holidays the poll doesn\'t open. If your office works that day you can open it, or add an extra day the office is closed.';
+  String get holidaysIntro => 'On public holidays the poll doesn\'t open. If your office works that day you can open it, or add an extra day the office is closed.';
 
   @override
   String get holidaysUpcoming => 'UPCOMING HOLIDAYS';
 
   @override
-  String get holidaysNone =>
-      'No holidays fall on your poll days in the next 12 months.';
+  String get holidaysNone => 'No holidays fall on your poll days in the next 12 months.';
 
   @override
   String holidaysMetaOpen(String dates) {
@@ -2837,8 +2750,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get holidaysSwitchHint =>
-      'With the switch on, the poll opens that day as usual.';
+  String get holidaysSwitchHint => 'With the switch on, the poll opens that day as usual.';
 
   @override
   String get holidaysAddClosed => 'Add a day the office is closed';
@@ -2895,12 +2807,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTravelDrive => 'By car';
 
   @override
-  String get placeTravelAutoHint =>
-      'By car when it\'s beyond the walking limit.';
+  String get placeTravelAutoHint => 'By car when it\'s beyond the walking limit.';
 
   @override
-  String get placeTravelWalkHint =>
-      'Always on foot, even if it\'s far (e.g. no parking).';
+  String get placeTravelWalkHint => 'Always on foot, even if it\'s far (e.g. no parking).';
 
   @override
   String get placeTravelDriveHint => 'Always by car, even if it\'s close.';
@@ -2925,8 +2835,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get travelSettingsIntro =>
-      'Places within the walking limit are reached on foot, farther ones by car. Any place can be set to always walk or always drive from its edit screen.';
+  String get travelSettingsIntro => 'Places within the walking limit are reached on foot, farther ones by car. Any place can be set to always walk or always drive from its edit screen.';
 
   @override
   String get travelSettingsWalk => 'Walking limit';
@@ -2941,8 +2850,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get travelSettingsDriveHint => 'At most, to make the list';
 
   @override
-  String get travelSettingsFootnote =>
-      'Places beyond the driving limit don\'t join the list on their own, but can still be proposed. Bad weather only limits places you walk to (Bad-weather threshold); places you drive to stay on the list.';
+  String get travelSettingsFootnote => 'Places beyond the driving limit don\'t join the list on their own, but can still be proposed. Bad weather only limits places you walk to (Bad-weather threshold); places you drive to stay on the list.';
 
   @override
   String get errorTravelSettings => 'These values aren\'t valid.';
@@ -2974,8 +2882,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get offlineNeedsConnection =>
-      'You\'re offline. This needs a connection.';
+  String get offlineNeedsConnection => 'You\'re offline. This needs a connection.';
 
   @override
   String get deleteAccount => 'Delete account';
@@ -2987,19 +2894,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountHandOverTitle => 'Hand over admin first';
 
   @override
-  String get deleteAccountHandOverBody =>
-      'You\'re the only admin of these groups. Before you delete your account, pick a new admin for each one or delete the group.';
+  String get deleteAccountHandOverBody => 'You\'re the only admin of these groups. Before you delete your account, pick a new admin for each one or delete the group.';
 
   @override
   String get deleteAccountTitle => 'Delete your account?';
 
   @override
-  String get deleteAccountPersonal =>
-      'Your profile, photo, votes and ratings are deleted';
+  String get deleteAccountPersonal => 'Your profile, photo, votes and ratings are deleted';
 
   @override
-  String get deleteAccountShared =>
-      'You leave all your groups; their history and the places and menus you added stay';
+  String get deleteAccountShared => 'You leave all your groups; their history and the places and menus you added stay';
 
   @override
   String deleteAccountSoloGroups(String names) {
@@ -3018,8 +2922,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountConfirm => 'Delete my account permanently';
 
   @override
-  String get errorAccountLastAdmin =>
-      'Before deleting your account, pick a new admin for the groups you\'re the only admin of.';
+  String get errorAccountLastAdmin => 'Before deleting your account, pick a new admin for the groups you\'re the only admin of.';
 
   @override
   String get privacyPolicy => 'Privacy policy';
@@ -3037,8 +2940,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackTitle => 'Feedback';
 
   @override
-  String get feedbackIntro =>
-      'You’re using a test version of Lunchly. Tell us anything that tripped you up, felt odd or could be better. Small things help too.';
+  String get feedbackIntro => 'You’re using a test version of Lunchly. Tell us anything that tripped you up, felt odd or could be better. Small things help too.';
 
   @override
   String get feedbackKindHeading => 'WHAT’S IT ABOUT?';
@@ -3056,8 +2958,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackMessageHeading => 'TELL US';
 
   @override
-  String get feedbackHintBug =>
-      'What did you do, what did you expect, what happened?';
+  String get feedbackHintBug => 'What did you do, what did you expect, what happened?';
 
   @override
   String get feedbackHintIdea => 'What would you like, and how?';
@@ -3120,15 +3021,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackNeedText => 'Write a few words first.';
 
   @override
-  String get feedbackOffline =>
-      'Couldn’t send. Check your internet connection and try again. What you wrote is still here.';
+  String get feedbackOffline => 'Couldn’t send. Check your internet connection and try again. What you wrote is still here.';
 
   @override
   String get feedbackThanksTitle => 'Thank you!';
 
   @override
-  String get feedbackThanksBody =>
-      'Your feedback reached the developer. Every one gets read.';
+  String get feedbackThanksBody => 'Your feedback reached the developer. Every one gets read.';
 
   @override
   String get feedbackBackToToday => 'Back to Today';
@@ -3140,8 +3039,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackDiscardTitle => 'Discard this feedback?';
 
   @override
-  String get feedbackDiscardBody =>
-      'What you wrote and the attached image will be lost.';
+  String get feedbackDiscardBody => 'What you wrote and the attached image will be lost.';
 
   @override
   String get feedbackDiscard => 'Discard';
@@ -3168,8 +3066,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackPenBlack => 'Black pen';
 
   @override
-  String get errorFeedbackRateLimited =>
-      'You’ve sent a lot of feedback today. Try again tomorrow.';
+  String get errorFeedbackRateLimited => 'You’ve sent a lot of feedback today. Try again tomorrow.';
 
   @override
   String get peopleOpenHint => 'See who voted';
@@ -3207,12 +3104,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleYouWaiting => 'You haven\'t voted';
 
   @override
-  String get peopleFootOpen =>
-      'Votes are visible to the group. They can change until the poll closes.';
+  String get peopleFootOpen => 'Votes are visible to the group. They can change until the poll closes.';
 
   @override
-  String get peopleFootClosed =>
-      'The poll is closed; these are the final votes.';
+  String get peopleFootClosed => 'The poll is closed; these are the final votes.';
 
   @override
   String get placesImportSection => 'FROM YOUR OTHER GROUPS';
@@ -3252,8 +3147,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesImportSameOfficeTitle => 'Same office';
 
   @override
-  String get placesImportSameOfficeBody =>
-      'Walking and driving times are copied as they are.';
+  String get placesImportSameOfficeBody => 'Walking and driving times are copied as they are.';
 
   @override
   String placesImportFarOfficeTitle(String distance) {
@@ -3264,8 +3158,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesImportOtherOfficeTitle => 'Times will be worked out again';
 
   @override
-  String get placesImportFarOfficeBody =>
-      'Walking and driving times are worked out again from this group’s office.';
+  String get placesImportFarOfficeBody => 'Walking and driving times are worked out again from this group’s office.';
 
   @override
   String placesImportSelected(int selected, int total) {
@@ -3285,8 +3178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesImportManual => 'added by hand';
 
   @override
-  String get placesImportFootnote =>
-      'Notes, ratings and visit history aren’t copied. Archived places aren’t listed.';
+  String get placesImportFootnote => 'Notes, ratings and visit history aren’t copied. Archived places aren’t listed.';
 
   @override
   String placesImportCta(int count) {
@@ -3328,8 +3220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placesImportNothingNew =>
-      'The places you chose are already in the list.';
+  String get placesImportNothingNew => 'The places you chose are already in the list.';
 
   @override
   String get placesAddChoiceSearch => 'Search Google';
@@ -3341,8 +3232,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesAddChoiceImport => 'Take from your other groups';
 
   @override
-  String get placesAddChoiceImportBody =>
-      'Copy places from your other groups into this list';
+  String get placesAddChoiceImportBody => 'Copy places from your other groups into this list';
 
   @override
   String get placeBadgeNew => 'New';
@@ -3354,6 +3244,333 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorInvalidImport => 'Choose between 1 and 100 places.';
 
   @override
-  String get errorPlaceNotFound =>
-      'One of the places you chose is gone or archived. Refresh the list and try again.';
+  String get errorPlaceNotFound => 'One of the places you chose is gone or archived. Refresh the list and try again.';
+
+  @override
+  String get sourceManual => 'Picked by an admin';
+
+  @override
+  String sourcePickedBy(String name) {
+    return 'Picked by $name';
+  }
+
+  @override
+  String get errorInvalidPollTimes => 'The poll must open today, close before midnight and last at least 5 minutes.';
+
+  @override
+  String get errorInvalidPlacePicks => 'Pick between 2 and 20 places.';
+
+  @override
+  String get errorPollExists => 'This group already has a poll today.';
+
+  @override
+  String get errorPollNotOpenYet => 'The poll hasn\'t opened yet.';
+
+  @override
+  String get errorPollAlreadyOpen => 'The poll has opened and can no longer be cancelled.';
+
+  @override
+  String get manualPollsEyebrow => 'Polls in this group are opened by hand';
+
+  @override
+  String get noPollOpenedTitle => 'No poll today';
+
+  @override
+  String get manualNoPollAdminBody => 'If you\'re meeting today, open the poll: add the menu, choose the places, set the time.';
+
+  @override
+  String get manualNoPollMemberBody => 'If you\'re meeting today, an admin opens the poll. You\'ll get a notification.';
+
+  @override
+  String get noPollAdminHint => 'If you\'re meeting today, you can open a poll by hand.';
+
+  @override
+  String get openPollCta => 'Open a poll';
+
+  @override
+  String scheduledEyebrow(String name) {
+    return 'Poll opens · scheduled by $name';
+  }
+
+  @override
+  String scheduledBody(String time) {
+    return 'Everyone gets a notification when it opens. It closes at $time.';
+  }
+
+  @override
+  String get scheduledPlaces => 'Places';
+
+  @override
+  String get scheduledMenu => 'Menu';
+
+  @override
+  String get scheduledMenuAdded => 'Added';
+
+  @override
+  String get scheduledMenuMissing => 'Not added';
+
+  @override
+  String get scheduledCancel => 'Cancel the poll';
+
+  @override
+  String get scheduledCancelTitle => 'Cancel the poll?';
+
+  @override
+  String get scheduledCancelBody => 'The scheduled poll is deleted and no one is notified. You can open another one today.';
+
+  @override
+  String get scheduledCancelConfirm => 'Cancel poll';
+
+  @override
+  String get scheduledCancelledToast => 'Poll cancelled.';
+
+  @override
+  String get pollOpenedToast => 'The poll is open. Everyone is being notified.';
+
+  @override
+  String pollScheduledToast(String time) {
+    return 'Poll scheduled. Everyone is notified at $time.';
+  }
+
+  @override
+  String get offDayHolidayTitle => 'Today is a public holiday';
+
+  @override
+  String offDayHolidayBody(String name) {
+    return 'No poll opens by itself on $name. If the office is open, you can still open one.';
+  }
+
+  @override
+  String get offDayNotPollDayTitle => 'Today isn\'t a poll day';
+
+  @override
+  String offDayNotPollDayBody(String group) {
+    return '$group has no automatic poll today. If you\'re meeting today, you can still open one.';
+  }
+
+  @override
+  String get offDayGo => 'Open a poll anyway';
+
+  @override
+  String get openPollTitle => 'Open a poll';
+
+  @override
+  String openPollProgress(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get openPollStepMenu => 'Menu';
+
+  @override
+  String get openPollStepPlaces => 'Places';
+
+  @override
+  String get openPollStepTime => 'Time';
+
+  @override
+  String get openPollMenuTitle => 'Cafeteria menu';
+
+  @override
+  String get openPollMenuBody => 'First, everyone votes cafeteria or outside. Seeing the menu makes that easier.';
+
+  @override
+  String get openPollAddMenu => 'Add the menu';
+
+  @override
+  String get openPollAddMenuHint => 'Read from an Instagram story screenshot, or typed in';
+
+  @override
+  String get openPollMenuAdded => 'Today\'s menu is in';
+
+  @override
+  String get openPollMenuChange => 'Change';
+
+  @override
+  String get openPollMenuLater => 'You can add the menu later too, from the Today screen while the poll is open.';
+
+  @override
+  String get openPollSkipMenu => 'Continue without a menu';
+
+  @override
+  String get openPollPlacesTitle => 'Which places are on the list?';
+
+  @override
+  String get openPollPlacesBody => 'If you go out, step 2 picks from this list.';
+
+  @override
+  String get openPollModeApp => 'Let the app pick';
+
+  @override
+  String get openPollModePick => 'I\'ll pick';
+
+  @override
+  String get openPollAppPicksTitle => 'A list is made as on any day';
+
+  @override
+  String get openPollSlotFavourites => 'Favourites';
+
+  @override
+  String get openPollSlotFavouritesBody => 'The best-liked places';
+
+  @override
+  String get openPollSlotRotation => 'Not visited in a while';
+
+  @override
+  String get openPollSlotRotationBody => 'Places you haven\'t been to lately';
+
+  @override
+  String get openPollSlotDiscovery => 'Discovery';
+
+  @override
+  String get openPollSlotDiscoveryBody => 'Somewhere you\'ve never been';
+
+  @override
+  String get openPollAppPicksNote => 'In bad weather, places too far to walk are left out. Members can still propose one place a day.';
+
+  @override
+  String openPollPickedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places picked',
+      one: '1 place picked',
+      zero: 'No places picked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openPollPickMin(int count) {
+    return 'at least $count';
+  }
+
+  @override
+  String get openPollPickAtLeast => 'Pick at least 2 places.';
+
+  @override
+  String openPollPickAtMost(int count) {
+    return 'You can pick up to $count places.';
+  }
+
+  @override
+  String get openPollNotEnoughPlaces => 'The list needs at least 2 places. Add some in Places first, or let the app pick.';
+
+  @override
+  String get openPollPickNote => 'Your picks stay on the list in bad weather too. Members can still propose one place a day.';
+
+  @override
+  String get openPollTimesTitle => 'When does it open?';
+
+  @override
+  String get openPollTimesBody => 'The poll closes by itself at the end time.';
+
+  @override
+  String get openPollStart => 'Start';
+
+  @override
+  String openPollStartNow(String time) {
+    return 'Now · $time';
+  }
+
+  @override
+  String get openPollStartLater => 'Pick a time';
+
+  @override
+  String get openPollToday => 'Today';
+
+  @override
+  String get openPollStartEarlier => 'Start 5 minutes earlier';
+
+  @override
+  String get openPollStartLaterBy5 => 'Start 5 minutes later';
+
+  @override
+  String get openPollStartTooEarly => 'The start can be 5 minutes from now at the earliest.';
+
+  @override
+  String get openPollEnd => 'End';
+
+  @override
+  String openPollStaysOpen(String duration) {
+    return 'Open for $duration';
+  }
+
+  @override
+  String get openPollEndEarlier => 'End 5 minutes earlier';
+
+  @override
+  String get openPollEndLater => 'End 5 minutes later';
+
+  @override
+  String get openPollMinLength => 'The poll has to stay open at least 5 minutes.';
+
+  @override
+  String get openPollCloseBeforeMidnight => 'The poll has to close before midnight.';
+
+  @override
+  String get openPollQuickLength => 'Quick length';
+
+  @override
+  String openPollPlusMinutes(int minutes) {
+    return '+$minutes min';
+  }
+
+  @override
+  String openPollSummaryMenu(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added · $count dishes',
+      one: 'Added · 1 dish',
+      zero: 'Added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openPollSummaryApp => 'The app picks';
+
+  @override
+  String openPollSummaryPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places picked',
+      one: '1 place picked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openPollSummaryVoting => 'Voting';
+
+  @override
+  String get openPollNowNote => 'The poll opens right away and everyone is notified.';
+
+  @override
+  String get openPollLaterNote => 'Everyone, you included, is notified at the start time. No one can vote before then.';
+
+  @override
+  String get openPollNowCta => 'Open the poll now';
+
+  @override
+  String openPollScheduleCta(String time) {
+    return 'Schedule the poll · $time';
+  }
+
+  @override
+  String get autoPollsLabel => 'Open every day automatically';
+
+  @override
+  String get autoPollsOnHint => 'The poll opens by itself on poll days, on time.';
+
+  @override
+  String get autoPollsOffHint => 'Off: admins open the poll when needed.';
+
+  @override
+  String get manualPollsCreateNote => 'No poll times or days to set. On days you meet, an admin opens the poll from the Today screen and picks its times then.';
+
+  @override
+  String get settingsPollTimesManual => 'Opened by hand';
 }

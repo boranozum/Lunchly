@@ -117,6 +117,16 @@ String? _knownMessage(AppLocalizations l10n, Object error) {
         return l10n.errorInvalidImport;
       case 'place_not_found':
         return l10n.errorPlaceNotFound;
+      case 'invalid_poll_times':
+        return l10n.errorInvalidPollTimes;
+      case 'invalid_place_picks':
+        return l10n.errorInvalidPlacePicks;
+      case 'poll_exists':
+        return l10n.errorPollExists;
+      case 'poll_not_open_yet':
+        return l10n.errorPollNotOpenYet;
+      case 'poll_already_open':
+        return l10n.errorPollAlreadyOpen;
     }
   }
   return null;

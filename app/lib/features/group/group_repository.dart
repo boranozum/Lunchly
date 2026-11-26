@@ -52,6 +52,7 @@ class Group {
     this.pollClose = const TimeOfDay(hour: 11, minute: 45),
     this.workdays = const {1, 2, 3, 4, 5},
     this.ratingPrompt = const TimeOfDay(hour: 13, minute: 30),
+    this.autoPolls = true,
   });
 
   final String id;
@@ -65,6 +66,10 @@ class Group {
 
   /// When members are asked how lunch was (F-81).
   final TimeOfDay ratingPrompt;
+
+  /// Polls open by themselves on [workdays]; when false, admins open them by
+  /// hand (`open_poll`).
+  final bool autoPolls;
 
   factory Group.fromJson(Map<String, dynamic> json) => Group(
     id: json['id'] as String,
@@ -80,6 +85,7 @@ class Group {
     ratingPrompt:
         _time(json['rating_prompt_time']) ??
         const TimeOfDay(hour: 13, minute: 30),
+    autoPolls: json['auto_polls'] as bool? ?? true,
   );
 
   /// Postgres `time` comes as "HH:MM:SS".
@@ -299,7 +305,7 @@ class GroupRepository {
         .select(
           'role, joined_at, '
           'groups(id, name, invite_code, poll_open_time, poll_close_time, '
-          'workdays, rating_prompt_time)',
+          'workdays, rating_prompt_time, auto_polls)',
         )
         .eq('user_id', _uid)
         .order('joined_at');
@@ -314,17 +320,19 @@ class GroupRepository {
 
   /// Creates a group with [schedule] and [office] and makes the user its
   /// admin. Raises `invalid_schedule` if the times are out of order and
-  /// `invalid_location` for coordinates out of range.
+  /// `invalid_location` for coordinates out of range. Without [autoPolls]
+  /// the schedule isn't sent: the server keeps its defaults.
   Future<Group> createGroup(
     String name, {
     GroupSchedule schedule = const GroupSchedule(),
     LatLng? office,
+    bool autoPolls = true,
   }) async {
     final row = await _client.rpc<Map<String, dynamic>>(
       'create_group',
       params: {
         'p_name': name,
-        ...schedule.toRpcParams(),
+        if (autoPolls) ...schedule.toRpcParams() else 'p_auto_polls': false,
         if (office != null) ...{
           'p_office_lat': office.latitude,
           'p_office_lng': office.longitude,
@@ -577,7 +585,7 @@ class GroupRepository {
           'rating_prompt_time, office_lat, office_lng, '
           'bad_weather_feels_like_min, bad_weather_feels_like_max, '
           'bad_weather_precip_mm_h, bad_weather_max_walk_minutes, '
-          'max_walk_minutes, max_drive_minutes',
+          'max_walk_minutes, max_drive_minutes, auto_polls',
         )
         .eq('id', groupId)
         .single();
@@ -598,6 +606,12 @@ class GroupRepository {
       holidayExceptions: (await overrides).length,
     );
   }
+
+  /// Turns automatic polls on or off (admins only). Raises `not_an_admin`.
+  Future<void> setAutoPolls(String groupId, bool on) => _client.rpc<void>(
+    'set_auto_polls',
+    params: {'p_group_id': groupId, 'p_on': on},
+  );
 
   /// Saves the bad-weather thresholds (admins only). Raises `not_an_admin`
   /// or `invalid_weather_settings`.
@@ -757,6 +771,7 @@ class GroupSettings {
     this.memberCount = 1,
     this.adminCount = 1,
     this.holidayExceptions = 0,
+    this.autoPolls = true,
   });
 
   final String id;
@@ -779,6 +794,9 @@ class GroupSettings {
   /// Holiday overrides from today on (extra closed days or un-skipped
   /// holidays).
   final int holidayExceptions;
+
+  /// See [Group.autoPolls].
+  final bool autoPolls;
 
   factory GroupSettings.fromJson(
     Map<String, dynamic> json, {
@@ -828,6 +846,7 @@ class GroupSettings {
       memberCount: memberCount,
       adminCount: adminCount,
       holidayExceptions: holidayExceptions,
+      autoPolls: json['auto_polls'] as bool? ?? true,
     );
   }
 
@@ -838,6 +857,7 @@ class GroupSettings {
     WeatherThresholds? weather,
     TravelLimits? travel,
     int? holidayExceptions,
+    bool? autoPolls,
   }) => GroupSettings(
     id: id,
     name: name ?? this.name,
@@ -852,6 +872,7 @@ class GroupSettings {
     memberCount: memberCount,
     adminCount: adminCount,
     holidayExceptions: holidayExceptions ?? this.holidayExceptions,
+    autoPolls: autoPolls ?? this.autoPolls,
   );
 }
 

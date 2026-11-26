@@ -10,6 +10,7 @@ import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../group/office_location_step.dart';
+import '../group/auto_polls_switch.dart';
 import '../group/schedule_editor.dart';
 import '../onboarding/onboarding_widgets.dart';
 import 'group_exit.dart';
@@ -151,6 +152,22 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
     } catch (e, st) {
       if (mounted) showError(context, e, st);
       return false;
+    }
+  }
+
+  /// Turns automatic polls on or off, showing the change right away.
+  Future<void> _setAutoPolls(bool on) async {
+    final before = _settings!;
+    setState(() => _settings = before.copyWith(autoPolls: on));
+    try {
+      await _repo.setAutoPolls(before.id, on);
+      if (!mounted) return;
+      _changed = true;
+      showMessage(context, AppLocalizations.of(context).settingsSaved);
+    } catch (e, st) {
+      if (!mounted) return;
+      setState(() => _settings = before);
+      showError(context, e, st);
     }
   }
 
@@ -411,16 +428,30 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
         SettingsSection(
           title: l10n.settingsSectionPoll,
           rows: [
-            SettingsRow(
-              label: l10n.settingsPollTimesRow,
-              value:
-                  '${_hhmm(s.schedule.pollOpen)}–${_hhmm(s.schedule.pollClose)}',
-              onTap: _editSchedule,
+            AutoPollsSwitch(
+              value: s.autoPolls,
+              onChanged: _setAutoPolls,
+              card: false,
             ),
-            SettingsRow(
-              label: l10n.settingsHolidaysRow,
-              value: l10n.settingsHolidayExceptions(s.holidayExceptions),
-              onTap: _editHolidays,
+            // Without automatic polls these don't apply; they stay editable
+            // for when it's turned back on (design board 116).
+            Opacity(
+              opacity: s.autoPolls ? 1 : 0.5,
+              child: SettingsRow(
+                label: l10n.settingsPollTimesRow,
+                value: s.autoPolls
+                    ? '${_hhmm(s.schedule.pollOpen)}–${_hhmm(s.schedule.pollClose)}'
+                    : l10n.settingsPollTimesManual,
+                onTap: _editSchedule,
+              ),
+            ),
+            Opacity(
+              opacity: s.autoPolls ? 1 : 0.5,
+              child: SettingsRow(
+                label: l10n.settingsHolidaysRow,
+                value: l10n.settingsHolidayExceptions(s.holidayExceptions),
+                onTap: _editHolidays,
+              ),
             ),
             SettingsRow(
               label: l10n.settingsBadWeatherRow,

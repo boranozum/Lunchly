@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../menu/menu_widgets.dart';
+import '../onboarding/onboarding_widgets.dart' show PrimaryCtaButton;
 import '../rating/rating_repository.dart';
 import '../rating/rating_sheet.dart';
 import 'people_sheet.dart';
@@ -241,6 +242,8 @@ class TodayBody extends StatelessWidget {
     required this.step2,
     this.onAddMenu,
     this.ratings,
+    this.onOpenPoll,
+    this.onCancelScheduled,
   });
 
   final TodayController controller;
@@ -255,6 +258,12 @@ class TodayBody extends StatelessWidget {
   /// Post-lunch rating (F-81); null hides the rating card.
   final RatingRepository? ratings;
 
+  /// Opens today's poll by hand; set for admins only.
+  final VoidCallback? onOpenPoll;
+
+  /// Cancels a poll opened by hand for later; set for admins only.
+  final VoidCallback? onCancelScheduled;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -264,6 +273,7 @@ class TodayBody extends StatelessWidget {
         !absent &&
         (phase == TodayPhase.before ||
             phase == TodayPhase.opening ||
+            phase == TodayPhase.scheduled ||
             phase == TodayPhase.open);
 
     final menu = controller.snapshot?.menu;
@@ -280,9 +290,21 @@ class TodayBody extends StatelessWidget {
         poll.isClosed &&
         poll.outcome == PollOutcome.cafeteria;
 
-    // After an outside lunch, from the group's rating time on.
+    // After an outside lunch, from the group's rating time on; for a poll
+    // opened by hand, not before 90 minutes after it closed (as the push).
     final prompt = controller.group.ratingPrompt;
     final now = controller.clock();
+    var promptAt = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      prompt.hour,
+      prompt.minute,
+    );
+    if (poll?.closedAt case final closed? when poll!.isManual) {
+      final late = closed.add(const Duration(minutes: 90));
+      if (late.isAfter(promptAt)) promptAt = late;
+    }
     final askRating =
         ratings != null &&
         !absent &&
@@ -291,9 +313,7 @@ class TodayBody extends StatelessWidget {
         poll.isClosed &&
         poll.outcome == PollOutcome.outside &&
         poll.winnerPlaceId != null &&
-        !now.isBefore(
-          DateTime(now.year, now.month, now.day, prompt.hour, prompt.minute),
-        );
+        !now.isBefore(promptAt);
 
     final children = <Widget>[
       if (phase == TodayPhase.loading && controller.error != null)
@@ -303,6 +323,8 @@ class TodayBody extends StatelessWidget {
       if (absent && phase != TodayPhase.loading && phase != TodayPhase.noPoll)
         _AbsentBanner(onImIn: () => onSetAbsent(false)),
       if (phase == TodayPhase.before) _BeforeCard(controller: controller),
+      if (phase == TodayPhase.scheduled)
+        _ScheduledCard(controller: controller, onCancel: onCancelScheduled),
       if (phase == TodayPhase.opening)
         _InfoCard(
           icon: Icons.hourglass_top,
@@ -310,10 +332,13 @@ class TodayBody extends StatelessWidget {
           title: l10n.openingTitle,
           body: l10n.openingBody,
         ),
-      if ((phase == TodayPhase.before || phase == TodayPhase.opening) &&
+      if ((phase == TodayPhase.before ||
+              phase == TodayPhase.opening ||
+              phase == TodayPhase.scheduled) &&
           menuCard != null)
         menuCard,
-      if (phase == TodayPhase.noPoll) _NoPollCard(controller: controller),
+      if (phase == TodayPhase.noPoll)
+        _NoPollCard(controller: controller, onOpenPoll: onOpenPoll),
       if (phase == TodayPhase.open) ...[
         if (controller.snapshot!.poll!.weather?.lunch != null)
           WeatherCard(
@@ -755,9 +780,10 @@ class _BeforeCard extends StatelessWidget {
 }
 
 class _NoPollCard extends StatelessWidget {
-  const _NoPollCard({required this.controller});
+  const _NoPollCard({required this.controller, this.onOpenPoll});
 
   final TodayController controller;
+  final VoidCallback? onOpenPoll;
 
   @override
   Widget build(BuildContext context) {
@@ -766,58 +792,210 @@ class _NoPollCard extends StatelessWidget {
     final languageCode = Localizations.localeOf(context).languageCode;
     final skip = controller.todaySkip;
     final next = controller.nextPollAt;
+    final manual = !controller.group.autoPolls;
+    final admin = onOpenPoll != null;
+
+    final String eyebrow;
+    final String title;
+    final String? body;
+    if (manual) {
+      // Design boards 107/108: a group whose polls are opened by hand.
+      eyebrow = skip != null ? l10n.holidayEyebrow : l10n.manualPollsEyebrow;
+      title = l10n.noPollOpenedTitle;
+      body = admin ? l10n.manualNoPollAdminBody : l10n.manualNoPollMemberBody;
+    } else {
+      eyebrow = skip != null ? l10n.holidayEyebrow : l10n.notWorkdayEyebrow;
+      title = skip != null
+          ? (skip.name(languageCode) ?? l10n.holidayFallbackTitle)
+          : l10n.statusNoPoll;
+      body = admin ? l10n.noPollAdminHint : null;
+    }
+
+    final nextRow = next == null
+        ? null
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: c.surface2,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.schedule, size: 20, color: c.ink2),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '${l10n.nextPoll} '),
+                        TextSpan(
+                          text: l10n.nextPollAt(
+                            DateFormat(
+                              'EEEE d MMMM',
+                              Localizations.localeOf(context).toLanguageTag(),
+                            ).format(next),
+                            hhmmOf(next),
+                          ),
+                          style: TextStyle(
+                            color: c.ink,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    style: TextStyle(
+                      color: c.ink2,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+
+    final extras = <Widget>[
+      if (onOpenPoll case final open?)
+        PrimaryCtaButton(
+          label: l10n.openPollCta,
+          icon: Icons.add,
+          onPressed: open,
+        ),
+      ?nextRow,
+    ];
 
     return _InfoCard(
-      icon: skip != null ? null : Icons.weekend_outlined,
-      mark: skip != null,
-      iconColor: skip != null ? null : c.gold,
-      iconBg: skip != null ? null : c.gold.withValues(alpha: 0.14),
-      eyebrow: skip != null ? l10n.holidayEyebrow : l10n.notWorkdayEyebrow,
-      title: skip != null
-          ? (skip.name(languageCode) ?? l10n.holidayFallbackTitle)
-          : l10n.statusNoPoll,
-      extra: next == null
+      icon: skip != null
           ? null
-          : Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: c.surface2,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.schedule, size: 20, color: c.ink2),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: '${l10n.nextPoll} '),
-                          TextSpan(
-                            text: l10n.nextPollAt(
-                              DateFormat(
-                                'EEEE d MMMM',
-                                Localizations.localeOf(context).toLanguageTag(),
-                              ).format(next),
-                              hhmmOf(next),
-                            ),
+          : manual
+          ? Icons.calendar_today_outlined
+          : Icons.weekend_outlined,
+      mark: skip != null,
+      iconColor: skip != null ? null : (manual ? c.ink2 : c.gold),
+      iconBg: skip != null
+          ? null
+          : (manual ? c.surface2 : c.gold.withValues(alpha: 0.14)),
+      eyebrow: eyebrow,
+      title: title,
+      body: body,
+      extra: extras.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, w) in extras.indexed) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  w,
+                ],
+              ],
+            ),
+    );
+  }
+}
+
+/// A poll an admin opened by hand for later today (design board 115).
+class _ScheduledCard extends StatelessWidget {
+  const _ScheduledCard({required this.controller, this.onCancel});
+
+  final TodayController controller;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final now = controller.clock();
+    final poll = controller.snapshot!.poll!;
+    final opener = controller.memberById(poll.openedBy);
+    final places = [
+      for (final cand in controller.candidates) cand.place.name,
+    ];
+    final facts = [
+      (l10n.scheduledPlaces, places.isEmpty ? '—' : places.join(', ')),
+      (
+        l10n.scheduledMenu,
+        controller.snapshot!.menu != null
+            ? l10n.scheduledMenuAdded
+            : l10n.scheduledMenuMissing,
+      ),
+    ];
+    return _InfoCard(
+      icon: Icons.notifications_none,
+      eyebrow: opener == null
+          ? l10n.beforeEyebrow
+          : l10n.scheduledEyebrow(opener.displayName),
+      title: l10n.beforeIn(
+        formatDuration(l10n, minutesUntil(now, poll.opensAt)),
+        hhmmOf(poll.opensAt),
+      ),
+      body: l10n.scheduledBody(hhmmOf(poll.closesAt)),
+      extra: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: c.surface2,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                for (final (i, (label, value)) in facts.indexed)
+                  Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      border: i == 0
+                          ? null
+                          : Border(top: BorderSide(color: c.border)),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: TextStyle(
+                            color: c.ink3,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            value,
+                            textAlign: TextAlign.right,
                             style: TextStyle(
                               color: c.ink,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                        ],
-                      ),
-                      style: TextStyle(
-                        color: c.ink2,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+              ],
+            ),
+          ),
+          if (onCancel case final cancel?) ...[
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: cancel,
+              style: TextButton.styleFrom(
+                foregroundColor: c.veto,
+                minimumSize: const Size.fromHeight(44),
+              ),
+              child: Text(
+                l10n.scheduledCancel,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
+          ],
+        ],
+      ),
     );
   }
 }

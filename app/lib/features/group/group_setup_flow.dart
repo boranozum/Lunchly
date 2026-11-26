@@ -15,6 +15,7 @@ import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/onboarding_widgets.dart';
 import 'group_repository.dart';
+import 'auto_polls_switch.dart';
 import 'office_location_step.dart';
 import 'schedule_editor.dart';
 
@@ -100,6 +101,11 @@ class _GroupSetupFlowState extends State<GroupSetupFlow>
   bool _nameTried = false;
   bool _copied = false;
   GroupSchedule _schedule = const GroupSchedule();
+
+  /// Polls open by themselves; off, the schedule isn't asked for.
+  bool _autoPolls = true;
+
+  bool get _scheduleOk => !_autoPolls || _schedule.isValid;
 
   /// The office pin. There is no default: it stays null until the user's
   /// location, a search result or a tap on the map sets it.
@@ -213,13 +219,14 @@ class _GroupSetupFlowState extends State<GroupSetupFlow>
 
   Future<void> _create() async {
     final office = _office;
-    if (_busy || !_schedule.isValid || office == null) return;
+    if (_busy || !_scheduleOk || office == null) return;
     setState(() => _busy = true);
     try {
       _group = await widget.repository.createGroup(
         _groupName,
         schedule: _schedule,
         office: office.point,
+        autoPolls: _autoPolls,
       );
       if (mounted) _goTo(GroupSetupStep.created);
     } catch (e, st) {
@@ -347,7 +354,7 @@ class _GroupSetupFlowState extends State<GroupSetupFlow>
           GroupSetupStep.createSchedule => PrimaryCtaButton(
             label: l10n.createGroupCta,
             busy: _busy,
-            dimmed: !_schedule.isValid,
+            dimmed: !_scheduleOk,
             onPressed: _create,
           ),
           GroupSetupStep.created => Column(
@@ -604,11 +611,19 @@ class _GroupSetupFlowState extends State<GroupSetupFlow>
           subtitle: Text(l10n.scheduleSubtitle),
         ),
         const SizedBox(height: 24),
-        ScheduleEditor(
-          schedule: _schedule,
-          enabled: !_busy,
-          onChanged: (s) => setState(() => _schedule = s),
+        AutoPollsSwitch(
+          value: _autoPolls,
+          onChanged: _busy ? null : (v) => setState(() => _autoPolls = v),
         ),
+        const SizedBox(height: 24),
+        if (_autoPolls)
+          ScheduleEditor(
+            schedule: _schedule,
+            enabled: !_busy,
+            onChanged: (s) => setState(() => _schedule = s),
+          )
+        else
+          const ManualPollsNote(),
       ],
     );
   }

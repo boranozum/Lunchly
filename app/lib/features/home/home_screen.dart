@@ -21,6 +21,7 @@ import '../places/places_repository.dart';
 import '../places/place_search_screen.dart';
 import '../places/place_widgets.dart';
 import '../places/places_screen.dart';
+import '../poll/open_poll_screen.dart';
 import '../poll/poll_repository.dart';
 import '../poll/step2_sheets.dart';
 import '../poll/step2_view.dart';
@@ -155,6 +156,69 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     // Realtime normally delivers the new menu; this covers a missed event.
     if (mounted) unawaited(_today.load());
+  }
+
+  /// Opens today's poll by hand (admins): warns first on a day the schedule
+  /// skips, then the three steps.
+  Future<void> _openPoll() async {
+    if (_blockedOffline()) return;
+    final l10n = AppLocalizations.of(context);
+    if (_today.todayIsOff) {
+      final skip = _today.todaySkip;
+      final go = await OffDayWarningSheet.show(
+        context,
+        groupName: widget.active.group.name,
+        holiday: skip == null
+            ? null
+            : skip.name(Localizations.localeOf(context).languageCode) ??
+                  l10n.holidayFallbackTitle,
+      );
+      if (!go || !mounted) return;
+    }
+    final result = await OpenPollScreen.push(
+      context,
+      group: widget.active.group,
+      polls: widget.pollRepository,
+      places: widget.placesRepository,
+      menus: widget.menuRepository,
+      onAddMenu: () => startMenuUpload(
+        context,
+        repository: widget.menuRepository,
+        memberships: widget.memberships,
+        groupId: widget.active.group.id,
+        myName: widget.profile.displayName,
+        clock: widget.clock,
+      ),
+      clock: widget.clock,
+    );
+    if (result == null || !mounted) return;
+    showMessage(
+      context,
+      switch (result.opensAt) {
+        final at? => l10n.pollScheduledToast(hhmmOf(at)),
+        null => l10n.pollOpenedToast,
+      },
+    );
+    await _today.load();
+  }
+
+  /// Cancels a poll opened by hand for later, before it starts.
+  Future<void> _cancelScheduled() async {
+    if (_blockedOffline()) return;
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirm(
+      context,
+      title: l10n.scheduledCancelTitle,
+      body: l10n.scheduledCancelBody,
+      confirmLabel: l10n.scheduledCancelConfirm,
+    );
+    if (!ok || !mounted) return;
+    try {
+      await _today.cancelScheduled();
+      if (mounted) showMessage(context, l10n.scheduledCancelledToast);
+    } catch (e, st) {
+      if (mounted) showError(context, e, st);
+    }
   }
 
   /// Images shared from another app: straight to the menu flow with them.
@@ -437,6 +501,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       TodayPhase.before ||
       TodayPhase.opening => (hhmm(group.pollOpen), l10n.pillOpens),
+      TodayPhase.scheduled => (
+        hhmmOf(poll?.opensAt ?? closesAt),
+        l10n.pillOpens,
+      ),
       TodayPhase.open => (
         hhmmOf(closesAt),
         // Offline, a countdown would pass for live data.
@@ -584,6 +652,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   onSetAbsent: _setAbsent,
                   onAddMenu: _addMenu,
                   ratings: widget.ratingRepository,
+                  onOpenPoll: widget.active.isAdmin ? _openPoll : null,
+                  onCancelScheduled: widget.active.isAdmin
+                      ? _cancelScheduled
+                      : null,
                   step2: Step2Actions(
                     approve: _approve,
                     superLike: _superLike,
