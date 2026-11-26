@@ -23,6 +23,7 @@ import '../group/group_repository.dart';
 import '../settings/account_deletion.dart';
 import '../settings/notification_prefs.dart';
 import '../settings/notification_settings_screen.dart';
+import '../whats_new/whats_new_sheet.dart';
 import 'edit_profile_sheet.dart';
 import 'version_footer.dart';
 
@@ -367,6 +368,42 @@ class _ProfileSheetState extends State<ProfileSheet> {
               ),
             ),
           ),
+          InkWell(
+            onTap: () => WhatsNewScreen.push(context),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.whatsNewTitle,
+                          style: TextStyle(
+                            color: c.ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.whatsNewRowHint,
+                          style: TextStyle(
+                            color: c.ink3,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right, size: 20, color: c.ink3),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           if (DevAccounts.instance != null) ...[
             DevAccountSection(onLeave: () => Navigator.pop(context)),
@@ -388,7 +425,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
           _DeleteAccountRow(onTap: _deleteAccount),
           const SizedBox(height: 8),
           const LegalLinks(),
-          const VersionFooter(),
+          VersionFooter(onTap: () => WhatsNewScreen.push(context)),
         ],
       ),
     );

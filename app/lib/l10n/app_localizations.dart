@@ -62,7 +62,8 @@ import 'app_localizations_tr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,17 +84,18 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('tr')
+    Locale('tr'),
   ];
 
   /// No description provided for @appTitle.
@@ -6016,9 +6019,118 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Elle açılır'**
   String get settingsPollTimesManual;
+
+  /// Release notes sheet and screen title; also the profile-sheet row.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenilikler'**
+  String get whatsNewTitle;
+
+  /// Release notes sheet subtitle for one build.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm {version} ({build}) ile gelenler'**
+  String whatsNewSubtitleOne(String version, String build);
+
+  /// Release notes sheet subtitle when several builds were skipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son açtığından beri {count} güncelleme geldi'**
+  String whatsNewSubtitleMany(int count);
+
+  /// No description provided for @whatsNewOk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get whatsNewOk;
+
+  /// No description provided for @whatsNewSeeAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm yenilikleri gör'**
+  String get whatsNewSeeAll;
+
+  /// Pill on the installed build in the release notes history.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüklü'**
+  String get whatsNewInstalled;
+
+  /// No description provided for @whatsNewRowHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son güncellemelerle gelenler'**
+  String get whatsNewRowHint;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme gerekli'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Lunchly sürümü artık desteklenmiyor. Oy vermeye devam etmek için uygulamayı güncelle.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateInstalledLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüklü sürüm'**
+  String get updateInstalledLabel;
+
+  /// No description provided for @updateRequiredLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gereken'**
+  String get updateRequiredLabel;
+
+  /// Minimum build number on the update-required screen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derleme {build} veya üstü'**
+  String updateRequiredValue(int build);
+
+  /// No description provided for @updateButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelle'**
+  String get updateButton;
+
+  /// No description provided for @updateReopenHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelledikten sonra Lunchly\'yi yeniden aç.'**
+  String get updateReopenHint;
+
+  /// No description provided for @updateOpenFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme sayfası açılamadı. TestFlight ya da Google Play\'den güncelle.'**
+  String get updateOpenFailed;
+
+  /// No description provided for @updateBannerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm hazır'**
+  String get updateBannerTitle;
+
+  /// No description provided for @updateBannerBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Lunchly\'nin yeni sürümü indirilebilir.'**
+  String get updateBannerBody;
+
+  /// No description provided for @updateBannerDismiss.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get updateBannerDismiss;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -6027,25 +6139,26 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en': return AppLocalizationsEn();
-    case 'tr': return AppLocalizationsTr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'tr':
+      return AppLocalizationsTr();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

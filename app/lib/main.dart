@@ -17,6 +17,7 @@ import 'core/screen_capture.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_gate.dart';
 import 'features/menu/share_intake.dart';
+import 'features/update/update_gate.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -67,7 +68,8 @@ class LunchlyApp extends StatelessWidget {
         supportedLocales: AppLocalizations.supportedLocales,
         // The feedback form can attach what was on screen before it.
         builder: (context, child) => ScreenCapture(child: child!),
-        home: const LunchlySplash(child: AuthGate()),
+        // The update check sits above sign-in, so it also covers a broken one.
+        home: const LunchlySplash(child: UpdateGate(child: AuthGate())),
       ),
     );
   }

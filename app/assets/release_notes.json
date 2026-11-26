@@ -1,0 +1,41 @@
+[
+  {
+    "build": 5,
+    "version": "1.0.0",
+    "date": "2026-11-26",
+    "items": [
+      {
+        "icon": "play",
+        "tr": { "title": "Anketi sen aç", "body": "Yöneticiler otomatik anketleri durdurup bugünün anketini grup hazır olduğunda açabilir." },
+        "en": { "title": "Open the poll yourself", "body": "Admins can pause automatic polls and open today's poll when the group is ready." }
+      },
+      {
+        "icon": "import",
+        "tr": { "title": "Diğer gruplarından mekân al", "body": "Başka bir grupta kayıtlı mekânları birkaç dokunuşla bu gruba ekle." },
+        "en": { "title": "Bring places from your other groups", "body": "Add places saved in another group in a few taps." }
+      },
+      {
+        "icon": "people",
+        "tr": { "title": "Kimler oy verdi?", "body": "Oy verenler satırına dokun: kim oy verdi, kim bugün yok, gör." },
+        "en": { "title": "See who voted", "body": "Tap the voters row to see who has voted and who's out today." }
+      }
+    ]
+  },
+  {
+    "build": 4,
+    "version": "1.0.0",
+    "date": "2026-11-25",
+    "items": [
+      {
+        "icon": "user",
+        "tr": { "title": "Profilini düzenle", "body": "Fotoğrafını, rengini ve adını kayıttan sonra da değiştirebilirsin." },
+        "en": { "title": "Edit your profile", "body": "Change your photo, colour and name any time after sign-up." }
+      },
+      {
+        "icon": "back",
+        "tr": { "title": "Kaydırarak geri dön", "body": "iPhone'da mekân arama ve detay ekranlarından kenardan kaydırarak çık." },
+        "en": { "title": "Swipe to go back", "body": "On iPhone, swipe from the edge to leave place search and details." }
+      }
+    ]
+  }
+]

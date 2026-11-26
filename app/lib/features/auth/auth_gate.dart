@@ -16,6 +16,7 @@ import '../group/group_setup_flow.dart';
 import '../history/history_repository.dart';
 import '../home/home_screen.dart';
 import '../rating/rating_repository.dart';
+import '../whats_new/release_notes.dart';
 import '../menu/menu_repository.dart';
 import '../places/places_repository.dart';
 import '../poll/poll_repository.dart';
@@ -37,6 +38,9 @@ class AuthGate extends StatelessWidget {
         builder: (context, _) {
           final session = auth.currentSession;
           if (session == null || (dev?.isAdding ?? false)) {
+            // Someone signing in is new here (or reinstalled): no changelog
+            // for builds they never had.
+            unawaited(ReleaseNotesService.instance.markAllSeen());
             return const DevSignInOverlay(child: SignInScreen());
           }
           // Keyed by user so switching accounts reloads everything.
@@ -203,6 +207,7 @@ class _UserGateState extends State<_UserGate> {
           onGroupSwitchedInSheet: _switchInSheet,
           openGroupSheet: _takeReopenGroupSheet(),
           onGroupsChanged: _reload,
+          releaseNotes: ReleaseNotesService.instance,
         );
       },
     );

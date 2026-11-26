@@ -9,10 +9,17 @@ import '../../l10n/app_localizations.dart';
 /// colour and the app's version and build, read from the installed app so it
 /// follows `version:` in pubspec.yaml. Handy when someone reports a bug.
 class VersionFooter extends StatefulWidget {
-  const VersionFooter({super.key, this.loadInfo = PackageInfo.fromPlatform});
+  const VersionFooter({
+    super.key,
+    this.loadInfo = PackageInfo.fromPlatform,
+    this.onTap,
+  });
 
   /// Where the version comes from; tests pass their own.
   final Future<PackageInfo> Function() loadInfo;
+
+  /// Opens the release notes ("Yenilikler"); null makes it plain text.
+  final VoidCallback? onTap;
 
   @override
   State<VersionFooter> createState() => _VersionFooterState();
@@ -25,8 +32,8 @@ class _VersionFooterState extends State<VersionFooter> {
   Widget build(BuildContext context) {
     final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
+    final footer = Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 4),
       child: Column(
         children: [
           // 19 px type makes the lockup about 103 px wide: above the 96 px
@@ -52,6 +59,17 @@ class _VersionFooterState extends State<VersionFooter> {
             },
           ),
         ],
+      ),
+    );
+    final onTap = widget.onTap;
+    if (onTap == null) return footer;
+    return Semantics(
+      button: true,
+      hint: l10n.whatsNewTitle,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: footer,
       ),
     );
   }
