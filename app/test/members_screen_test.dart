@@ -176,4 +176,11 @@ void main() {
     expect(find.text('Gruptan çıkar'), findsNothing);
     expect(repo.roles, isEmpty);
   });
+
+  testWidgets('members get no role hint on their own row', (tester) async {
+    await _pump(tester, isAdmin: false);
+    await tester.tap(find.text('Boran (sen)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Kendi rolünü burada'), findsNothing);
+  });
 }

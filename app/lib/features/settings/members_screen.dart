@@ -114,12 +114,12 @@ class _MembersScreenState extends State<MembersScreen> {
   }
 
   Future<void> _open(GroupMember member) async {
+    if (!widget.isAdmin) return;
     final l10n = AppLocalizations.of(context);
     if (member.profile.id == _repo.myId) {
       showMessage(context, l10n.membersSelfHint);
       return;
     }
-    if (!widget.isAdmin) return;
     final action = await showLunchlySheet<_MemberAction>(
       context,
       builder: (_) => _MemberSheet(member: member, repository: _repo),
