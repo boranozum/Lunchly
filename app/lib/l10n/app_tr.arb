@@ -2103,5 +2103,96 @@
   "peopleWaiting": "Bekleniyor",
   "peopleYouWaiting": "Oy vermedin",
   "peopleFootOpen": "Oylar grupta herkese açık. Anket kapanana kadar değişebilir.",
-  "peopleFootClosed": "Anket kapandı; bunlar son oylar."
+  "peopleFootClosed": "Anket kapandı; bunlar son oylar.",
+  "placesImportSection": "DİĞER GRUPLARINDAN",
+  "placesImportMissing": "{count, plural, =0{hepsi bu listede} other{{count} tanesi bu listede yok}}",
+  "@placesImportMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placesImportPick": "Seç",
+  "placesImportPickLabel": "{group} grubundan mekân seç",
+  "@placesImportPickLabel": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "placesImportTitle": "Diğer gruptan ekle",
+  "placesImportSubtitle": "{group} listesine",
+  "@placesImportSubtitle": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "placesImportSourcesLabel": "Kaynak grup",
+  "placesImportSameOfficeTitle": "Ofisler aynı yerde",
+  "placesImportSameOfficeBody": "Yürüme ve araç süreleri olduğu gibi gelir.",
+  "placesImportFarOfficeTitle": "Bu grubun ofisi {distance} uzakta",
+  "@placesImportFarOfficeTitle": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "placesImportOtherOfficeTitle": "Süreler yeniden hesaplanacak",
+  "placesImportFarOfficeBody": "Yürüme ve araç süreleri bu grubun ofisine göre yeniden hesaplanır.",
+  "placesImportSelected": "{selected} / {total} seçili",
+  "@placesImportSelected": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "placesImportSelectAll": "Tümünü seç",
+  "placesImportSelectNone": "Hiçbirini seçme",
+  "placesImportInList": "Listede",
+  "placesImportManual": "elle eklendi",
+  "placesImportFootnote": "Notlar, puanlar ve gidiş geçmişi aktarılmaz. Arşivdeki mekânlar listelenmez.",
+  "placesImportCta": "{count, plural, =1{1 mekânı ekle} other{{count} mekânı ekle}}",
+  "@placesImportCta": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placesImportChooseCta": "Mekân seç",
+  "placesImportChooseFirst": "Önce en az bir mekân seç.",
+  "placesImportAdded": "{count, plural, =1{1 mekân eklendi.} other{{count} mekân eklendi.}}",
+  "@placesImportAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placesImportSkipped": "{count, plural, =1{1 tanesi zaten listedeydi.} other{{count} tanesi zaten listedeydi.}}",
+  "@placesImportSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placesImportNothingNew": "Seçtiğin mekânlar zaten listede.",
+  "placesAddChoiceSearch": "Google’da ara",
+  "placesAddChoiceSearchBody": "Ofisine yakın yeni bir yer bul",
+  "placesAddChoiceImport": "Diğer gruplarından al",
+  "placesAddChoiceImportBody": "Üyesi olduğun gruplardaki mekânları bu listeye kopyala",
+  "placeBadgeNew": "Yeni",
+  "placeTravelPending": "Süre hesaplanıyor…",
+  "errorInvalidImport": "1 ile 100 arasında mekân seç.",
+  "errorPlaceNotFound": "Seçtiğin mekânlardan biri artık yok ya da arşivlendi. Listeyi yenileyip tekrar dene."
 }

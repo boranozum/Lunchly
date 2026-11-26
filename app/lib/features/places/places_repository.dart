@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../poll/poll_repository.dart' show dateKey;
@@ -278,6 +280,79 @@ class TodayShortlist {
   final int? myProposal;
 }
 
+/// Another group of the user's to copy places from (F-44).
+class ImportSource {
+  const ImportSource({
+    required this.groupId,
+    required this.name,
+    required this.places,
+    this.officeDistanceMeters,
+  });
+
+  final String groupId;
+  final String name;
+
+  /// Its active places, by name.
+  final List<Place> places;
+
+  /// How far its office is from the target group's; null when either office
+  /// is unknown.
+  final int? officeDistanceMeters;
+
+  /// Offices this close share travel times (the same rule as
+  /// `import_places`).
+  static const sameOfficeMeters = 300;
+
+  bool get sameOffice =>
+      officeDistanceMeters != null && officeDistanceMeters! < sameOfficeMeters;
+}
+
+/// What `import_places` did: new places, archived ones brought back, and how
+/// many were already in the list.
+class ImportResult {
+  const ImportResult({
+    this.imported = const [],
+    this.restored = const [],
+    this.skipped = 0,
+  });
+
+  final List<int> imported;
+  final List<int> restored;
+  final int skipped;
+
+  int get added => imported.length + restored.length;
+
+  factory ImportResult.fromJson(Map<String, dynamic> json) => ImportResult(
+    imported: (json['imported'] as List? ?? const []).cast<int>(),
+    restored: (json['restored'] as List? ?? const []).cast<int>(),
+    skipped: json['skipped'] as int? ?? 0,
+  );
+}
+
+/// Whether [a] and [b] are the same restaurant for importing: the same
+/// Google place, or (when either has no Google id) the same name, ignoring
+/// case and surrounding spaces. Mirrors `import_places`.
+bool samePlace(Place a, Place b) {
+  if (a.googlePlaceId != null && a.googlePlaceId == b.googlePlaceId) {
+    return true;
+  }
+  if (a.googlePlaceId != null && b.googlePlaceId != null) return false;
+  return a.name.trim().toLowerCase() == b.name.trim().toLowerCase();
+}
+
+/// Great-circle distance in metres.
+int distanceMeters(double lat1, double lng1, double lat2, double lng2) {
+  const r = 6371000.0;
+  double rad(double d) => d * math.pi / 180;
+  final dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+  final h =
+      math.pow(math.sin(dLat / 2), 2) +
+      math.cos(rad(lat1)) *
+          math.cos(rad(lat2)) *
+          math.pow(math.sin(dLng / 2), 2);
+  return (2 * r * math.asin(math.sqrt(h))).round();
+}
+
 /// Raised by the `places` Edge Function when Google can't be reached or the
 /// key is missing; shown as "search unavailable".
 class PlacesSearchUnavailable implements Exception {
@@ -449,6 +524,86 @@ class PlacesRepository {
               p.lng != null)
             p.id,
       ], keepWalk: true);
+
+  /// The user's other groups that have active places, with how far their
+  /// offices are from [targetGroupId]'s.
+  Future<List<ImportSource>> fetchImportSources(String targetGroupId) async {
+    final rows = await _client
+        .from('group_members')
+        .select('joined_at, groups(id, name, office_lat, office_lng)')
+        .eq('user_id', _uid)
+        .order('joined_at');
+    final groups = [for (final r in rows) r['groups'] as Map<String, dynamic>];
+    final target = groups.where((g) => g['id'] == targetGroupId).firstOrNull;
+    final others = [
+      for (final g in groups)
+        if (g['id'] != targetGroupId) g,
+    ];
+    if (others.isEmpty) return const [];
+
+    final placeRows = await _client
+        .from('places')
+        .select('${Place.columns}, group_id')
+        .inFilter('group_id', [for (final g in others) g['id'] as String])
+        .eq('is_archived', false)
+        .order('name');
+    final byGroup = <String, List<Place>>{};
+    for (final row in placeRows) {
+      (byGroup[row['group_id'] as String] ??= []).add(Place.fromJson(row));
+    }
+
+    double? coord(Map<String, dynamic>? g, String key) =>
+        (g?[key] as num?)?.toDouble();
+    final tLat = coord(target, 'office_lat'),
+        tLng = coord(target, 'office_lng');
+    return [
+      for (final g in others)
+        if (byGroup[g['id']] case final places? when places.isNotEmpty)
+          ImportSource(
+            groupId: g['id'] as String,
+            name: g['name'] as String,
+            places: places,
+            officeDistanceMeters: switch ((
+              tLat,
+              tLng,
+              coord(g, 'office_lat'),
+              coord(g, 'office_lng'),
+            )) {
+              (final a?, final b?, final c?, final d?) => distanceMeters(
+                a,
+                b,
+                c,
+                d,
+              ),
+              _ => null,
+            },
+          ),
+    ];
+  }
+
+  /// Copies [placeIds] from the user's other groups into [groupId]
+  /// (`import_places`). Raises `invalid_import` or `place_not_found`.
+  Future<ImportResult> importPlaces(String groupId, List<int> placeIds) async {
+    final res = await _client.rpc<Map<String, dynamic>>(
+      'import_places',
+      params: {'p_group_id': groupId, 'p_place_ids': placeIds},
+    );
+    return ImportResult.fromJson(res);
+  }
+
+  /// Routed travel times for imported places, 25 at a time. Returns whether
+  /// any place changed.
+  Future<bool> refreshTravelTimesInBatches(
+    String groupId,
+    List<int> placeIds,
+  ) async {
+    var changed = false;
+    for (var i = 0; i < placeIds.length; i += 25) {
+      final batch = placeIds.sublist(i, math.min(i + 25, placeIds.length));
+      if (await refreshTravelTimes(groupId, batch)) changed = true;
+    }
+    return changed;
+  }
 
   Future<void> setArchived(int placeId, bool archived) => _client
       .from('places')

@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lunchly/core/theme.dart';
 import 'package:lunchly/features/group/group_repository.dart';
+import 'package:lunchly/features/places/place_import_screen.dart';
 import 'package:lunchly/features/places/place_search_screen.dart';
 import 'package:lunchly/features/places/places_repository.dart';
 import 'package:lunchly/features/places/places_screen.dart';
@@ -23,6 +24,7 @@ class _FakePlaces extends PlacesRepository {
     this.stats = const {},
     this.today = const TodayShortlist(),
     this.searchFails = false,
+    this.sources = const [],
   }) : places = places ?? [],
        super(
          SupabaseClient(
@@ -36,6 +38,10 @@ class _FakePlaces extends PlacesRepository {
   final Map<int, PlaceStats> stats;
   TodayShortlist today;
   final bool searchFails;
+  List<ImportSource> sources;
+
+  final imports = <(String, List<int>)>[];
+  final travelRefreshed = <List<int>>[];
 
   final added = <PlaceDraft>[];
   final updated = <(int, PlaceDraft)>[];
@@ -85,6 +91,51 @@ class _FakePlaces extends PlacesRepository {
       tags: draft.tags,
       notes: draft.notes,
     );
+  }
+
+  @override
+  Future<List<ImportSource>> fetchImportSources(String targetGroupId) async =>
+      sources;
+
+  /// Copies like `import_places`: same-office times kept, far ones cleared.
+  @override
+  Future<ImportResult> importPlaces(String groupId, List<int> placeIds) async {
+    imports.add((groupId, placeIds));
+    final imported = <int>[];
+    var skipped = 0;
+    for (final s in sources) {
+      for (final p in s.places) {
+        if (!placeIds.contains(p.id)) continue;
+        if (places.any((t) => !t.isArchived && samePlace(t, p))) {
+          skipped++;
+          continue;
+        }
+        final id = 500 + places.length;
+        places.add(
+          Place(
+            id: id,
+            name: p.name,
+            cuisine: p.cuisine,
+            priceLevel: p.priceLevel,
+            googlePlaceId: p.googlePlaceId,
+            lat: p.lat,
+            lng: p.lng,
+            walkMinutes: s.sameOffice ? p.walkMinutes : null,
+          ),
+        );
+        imported.add(id);
+      }
+    }
+    return ImportResult(imported: imported, skipped: skipped);
+  }
+
+  @override
+  Future<bool> refreshTravelTimesInBatches(
+    String groupId,
+    List<int> placeIds,
+  ) async {
+    travelRefreshed.add(placeIds);
+    return false;
   }
 
   @override
@@ -555,5 +606,183 @@ void main() {
     expect(result, isTrue);
     expect(find.text('Bugün'), findsOneWidget, reason: 'back on today');
     expect(find.text('Köfte Durağı bugünkü listeye eklendi.'), findsOneWidget);
+  });
+
+  testWidgets('empty group: import places from another group', (tester) async {
+    final repo = _FakePlaces(
+      places: [
+        const Place(
+          id: 1,
+          name: 'Usta Dürüm',
+          googlePlaceId: 'g-usta',
+          isArchived: true,
+        ),
+      ],
+      sources: [
+        const ImportSource(
+          groupId: 'g2',
+          name: 'Cuma Ekibi',
+          officeDistanceMeters: 40,
+          places: [
+            Place(
+              id: 21,
+              name: 'Balıkçı Hasan',
+              cuisine: 'Balık',
+              walkMinutes: 12,
+              googlePlaceId: 'g-balik',
+            ),
+            Place(id: 22, name: 'Dönerci Mahir', walkMinutes: 10),
+            Place(id: 23, name: 'Usta Dürüm', googlePlaceId: 'g-usta'),
+            Place(
+              id: 24,
+              name: 'Kebapçı Halil',
+              walkMinutes: 9,
+              googlePlaceId: 'g-halil',
+            ),
+          ],
+        ),
+      ],
+    );
+    await _pump(tester, repo);
+
+    expect(find.text('DİĞER GRUPLARINDAN'), findsOneWidget);
+    expect(find.text('4 mekân · 4 tanesi bu listede yok'), findsOneWidget);
+    await tester.tap(find.text('Cuma Ekibi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Diğer gruptan ekle'), findsOneWidget);
+    expect(find.text('Kızılay Ofis listesine'), findsOneWidget);
+    expect(find.text('Ofisler aynı yerde'), findsOneWidget);
+    expect(find.text('4 / 4 seçili'), findsOneWidget);
+    expect(find.text('Listede'), findsNothing, reason: 'archived: comes back');
+    expect(find.text('Balık · 12 dk'), findsOneWidget);
+    expect(find.text('10 dk · elle eklendi'), findsOneWidget);
+
+    await tester.tap(find.text('Kebapçı Halil'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 4 seçili'), findsOneWidget);
+    await tester.tap(find.text('3 mekânı ekle'));
+    await tester.pumpAndSettle();
+
+    expect(repo.imports.single.$1, 'g1');
+    expect(repo.imports.single.$2, [21, 22, 23]);
+    expect(find.text('3 mekân eklendi.'), findsOneWidget);
+    expect(find.text('3/5 eklendi'), findsOneWidget);
+    expect(repo.travelRefreshed, isEmpty, reason: 'same office keeps times');
+  });
+
+  testWidgets('import screen: select none, then all; far office note', (
+    tester,
+  ) async {
+    final repo = _FakePlaces(places: [..._places]);
+    await _pump(
+      tester,
+      repo,
+      home: PlaceImportScreen(
+        group: _group,
+        repository: repo,
+        targetPlaces: _places,
+        sources: const [
+          ImportSource(
+            groupId: 'g2',
+            name: 'Merkez',
+            officeDistanceMeters: 1200,
+            places: [
+              Place(
+                id: 31,
+                name: 'Köfte Durağı',
+                walkMinutes: 6,
+                googlePlaceId: 'g-durak',
+              ),
+              Place(id: 32, name: 'Eski Yer', walkMinutes: 4),
+            ],
+          ),
+          ImportSource(
+            groupId: 'g3',
+            name: 'Cuma',
+            places: [Place(id: 41, name: 'Pide Fırını')],
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('Bu grubun ofisi 1,2 km uzakta'), findsOneWidget);
+    expect(find.text('6 dk'), findsNothing, reason: 'far office: times hidden');
+    // "Eski Yer" is archived in the target: it can come back, so selectable.
+    expect(find.text('2 / 2 seçili'), findsOneWidget);
+    await tester.tap(find.text('Hiçbirini seçme'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 2 seçili'), findsOneWidget);
+    await tester.tap(find.text('Mekân seç'));
+    await tester.pumpAndSettle();
+    expect(find.text('Önce en az bir mekân seç.'), findsOneWidget);
+    expect(repo.imports, isEmpty);
+    await tester.tap(find.text('Tümünü seç'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2 seçili'), findsOneWidget);
+
+    await tester.tap(find.text('Cuma'));
+    await tester.pumpAndSettle();
+    expect(find.text('Süreler yeniden hesaplanacak'), findsOneWidget);
+    expect(find.text('1 / 1 seçili'), findsOneWidget);
+  });
+
+  testWidgets('list: add choice, import from a far group, times refreshed', (
+    tester,
+  ) async {
+    final repo = _FakePlaces(
+      places: [..._places],
+      stats: _stats,
+      sources: const [
+        ImportSource(
+          groupId: 'g2',
+          name: 'Merkez',
+          officeDistanceMeters: 1200,
+          places: [
+            Place(
+              id: 31,
+              name: 'Köfte Durağı',
+              walkMinutes: 6,
+              googlePlaceId: 'g-durak',
+              lat: 39.9,
+              lng: 32.8,
+            ),
+            Place(id: 33, name: 'Green Bowl', walkMinutes: 2),
+          ],
+        ),
+      ],
+    );
+    await _pump(tester, repo);
+
+    await tester.tap(find.text('Mekân ekle'));
+    await tester.pumpAndSettle();
+    expect(find.text('Google’da ara'), findsOneWidget);
+    expect(
+      find.text('Üyesi olduğun gruplardaki mekânları bu listeye kopyala'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Diğer gruplarından al'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 / 1 seçili'), findsOneWidget);
+    expect(find.text('Listede'), findsOneWidget, reason: 'Green Bowl by name');
+    await tester.tap(find.text('1 mekânı ekle'));
+    await tester.pumpAndSettle();
+
+    expect(repo.imports.single.$2, [31]);
+    expect(find.text('1 mekân eklendi.'), findsOneWidget);
+    expect(find.text('Yeni'), findsOneWidget);
+    expect(repo.travelRefreshed.single, [504]);
+  });
+
+  testWidgets('list: no other groups, "Mekân ekle" goes straight to search', (
+    tester,
+  ) async {
+    final repo = _FakePlaces(places: [..._places]);
+    await _pump(tester, repo);
+    await tester.tap(find.text('Mekân ekle'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceSearchScreen), findsOneWidget);
+    expect(find.text('Diğer gruplarından al'), findsNothing);
   });
 }

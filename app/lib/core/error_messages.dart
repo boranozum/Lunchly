@@ -113,6 +113,10 @@ String? _knownMessage(AppLocalizations l10n, Object error) {
         return l10n.errorMenuItemsRequired;
       case 'too_many_images':
         return l10n.errorTooManyImages;
+      case 'invalid_import':
+        return l10n.errorInvalidImport;
+      case 'place_not_found':
+        return l10n.errorPlaceNotFound;
     }
   }
   return null;

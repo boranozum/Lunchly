@@ -3065,4 +3065,145 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get peopleFootClosed => 'Anket kapandı; bunlar son oylar.';
+
+  @override
+  String get placesImportSection => 'DİĞER GRUPLARINDAN';
+
+  @override
+  String placesImportMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tanesi bu listede yok',
+      zero: 'hepsi bu listede',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placesImportPick => 'Seç';
+
+  @override
+  String placesImportPickLabel(String group) {
+    return '$group grubundan mekân seç';
+  }
+
+  @override
+  String get placesImportTitle => 'Diğer gruptan ekle';
+
+  @override
+  String placesImportSubtitle(String group) {
+    return '$group listesine';
+  }
+
+  @override
+  String get placesImportSourcesLabel => 'Kaynak grup';
+
+  @override
+  String get placesImportSameOfficeTitle => 'Ofisler aynı yerde';
+
+  @override
+  String get placesImportSameOfficeBody =>
+      'Yürüme ve araç süreleri olduğu gibi gelir.';
+
+  @override
+  String placesImportFarOfficeTitle(String distance) {
+    return 'Bu grubun ofisi $distance uzakta';
+  }
+
+  @override
+  String get placesImportOtherOfficeTitle => 'Süreler yeniden hesaplanacak';
+
+  @override
+  String get placesImportFarOfficeBody =>
+      'Yürüme ve araç süreleri bu grubun ofisine göre yeniden hesaplanır.';
+
+  @override
+  String placesImportSelected(int selected, int total) {
+    return '$selected / $total seçili';
+  }
+
+  @override
+  String get placesImportSelectAll => 'Tümünü seç';
+
+  @override
+  String get placesImportSelectNone => 'Hiçbirini seçme';
+
+  @override
+  String get placesImportInList => 'Listede';
+
+  @override
+  String get placesImportManual => 'elle eklendi';
+
+  @override
+  String get placesImportFootnote =>
+      'Notlar, puanlar ve gidiş geçmişi aktarılmaz. Arşivdeki mekânlar listelenmez.';
+
+  @override
+  String placesImportCta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mekânı ekle',
+      one: '1 mekânı ekle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placesImportChooseCta => 'Mekân seç';
+
+  @override
+  String get placesImportChooseFirst => 'Önce en az bir mekân seç.';
+
+  @override
+  String placesImportAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mekân eklendi.',
+      one: '1 mekân eklendi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placesImportSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tanesi zaten listedeydi.',
+      one: '1 tanesi zaten listedeydi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placesImportNothingNew => 'Seçtiğin mekânlar zaten listede.';
+
+  @override
+  String get placesAddChoiceSearch => 'Google’da ara';
+
+  @override
+  String get placesAddChoiceSearchBody => 'Ofisine yakın yeni bir yer bul';
+
+  @override
+  String get placesAddChoiceImport => 'Diğer gruplarından al';
+
+  @override
+  String get placesAddChoiceImportBody =>
+      'Üyesi olduğun gruplardaki mekânları bu listeye kopyala';
+
+  @override
+  String get placeBadgeNew => 'Yeni';
+
+  @override
+  String get placeTravelPending => 'Süre hesaplanıyor…';
+
+  @override
+  String get errorInvalidImport => '1 ile 100 arasında mekân seç.';
+
+  @override
+  String get errorPlaceNotFound =>
+      'Seçtiğin mekânlardan biri artık yok ya da arşivlendi. Listeyi yenileyip tekrar dene.';
 }

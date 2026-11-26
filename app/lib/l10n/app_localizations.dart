@@ -5275,6 +5275,198 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Anket kapandı; bunlar son oylar.'**
   String get peopleFootClosed;
+
+  /// No description provided for @placesImportSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'DİĞER GRUPLARINDAN'**
+  String get placesImportSection;
+
+  /// No description provided for @placesImportMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{hepsi bu listede} other{{count} tanesi bu listede yok}}'**
+  String placesImportMissing(int count);
+
+  /// No description provided for @placesImportPick.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seç'**
+  String get placesImportPick;
+
+  /// No description provided for @placesImportPickLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{group} grubundan mekân seç'**
+  String placesImportPickLabel(String group);
+
+  /// No description provided for @placesImportTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer gruptan ekle'**
+  String get placesImportTitle;
+
+  /// No description provided for @placesImportSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{group} listesine'**
+  String placesImportSubtitle(String group);
+
+  /// No description provided for @placesImportSourcesLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak grup'**
+  String get placesImportSourcesLabel;
+
+  /// No description provided for @placesImportSameOfficeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ofisler aynı yerde'**
+  String get placesImportSameOfficeTitle;
+
+  /// No description provided for @placesImportSameOfficeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme ve araç süreleri olduğu gibi gelir.'**
+  String get placesImportSameOfficeBody;
+
+  /// No description provided for @placesImportFarOfficeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grubun ofisi {distance} uzakta'**
+  String placesImportFarOfficeTitle(String distance);
+
+  /// No description provided for @placesImportOtherOfficeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süreler yeniden hesaplanacak'**
+  String get placesImportOtherOfficeTitle;
+
+  /// No description provided for @placesImportFarOfficeBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yürüme ve araç süreleri bu grubun ofisine göre yeniden hesaplanır.'**
+  String get placesImportFarOfficeBody;
+
+  /// No description provided for @placesImportSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'{selected} / {total} seçili'**
+  String placesImportSelected(int selected, int total);
+
+  /// No description provided for @placesImportSelectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü seç'**
+  String get placesImportSelectAll;
+
+  /// No description provided for @placesImportSelectNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hiçbirini seçme'**
+  String get placesImportSelectNone;
+
+  /// No description provided for @placesImportInList.
+  ///
+  /// In tr, this message translates to:
+  /// **'Listede'**
+  String get placesImportInList;
+
+  /// No description provided for @placesImportManual.
+  ///
+  /// In tr, this message translates to:
+  /// **'elle eklendi'**
+  String get placesImportManual;
+
+  /// No description provided for @placesImportFootnote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Notlar, puanlar ve gidiş geçmişi aktarılmaz. Arşivdeki mekânlar listelenmez.'**
+  String get placesImportFootnote;
+
+  /// No description provided for @placesImportCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 mekânı ekle} other{{count} mekânı ekle}}'**
+  String placesImportCta(int count);
+
+  /// No description provided for @placesImportChooseCta.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekân seç'**
+  String get placesImportChooseCta;
+
+  /// No description provided for @placesImportChooseFirst.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce en az bir mekân seç.'**
+  String get placesImportChooseFirst;
+
+  /// No description provided for @placesImportAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 mekân eklendi.} other{{count} mekân eklendi.}}'**
+  String placesImportAdded(int count);
+
+  /// No description provided for @placesImportSkipped.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =1{1 tanesi zaten listedeydi.} other{{count} tanesi zaten listedeydi.}}'**
+  String placesImportSkipped(int count);
+
+  /// No description provided for @placesImportNothingNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğin mekânlar zaten listede.'**
+  String get placesImportNothingNew;
+
+  /// No description provided for @placesAddChoiceSearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Google’da ara'**
+  String get placesAddChoiceSearch;
+
+  /// No description provided for @placesAddChoiceSearchBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ofisine yakın yeni bir yer bul'**
+  String get placesAddChoiceSearchBody;
+
+  /// No description provided for @placesAddChoiceImport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer gruplarından al'**
+  String get placesAddChoiceImport;
+
+  /// No description provided for @placesAddChoiceImportBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üyesi olduğun gruplardaki mekânları bu listeye kopyala'**
+  String get placesAddChoiceImportBody;
+
+  /// No description provided for @placeBadgeNew.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni'**
+  String get placeBadgeNew;
+
+  /// No description provided for @placeTravelPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre hesaplanıyor…'**
+  String get placeTravelPending;
+
+  /// No description provided for @errorInvalidImport.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 ile 100 arasında mekân seç.'**
+  String get errorInvalidImport;
+
+  /// No description provided for @errorPlaceNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğin mekânlardan biri artık yok ya da arşivlendi. Listeyi yenileyip tekrar dene.'**
+  String get errorPlaceNotFound;
 }
 
 class _AppLocalizationsDelegate

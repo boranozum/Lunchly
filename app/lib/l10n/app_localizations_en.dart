@@ -3213,4 +3213,147 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get peopleFootClosed =>
       'The poll is closed; these are the final votes.';
+
+  @override
+  String get placesImportSection => 'FROM YOUR OTHER GROUPS';
+
+  @override
+  String placesImportMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not in this list',
+      one: '1 not in this list',
+      zero: 'all already in this list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placesImportPick => 'Choose';
+
+  @override
+  String placesImportPickLabel(String group) {
+    return 'Choose places from $group';
+  }
+
+  @override
+  String get placesImportTitle => 'Add from another group';
+
+  @override
+  String placesImportSubtitle(String group) {
+    return 'To $group';
+  }
+
+  @override
+  String get placesImportSourcesLabel => 'Source group';
+
+  @override
+  String get placesImportSameOfficeTitle => 'Same office';
+
+  @override
+  String get placesImportSameOfficeBody =>
+      'Walking and driving times are copied as they are.';
+
+  @override
+  String placesImportFarOfficeTitle(String distance) {
+    return 'This group’s office is $distance away';
+  }
+
+  @override
+  String get placesImportOtherOfficeTitle => 'Times will be worked out again';
+
+  @override
+  String get placesImportFarOfficeBody =>
+      'Walking and driving times are worked out again from this group’s office.';
+
+  @override
+  String placesImportSelected(int selected, int total) {
+    return '$selected of $total selected';
+  }
+
+  @override
+  String get placesImportSelectAll => 'Select all';
+
+  @override
+  String get placesImportSelectNone => 'Select none';
+
+  @override
+  String get placesImportInList => 'In list';
+
+  @override
+  String get placesImportManual => 'added by hand';
+
+  @override
+  String get placesImportFootnote =>
+      'Notes, ratings and visit history aren’t copied. Archived places aren’t listed.';
+
+  @override
+  String placesImportCta(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count places',
+      one: 'Add 1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placesImportChooseCta => 'Choose places';
+
+  @override
+  String get placesImportChooseFirst => 'Choose at least one place first.';
+
+  @override
+  String placesImportAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places added.',
+      one: '1 place added.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placesImportSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count were already in the list.',
+      one: '1 was already in the list.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placesImportNothingNew =>
+      'The places you chose are already in the list.';
+
+  @override
+  String get placesAddChoiceSearch => 'Search Google';
+
+  @override
+  String get placesAddChoiceSearchBody => 'Find a new place near your office';
+
+  @override
+  String get placesAddChoiceImport => 'Take from your other groups';
+
+  @override
+  String get placesAddChoiceImportBody =>
+      'Copy places from your other groups into this list';
+
+  @override
+  String get placeBadgeNew => 'New';
+
+  @override
+  String get placeTravelPending => 'Working out times…';
+
+  @override
+  String get errorInvalidImport => 'Choose between 1 and 100 places.';
+
+  @override
+  String get errorPlaceNotFound =>
+      'One of the places you chose is gone or archived. Refresh the list and try again.';
 }

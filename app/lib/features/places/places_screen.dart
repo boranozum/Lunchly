@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../core/ui_helpers.dart';
+import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../onboarding/onboarding_widgets.dart';
 import '../poll/poll_repository.dart' show dateOnly;
 import 'place_detail_screen.dart';
+import 'place_import_screen.dart';
 import 'place_search_screen.dart';
 import 'place_widgets.dart';
 import 'places_repository.dart';
@@ -59,6 +61,15 @@ class _PlacesScreenState extends State<PlacesScreen> {
   bool _nearbyFailed = false;
   final _addedNearby = <String>{};
 
+  /// The user's other groups with places to copy (F-44); empty until loaded
+  /// or when there are none.
+  List<ImportSource> _sources = const [];
+
+  /// Places copied in this visit ("Yeni"), and those still waiting for
+  /// routed travel times.
+  final _justImported = <int>{};
+  final _pendingTravel = <int>{};
+
   String _query = '';
   _Filter _filter = _Filter.all;
   _Sort _sort = _Sort.walk;
@@ -89,7 +100,10 @@ class _PlacesScreenState extends State<PlacesScreen> {
         if (first && _places!.every((p) => p.isArchived)) _starter = true;
       });
       if (_starter && _nearby == null) _loadNearby();
-      if (first) unawaited(_fillTravelTimes());
+      if (first) {
+        unawaited(_fillTravelTimes());
+        unawaited(_loadSources());
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
@@ -103,6 +117,72 @@ class _PlacesScreenState extends State<PlacesScreen> {
       _places ?? const [],
     );
     if (changed && mounted) await _load();
+  }
+
+  /// Other groups to import from; failing here only hides the option.
+  Future<void> _loadSources() async {
+    try {
+      final sources = await _repo.fetchImportSources(widget.group.id);
+      if (mounted) setState(() => _sources = sources);
+    } catch (_) {}
+  }
+
+  /// "Mekân ekle": Google search, or a choice when other groups have places.
+  Future<void> _openAdd() async {
+    if (_sources.isEmpty) return _openSearch();
+    final choice = await showLunchlySheet<bool>(
+      context,
+      builder: (_) => const _AddChoiceSheet(),
+    );
+    if (!mounted || choice == null) return;
+    choice ? await _openImport() : await _openSearch();
+  }
+
+  Future<void> _openImport([String? sourceId]) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await PlaceImportScreen.push(
+      context,
+      group: widget.group,
+      repository: _repo,
+      sources: _sources,
+      targetPlaces: _places ?? const [],
+      initialSourceId: sourceId,
+    );
+    if (result == null || !mounted) return;
+    showMessage(
+      context,
+      result.added == 0
+          ? l10n.placesImportNothingNew
+          : [
+              l10n.placesImportAdded(result.added),
+              if (result.skipped > 0) l10n.placesImportSkipped(result.skipped),
+            ].join(' '),
+    );
+    _justImported.addAll([...result.imported, ...result.restored]);
+    await _load();
+    if (!mounted) return;
+    final places = _places ?? const <Place>[];
+    if (places.where((p) => !p.isArchived).length >= 5) {
+      setState(() => _starter = false);
+    }
+    unawaited(_loadSources());
+
+    // Copied from a group with another office: work out times from ours.
+    final needTimes = [
+      for (final p in places)
+        if (result.imported.contains(p.id) &&
+            p.lat != null &&
+            p.lng != null &&
+            p.walkMinutes == null &&
+            p.driveMinutes == null)
+          p.id,
+    ];
+    if (needTimes.isEmpty) return;
+    setState(() => _pendingTravel.addAll(needTimes));
+    await _repo.refreshTravelTimesInBatches(widget.group.id, needTimes);
+    if (!mounted) return;
+    setState(() => _pendingTravel.removeAll(needTimes));
+    await _load();
   }
 
   Future<void> _loadNearby() async {
@@ -237,6 +317,9 @@ class _PlacesScreenState extends State<PlacesScreen> {
             _addedNearby.contains(g.googlePlaceId) ||
             _googleIds.contains(g.googlePlaceId),
         onAdd: _addNearby,
+        sources: _sources,
+        targetPlaces: places,
+        onOpenSource: (s) => _openImport(s.groupId),
       );
     } else {
       body = _listView(places);
@@ -251,7 +334,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
       footer: PrimaryCtaButton(
         label: _starter ? l10n.placesSearchElsewhere : l10n.placesAdd,
         icon: _starter ? Icons.search : Icons.add,
-        onPressed: _openSearch,
+        onPressed: _starter ? _openSearch : _openAdd,
       ),
     );
   }
@@ -354,6 +437,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
                   place: p,
                   stats: _stats[p.id],
                   onToday: _today.placeIds.contains(p.id),
+                  isNew: _justImported.contains(p.id),
+                  travelPending: _pendingTravel.contains(p.id),
                   now: _now,
                   onTap: () => _openDetail(p),
                 ),
@@ -405,11 +490,19 @@ class _PlaceRow extends StatelessWidget {
     required this.onToday,
     required this.now,
     required this.onTap,
+    this.isNew = false,
+    this.travelPending = false,
   });
 
   final Place place;
   final PlaceStats? stats;
   final bool onToday;
+
+  /// Just copied from another group.
+  final bool isNew;
+
+  /// Routed travel times are being worked out.
+  final bool travelPending;
   final DateTime now;
   final VoidCallback onTap;
 
@@ -457,6 +550,10 @@ class _PlaceRow extends StatelessWidget {
                         const SizedBox(width: 8),
                         PlaceBadge(label: l10n.placeOnTodaysList),
                       ],
+                      if (isNew) ...[
+                        const SizedBox(width: 8),
+                        PlaceBadge(label: l10n.placeBadgeNew),
+                      ],
                       if (place.isArchived) ...[
                         const SizedBox(width: 8),
                         PlaceBadge(label: l10n.placeArchivedBadge, muted: true),
@@ -480,7 +577,12 @@ class _PlaceRow extends StatelessWidget {
                   Wrap(
                     spacing: 12,
                     children: [
-                      if (travelText(l10n, place) case final travel?)
+                      if (travelPending)
+                        Text(
+                          l10n.placeTravelPending,
+                          style: small.copyWith(color: c.ink3),
+                        )
+                      else if (travelText(l10n, place) case final travel?)
                         _Fact(
                           icon: travelIcon(place),
                           text: travel,
@@ -538,7 +640,14 @@ class _StarterView extends StatelessWidget {
     required this.failed,
     required this.isAdded,
     required this.onAdd,
+    this.sources = const [],
+    this.targetPlaces = const [],
+    this.onOpenSource,
   });
+
+  final List<ImportSource> sources;
+  final List<Place> targetPlaces;
+  final ValueChanged<ImportSource>? onOpenSource;
 
   final int addedCount;
   final List<GooglePlace>? nearby;
@@ -621,6 +730,27 @@ class _StarterView extends StatelessWidget {
             ],
           ),
         ),
+        if (sources.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          SectionLabel(l10n.placesImportSection),
+          const SizedBox(height: 12),
+          RowsCard(
+            children: [
+              for (final s in sources)
+                _SourceRow(
+                  source: s,
+                  missing: s.places
+                      .where(
+                        (p) => !targetPlaces.any(
+                          (t) => !t.isArchived && samePlace(t, p),
+                        ),
+                      )
+                      .length,
+                  onTap: () => onOpenSource?.call(s),
+                ),
+            ],
+          ),
+        ],
         if (!failed && (nearby == null || nearby!.isNotEmpty)) ...[
           const SizedBox(height: 24),
           SectionLabel(l10n.placesStarterHeading),
@@ -714,6 +844,189 @@ class _AddButton extends StatelessWidget {
             fontSize: 13,
             fontWeight: FontWeight.w700,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the user's other groups in the starter's "Diğer gruplarından".
+class _SourceRow extends StatelessWidget {
+  const _SourceRow({
+    required this.source,
+    required this.missing,
+    required this.onTap,
+  });
+
+  final ImportSource source;
+  final int missing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: l10n.placesImportPickLabel(source.name),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              PlaceInitial(name: source.name),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      source.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: c.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${l10n.placeCount(source.places.length)} · '
+                      '${l10n.placesImportMissing(missing)}',
+                      style: TextStyle(
+                        color: c.ink3,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              ExcludeSemantics(child: PlaceBadge(label: l10n.placesImportPick)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Mekân ekle" when other groups have places (design board 102): pops with
+/// true for importing, false for Google search.
+class _AddChoiceSheet extends StatelessWidget {
+  const _AddChoiceSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = LunchlyColors.of(context);
+    Widget option({
+      required IconData icon,
+      required String title,
+      required String body,
+      required bool value,
+    }) => Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: c.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).pop(value),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: c.accentSoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: c.accentInk, size: 22),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: c.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      body,
+                      style: TextStyle(
+                        color: c.ink3,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: c.border2,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.placesAdd,
+                style: TextStyle(
+                  color: c.ink,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.48,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            option(
+              icon: Icons.search,
+              title: l10n.placesAddChoiceSearch,
+              body: l10n.placesAddChoiceSearchBody,
+              value: false,
+            ),
+            const SizedBox(height: 8),
+            option(
+              icon: Icons.copy_all_outlined,
+              title: l10n.placesAddChoiceImport,
+              body: l10n.placesAddChoiceImportBody,
+              value: true,
+            ),
+          ],
         ),
       ),
     );
