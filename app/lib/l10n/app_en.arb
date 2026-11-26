@@ -1037,6 +1037,6 @@
   "updateReopenHint": "Open Lunchly again after updating.",
   "updateOpenFailed": "Couldn't open the update page. Update from TestFlight or Google Play.",
   "updateBannerTitle": "A new version is out",
-  "updateBannerBody": "A newer Lunchly is ready to download.",
+  "updateBannerBody": "Ready to download.",
   "updateBannerDismiss": "Dismiss"
 }

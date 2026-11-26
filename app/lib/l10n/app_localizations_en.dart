@@ -3768,7 +3768,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateBannerTitle => 'A new version is out';
 
   @override
-  String get updateBannerBody => 'A newer Lunchly is ready to download.';
+  String get updateBannerBody => 'Ready to download.';
 
   @override
   String get updateBannerDismiss => 'Dismiss';
