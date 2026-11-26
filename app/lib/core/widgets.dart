@@ -5,6 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
         CupertinoTextThemeData,
         CupertinoTheme,
         CupertinoThemeData;
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -141,14 +142,8 @@ Future<T?> showLunchlySheet<T>(
             ),
             Align(
               alignment: Alignment.bottomCenter,
-              child: Material(
-                // Read from the sheet's own context, not the captured `c`, so
-                // the panel follows a theme change made inside the sheet.
-                color: LunchlyColors.of(sheetContext).surface,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                clipBehavior: Clip.antiAlias,
+              child: _SheetPanel(
+                onDismiss: () => Navigator.pop(sheetContext),
                 child: Builder(builder: builder),
               ),
             ),
@@ -157,6 +152,126 @@ Future<T?> showLunchlySheet<T>(
       ),
     ),
   );
+}
+
+/// The visible panel of [showLunchlySheet].
+///
+/// It always leaves [_backdropGap] of backdrop above it, so a sheet with long
+/// content can still be closed by tapping outside. Its top strip, where the
+/// grab handle sits, drags the panel down and closes it past a threshold. The
+/// strip lies above the content, so a scrolling sheet can't swallow the drag.
+class _SheetPanel extends StatefulWidget {
+  const _SheetPanel({required this.onDismiss, required this.child});
+
+  final VoidCallback onDismiss;
+  final Widget child;
+
+  @override
+  State<_SheetPanel> createState() => _SheetPanelState();
+}
+
+const _backdropGap = 48.0;
+const _dragStripHeight = 28.0;
+
+class _SheetPanelState extends State<_SheetPanel>
+    with SingleTickerProviderStateMixin {
+  late final _offset = AnimationController.unbounded(vsync: this);
+  double _height = 0;
+
+  @override
+  void dispose() {
+    _offset.dispose();
+    super.dispose();
+  }
+
+  void _onDragUpdate(DragUpdateDetails d) {
+    _offset.value = (_offset.value + d.delta.dy).clamp(0.0, double.infinity);
+  }
+
+  void _onDragEnd(DragEndDetails d) {
+    final velocity = d.primaryVelocity ?? 0;
+    final farEnough = _height > 0 && _offset.value > _height * 0.25;
+    if (velocity > 700 || (farEnough && velocity >= 0)) {
+      widget.onDismiss();
+    } else {
+      _offset.animateTo(
+        0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => AnimatedBuilder(
+      animation: _offset,
+      builder: (context, child) =>
+          Transform.translate(offset: Offset(0, _offset.value), child: child),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: (constraints.maxHeight - _backdropGap).clamp(
+            0.0,
+            double.infinity,
+          ),
+        ),
+        child: Material(
+          // Read from the sheet's own context, not the enclosing one, so the
+          // panel follows a theme change made inside the sheet.
+          color: LunchlyColors.of(context).surface,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            children: [
+              _MeasureHeight(onHeight: (h) => _height = h, child: widget.child),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: _dragStripHeight,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragUpdate: _onDragUpdate,
+                  onVerticalDragEnd: _onDragEnd,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Reports its child's laid-out height after each layout.
+class _MeasureHeight extends SingleChildRenderObjectWidget {
+  const _MeasureHeight({required this.onHeight, super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMeasureHeight(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderMeasureHeight renderObject,
+  ) => renderObject.onHeight = onHeight;
+}
+
+class _RenderMeasureHeight extends RenderProxyBox {
+  _RenderMeasureHeight(this.onHeight);
+
+  ValueChanged<double> onHeight;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    onHeight(size.height);
+  }
 }
 
 /// Picks a 24-hour time with scrolling wheels in a bottom sheet, in
