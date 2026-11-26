@@ -3023,4 +3023,46 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorFeedbackRateLimited =>
       'Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene.';
+
+  @override
+  String get peopleOpenHint => 'Kimlerin oy verdiğini gör';
+
+  @override
+  String get peopleEyebrow => 'BUGÜN';
+
+  @override
+  String get peopleTitle => 'Kimler var?';
+
+  @override
+  String peopleSummary(int voted, int waiting, int away) {
+    return '$voted oy verdi · $waiting bekleniyor · $away katılmıyor';
+  }
+
+  @override
+  String peopleVotedHeading(int count) {
+    return 'OY VERDİ · $count';
+  }
+
+  @override
+  String peopleWaitingHeading(int count) {
+    return 'HENÜZ OY VERMEDİ · $count';
+  }
+
+  @override
+  String peopleAwayHeading(int count) {
+    return 'BUGÜN KATILMIYOR · $count';
+  }
+
+  @override
+  String get peopleWaiting => 'Bekleniyor';
+
+  @override
+  String get peopleYouWaiting => 'Oy vermedin';
+
+  @override
+  String get peopleFootOpen =>
+      'Oylar grupta herkese açık. Anket kapanana kadar değişebilir.';
+
+  @override
+  String get peopleFootClosed => 'Anket kapandı; bunlar son oylar.';
 }

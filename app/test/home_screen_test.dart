@@ -15,6 +15,7 @@ import 'package:lunchly/features/rating/rating_repository.dart';
 import 'package:lunchly/features/menu/menu_repository.dart';
 import 'package:lunchly/features/home/home_screen.dart';
 import 'package:lunchly/features/places/places_repository.dart';
+import 'package:lunchly/features/poll/people_sheet.dart';
 import 'package:lunchly/features/poll/poll_repository.dart';
 import 'package:lunchly/features/poll/today_view.dart' show NotSyncedMark;
 import 'package:lunchly/l10n/app_localizations.dart';
@@ -366,6 +367,58 @@ void main() {
       expect(find.text('1 · YEMEKHANE Mİ, DIŞARI MI?'), findsOneWidget);
       expect(find.bySemanticsLabel('Yemekhane, 1 oy'), findsOneWidget);
       expect(find.bySemanticsLabel('Dışarı, 0 oy'), findsOneWidget);
+    });
+
+    testWidgets('tapping the voters row lists who voted and who is out', (
+      tester,
+    ) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+
+      await tester.tap(_rich('1/3 oy verdi'));
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(PeopleSheet);
+      Finder inSheet(String text) =>
+          find.descendant(of: sheet, matching: find.text(text));
+      expect(inSheet('Kimler var?'), findsOneWidget);
+      expect(
+        inSheet('1 oy verdi · 2 bekleniyor · 1 katılmıyor'),
+        findsOneWidget,
+      );
+      expect(inSheet('OY VERDİ · 1'), findsOneWidget);
+      expect(inSheet('Ayşe'), findsOneWidget);
+      expect(inSheet('Yemekhane'), findsOneWidget);
+      expect(inSheet('HENÜZ OY VERMEDİ · 2'), findsOneWidget);
+      expect(inSheet('Sen'), findsOneWidget);
+      expect(inSheet('Oy vermedin'), findsOneWidget);
+      expect(inSheet('Mehmet'), findsOneWidget);
+      expect(inSheet('Bekleniyor'), findsOneWidget);
+      expect(inSheet('BUGÜN KATILMIYOR · 1'), findsOneWidget);
+      expect(inSheet('Selin'), findsOneWidget);
+      expect(
+        inSheet('Oylar grupta herkese açık. Anket kapanana kadar değişebilir.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('my vote shows in the sheet with my choice', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+      await tester.tap(find.text('Dışarı'));
+      await _settle(tester);
+
+      await tester.tap(_rich('2/3 oy verdi'));
+      await tester.pumpAndSettle();
+
+      final sheet = find.byType(PeopleSheet);
+      Finder inSheet(String text) =>
+          find.descendant(of: sheet, matching: find.text(text));
+      expect(inSheet('OY VERDİ · 2'), findsOneWidget);
+      expect(inSheet('Sen'), findsOneWidget);
+      expect(inSheet('Dışarı'), findsOneWidget);
+      expect(inSheet('HENÜZ OY VERMEDİ · 1'), findsOneWidget);
+      expect(inSheet('Oy vermedin'), findsNothing);
     });
 
     testWidgets('steam dots stand in for the clock while voting', (

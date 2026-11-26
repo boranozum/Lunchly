@@ -5209,6 +5209,72 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene.'**
   String get errorFeedbackRateLimited;
+
+  /// No description provided for @peopleOpenHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimlerin oy verdiğini gör'**
+  String get peopleOpenHint;
+
+  /// No description provided for @peopleEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'BUGÜN'**
+  String get peopleEyebrow;
+
+  /// No description provided for @peopleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimler var?'**
+  String get peopleTitle;
+
+  /// No description provided for @peopleSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{voted} oy verdi · {waiting} bekleniyor · {away} katılmıyor'**
+  String peopleSummary(int voted, int waiting, int away);
+
+  /// No description provided for @peopleVotedHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'OY VERDİ · {count}'**
+  String peopleVotedHeading(int count);
+
+  /// No description provided for @peopleWaitingHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'HENÜZ OY VERMEDİ · {count}'**
+  String peopleWaitingHeading(int count);
+
+  /// No description provided for @peopleAwayHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'BUGÜN KATILMIYOR · {count}'**
+  String peopleAwayHeading(int count);
+
+  /// No description provided for @peopleWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleniyor'**
+  String get peopleWaiting;
+
+  /// No description provided for @peopleYouWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oy vermedin'**
+  String get peopleYouWaiting;
+
+  /// No description provided for @peopleFootOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oylar grupta herkese açık. Anket kapanana kadar değişebilir.'**
+  String get peopleFootOpen;
+
+  /// No description provided for @peopleFootClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anket kapandı; bunlar son oylar.'**
+  String get peopleFootClosed;
 }
 
 class _AppLocalizationsDelegate

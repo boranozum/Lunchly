@@ -851,5 +851,50 @@
   "feedbackPenYellow": "Yellow highlighter",
   "feedbackPenWhite": "White pen",
   "feedbackPenBlack": "Black pen",
-  "errorFeedbackRateLimited": "You’ve sent a lot of feedback today. Try again tomorrow."
+  "errorFeedbackRateLimited": "You’ve sent a lot of feedback today. Try again tomorrow.",
+  "peopleOpenHint": "See who voted",
+  "peopleEyebrow": "TODAY",
+  "peopleTitle": "Who's in?",
+  "peopleSummary": "{voted} voted · {waiting} waiting · {away} not joining",
+  "@peopleSummary": {
+    "placeholders": {
+      "voted": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "int"
+      },
+      "away": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleVotedHeading": "VOTED · {count}",
+  "@peopleVotedHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWaitingHeading": "NOT VOTED YET · {count}",
+  "@peopleWaitingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleAwayHeading": "NOT JOINING TODAY · {count}",
+  "@peopleAwayHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWaiting": "Waiting",
+  "peopleYouWaiting": "You haven't voted",
+  "peopleFootOpen": "Votes are visible to the group. They can change until the poll closes.",
+  "peopleFootClosed": "The poll is closed; these are the final votes."
 }

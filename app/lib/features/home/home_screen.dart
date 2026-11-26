@@ -563,7 +563,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   if (showVoters) ...[
-                    const SizedBox(height: 12),
+                    // The row is 44 tall for tapping; this keeps its avatars
+                    // where they were.
+                    const SizedBox(height: 2),
                     VotersRow(
                       controller: _today,
                       repository: widget.repository,

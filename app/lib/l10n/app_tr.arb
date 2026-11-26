@@ -2058,5 +2058,50 @@
   "feedbackPenYellow": "Sarı fosforlu kalem",
   "feedbackPenWhite": "Beyaz kalem",
   "feedbackPenBlack": "Siyah kalem",
-  "errorFeedbackRateLimited": "Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene."
+  "errorFeedbackRateLimited": "Bugün çok fazla geri bildirim gönderdin. Yarın tekrar dene.",
+  "peopleOpenHint": "Kimlerin oy verdiğini gör",
+  "peopleEyebrow": "BUGÜN",
+  "peopleTitle": "Kimler var?",
+  "peopleSummary": "{voted} oy verdi · {waiting} bekleniyor · {away} katılmıyor",
+  "@peopleSummary": {
+    "placeholders": {
+      "voted": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "int"
+      },
+      "away": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleVotedHeading": "OY VERDİ · {count}",
+  "@peopleVotedHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWaitingHeading": "HENÜZ OY VERMEDİ · {count}",
+  "@peopleWaitingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleAwayHeading": "BUGÜN KATILMIYOR · {count}",
+  "@peopleAwayHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWaiting": "Bekleniyor",
+  "peopleYouWaiting": "Oy vermedin",
+  "peopleFootOpen": "Oylar grupta herkese açık. Anket kapanana kadar değişebilir.",
+  "peopleFootClosed": "Anket kapandı; bunlar son oylar."
 }

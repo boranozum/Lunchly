@@ -3170,4 +3170,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorFeedbackRateLimited =>
       'You’ve sent a lot of feedback today. Try again tomorrow.';
+
+  @override
+  String get peopleOpenHint => 'See who voted';
+
+  @override
+  String get peopleEyebrow => 'TODAY';
+
+  @override
+  String get peopleTitle => 'Who\'s in?';
+
+  @override
+  String peopleSummary(int voted, int waiting, int away) {
+    return '$voted voted · $waiting waiting · $away not joining';
+  }
+
+  @override
+  String peopleVotedHeading(int count) {
+    return 'VOTED · $count';
+  }
+
+  @override
+  String peopleWaitingHeading(int count) {
+    return 'NOT VOTED YET · $count';
+  }
+
+  @override
+  String peopleAwayHeading(int count) {
+    return 'NOT JOINING TODAY · $count';
+  }
+
+  @override
+  String get peopleWaiting => 'Waiting';
+
+  @override
+  String get peopleYouWaiting => 'You haven\'t voted';
+
+  @override
+  String get peopleFootOpen =>
+      'Votes are visible to the group. They can change until the poll closes.';
+
+  @override
+  String get peopleFootClosed =>
+      'The poll is closed; these are the final votes.';
 }

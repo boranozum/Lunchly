@@ -9,6 +9,7 @@ import '../group/group_repository.dart';
 import '../menu/menu_widgets.dart';
 import '../rating/rating_repository.dart';
 import '../rating/rating_sheet.dart';
+import 'people_sheet.dart';
 import 'poll_repository.dart';
 import 'result_view.dart';
 import 'step2_view.dart';
@@ -168,42 +169,63 @@ class VotersRow extends StatelessWidget {
       _ => l10n.awayCount(away.length),
     };
 
-    return Row(
-      children: [
-        AvatarStack(
-          people: available,
+    // Tapping opens the "who's in" sheet (design boards 107/108).
+    return Semantics(
+      button: true,
+      hint: l10n.peopleOpenHint,
+      child: InkWell(
+        onTap: () => PeopleSheet.show(
+          context,
+          controller: controller,
           repository: repository,
-          size: 20,
-          ring: c.bg,
-          dimmed: {
-            for (final m in available)
-              if (!snapshot.votes.containsKey(m.id)) m.id,
-          },
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: l10n.votedOf(voted.length, available.length),
-                  style: TextStyle(color: c.ink, fontWeight: FontWeight.w700),
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
+            children: [
+              AvatarStack(
+                people: available,
+                repository: repository,
+                size: 20,
+                ring: c.bg,
+                dimmed: {
+                  for (final m in available)
+                    if (!snapshot.votes.containsKey(m.id)) m.id,
+                },
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: l10n.votedOf(voted.length, available.length),
+                        style: TextStyle(
+                          color: c.ink,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      TextSpan(text: ' ${l10n.votedSuffix}'),
+                      if (awayText != null) TextSpan(text: ' · $awayText'),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: c.ink3,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-                TextSpan(text: ' ${l10n.votedSuffix}'),
-                if (awayText != null) TextSpan(text: ' · $awayText'),
-              ],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: c.ink3,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right, size: 16, color: c.ink3),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
