@@ -40,6 +40,7 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
   - Internal helpers live in the `private` schema, which is not exposed through the Data API. Examples: `private.my_group_ids()`, `private.require_group_member()`, `private.close_poll()`, `private.close_due_polls()`.
   - Every function sets `search_path = ''` and uses fully qualified names. RLS policies wrap auth calls as `(select auth.uid())` and scope rows with `group_id in (select private.my_group_ids())`. Non-members get `poll_not_found` rather than a hint that a poll exists.
   - New client-callable functions must explicitly `revoke execute ... from public, anon` and `grant execute ... to authenticated`.
+  - The one exception: `public.app_requirements(p_platform)` is granted to `anon` too, because the update check runs before sign-in. It returns only `min_build`, `latest_build` and `update_url` from `private.app_requirements`.
 - **Scheduled jobs:** pg_cron runs the poll schedule every minute (in SQL). It also calls the `holidays` (monthly) and `weather` (every 5 min) Edge Functions through `private.call_edge_function` and pg_net.
   - Those calls need two Vault secrets in each project, `project_url` and `cron_secret`, plus the function secret `CRON_SECRET` with the same value. Without them (e.g. locally) the jobs do nothing.
   - The functions have `verify_jwt = false` and check the `x-cron-secret` header instead. They write only through service-role RPCs (`import_holidays`, `apply_weather`).
@@ -61,9 +62,14 @@ A mobile app (iOS and Android) that helps one office group in Ankara decide lunc
 - **Localization:** ARB files are in `lib/l10n/`. Turkish (`app_tr.arb`) is the template; code is generated on build (`generate: true`), or with `flutter gen-l10n`.
 - **Debug-only network exceptions for the local stack:** Android allows cleartext HTTP (in the debug manifest only), and iOS sets `NSAllowsLocalNetworking`.
 
+## Release notes and the update check
+- **Release notes ("Yenilikler"):** `app/assets/release_notes.json`, newest build first, keyed by **build number**. Each item has an icon key (`releaseNoteIcons` in `lib/features/whats_new/release_notes.dart`) and `tr`/`en` title and body. The sheet shows unseen builds once on Bugün after an update; signing in marks everything installed as seen. Bug-fix-only builds get no entry. `release_notes_test.dart` checks the file.
+- **Update check:** `UpdateGate` (`lib/features/update/`) sits above sign-in and reads `public.app_requirements`. Below `min_build` it blocks the app; below `latest_build` it shows a banner on Bugün; if the call fails, the app carries on.
+  - Raise `min_build` only for a backend change that breaks shipped builds, after the build that works with it is live on that platform. Raise `latest_build` after each release goes live. Both through migrations.
+
 ## Secrets
 - The app ships only the **publishable key**. Service-role/secret keys, the DB password, and third-party API keys never go into the repo, the app, or chat output. Edge Function secrets are set with `supabase secrets set`.
 - When fetching keys with `supabase projects api-keys`, filter the output so only the publishable key is printed.
 
 ## Localization
-- Turkish (default) and English. Every user-facing string goes in ARB files. Menu items are stored as `name_tr` / `name_en`.
+- Turkish (default) and English. Every user-facing string goes in ARB files, except release notes, which live with both languages in `app/assets/release_notes.json`. Menu items are stored as `name_tr` / `name_en`.

@@ -18,6 +18,8 @@ import 'package:lunchly/features/places/places_repository.dart';
 import 'package:lunchly/features/poll/people_sheet.dart';
 import 'package:lunchly/features/poll/poll_repository.dart';
 import 'package:lunchly/features/poll/today_view.dart' show NotSyncedMark;
+import 'package:lunchly/features/whats_new/release_notes.dart';
+import 'package:lunchly/features/whats_new/whats_new_sheet.dart';
 import 'package:lunchly/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -336,6 +338,7 @@ Future<List<Group>> _pump(
   bool reduceMotion = true,
   // Off to keep what an earlier pump saved on the device (F-103 cache).
   bool resetPrefs = true,
+  ReleaseNotesService? releaseNotes,
 }) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
@@ -374,6 +377,7 @@ Future<List<Group>> _pump(
         onGroupSelected: selected.add,
         onGroupsChanged: () {},
         openGroupSheet: openGroupSheet,
+        releaseNotes: releaseNotes,
         clock: () => now ?? _at(11, 7),
       ),
     ),
@@ -582,6 +586,29 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Afiyet olsun!'), findsOneWidget);
+    });
+  });
+
+  group('what\'s new after an update', () {
+    ReleaseNotesService notes() => ReleaseNotesService(
+      loadJson: () async =>
+          '[{"build": 5, "version": "1.0.0", '
+          '"date": "2026-11-26", "items": [{"icon": "play", '
+          '"tr": {"title": "Anketi sen aç", "body": "Gövde"}, '
+          '"en": {"title": "Open it", "body": "Body"}}]}]',
+      installedBuild: () async => 5,
+    );
+
+    testWidgets('shows once the day has loaded', (tester) async {
+      await _pump(tester, _Server(), now: _at(9, 0), releaseNotes: notes());
+      expect(find.byType(WhatsNewSheet), findsOneWidget);
+      expect(find.text('Anketi sen aç'), findsOneWidget);
+    });
+
+    testWidgets('waits while the open poll needs my vote', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server, releaseNotes: notes());
+      expect(find.byType(WhatsNewSheet), findsNothing);
     });
   });
 
@@ -1466,7 +1493,10 @@ void main() {
       expect(opensAt, isNull);
       expect(closesAt, _at(11, 22));
       expect(placeIds, [1, 2]);
-      expect(find.text('Anket açıldı. Herkese bildirim gidiyor.'), findsOneWidget);
+      expect(
+        find.text('Anket açıldı. Herkese bildirim gidiyor.'),
+        findsOneWidget,
+      );
       expect(find.text('Yönetici seçti'), findsNothing);
       expect(find.text('Boran seçti'), findsWidgets);
     });
@@ -1498,7 +1528,10 @@ void main() {
 
       // The Today screen waits for the start.
       expect(find.text('Anket açılıyor · Boran planladı'), findsOneWidget);
-      expect(find.text('Kapanış saati 11:30.', findRichText: true), findsNothing);
+      expect(
+        find.text('Kapanış saati 11:30.', findRichText: true),
+        findsNothing,
+      );
       expect(find.textContaining('Kapanış saati 11:30.'), findsOneWidget);
       await tester.ensureVisible(find.text('Anketi iptal et'));
       await tester.pumpAndSettle();

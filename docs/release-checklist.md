@@ -24,6 +24,8 @@ Status of the app as of 2026-11-22, checked in the code:
 - [x] **Privacy policy** page on lunchlyapp.fyi (TR + EN): https://lunchlyapp.fyi/privacy, source `site/privacy.html`, deployed by the `lunchly-site` Worker on push to `main`. Linked in the app (sign-in email step, profile sheet). Covers: email (sign-in), display name and optional photo, votes and ratings, the group's office location, push tokens, menu screenshots sent to Google Gemini, Google Places lookups, Supabase hosting in Frankfurt (EU), in-app feedback (text, optional screenshot, name, group, app version, device) with a copy in Notion (USA), crash and error reports (Firebase Crashlytics, kept 90 days), how to delete the account.
 - [x] **Support URL and email:** https://lunchlyapp.fyi/support, and support@lunchlyapp.fyi (Cloudflare Email Routing).
 - [ ] Bump `version:` for every upload (for example `1.0.0+2`, `1.0.0+3`, …).
+- [ ] **Release notes:** add an entry for the new build at the top of `app/assets/release_notes.json` (1–4 user-facing points, TR and EN; none for a bug-fix-only build). Claude can draft them from the commits since the last "Version …" commit. Reuse the text for TestFlight "What to Test" and the store's "What's New".
+- [ ] **After the build is live** on a platform: a migration raising that platform's `latest_build` in `private.app_requirements` (shows the "new version" banner). Raise `min_build` only when a backend change breaks older builds, and only after the new build is live.
 - [x] Run `flutter analyze` and `flutter test`, and do a final pass on a real phone (2026-11-24, iPhone via TestFlight: offline vote synced, splash/logo, account deletion, Crashlytics).
 
 ## 2. Apple: TestFlight

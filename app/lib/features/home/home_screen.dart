@@ -28,6 +28,9 @@ import '../poll/step2_view.dart';
 import '../poll/today_controller.dart';
 import '../poll/today_view.dart';
 import '../settings/group_settings_screen.dart';
+import '../update/update_gate.dart';
+import '../whats_new/release_notes.dart';
+import '../whats_new/whats_new_sheet.dart';
 import 'group_sheet.dart';
 import 'profile_sheet.dart';
 import 'schedule_sheet.dart';
@@ -52,6 +55,7 @@ class HomeScreen extends StatefulWidget {
     this.onGroupSwitchedInSheet,
     this.openGroupSheet = false,
     this.shareIntake,
+    this.releaseNotes,
     this.clock = DateTime.now,
   });
 
@@ -78,6 +82,9 @@ class HomeScreen extends StatefulWidget {
   /// Images shared into Lunchly (F-50); defaults to [ShareIntake.instance].
   final ShareIntake? shareIntake;
 
+  /// Shows "Yenilikler" once after an update; null shows nothing (tests).
+  final ReleaseNotesService? releaseNotes;
+
   /// Injectable for tests.
   final DateTime Function() clock;
 
@@ -101,13 +108,36 @@ class _HomeScreenState extends State<HomeScreen> {
       groups: widget.repository,
       clock: widget.clock,
     )..onSyncRejected = _onSyncRejected;
-    unawaited(_today.load());
+    unawaited(_today.load().then((_) => _maybeShowWhatsNew()));
     // Keeps the countdown current, and picks up the poll opening/closing.
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) => _today.tick());
     if (widget.openGroupSheet) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _openGroups();
       });
+    }
+  }
+
+  /// "Yenilikler" after an update (design frames 1–4), once today's poll
+  /// has loaded. Not over a poll waiting for my vote, or over a sheet that's
+  /// already open: then it waits for the next launch.
+  Future<void> _maybeShowWhatsNew() async {
+    final service = widget.releaseNotes;
+    if (service == null || !mounted || widget.openGroupSheet) return;
+    final waitingForMe =
+        _today.phase == TodayPhase.open &&
+        _today.myVote == null &&
+        !_today.isAbsent;
+    if (waitingForMe || _groupsOpen || _profileOpen || _scheduleOpen) return;
+    try {
+      final notes = await service.unseen();
+      if (notes.isEmpty || !mounted) return;
+      await service.markShown(notes);
+      if (mounted) {
+        await WhatsNewSheet.show(context, notes: notes, service: service);
+      }
+    } catch (_) {
+      // A changelog isn't worth an error message.
     }
   }
 
@@ -192,13 +222,10 @@ class _HomeScreenState extends State<HomeScreen> {
       clock: widget.clock,
     );
     if (result == null || !mounted) return;
-    showMessage(
-      context,
-      switch (result.opensAt) {
-        final at? => l10n.pollScheduledToast(hhmmOf(at)),
-        null => l10n.pollOpenedToast,
-      },
-    );
+    showMessage(context, switch (result.opensAt) {
+      final at? => l10n.pollScheduledToast(hhmmOf(at)),
+      null => l10n.pollOpenedToast,
+    });
     await _today.load();
   }
 
@@ -579,6 +606,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
+            // A newer build is out (design frames 10–11).
+            const UpdateBanner(),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               child: Column(

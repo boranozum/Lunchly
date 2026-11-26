@@ -2401,5 +2401,56 @@
   "autoPollsOnHint": "Anket iş günlerinde saatinde kendiliğinden açılır.",
   "autoPollsOffHint": "Kapalı: anketi yöneticiler gerektiğinde açar.",
   "manualPollsCreateNote": "Anket saatleri ve günleri sorulmaz. Buluştuğunuz günlerde yöneticiler Bugün ekranından anketi açar; saatini o an seçerler.",
-  "settingsPollTimesManual": "Elle açılır"
+  "settingsPollTimesManual": "Elle açılır",
+  "whatsNewTitle": "Yenilikler",
+  "@whatsNewTitle": {
+    "description": "Release notes sheet and screen title; also the profile-sheet row."
+  },
+  "whatsNewSubtitleOne": "Sürüm {version} ({build}) ile gelenler",
+  "@whatsNewSubtitleOne": {
+    "description": "Release notes sheet subtitle for one build.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewSubtitleMany": "Son açtığından beri {count} güncelleme geldi",
+  "@whatsNewSubtitleMany": {
+    "description": "Release notes sheet subtitle when several builds were skipped.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsNewOk": "Tamam",
+  "whatsNewSeeAll": "Tüm yenilikleri gör",
+  "whatsNewInstalled": "Yüklü",
+  "@whatsNewInstalled": {
+    "description": "Pill on the installed build in the release notes history."
+  },
+  "whatsNewRowHint": "Son güncellemelerle gelenler",
+  "updateRequiredTitle": "Güncelleme gerekli",
+  "updateRequiredBody": "Bu Lunchly sürümü artık desteklenmiyor. Oy vermeye devam etmek için uygulamayı güncelle.",
+  "updateInstalledLabel": "Yüklü sürüm",
+  "updateRequiredLabel": "Gereken",
+  "updateRequiredValue": "Derleme {build} veya üstü",
+  "@updateRequiredValue": {
+    "description": "Minimum build number on the update-required screen.",
+    "placeholders": {
+      "build": {
+        "type": "int"
+      }
+    }
+  },
+  "updateButton": "Güncelle",
+  "updateReopenHint": "Güncelledikten sonra Lunchly'yi yeniden aç.",
+  "updateOpenFailed": "Güncelleme sayfası açılamadı. TestFlight ya da Google Play'den güncelle.",
+  "updateBannerTitle": "Yeni sürüm hazır",
+  "updateBannerBody": "Lunchly'nin yeni sürümü indirilebilir.",
+  "updateBannerDismiss": "Kapat"
 }
