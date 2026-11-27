@@ -19,7 +19,7 @@ _Draft, 2026-11-20_
 11:35  Nudge to members who haven't voted
 11:45  Poll closes (only at this time, or earlier if an admin closes it)
        → Result computed → push: "Bugün: Cafeteria" / "Bugün: Kebapçı X 🚶 6 min"
-13:30  Optional quick 👍/👎 on today's lunch
+13:30  Optional 1–5 star rating of today's lunch
 ```
 
 The two steps are answered **on the same screen at the same time**. Step 2 approvals only count if "Outside" wins step 1, so nobody has to come back for a second round.
@@ -49,7 +49,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 - **F-22 Propose a place:** any member can add one place per day to today's shortlist, from the curated list or from a Google Places search.
 - **F-23 Super-like ⭐:** **1 per member per week** (resets Monday 00:00). It counts as **+2** instead of +1 on one place.
 - **F-24 Veto 🚫:** **1 per member per week**. It removes a place from today's shortlist, and any votes already on it are discarded. You cannot veto the last remaining place. You **can't use a super-like and a veto on the same day**.
-- **F-25 Resolution:** highest score wins. **Tie-breaks, in order:** least recently visited → higher average 👍 rating → has a super-like → random. While the poll is open, the leader is shown using the same order without the random draw: places still level are shown as tied, and closing picks one of them at random. The result names the rule that decided (`polls.tie_break`).
+- **F-25 Resolution:** highest score wins. **Tie-breaks, in order:** least recently visited → higher average star rating → has a super-like → random. While the poll is open, the leader is shown using the same order without the random draw: places still level are shown as tied, and closing picks one of them at random. The result names the rule that decided (`polls.tie_break`).
 - **F-26 Live results:** vote counts and who voted for what update in real time (Supabase Realtime). Votes are **visible, not anonymous**, because this is a small group of friends.
 
 ### 2.4 Poll lifecycle
@@ -61,7 +61,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 
 ### 2.5 Places
 - **F-40 Shortlist generation (Edge Function, runs when the poll opens).** The shortlist size and the count per slot are **admin-configurable** (F-92). The defaults below give 5:
-  - 2 × **favourites**: highest historical approval rate or 👍 rating
+  - 2 × **favourites**: highest average star rating, or historical approval rate before any ratings
   - 2 × **rotation**: curated places not visited in the last N days (default 14)
   - 1 × **discovery**: a highly rated nearby place from Google Places that isn't in the curated list yet
   - Filters: open at lunchtime (Places opening hours), not visited **yesterday**, and close enough: places the group walks to always qualify (**on bad-weather days only up to 5 min**), places it drives to qualify up to the driving limit (default 15 min by car, in any weather)
@@ -97,8 +97,8 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 ### 2.9 History & stats
 - **F-80 History:** a list of past days showing the winner, the vote breakdown, and the menu if the cafeteria won.
 - **Implementation note (F-80):** the header's history button opens the day list. Days are grouped by week and can be filtered by all, outside, cafeteria, or "my super-like won". The list comes from the `group_history` RPC, which pages by date. Tapping a day opens a sheet with the Step 1 counts, lunchtime weather, Step 2 scores (super-likers, vetoes), ratings, and the cafeteria menu. Not built yet: the stats tab (F-82) and rows for holidays.
-- **F-81 Post-lunch rating:** optional 👍/👎 after lunch (push at 13:30, can be turned off). It feeds the favourites (F-40) and the tie-breaks (F-25).
-- **Implementation note (F-81):** only outside days are rated. From the group's rating time (13:30 by default), the Today screen shows a card with 👍, 👎 and "Gitmedim"; the push at that time goes to members who haven't answered, aren't away, and have the rating notification on. "Didn't go" isn't a rating, so it doesn't move the place's score. A 👎 can add reasons and a note; the group sees them only as an anonymous summary in the History day sheet. Ratings are written only through `rate_lunch`. Tapping the notification opens the rating sheet; there are no lock-screen quick replies.
+- **F-81 Post-lunch rating:** optional 1–5 stars after lunch (push at 13:30, can be turned off). It feeds the favourites (F-40) and the tie-breaks (F-25). Changed on 2026-11-27 from 👍/👎, after TestFlight feedback asking for a 1–5 scale.
+- **Implementation note (F-81):** only outside days are rated. From the group's rating time (13:30 by default), the Today screen shows a card with five stars, each with a word under it (Kötü / İdare eder / İyi / Çok iyi / Harika), and "Gitmedim"; the push at that time goes to members who haven't answered, aren't away, and have the rating notification on. "Didn't go" isn't a rating, so it doesn't move the place's score. 1–3★ can add reasons (slow, taste, portion, price, crowded, clean, parking) and a note; the group sees them only as an anonymous summary in the History day sheet. Only 1–2★ say the place will come up less often. After answering, the sheet shows the day's average with a count per star and the place's average across all ratings (before → after). Places and History show average stars (e.g. "★ 4,2"); the Places "Favoriler" filter means an average of 4★ or more. Ratings are written only through `rate_lunch_stars` (`lunch_ratings.stars`). Existing 👍/👎 ratings converted to 5★/1★. For builds up to 6, `rate_lunch(±1)` still works (stored as 5★/1★), `lunch_ratings.rating` stays as a generated 👍/👎 view (4–5★ → 1, 1–2★ → −1, 3★ → 0), and the summary keeps `ups`/`downs`; drop these once `min_build` passes 6. Tapping the notification opens the rating sheet; there are no lock-screen quick replies.
 - **F-82 Stats:** cafeteria vs. outside ratio, top places, longest cafeteria streak, and each member's super-likes and vetoes used.
 
 ### 2.10 Settings (admin)
