@@ -42,8 +42,8 @@ values
   ('00000000-0000-0000-0000-0000000000f1', '2029-01-05', '2029-01-05 07:30Z', '2029-01-05 08:45Z', 'closed', 'outside', 973),
   ('00000000-0000-0000-0000-0000000000f2', '2029-01-05', '2029-01-05 07:30Z', '2029-01-05 08:45Z', 'closed', 'outside', 974),
   ('00000000-0000-0000-0000-0000000000f1', '2029-01-20', '2029-01-20 07:30Z', '2029-01-20 08:45Z', 'closed', 'outside', 975);
-insert into public.lunch_ratings (poll_id, user_id, rating)
-select p.id, '00000000-0000-0000-0000-00000000f001', case p.winner_place_id when 973 then 1 else -1 end
+insert into public.lunch_ratings (poll_id, user_id, stars)
+select p.id, '00000000-0000-0000-0000-00000000f001', case p.winner_place_id when 973 then 5 else 1 end
 from public.polls p where p.winner_place_id in (973, 974);
 
 -- An open poll on p_day with everyone voting outside and the given places on

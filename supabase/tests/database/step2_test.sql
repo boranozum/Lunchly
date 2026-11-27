@@ -66,13 +66,13 @@ insert into public.polls (group_id, poll_date, opens_at, closes_at, status, outc
 select '00000000-0000-0000-0000-0000000000c1', t.today - d, now() - interval '2 hours', now() - interval '1 hour',
        'closed', 'outside', p
 from t, (values (901, 20), (902, 5), (903, 30), (904, 40), (905, 3), (906, 1)) v(p, d);
-insert into public.lunch_ratings (poll_id, user_id, rating)
+insert into public.lunch_ratings (poll_id, user_id, stars)
 select p.id, u, r
 from public.polls p, (values
-  (901, '00000000-0000-0000-0000-00000000e001'::uuid, 1),
-  (901, '00000000-0000-0000-0000-00000000e002'::uuid, 1),
-  (902, '00000000-0000-0000-0000-00000000e001'::uuid, 1),
-  (902, '00000000-0000-0000-0000-00000000e002'::uuid, -1)
+  (901, '00000000-0000-0000-0000-00000000e001'::uuid, 5),
+  (901, '00000000-0000-0000-0000-00000000e002'::uuid, 5),
+  (902, '00000000-0000-0000-0000-00000000e001'::uuid, 5),
+  (902, '00000000-0000-0000-0000-00000000e002'::uuid, 1)
 ) v(place, u, r)
 where p.winner_place_id = v.place;
 
