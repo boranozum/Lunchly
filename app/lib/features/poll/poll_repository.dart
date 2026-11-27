@@ -237,17 +237,23 @@ class Candidate {
     required this.place,
     required this.source,
     this.proposedBy,
-    this.vetoedBy,
+    this.vetoedBy = const [],
   });
 
   final Place place;
   final CandidateSource source;
   final String? proposedBy;
-  final String? vetoedBy;
 
-  bool get isVetoed => vetoedBy != null;
+  /// Who vetoed the place today, oldest first; null for a deleted account.
+  /// Each veto is -2 on the score and the place stays on the list (F-24).
+  final List<String?> vetoedBy;
 
-  Candidate copyWith({String? vetoedBy}) => Candidate(
+  bool get isVetoed => vetoedBy.isNotEmpty;
+
+  /// Points the vetoes take off the score.
+  int get vetoPenalty => 2 * vetoedBy.length;
+
+  Candidate copyWith({List<String?>? vetoedBy}) => Candidate(
     place: place,
     source: source,
     proposedBy: proposedBy,
@@ -261,14 +267,21 @@ class Candidate {
         CandidateSource.values.asNameMap()[json['source']] ??
         CandidateSource.rotation,
     proposedBy: json['proposed_by'] as String?,
-    vetoedBy: json['vetoed_by'] as String?,
+    // Ordered by created_at in the query. A cache from an older build has
+    // `vetoed_by` instead and reads as no vetoes until the next refresh.
+    vetoedBy: [
+      for (final v in json['vetoes'] as List<dynamic>? ?? const [])
+        (v as Map<String, dynamic>)['user_id'] as String?,
+    ],
   );
 
   /// The shape [Candidate.fromJson] reads (for the offline cache).
   Map<String, dynamic> toJson() => {
     'source': source.name,
     'proposed_by': proposedBy,
-    'vetoed_by': vetoedBy,
+    'vetoes': [
+      for (final id in vetoedBy) {'user_id': id},
+    ],
     'places': place.toJson(),
   };
 }
@@ -308,7 +321,7 @@ class TodaySnapshot {
   /// Holidays from today on, by local date (time is midnight).
   final Map<DateTime, SkipDay> skipDays;
 
-  /// Today's shortlist, vetoed places included, in the order they were added.
+  /// Today's shortlist in the order the places were added.
   final List<Candidate> candidates;
 
   final Approvals approvals;
@@ -474,10 +487,12 @@ class PollRepository {
     final candidateRows = _client
         .from('poll_candidates')
         .select(
-          'source, proposed_by, vetoed_by, created_at, places(${Place.columns})',
+          'source, proposed_by, created_at, places(${Place.columns}), '
+          'vetoes(user_id, created_at)',
         )
         .eq('poll_id', poll.id)
-        .order('created_at');
+        .order('created_at')
+        .order('created_at', referencedTable: 'vetoes');
     final approvalsFuture = fetchApprovals(poll.id);
     final visitRows = _client
         .from('polls')
@@ -513,9 +528,9 @@ class PollRepository {
           .inFilter('poll_id', weekIds)
           .limit(1);
       final vetoes = _client
-          .from('poll_candidates')
+          .from('vetoes')
           .select('poll_id')
-          .eq('vetoed_by', myId)
+          .eq('user_id', myId)
           .inFilter('poll_id', weekIds)
           .limit(1);
       superUsed = (await supers).isNotEmpty;
@@ -669,6 +684,18 @@ class PollRepository {
         event: PostgresChangeEvent.all,
         schema: 'public',
         table: 'poll_candidates',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'poll_id',
+          value: pollId,
+        ),
+        callback: (_) => onChange(),
+      );
+      // Vetoes are only inserted (and deleted along with their candidate).
+      channel.onPostgresChanges(
+        event: PostgresChangeEvent.insert,
+        schema: 'public',
+        table: 'vetoes',
         filter: PostgresChangeFilter(
           type: PostgresChangeFilterType.eq,
           column: 'poll_id',

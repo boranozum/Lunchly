@@ -432,7 +432,7 @@ class PlacesRepository {
     final id = poll['id'] as int;
     final rows = await _client
         .from('poll_candidates')
-        .select('place_id, proposed_by, vetoed_at')
+        .select('place_id, proposed_by')
         .eq('poll_id', id);
     final open =
         poll['status'] == 'open' &&
@@ -443,10 +443,8 @@ class PlacesRepository {
     }
     return TodayShortlist(
       openPollId: open ? id : null,
-      placeIds: {
-        for (final r in rows)
-          if (r['vetoed_at'] == null) r['place_id'] as int,
-      },
+      // Vetoed places stay on the list (F-24).
+      placeIds: {for (final r in rows) r['place_id'] as int},
       myProposal: mine,
     );
   }

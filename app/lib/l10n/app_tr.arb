@@ -813,7 +813,6 @@
   "superBlockedWeek": "Süper beğeni hakkını bu hafta kullandın. Pazartesi yenilenir.",
   "vetoBlockedSuper": "Aynı gün hem süper beğeni hem veto kullanılamaz. Vetoyu başka bir gün kullanabilirsin.",
   "vetoBlockedWeek": "Veto hakkını bu hafta kullandın. Pazartesi yenilenir.",
-  "vetoBlockedLast": "Son kalan yer veto edilemez.",
   "superLikedToast": "{place} süper beğenildi: +2 puan. Bu haftaki hakkını kullandın.",
   "@superLikedToast": {
     "placeholders": {
@@ -831,11 +830,15 @@
       }
     }
   },
-  "vetoBody": "{points, plural, =0{Bugünkü listeden çıkarılır.} other{Bugünkü listeden çıkarılır ve aldığı {points} puan silinir.}}",
+  "vetoBody": "Bugünkü puanı 2 düşer: {from} → {to}. Listede kalır, oyları silinmez.",
   "@vetoBody": {
+    "description": "Veto confirmation. {from} and {to} are the place's score before and after the veto; they can be negative.",
     "placeholders": {
-      "points": {
-        "type": "int"
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
       }
     }
   },
@@ -843,16 +846,34 @@
   "vetoRuleNoSuper": "Bugün süper beğeni kullanamazsın",
   "vetoRuleFinal": "Geri alınamaz",
   "vetoConfirm": "Veto et",
-  "vetoedToast": "Veto edildi. Bugün süper beğeni kullanamazsın.",
-  "vetoedByLine": "{name} veto etti · oyları silindi",
-  "@vetoedByLine": {
+  "vetoedToast": "{place} veto edildi: −2 puan. Bugün süper beğeni kullanamazsın.",
+  "@vetoedToast": {
     "placeholders": {
-      "name": {
+      "place": {
         "type": "String"
       }
     }
   },
-  "vetoedByLineYou": "Veto ettin · oyları silindi",
+  "vetoChip": "Veto: {names} · {points}",
+  "@vetoChip": {
+    "description": "Under a place on the poll. {names} is a comma-separated list (Sen for the user); {points} is the penalty, e.g. −2 or −4.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "vetoedByYouLabel": "{place}: veto ettin",
+  "@vetoedByYouLabel": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "proposeButton": "Yer öner",
   "proposeDaily": "· günde 1",
   "proposeTitle": "Bugün için yer öner",
@@ -1003,10 +1024,13 @@
       }
     }
   },
-  "vetoByShort": "veto · {name}",
+  "vetoByShort": "veto · {name} · {points}",
   "@vetoByShort": {
     "placeholders": {
       "name": {
+        "type": "String"
+      },
+      "points": {
         "type": "String"
       }
     }

@@ -1400,9 +1400,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve used your veto this week. It resets on Monday.';
 
   @override
-  String get vetoBlockedLast => 'The last place left can\'t be vetoed.';
-
-  @override
   String superLikedToast(String place) {
     return '$place super-liked: +2 points. That\'s your one for this week.';
   }
@@ -1416,15 +1413,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String vetoBody(int points) {
-    String _temp0 = intl.Intl.pluralLogic(
-      points,
-      locale: localeName,
-      other: 'It leaves today\'s list and its $points points are discarded.',
-      one: 'It leaves today\'s list and its 1 point is discarded.',
-      zero: 'It leaves today\'s list.',
-    );
-    return '$_temp0';
+  String vetoBody(String from, String to) {
+    return 'Its score today drops by 2: $from → $to. It stays on the list and keeps its votes.';
   }
 
   @override
@@ -1441,15 +1431,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vetoConfirm => 'Veto';
 
   @override
-  String get vetoedToast => 'Vetoed. You can\'t super-like today.';
-
-  @override
-  String vetoedByLine(String name) {
-    return 'Vetoed by $name · votes discarded';
+  String vetoedToast(String place) {
+    return '$place vetoed: −2 points. You can\'t super-like today.';
   }
 
   @override
-  String get vetoedByLineYou => 'Vetoed by you · votes discarded';
+  String vetoChip(String names, String points) {
+    return 'Veto: $names · $points';
+  }
+
+  @override
+  String vetoedByYouLabel(String place) {
+    return 'You vetoed $place';
+  }
 
   @override
   String get proposeButton => 'Propose a place';
@@ -1635,8 +1629,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String vetoByShort(String name) {
-    return 'veto · $name';
+  String vetoByShort(String name, String points) {
+    return 'veto · $name · $points';
   }
 
   @override

@@ -325,8 +325,7 @@ class TodayController extends ChangeNotifier {
     }
     final phase = this.phase;
     final poll = _snapshot?.poll;
-    final overdue =
-        poll != null && !poll.isClosed && !poll.isOpenAt(clock());
+    final overdue = poll != null && !poll.isClosed && !poll.isOpenAt(clock());
     // A scheduled poll opens on the device by the clock; reload then for the
     // weather and any proposals.
     if (_wasScheduled && phase != TodayPhase.scheduled) load();
@@ -439,23 +438,26 @@ class TodayController extends ChangeNotifier {
   // Step 2
   // ---------------------------------------------------------------------------
 
-  List<Candidate> get candidates => [
-    for (final c in _snapshot?.candidates ?? const <Candidate>[])
-      if (!c.isVetoed) c,
-  ];
+  /// Today's shortlist, vetoed places included (a veto only lowers the score).
+  List<Candidate> get candidates =>
+      _snapshot?.candidates ?? const <Candidate>[];
 
-  List<Candidate> get vetoed => [
-    for (final c in _snapshot?.candidates ?? const <Candidate>[])
-      if (c.isVetoed) c,
-  ];
+  Candidate? candidateFor(int placeId) =>
+      candidates.where((c) => c.place.id == placeId).firstOrNull;
 
   Map<String, bool> _approvalsOf(int placeId) =>
       _snapshot?.approvals[placeId] ?? const {};
 
-  /// Approval score: 1 per approval, 2 for a super-like.
+  /// Step 2 score: 1 per approval, 2 for a super-like, -2 per veto (F-24).
+  /// Can be below zero.
   int scoreOf(int placeId) =>
       _approvalsOf(placeId).values
-          .fold(0, (sum, isSuper) => sum + (isSuper ? 2 : 1));
+          .fold(0, (sum, isSuper) => sum + (isSuper ? 2 : 1)) -
+      (candidateFor(placeId)?.vetoPenalty ?? 0);
+
+  /// Who vetoed a place, oldest first; null for a deleted account.
+  List<String?> vetoersOf(int placeId) =>
+      candidateFor(placeId)?.vetoedBy ?? const [];
 
   /// Who approved a place, in member order.
   List<Profile> approversOf(int placeId) {
@@ -481,13 +483,14 @@ class TodayController extends ChangeNotifier {
   /// then least recently visited, higher average rating, a super-like. The
   /// random draw that ends a tie at closing is left out, so places still level
   /// after those rules are shown as tied. Nothing leads before anyone
-  /// approves anything.
+  /// approves anything; after that the top score leads even if it's zero or
+  /// below, as at closing.
   Step2Standing get standing {
-    final top = candidates.fold(
-      0,
-      (best, c) => math.max(best, scoreOf(c.place.id)),
-    );
-    if (top == 0) return const Step2Standing();
+    final approvals = _snapshot?.approvals ?? const {};
+    if (candidates.isEmpty || approvals.values.every((a) => a.isEmpty)) {
+      return const Step2Standing();
+    }
+    final top = candidates.map((c) => scoreOf(c.place.id)).reduce(math.max);
     var level = [
       for (final c in candidates)
         if (scoreOf(c.place.id) == top) c.place.id,
@@ -534,7 +537,7 @@ class TodayController extends ChangeNotifier {
 
   /// The place the user vetoed today.
   int? get myVeto => _snapshot?.candidates
-      .where((c) => c.vetoedBy == myId)
+      .where((c) => c.vetoedBy.contains(myId))
       .firstOrNull
       ?.place
       .id;
@@ -560,7 +563,6 @@ class TodayController extends ChangeNotifier {
   VetoBlock? get vetoBlock {
     if (mySuperLike != null) return VetoBlock.superLikedToday;
     if (myVeto != null || vetoUsedThisWeek) return VetoBlock.usedThisWeek;
-    if (candidates.length <= 1) return VetoBlock.lastPlace;
     return null;
   }
 
@@ -695,8 +697,8 @@ class TodayController extends ChangeNotifier {
     return a;
   }, (pollId) => polls.setSuperLike(pollId, placeId));
 
-  /// Vetoes a place: it leaves the list with its approvals. Not optimistic,
-  /// because it can't be undone.
+  /// Vetoes a place: -2 on its score; it stays on the list with its
+  /// approvals. Not optimistic, because it can't be undone.
   Future<void> veto(int placeId) async {
     final poll = _snapshot?.poll;
     if (poll == null) return;
@@ -711,9 +713,10 @@ class TodayController extends ChangeNotifier {
     _snapshot = snapshot.copyWith(
       candidates: [
         for (final c in snapshot.candidates)
-          c.place.id == placeId ? c.copyWith(vetoedBy: myId) : c,
+          c.place.id == placeId
+              ? c.copyWith(vetoedBy: [...c.vetoedBy, myId])
+              : c,
       ],
-      approvals: {...snapshot.approvals}..remove(placeId),
     );
     notifyListeners();
     refreshSoon();
@@ -769,7 +772,4 @@ enum VetoBlock {
 
   /// Used today or on an earlier day this week.
   usedThisWeek,
-
-  /// Only one place is left on the list.
-  lastPlace,
 }

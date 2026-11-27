@@ -320,9 +320,6 @@ class _HomeScreenState extends State<HomeScreen> {
       case VetoBlock.usedThisWeek:
         showMessage(context, l10n.vetoBlockedWeek);
         return;
-      case VetoBlock.lastPlace:
-        showMessage(context, l10n.vetoBlockedLast);
-        return;
       case null:
         break;
     }
@@ -334,7 +331,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!confirmed || !mounted) return;
     try {
       await _today.veto(cand.place.id);
-      if (mounted) showMessage(context, l10n.vetoedToast);
+      if (mounted) showMessage(context, l10n.vetoedToast(cand.place.name));
     } catch (e, st) {
       if (mounted) showError(context, e, st);
     }

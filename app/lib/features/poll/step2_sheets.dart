@@ -6,12 +6,15 @@ import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../places/place_widgets.dart';
 import '../places/places_repository.dart';
+import 'score_format.dart';
 
 /// Confirms a veto (design board 1, veto sheet). Pops with true to veto.
 class VetoSheet extends StatelessWidget {
   const VetoSheet({super.key, required this.place, required this.points});
 
   final Place place;
+
+  /// The place's score now; the sheet shows it with the veto's -2.
   final int points;
 
   static Future<bool> show(
@@ -63,7 +66,7 @@ class VetoSheet extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.vetoBody(points),
+            l10n.vetoBody(scoreText(points), scoreText(points - 2)),
             style: TextStyle(
               color: c.ink2,
               fontSize: 16,

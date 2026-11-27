@@ -167,8 +167,8 @@ class _FakePolls extends PollRepository {
   Future<void> veto(int pollId, int placeId) async {
     server.vetoes.add(placeId);
     final i = server.candidates.indexWhere((c) => c.place.id == placeId);
-    server.candidates[i] = server.candidates[i].copyWith(vetoedBy: 'u1');
-    server.approvals.remove(placeId);
+    final c = server.candidates[i];
+    server.candidates[i] = c.copyWith(vetoedBy: [...c.vetoedBy, 'u1']);
   }
 
   @override
@@ -1036,25 +1036,63 @@ void main() {
       );
     });
 
-    testWidgets('veto asks first, then strikes the place out', (tester) async {
+    testWidgets('veto asks first, then takes 2 points off; the place stays', (
+      tester,
+    ) async {
       final server = _withShortlist(_Server()..poll = _openPoll());
       await _pump(tester, server);
       await showStep2(tester);
+      // Bereket (Mehmet ⭐, 2) leads Usta Dürüm (Ayşe ✓, 1).
+      expect(find.bySemanticsLabel('2 puan'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Lokanta Bereket: veto et'));
       await tester.pumpAndSettle();
       expect(find.text('Lokanta Bereket veto edilsin mi?'), findsOneWidget);
       expect(
-        find.text('Bugünkü listeden çıkarılır ve aldığı 2 puan silinir.'),
+        find.text(
+          'Bugünkü puanı 2 düşer: 2 → 0. Listede kalır, oyları silinmez.',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Veto et'));
       await tester.pumpAndSettle();
 
       expect(server.vetoes, [2]);
-      expect(find.text('Veto ettin · oyları silindi'), findsOneWidget);
+      expect(server.approvals[2], {'u3': true}, reason: 'votes are kept');
+      expect(find.text('Lokanta Bereket'), findsOneWidget);
+      expect(find.text('Veto: Sen · −2'), findsOneWidget);
+      expect(find.bySemanticsLabel('0 puan'), findsWidgets);
+      expect(find.byTooltip('Lokanta Bereket: veto ettin'), findsOneWidget);
       expect(find.text('Veto · bugün kullandın'), findsOneWidget);
       expect(find.text('Süper beğeni · bugün kullanılamaz'), findsOneWidget);
+    });
+
+    testWidgets('vetoes stack and can push a score below zero', (tester) async {
+      final server = _withShortlist(_Server()..poll = _openPoll());
+      final i = server.candidates.indexWhere((c) => c.place.id == 3);
+      server.candidates[i] = server.candidates[i].copyWith(
+        vetoedBy: ['u2', 'u4'],
+      );
+      await _pump(tester, server);
+      await showStep2(tester);
+      await tester.scrollUntilVisible(find.text('Veto: Ayşe, Selin · −4'), 200);
+
+      expect(find.text('Pide Fırını'), findsOneWidget);
+      expect(find.bySemanticsLabel('−4 puan'), findsOneWidget);
+      expect(find.text('−4'), findsOneWidget);
+    });
+
+    testWidgets('the only place on the list can be vetoed', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      server.candidates.add(
+        Candidate(place: _usta, source: CandidateSource.favourite),
+      );
+      await _pump(tester, server);
+      await showStep2(tester);
+
+      await tester.tap(find.byTooltip('Usta Dürüm: veto et'));
+      await tester.pumpAndSettle();
+      expect(find.text('Usta Dürüm veto edilsin mi?'), findsOneWidget);
     });
 
     testWidgets('super-like already used this week', (tester) async {
@@ -1147,6 +1185,22 @@ void main() {
       expect(find.text('Dışarı 2'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Pide Fırını'), 200);
       expect(find.bySemanticsLabel('Kazanan'), findsOneWidget);
+    });
+
+    testWidgets('a vetoed place keeps its row with a negative score', (
+      tester,
+    ) async {
+      final server = _withShortlist(_Server())
+        ..votes.addAll({'u1': Step1Choice.outside, 'u3': Step1Choice.outside})
+        ..poll = closed(PollOutcome.outside, winner: 2);
+      final i = server.candidates.indexWhere((c) => c.place.id == 3);
+      server.candidates[i] = server.candidates[i].copyWith(vetoedBy: ['u4']);
+      await _pump(tester, server, now: _at(12, 0));
+
+      await tester.scrollUntilVisible(find.text('veto · Selin · −2'), 200);
+      expect(find.text('Pide Fırını'), findsOneWidget);
+      expect(find.text('−2 puan'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'bar clamps at zero');
     });
 
     testWidgets('your own super-like on the winner', (tester) async {
