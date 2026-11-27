@@ -11,7 +11,7 @@ import 'package:lunchly/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Usta Dürüm had one 👍 and one 👎 before today; 3 people went.
+/// Usta Dürüm had a 5★ and a 1★ before today; 3 people went.
 class _FakeRatings extends RatingRepository {
   _FakeRatings()
     : super(
@@ -22,20 +22,24 @@ class _FakeRatings extends RatingRepository {
         ),
       );
 
-  LunchRating? mine;
-  final calls = <(LunchRating?, Set<RatingReason>, String?)>[];
+  int? mine;
+  final calls = <(int?, Set<RatingReason>, String?)>[];
 
-  RatingSummary get _summary => RatingSummary(
-    pollId: 7,
-    rateable: true,
-    placeName: 'Usta Dürüm',
-    myRating: mine,
-    going: 3,
-    ups: mine == LunchRating.up ? 1 : 0,
-    downs: mine == LunchRating.down ? 1 : 0,
-    placeUps: 1 + (mine == LunchRating.up ? 1 : 0),
-    placeDowns: 1 + (mine == LunchRating.down ? 1 : 0),
-  );
+  RatingSummary get _summary {
+    final stars = mine != null && mine! > 0 ? mine : null;
+    return RatingSummary(
+      pollId: 7,
+      rateable: true,
+      placeName: 'Usta Dürüm',
+      myStars: mine,
+      going: 3,
+      count: stars == null ? 0 : 1,
+      average: stars?.toDouble(),
+      distribution: [for (var n = 1; n <= 5; n++) n == stars ? 1 : 0],
+      placeCount: 2 + (stars == null ? 0 : 1),
+      placeAverage: (6 + (stars ?? 0)) / (2 + (stars == null ? 0 : 1)),
+    );
+  }
 
   @override
   Future<RatingSummary> summary(int pollId) async => _summary;
@@ -43,12 +47,12 @@ class _FakeRatings extends RatingRepository {
   @override
   Future<RatingSummary> rate(
     int pollId,
-    LunchRating? rating, {
+    int? stars, {
     Set<RatingReason> reasons = const {},
     String? note,
   }) async {
-    calls.add((rating, {...reasons}, note));
-    mine = rating;
+    calls.add((stars, {...reasons}, note));
+    mine = stars;
     return _summary;
   }
 }
@@ -82,54 +86,74 @@ Future<_FakeRatings> _pump(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('👍 from the card saves and shows the group result', (
+  testWidgets('4★ from the card saves and shows the group result', (
     tester,
   ) async {
     final repo = await _pump(tester);
     expect(find.text('Usta Dürüm nasıldı?'), findsOneWidget);
+    for (final label in ['Kötü', 'İdare eder', 'İyi', 'Çok iyi', 'Harika']) {
+      expect(find.text(label), findsOneWidget);
+    }
 
-    await tester.tap(find.text('Beğendim'));
+    await tester.tap(find.text('Çok iyi'));
     await tester.pumpAndSettle();
 
-    expect(repo.calls.single.$1, LunchRating.up);
+    expect(repo.calls.single.$1, 4);
     expect(find.text('Teşekkürler!'), findsOneWidget);
+    expect(find.text('Ne daha iyi olabilirdi?'), findsNothing);
     expect(find.text('1/3 kişi oy verdi'), findsOneWidget);
-    expect(find.text('%50 → %67'), findsOneWidget);
+    expect(find.text('★ 4,0'), findsOneWidget);
+    expect(find.text('★ 3,0 → 3,3'), findsOneWidget);
 
     await tester.tap(find.text('Tamam'));
     await tester.pumpAndSettle();
-    expect(find.text('Usta Dürüm mekânını beğendin'), findsOneWidget);
+    expect(find.text('Usta Dürüm için “Çok iyi” dedin'), findsOneWidget);
   });
 
-  testWidgets('👎 asks why, then sends reasons and a note', (tester) async {
+  testWidgets('2★ asks what could be better, then sends reasons and a note', (
+    tester,
+  ) async {
     final repo = await _pump(tester);
-    await tester.tap(find.text('Beğenmedim'));
+    await tester.tap(find.text('İdare eder'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Neyi beğenmedin?'), findsOneWidget);
+    expect(find.text('Ne daha iyi olabilirdi?'), findsOneWidget);
     await tester.tap(find.text('Servis yavaştı'));
     await tester.enterText(find.byType(TextField), 'Çok bekledik');
     await tester.tap(find.text('Gönder'));
     await tester.pumpAndSettle();
 
-    expect(repo.calls.map((c) => c.$1), [LunchRating.down, LunchRating.down]);
+    expect(repo.calls.map((c) => c.$1), [2, 2]);
     expect(repo.calls.last.$2, {RatingReason.slow});
     expect(repo.calls.last.$3, 'Çok bekledik');
     expect(find.text('Not aldık'), findsOneWidget);
+  });
+
+  testWidgets('3★ asks for reasons but isn\'t a low rating', (tester) async {
+    final repo = await _pump(tester);
+    await tester.tap(find.text('İyi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ne daha iyi olabilirdi?'), findsOneWidget);
+
+    await tester.tap(find.text('Geç'));
+    await tester.pumpAndSettle();
+    expect(repo.calls.single.$1, 3);
+    expect(find.text('Teşekkürler!'), findsOneWidget);
+    expect(find.text('Not aldık'), findsNothing);
   });
 
   testWidgets('didn\'t go, then change my vote', (tester) async {
     final repo = await _pump(tester);
     await tester.tap(find.text('Gitmedim'));
     await tester.pumpAndSettle();
-    expect(repo.calls.single.$1, LunchRating.notWent);
+    expect(repo.calls.single.$1, notWentAnswer);
     expect(find.text('Anlaşıldı'), findsOneWidget);
 
     await tester.tap(find.text('Oyumu değiştir'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Beğendim').last);
+    await tester.tap(find.text('Harika').last);
     await tester.pumpAndSettle();
-    expect(repo.mine, LunchRating.up);
+    expect(repo.mine, 5);
     expect(find.text('Teşekkürler!'), findsOneWidget);
   });
 

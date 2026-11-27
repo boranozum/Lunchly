@@ -937,13 +937,13 @@ void main() {
         final server = _withShortlist(_Server()..poll = _openPoll());
         server.approvals[1] = {'u2': false, 'u3': false};
         server.lastVisits[1] = DateTime(2026, 11, 3);
-        server.ratings.addAll({1: -1, 2: 0.5});
+        server.ratings.addAll({1: 2, 2: 4.5});
         await _pump(tester, server);
         await showBereket(tester);
 
         expect(find.text('Önde'), findsOneWidget);
         expect(
-          find.text('Puanlar eşit · beğeni oranı daha yüksek'),
+          find.text('Puanlar eşit · ortalama yıldızı daha yüksek'),
           findsOneWidget,
         );
       });

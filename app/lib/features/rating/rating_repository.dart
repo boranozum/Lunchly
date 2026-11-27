@@ -1,25 +1,16 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// An answer to "how was lunch?" (F-81).
-enum LunchRating {
-  up(1),
-  down(-1),
-  notWent(0);
+/// "Didn't go" as an answer to "how was lunch?"; 1–5 are stars (F-81).
+const notWentAnswer = 0;
 
-  const LunchRating(this.value);
+/// Stars at or below this ask for reasons.
+const reasonsMaxStars = 3;
 
-  final int value;
+/// Stars at or below this make the place come up less often.
+const lowMaxStars = 2;
 
-  static LunchRating? fromValue(Object? v) => switch (v) {
-    1 => up,
-    -1 => down,
-    0 => notWent,
-    _ => null,
-  };
-}
-
-/// Why a 👎 (the keys `rate_lunch` accepts).
-enum RatingReason { slow, taste, portion, price, crowded, clean }
+/// Why a low rating (the keys `rate_lunch_stars` accepts).
+enum RatingReason { slow, taste, portion, price, crowded, clean, parking }
 
 /// One outside day's ratings, from `lunch_rating_summary`.
 class RatingSummary {
@@ -27,12 +18,13 @@ class RatingSummary {
     required this.pollId,
     required this.rateable,
     this.placeName,
-    this.myRating,
-    this.ups = 0,
-    this.downs = 0,
+    this.myStars,
     this.going = 0,
-    this.placeUps = 0,
-    this.placeDowns = 0,
+    this.count = 0,
+    this.average,
+    this.distribution = const [0, 0, 0, 0, 0],
+    this.placeCount = 0,
+    this.placeAverage,
     this.reasons = const {},
     this.notes = const [],
   });
@@ -42,52 +34,63 @@ class RatingSummary {
   /// An outside day with a place: can be rated.
   final bool rateable;
   final String? placeName;
-  final LunchRating? myRating;
 
-  /// This day's 👍 and 👎.
-  final int ups;
-  final int downs;
+  /// My answer: 1–5 stars, [notWentAnswer], or null before answering.
+  final int? myStars;
 
   /// Members who voted outside in Step 1.
   final int going;
 
-  /// Every rated visit to the place, this one included.
-  final int placeUps;
-  final int placeDowns;
+  /// This day's ratings: how many, their average, and how many of each star
+  /// (index 0 is 1★).
+  final int count;
+  final double? average;
+  final List<int> distribution;
 
-  /// 👎 reasons of the day, counted; notes without names.
+  /// Every rated visit to the place, this one included.
+  final int placeCount;
+  final double? placeAverage;
+
+  /// Reasons of the day's low ratings, counted; notes without names.
   final Map<RatingReason, int> reasons;
   final List<String> notes;
 
-  /// The place's 👍 share in percent, or null with no ratings.
-  int? get placePercent => _pct(placeUps, placeDowns);
+  bool get notWent => myStars == notWentAnswer;
 
-  /// The same, without my answer on this day.
-  int? get placePercentWithoutMe => _pct(
-    placeUps - (myRating == LunchRating.up ? 1 : 0),
-    placeDowns - (myRating == LunchRating.down ? 1 : 0),
-  );
+  /// The place's average without my rating on this day, or null if mine is
+  /// the only one.
+  double? get placeAverageWithoutMe {
+    final mine = myStars;
+    final avg = placeAverage;
+    if (mine == null || mine == notWentAnswer || avg == null) return avg;
+    if (placeCount <= 1) return null;
+    return (avg * placeCount - mine) / (placeCount - 1);
+  }
 
-  static int? _pct(int ups, int downs) =>
-      ups + downs == 0 ? null : (ups * 100 / (ups + downs)).round();
-
-  factory RatingSummary.fromJson(Map<String, dynamic> json) => RatingSummary(
-    pollId: json['poll_id'] as int,
-    rateable: json['rateable'] == true,
-    placeName: json['place_name'] as String?,
-    myRating: LunchRating.fromValue(json['my_rating']),
-    ups: json['ups'] as int? ?? 0,
-    downs: json['downs'] as int? ?? 0,
-    going: json['going'] as int? ?? 0,
-    placeUps: json['place_ups'] as int? ?? 0,
-    placeDowns: json['place_downs'] as int? ?? 0,
-    reasons: {
-      for (final MapEntry(:key, :value)
-          in (json['reasons'] as Map<String, dynamic>? ?? const {}).entries)
-        ?RatingReason.values.asNameMap()[key]: value as int,
-    },
-    notes: [...(json['notes'] as List? ?? const []).cast<String>()],
-  );
+  factory RatingSummary.fromJson(Map<String, dynamic> json) {
+    final dist = [
+      for (final n in (json['stars_dist'] as List? ?? const []).take(5))
+        n as int,
+    ];
+    return RatingSummary(
+      pollId: json['poll_id'] as int,
+      rateable: json['rateable'] == true,
+      placeName: json['place_name'] as String?,
+      myStars: json['my_stars'] as int?,
+      going: json['going'] as int? ?? 0,
+      count: json['stars_count'] as int? ?? 0,
+      average: (json['stars_avg'] as num?)?.toDouble(),
+      distribution: dist.length == 5 ? dist : const [0, 0, 0, 0, 0],
+      placeCount: json['place_count'] as int? ?? 0,
+      placeAverage: (json['place_avg'] as num?)?.toDouble(),
+      reasons: {
+        for (final MapEntry(:key, :value)
+            in (json['reasons'] as Map<String, dynamic>? ?? const {}).entries)
+          ?RatingReason.values.asNameMap()[key]: value as int,
+      },
+      notes: [...(json['notes'] as List? ?? const []).cast<String>()],
+    );
+  }
 }
 
 class RatingRepository {
@@ -103,18 +106,19 @@ class RatingRepository {
     return RatingSummary.fromJson(json);
   }
 
-  /// Saves my answer; null takes it back. Reasons and note go with a 👎.
+  /// Saves my answer: 1–5 stars or [notWentAnswer]; null takes it back.
+  /// Reasons and note are kept with up to [reasonsMaxStars].
   Future<RatingSummary> rate(
     int pollId,
-    LunchRating? rating, {
+    int? stars, {
     Set<RatingReason> reasons = const {},
     String? note,
   }) async {
     final json = await _client.rpc<Map<String, dynamic>>(
-      'rate_lunch',
+      'rate_lunch_stars',
       params: {
         'p_poll_id': pollId,
-        'p_rating': rating?.value,
+        'p_stars': stars,
         'p_reasons': [for (final r in reasons) r.name],
         'p_note': note,
       },

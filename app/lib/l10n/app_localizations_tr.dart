@@ -874,7 +874,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placesSortLast => 'Son gidiş';
 
   @override
-  String get placesSortLike => 'Beğeni';
+  String get placesSortLike => 'Yıldız';
 
   @override
   String placesSortTooltip(String label) {
@@ -888,8 +888,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get placeLikeNew => 'yeni';
 
   @override
-  String placeLikePercent(int percent) {
-    return '%$percent';
+  String placeStarsAverage(String average) {
+    return '★ $average';
   }
 
   @override
@@ -1296,7 +1296,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get leadByLastVisit => 'Puanlar eşit · daha uzun süredir gidilmedi';
 
   @override
-  String get leadByRating => 'Puanlar eşit · beğeni oranı daha yüksek';
+  String get leadByRating => 'Puanlar eşit · ortalama yıldızı daha yüksek';
 
   @override
   String get leadBySuperLike => 'Puanlar eşit · süper beğeni aldı';
@@ -1551,7 +1551,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String noticePlaceTieRating(String other) {
-    return '$other ile eşitti. Beğeni oranı daha yüksek olan yer kazandı.';
+    return '$other ile eşitti. Ortalama yıldızı daha yüksek olan yer kazandı.';
   }
 
   @override
@@ -2302,7 +2302,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get historyMetaTieLastVisit => 'eşitlik: en uzun süredir gidilmeyen';
 
   @override
-  String get historyMetaTieRating => 'eşitlik: beğeni oranı';
+  String get historyMetaTieRating => 'eşitlik: ortalama yıldız';
 
   @override
   String get historyMetaTieSuper => 'eşitlik: süper beğeni';
@@ -2462,13 +2462,27 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get ratingUp => 'Beğendim';
-
-  @override
-  String get ratingDown => 'Beğenmedim';
-
-  @override
   String get ratingNotWent => 'Gitmedim';
+
+  @override
+  String get ratingStar1 => 'Kötü';
+
+  @override
+  String get ratingStar2 => 'İdare eder';
+
+  @override
+  String get ratingStar3 => 'İyi';
+
+  @override
+  String get ratingStar4 => 'Çok iyi';
+
+  @override
+  String get ratingStar5 => 'Harika';
+
+  @override
+  String ratingStarButton(int count, String label) {
+    return '$count yıldız, $label';
+  }
 
   @override
   String get ratingLater => 'Sonra';
@@ -2482,7 +2496,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get ratingReasonsTitle => 'Neyi beğenmedin?';
+  String get ratingReasonsTitle => 'Ne daha iyi olabilirdi?';
 
   @override
   String get ratingReasonsHint =>
@@ -2505,6 +2519,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ratingReasonClean => 'Temiz değildi';
+
+  @override
+  String get ratingReasonParking => 'Otopark yetersiz';
 
   @override
   String get ratingNoteHint => 'Not ekle (isteğe bağlı)';
@@ -2546,13 +2563,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String ratingBarLabel(int ups, int downs) {
-    return '$ups kişi beğendi, $downs kişi beğenmedi';
+  String ratingAverageLabel(String average, int count) {
+    return 'Ortalama $average yıldız, $count değerlendirme';
+  }
+
+  @override
+  String ratingDistRow(int stars, int count) {
+    return '$stars yıldız: $count';
   }
 
   @override
   String ratingPlaceScore(String place) {
-    return '$place: genel beğeni';
+    return '$place · tüm değerlendirmeler';
   }
 
   @override
@@ -2565,13 +2587,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ratingChange => 'Değiştir';
 
   @override
-  String ratingCardLiked(String place) {
-    return '$place mekânını beğendin';
-  }
-
-  @override
-  String ratingCardDisliked(String place) {
-    return '$place mekânını beğenmedin';
+  String ratingCardMine(String place, String label) {
+    return '$place için “$label” dedin';
   }
 
   @override
@@ -2588,7 +2605,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String historyReasons(String reasons) {
-    return '👎 nedenleri: $reasons';
+    return 'Nedenler: $reasons';
   }
 
   @override
@@ -3380,7 +3397,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get openPollSlotFavourites => 'Favoriler';
 
   @override
-  String get openPollSlotFavouritesBody => 'En çok beğenilenler';
+  String get openPollSlotFavouritesBody => 'En çok yıldız alanlar';
 
   @override
   String get openPollSlotRotation => 'Uzun süredir gidilmeyenler';

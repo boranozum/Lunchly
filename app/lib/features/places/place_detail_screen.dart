@@ -10,6 +10,7 @@ import '../onboarding/onboarding_widgets.dart';
 import 'place_edit_screen.dart';
 import 'place_widgets.dart';
 import 'places_repository.dart';
+import '../rating/rating_format.dart';
 
 /// One place (design board 45): facts, note, recent visits; directions and
 /// "propose for today". Pops with true when something changed, also when
@@ -108,7 +109,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
     final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
     final stats = widget.stats;
-    final like = stats.likePercent;
+    final stars = stats.averageStars;
     final onToday = _today.placeIds.contains(_place.id);
     final mine = _today.myProposal == _place.id;
     final used = _today.myProposal != null;
@@ -190,9 +191,11 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                 label: l10n.placeStatPrice,
               ),
               _Stat(
-                value: like == null ? '—' : l10n.placeLikePercent(like),
+                value: stars == null
+                    ? '—'
+                    : l10n.placeStarsAverage(formatStarAverage(l10n, stars)),
                 label: l10n.placeStatRatings(stats.ratings),
-                color: like == null ? null : c.live,
+                color: stars == null ? null : c.gold,
               ),
               _Stat(
                 value: lastVisitText(l10n, stats.lastVisit, widget.now),

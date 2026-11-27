@@ -78,6 +78,7 @@ select is((lunch_rating_summary(891))->'notes', '["Çok bekledik"]'::jsonb, 'the
 select is((select stars from lunch_ratings where poll_id = 891 and user_id = '00000000-0000-0000-0000-00000000b801'),
   2::smallint, 'changed to 2★');
 select is((rate_lunch_stars(891, 3, array['taste']))->'reasons', '{"taste": 1}'::jsonb, 'reasons go with 3★ too');
+select is((rate_lunch_stars(891, 2, array['parking']))->'reasons', '{"parking": 1}'::jsonb, 'not enough parking is a reason');
 select is((rate_lunch_stars(891, 4, array['taste'], 'note'))->'reasons', '{}'::jsonb, 'but not with 4★');
 select is((lunch_rating_summary(891))->'notes', '[]'::jsonb, 'nor a note');
 

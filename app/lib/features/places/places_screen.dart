@@ -15,6 +15,7 @@ import 'place_import_screen.dart';
 import 'place_search_screen.dart';
 import 'place_widgets.dart';
 import 'places_repository.dart';
+import '../rating/rating_format.dart';
 
 enum _Filter { all, longAgo, favourites, vegetarian, near }
 
@@ -250,7 +251,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
             if (switch (_filter) {
               _Filter.all => true,
               _Filter.longAgo => isLongAgo(_stats[p.id]?.lastVisit, today),
-              _Filter.favourites => (_stats[p.id]?.likePercent ?? 0) >= 80,
+              _Filter.favourites => (_stats[p.id]?.averageStars ?? 0) >= 4,
               _Filter.vegetarian => p.tags.contains(
                 PlaceTag.vegetarianFriendly,
               ),
@@ -274,8 +275,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
         });
       case _Sort.like:
         rows.sort(
-          (a, b) => (_stats[b.id]?.likePercent ?? -1).compareTo(
-            _stats[a.id]?.likePercent ?? -1,
+          (a, b) => (_stats[b.id]?.averageStars ?? -1).compareTo(
+            _stats[a.id]?.averageStars ?? -1,
           ),
         );
     }
@@ -510,7 +511,7 @@ class _PlaceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final like = stats?.likePercent;
+    final stars = stats?.averageStars;
     final last = stats?.lastVisit;
     final meta = placeMeta(l10n, place);
     final small = TextStyle(
@@ -589,10 +590,10 @@ class _PlaceRow extends StatelessWidget {
                           style: small,
                         ),
                       _Fact(
-                        icon: Icons.thumb_up_alt_outlined,
-                        text: like == null
+                        icon: Icons.star_outline_rounded,
+                        text: stars == null
                             ? l10n.placeLikeNew
-                            : l10n.placeLikePercent(like),
+                            : formatStarAverage(l10n, stars),
                         style: small,
                       ),
                       _Fact(

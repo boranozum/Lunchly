@@ -481,7 +481,7 @@
   "placesFilterNear": "5 dk yürüme",
   "placesSortWalk": "Yürüme",
   "placesSortLast": "Son gidiş",
-  "placesSortLike": "Beğeni",
+  "placesSortLike": "Yıldız",
   "placesSortTooltip": "Sıralama: {label}",
   "@placesSortTooltip": {
     "placeholders": {
@@ -492,11 +492,11 @@
   },
   "placeOnTodaysList": "Bugün listede",
   "placeLikeNew": "yeni",
-  "placeLikePercent": "%{percent}",
-  "@placeLikePercent": {
+  "placeStarsAverage": "★ {average}",
+  "@placeStarsAverage": {
     "placeholders": {
-      "percent": {
-        "type": "int"
+      "average": {
+        "type": "String"
       }
     }
   },
@@ -737,7 +737,7 @@
   "vetoTokenTomorrow": "Veto · bugün kullanılamaz",
   "leaderBadge": "Önde",
   "leadByLastVisit": "Puanlar eşit · daha uzun süredir gidilmedi",
-  "leadByRating": "Puanlar eşit · beğeni oranı daha yüksek",
+  "leadByRating": "Puanlar eşit · ortalama yıldızı daha yüksek",
   "leadBySuperLike": "Puanlar eşit · süper beğeni aldı",
   "sourceFavourite": "Favori",
   "sourceRotation": "Rotasyon",
@@ -963,7 +963,7 @@
       }
     }
   },
-  "noticePlaceTieRating": "{other} ile eşitti. Beğeni oranı daha yüksek olan yer kazandı.",
+  "noticePlaceTieRating": "{other} ile eşitti. Ortalama yıldızı daha yüksek olan yer kazandı.",
   "@noticePlaceTieRating": {
     "placeholders": {
       "other": {
@@ -1573,7 +1573,7 @@
   "historyMetaBadWeather": "kötü hava",
   "historyMetaForced": "erken kapandı",
   "historyMetaTieLastVisit": "eşitlik: en uzun süredir gidilmeyen",
-  "historyMetaTieRating": "eşitlik: beğeni oranı",
+  "historyMetaTieRating": "eşitlik: ortalama yıldız",
   "historyMetaTieSuper": "eşitlik: süper beğeni",
   "historyMetaTieRandom": "eşitlik: kura",
   "historyMetaFallback": "Dışarı kazandı, yer yoktu → yemekhane",
@@ -1689,9 +1689,23 @@
       }
     }
   },
-  "ratingUp": "Beğendim",
-  "ratingDown": "Beğenmedim",
   "ratingNotWent": "Gitmedim",
+  "ratingStar1": "Kötü",
+  "ratingStar2": "İdare eder",
+  "ratingStar3": "İyi",
+  "ratingStar4": "Çok iyi",
+  "ratingStar5": "Harika",
+  "ratingStarButton": "{count} yıldız, {label}",
+  "@ratingStarButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "ratingLater": "Sonra",
   "ratingSheetLabel": "Öğle yemeğini değerlendir",
   "ratingSaved": "{place} · kaydedildi",
@@ -1702,7 +1716,7 @@
       }
     }
   },
-  "ratingReasonsTitle": "Neyi beğenmedin?",
+  "ratingReasonsTitle": "Ne daha iyi olabilirdi?",
   "ratingReasonsHint": "İsteğe bağlı. Gruba isimsiz özet olarak görünür, kim ne dedi gösterilmez.",
   "ratingReasonSlow": "Servis yavaştı",
   "ratingReasonTaste": "Lezzetsizdi",
@@ -1710,6 +1724,7 @@
   "ratingReasonPrice": "Pahalı",
   "ratingReasonCrowded": "Çok kalabalık",
   "ratingReasonClean": "Temiz değildi",
+  "ratingReasonParking": "Otopark yetersiz",
   "ratingNoteHint": "Not ekle (isteğe bağlı)",
   "ratingSend": "Gönder",
   "ratingSkip": "Geç",
@@ -1728,6 +1743,28 @@
   "ratingDoneNotWentBody": "Bugün gitmediğin için oyun sayılmaz. Bir sonraki ankette görüşürüz.",
   "ratingGroupVotes": "Grubun oyları · şimdiye kadar",
   "ratingVotedOf": "{voted}/{going} kişi oy verdi",
+  "ratingAverageLabel": "Ortalama {average} yıldız, {count} değerlendirme",
+  "@ratingAverageLabel": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingDistRow": "{stars} yıldız: {count}",
+  "@ratingDistRow": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@ratingVotedOf": {
     "placeholders": {
       "voted": {
@@ -1738,18 +1775,7 @@
       }
     }
   },
-  "ratingBarLabel": "{ups} kişi beğendi, {downs} kişi beğenmedi",
-  "@ratingBarLabel": {
-    "placeholders": {
-      "ups": {
-        "type": "int"
-      },
-      "downs": {
-        "type": "int"
-      }
-    }
-  },
-  "ratingPlaceScore": "{place}: genel beğeni",
+  "ratingPlaceScore": "{place} · tüm değerlendirmeler",
   "@ratingPlaceScore": {
     "placeholders": {
       "place": {
@@ -1760,18 +1786,13 @@
   "ratingOk": "Tamam",
   "ratingChangeMine": "Oyumu değiştir",
   "ratingChange": "Değiştir",
-  "ratingCardLiked": "{place} mekânını beğendin",
-  "@ratingCardLiked": {
+  "ratingCardMine": "{place} için “{label}” dedin",
+  "@ratingCardMine": {
     "placeholders": {
       "place": {
         "type": "String"
-      }
-    }
-  },
-  "ratingCardDisliked": "{place} mekânını beğenmedin",
-  "@ratingCardDisliked": {
-    "placeholders": {
-      "place": {
+      },
+      "label": {
         "type": "String"
       }
     }
@@ -1780,7 +1801,7 @@
   "notifRating": "Öğle sonrası değerlendirme",
   "notifRatingHint": "Dışarı çıkılan günlerde, öğleden sonra",
   "errorNotRateable": "Bu gün değerlendirilemez.",
-  "historyReasons": "👎 nedenleri: {reasons}",
+  "historyReasons": "Nedenler: {reasons}",
   "@historyReasons": {
     "placeholders": {
       "reasons": {
@@ -2297,7 +2318,7 @@
   "openPollModePick": "Ben seçeyim",
   "openPollAppPicksTitle": "Her günkü gibi bir liste hazırlanır",
   "openPollSlotFavourites": "Favoriler",
-  "openPollSlotFavouritesBody": "En çok beğenilenler",
+  "openPollSlotFavouritesBody": "En çok yıldız alanlar",
   "openPollSlotRotation": "Uzun süredir gidilmeyenler",
   "openPollSlotRotationBody": "Bir süredir uğranmayan yerler",
   "openPollSlotDiscovery": "Keşif",
