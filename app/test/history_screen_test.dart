@@ -52,9 +52,8 @@ class _FakeHistory extends HistoryRepository {
         HistoryCandidate(
           placeId: 3,
           name: 'Green Bowl',
-          score: 0,
-          vetoed: true,
-          vetoedBy: 'Ayşe',
+          score: -2,
+          vetoedBy: ['Ayşe'],
         ),
       ],
       menu: day.isCafeteria
@@ -195,6 +194,7 @@ void main() {
     expect(find.text('1. ADIM · YEMEKHANE / DIŞARI'), findsOneWidget);
     expect(find.text('⭐ Can'), findsOneWidget);
     expect(find.text('🚫 veto · Ayşe'), findsOneWidget);
+    expect(find.text('−2'), findsOneWidget, reason: 'vetoed: score − 2');
     expect(find.text('Mantı Evi'), findsOneWidget);
     expect(find.text('Kebapçı Sıfır'), findsNothing);
     expect(find.text('Değerlendirme'), findsOneWidget);

@@ -1376,9 +1376,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.';
 
   @override
-  String get vetoBlockedLast => 'Son kalan yer veto edilemez.';
-
-  @override
   String superLikedToast(String place) {
     return '$place süper beğenildi: +2 puan. Bu haftaki hakkını kullandın.';
   }
@@ -1392,14 +1389,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String vetoBody(int points) {
-    String _temp0 = intl.Intl.pluralLogic(
-      points,
-      locale: localeName,
-      other: 'Bugünkü listeden çıkarılır ve aldığı $points puan silinir.',
-      zero: 'Bugünkü listeden çıkarılır.',
-    );
-    return '$_temp0';
+  String vetoBody(String from, String to) {
+    return 'Bugünkü puanı 2 düşer: $from → $to. Listede kalır, oyları silinmez.';
   }
 
   @override
@@ -1416,15 +1407,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get vetoConfirm => 'Veto et';
 
   @override
-  String get vetoedToast => 'Veto edildi. Bugün süper beğeni kullanamazsın.';
-
-  @override
-  String vetoedByLine(String name) {
-    return '$name veto etti · oyları silindi';
+  String vetoedToast(String place) {
+    return '$place veto edildi: −2 puan. Bugün süper beğeni kullanamazsın.';
   }
 
   @override
-  String get vetoedByLineYou => 'Veto ettin · oyları silindi';
+  String vetoChip(String names, String points) {
+    return 'Veto: $names · $points';
+  }
+
+  @override
+  String vetoedByYouLabel(String place) {
+    return '$place: veto ettin';
+  }
 
   @override
   String get proposeButton => 'Yer öner';
@@ -1596,8 +1591,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String vetoByShort(String name) {
-    return 'veto · $name';
+  String vetoByShort(String name, String points) {
+    return 'veto · $name · $points';
   }
 
   @override

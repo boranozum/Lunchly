@@ -49,11 +49,13 @@ overriding system value values
    'closed', 'outside', 1101, '00000000-0000-0000-0000-00000000e001', now() - interval '23 hours', 'forced'),
   (1002, '00000000-0000-0000-0000-0000000000e1', current_date, now() - interval '1 hour', now() + interval '1 hour',
    'open', null, null, null, null, null);
-insert into poll_candidates (poll_id, place_id, source, proposed_by, vetoed_by, vetoed_at) values
-  (1001, 1101, 'proposal', '00000000-0000-0000-0000-00000000e001', null, null),
-  (1001, 1102, 'favourite', null, '00000000-0000-0000-0000-00000000e001', now() - interval '1 day'),
-  (1002, 1101, 'favourite', null, null, null),
-  (1002, 1102, 'favourite', null, null, null);
+insert into poll_candidates (poll_id, place_id, source, proposed_by) values
+  (1001, 1101, 'proposal', '00000000-0000-0000-0000-00000000e001'),
+  (1001, 1102, 'favourite', null),
+  (1002, 1101, 'favourite', null),
+  (1002, 1102, 'favourite', null);
+insert into vetoes (poll_id, place_id, user_id, created_at) values
+  (1001, 1102, '00000000-0000-0000-0000-00000000e001', now() - interval '1 day');
 insert into step1_votes (poll_id, user_id, choice) values
   (1001, '00000000-0000-0000-0000-00000000e001', 'outside'),
   (1001, '00000000-0000-0000-0000-00000000e002', 'outside'),
@@ -167,7 +169,7 @@ select is((select closed_by from polls where id = 1001), null, 'who closed it is
 select is((select created_by from places where id = 1101), null, 'the place she added stays, anonymised');
 select ok(exists (select 1 from poll_candidates where poll_id = 1001 and place_id = 1101 and proposed_by is null),
   'her proposal stays on the shortlist, anonymised');
-select ok(exists (select 1 from poll_candidates where poll_id = 1001 and place_id = 1102 and vetoed_by is null and vetoed_at is not null),
+select ok(exists (select 1 from vetoes where poll_id = 1001 and place_id = 1102 and user_id is null),
   'her veto still counts, anonymised');
 select is((select published_by from menus where id = 1201), null, 'the menu she published stays, anonymised');
 select is((select count(*)::int from menu_items where menu_id = 1201), 1, 'with its dishes');

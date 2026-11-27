@@ -2462,12 +2462,6 @@ abstract class AppLocalizations {
   /// **'Veto hakkını bu hafta kullandın. Pazartesi yenilenir.'**
   String get vetoBlockedWeek;
 
-  /// No description provided for @vetoBlockedLast.
-  ///
-  /// In tr, this message translates to:
-  /// **'Son kalan yer veto edilemez.'**
-  String get vetoBlockedLast;
-
   /// No description provided for @superLikedToast.
   ///
   /// In tr, this message translates to:
@@ -2486,11 +2480,11 @@ abstract class AppLocalizations {
   /// **'{place} veto edilsin mi?'**
   String vetoTitle(String place);
 
-  /// No description provided for @vetoBody.
+  /// Veto confirmation. {from} and {to} are the place's score before and after the veto; they can be negative.
   ///
   /// In tr, this message translates to:
-  /// **'{points, plural, =0{Bugünkü listeden çıkarılır.} other{Bugünkü listeden çıkarılır ve aldığı {points} puan silinir.}}'**
-  String vetoBody(int points);
+  /// **'Bugünkü puanı 2 düşer: {from} → {to}. Listede kalır, oyları silinmez.'**
+  String vetoBody(String from, String to);
 
   /// No description provided for @vetoRuleWeekly.
   ///
@@ -2519,20 +2513,20 @@ abstract class AppLocalizations {
   /// No description provided for @vetoedToast.
   ///
   /// In tr, this message translates to:
-  /// **'Veto edildi. Bugün süper beğeni kullanamazsın.'**
-  String get vetoedToast;
+  /// **'{place} veto edildi: −2 puan. Bugün süper beğeni kullanamazsın.'**
+  String vetoedToast(String place);
 
-  /// No description provided for @vetoedByLine.
+  /// Under a place on the poll. {names} is a comma-separated list (Sen for the user); {points} is the penalty, e.g. −2 or −4.
   ///
   /// In tr, this message translates to:
-  /// **'{name} veto etti · oyları silindi'**
-  String vetoedByLine(String name);
+  /// **'Veto: {names} · {points}'**
+  String vetoChip(String names, String points);
 
-  /// No description provided for @vetoedByLineYou.
+  /// No description provided for @vetoedByYouLabel.
   ///
   /// In tr, this message translates to:
-  /// **'Veto ettin · oyları silindi'**
-  String get vetoedByLineYou;
+  /// **'{place}: veto ettin'**
+  String vetoedByYouLabel(String place);
 
   /// No description provided for @proposeButton.
   ///
@@ -2795,8 +2789,8 @@ abstract class AppLocalizations {
   /// No description provided for @vetoByShort.
   ///
   /// In tr, this message translates to:
-  /// **'veto · {name}'**
-  String vetoByShort(String name);
+  /// **'veto · {name} · {points}'**
+  String vetoByShort(String name, String points);
 
   /// No description provided for @winnerLabel.
   ///

@@ -6,6 +6,7 @@ import '../group/group_repository.dart';
 import '../places/place_widgets.dart';
 import '../places/places_repository.dart';
 import 'poll_repository.dart';
+import 'score_format.dart';
 import 'today_controller.dart';
 import 'today_view.dart' show AvatarStack, NotSyncedMark;
 
@@ -25,7 +26,8 @@ class Step2Actions {
 }
 
 /// "2 · Dışarı çıkarsak nereye?" (design board 1): the shortlist with
-/// approvals, super-like and veto, vetoed places, and "propose a place".
+/// approvals, super-like and veto (a vetoed place stays, -2), and "propose a
+/// place".
 /// Shown for the whole open poll, whichever side leads Step 1.
 class Step2Section extends StatelessWidget {
   const Step2Section({
@@ -146,10 +148,6 @@ class Step2Section extends StatelessWidget {
                   : null,
               actions: actions,
             ),
-            const SizedBox(height: 12),
-          ],
-          for (final cand in controller.vetoed) ...[
-            _VetoedRow(candidate: cand, controller: controller),
             const SizedBox(height: 12),
           ],
           _ProposeButton(
@@ -283,14 +281,20 @@ class _CandidateCard extends StatelessWidget {
     final score = controller.scoreOf(place.id);
     final approvers = controller.approversOf(place.id);
     final superBy = controller.superLikerOf(place.id);
+    final vetoers = candidate.vetoedBy;
+    final vetoedByMe = controller.myVeto == place.id;
     // Super-likes and vetoes need a connection (weekly limits); offline they
     // look blocked, and tapping says why.
     final starBlocked =
         (controller.superBlock != null || controller.isOffline) && !sup;
-    final vetoBlocked = controller.vetoBlock != null || controller.isOffline;
+    final vetoBlocked =
+        (controller.vetoBlock != null || controller.isOffline) && !vetoedByMe;
     final meta = candidateMeta(l10n, place);
     String nameOf(Profile p) =>
         p.id == controller.myId ? l10n.you : p.displayName;
+    String vetoerName(String? id) => id == controller.myId
+        ? l10n.you
+        : controller.memberById(id)?.displayName ?? '—';
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -392,6 +396,15 @@ class _CandidateCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (vetoers.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      _VetoChip(
+                        text: l10n.vetoChip(
+                          vetoers.map(vetoerName).join(', '),
+                          scoreText(-candidate.vetoPenalty),
+                        ),
+                      ),
+                    ],
                     if (decidedBy case final rule?) ...[
                       const SizedBox(height: 8),
                       Text(
@@ -415,13 +428,13 @@ class _CandidateCard extends StatelessWidget {
               const SizedBox(width: 12),
               Semantics(
                 container: true,
-                label: l10n.pointsCount(score),
+                label: pointsText(l10n, score),
                 excludeSemantics: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '$score',
+                      scoreText(score),
                       style: TextStyle(
                         color: leader || tied ? c.accent : c.ink,
                         fontSize: 24,
@@ -489,9 +502,12 @@ class _CandidateCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               _RoundButton(
-                tooltip: l10n.vetoLabel(place.name),
+                tooltip: vetoedByMe
+                    ? l10n.vetoedByYouLabel(place.name)
+                    : l10n.vetoLabel(place.name),
+                selected: vetoedByMe,
                 dimmed: vetoBlocked,
-                border: c.border,
+                border: vetoedByMe ? c.veto : c.border,
                 onTap: () => actions.veto(candidate),
                 child: Icon(Icons.block, size: 18, color: c.veto),
               ),
@@ -631,61 +647,39 @@ class _RoundButton extends StatelessWidget {
   }
 }
 
-class _VetoedRow extends StatelessWidget {
-  const _VetoedRow({required this.candidate, required this.controller});
+/// "Ali veto etti · −2" under a place's source label (F-24).
+class _VetoChip extends StatelessWidget {
+  const _VetoChip({required this.text});
 
-  final Candidate candidate;
-  final TodayController controller;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final c = LunchlyColors.of(context);
-    final l10n = AppLocalizations.of(context);
-    final line = candidate.vetoedBy == controller.myId
-        ? l10n.vetoedByLineYou
-        : l10n.vetoedByLine(
-            controller.memberById(candidate.vetoedBy)?.displayName ?? '—',
-          );
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: c.border2, width: 1.5),
-          borderRadius: BorderRadius.circular(16),
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: c.vetoSoft,
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Icon(Icons.block, size: 20, color: c.ink3),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    candidate.place.name,
-                    style: TextStyle(
-                      color: c.ink3,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      decoration: TextDecoration.lineThrough,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    line,
-                    style: TextStyle(
-                      color: c.ink3,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.block, size: 12, color: c.veto),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: c.veto,
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

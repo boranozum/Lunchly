@@ -214,8 +214,8 @@ select lives_ok($$ select public.veto_place((select v from tests.ids where k = '
   'Alice vetoes Burger');
 select throws_like($$ select public.veto_place((select v from tests.ids where k = 'A-2026-11-20'), (select v from tests.ids where k = 'Salad Bar')) $$,
   '%veto_used_this_week%', 'second veto blocked');
-select throws_like($$ select public.set_approval((select v from tests.ids where k = 'A-2026-11-20'), (select v from tests.ids where k = 'Burger'), true) $$,
-  '%candidate_not_available%', 'vetoed place cannot be approved');
+select lives_ok($$ select public.set_approval((select v from tests.ids where k = 'A-2026-11-20'), (select v from tests.ids where k = 'Burger'), true) $$,
+  'a vetoed place can still be approved');
 select throws_like($$ select public.propose_place((select v from tests.ids where k = 'A-2026-11-20'), (select v from tests.ids where k = 'Kebapci')) $$,
   '%already_on_shortlist%', 'cannot propose a place already on the shortlist');
 select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-11-20'), 'outside');
@@ -244,6 +244,7 @@ select throws_like($$ select public.force_close_poll((select v from tests.ids wh
   '%not_an_admin%', 'member cannot force-close');
 
 -- Deadline close: outside 2:1; Kebapci = Bob 1 + Cem 2 = 3 beats Pideci = Alice 1 + Cem 1 = 2
+-- (Burger = Alice 1 - 2 = -1, Salad Bar = -2)
 select tests.login(null);
 select is(private.close_due_polls(), 0, 'nothing due before deadline');
 update public.polls set closes_at = now() - interval '1 second' where id = (select v from tests.ids where k = 'A-2026-11-20');
@@ -316,8 +317,8 @@ select is((select outcome from public.polls where id = (select v from tests.ids 
 select lives_ok($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-01'), (select v from tests.ids where k = 'Pideci')) $$,
   'super-like refunded after a no_decision day');
 
--- Veto refund: a veto discards the super-likes on that place, so the
--- super-likers get them back (same day and for the rest of the week).
+-- Veto penalty (F-24): a veto is -2, the place stays with its approvals,
+-- vetoes stack, and any place can be vetoed, even the only one.
 select tests.login(null);
 with x as (
   insert into public.polls (group_id, poll_date, opens_at, closes_at) values
@@ -328,33 +329,69 @@ with x as (
 insert into tests.ids select k, id from x;
 insert into public.poll_candidates (poll_id, place_id, source)
 select i.v, pl.id, 'rotation' from tests.ids i cross join public.places pl
-where i.k in ('A-2026-12-07', 'A-2026-12-08') and pl.group_id = (select a_id from tests.g);
+where i.k = 'A-2026-12-07' and pl.group_id = (select a_id from tests.g);
+insert into public.poll_candidates (poll_id, place_id, source)
+values ((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Burger'), 'manual');
+
+-- Monday: Kebapci = Alice 2 + Cem 1 - Bob's veto 2 = 1; Pideci = Alice 1 + Bob 1 = 2
 select tests.login(tests.a());
 select public.set_super_like((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Kebapci'));
+select public.set_approval((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Pideci'), true);
+select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-12-07'), 'outside');
 select tests.login(tests.c());
-select public.set_super_like((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Kebapci'));
+select public.set_approval((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Kebapci'), true);
 select tests.login(tests.b());
 select lives_ok($$ select public.veto_place((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Kebapci')) $$,
   'Bob vetoes the super-liked Kebapci');
-select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-12-07'), 'outside');
+select throws_like($$ select public.veto_place((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Pideci')) $$,
+  '%veto_used_this_week%', 'one veto per day');
 select is((select count(*)::int from public.approvals
            where poll_id = (select v from tests.ids where k = 'A-2026-12-07')
-             and place_id = (select v from tests.ids where k = 'Kebapci')), 0,
-  'veto discards the super-likes on the vetoed place');
-select tests.login(tests.c());
-select lives_ok($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Pideci')) $$,
-  'super-like is back the same day after its place is vetoed');
-select tests.login(tests.a());
-select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-12-07'), 'outside');
+             and place_id = (select v from tests.ids where k = 'Kebapci')), 2,
+  'veto keeps the approvals and super-like on the place');
+select ok(exists (select 1 from public.poll_candidates
+                  where poll_id = (select v from tests.ids where k = 'A-2026-12-07')
+                    and place_id = (select v from tests.ids where k = 'Kebapci')
+                    and vetoed_at is null and vetoed_by is null),
+  'vetoed place stays on the shortlist; the old columns are not written');
+select results_eq($$ select place_id, user_id from public.vetoes where poll_id = (select v from tests.ids where k = 'A-2026-12-07') $$,
+  $$ select (select v from tests.ids where k = 'Kebapci'), tests.b() $$,
+  'members read the veto');
+select throws_like($$ insert into public.vetoes (poll_id, place_id, user_id)
+                      values ((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Pideci'), tests.b()) $$,
+  '%permission denied%', 'vetoes are written only through veto_place');
 select public.set_approval((select v from tests.ids where k = 'A-2026-12-07'), (select v from tests.ids where k = 'Pideci'), true);
+select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-12-07'), 'outside');
+select tests.login(tests.d());
+select is((select count(*)::int from public.vetoes), 0, 'other groups cannot see the veto');
+select tests.login(tests.a());
 select public.force_close_poll((select v from tests.ids where k = 'A-2026-12-07'));
-select is((select outcome from public.polls where id = (select v from tests.ids where k = 'A-2026-12-07')), 'outside',
-  'veto-refund day is decided (not no_decision)');
-select lives_ok($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Pideci')) $$,
-  'super-like on a vetoed place is refunded for the rest of the week');
+select results_eq($$ select outcome, winner_place_id, tie_break from public.polls where id = (select v from tests.ids where k = 'A-2026-12-07') $$,
+  $$ select 'outside'::text, (select v from tests.ids where k = 'Pideci'), null::text $$,
+  'Pideci (2) beats the vetoed Kebapci (3 - 2 = 1)');
+
+-- Tuesday, one place: Alice and Cem both veto Burger (-4), Bob approves (+1).
+-- Bob's veto is spent for the week; Alice super-liked on Monday, not today.
+select tests.login(tests.a());
+select lives_ok($$ select public.veto_place((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Burger')) $$,
+  'the only place on the shortlist can be vetoed');
+select throws_like($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Burger')) $$,
+  '%veto_used_today%', 'no super-like on a day you vetoed');
 select tests.login(tests.c());
-select throws_like($$ select public.set_super_like((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Pideci')) $$,
-  '%super_like_used_this_week%', 'the re-spent super-like still counts for the week');
+select lives_ok($$ select public.veto_place((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Burger')) $$,
+  'a second member can veto the same place');
+select tests.login(tests.b());
+select throws_like($$ select public.veto_place((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Burger')) $$,
+  '%veto_used_this_week%', 'the weekly limit still applies');
+select public.set_approval((select v from tests.ids where k = 'A-2026-12-08'), (select v from tests.ids where k = 'Burger'), true);
+select public.cast_step1_vote((select v from tests.ids where k = 'A-2026-12-08'), 'outside');
+select is((select count(*)::int from public.vetoes where poll_id = (select v from tests.ids where k = 'A-2026-12-08')), 2,
+  'vetoes stack');
+select tests.login(tests.a());
+select public.force_close_poll((select v from tests.ids where k = 'A-2026-12-08'));
+select results_eq($$ select outcome, winner_place_id from public.polls where id = (select v from tests.ids where k = 'A-2026-12-08') $$,
+  $$ select 'outside'::text, (select v from tests.ids where k = 'Burger') $$,
+  'a negative score (1 - 4 = -3) still wins; no cafeteria fallback');
 
 -- -----------------------------------------------------------------------------
 -- Menus

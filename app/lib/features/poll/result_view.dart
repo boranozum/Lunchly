@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../places/place_widgets.dart';
 import 'poll_repository.dart';
+import 'score_format.dart';
 import 'step2_view.dart' show sourceLabel;
 import 'today_controller.dart';
 import 'today_view.dart' show AvatarStack, hhmmOf;
@@ -32,20 +33,14 @@ class PollResult {
     winner = snapshot.candidates
         .where((c) => c.place.id == poll.winnerPlaceId)
         .firstOrNull;
-    final live = [
-      for (final c in snapshot.candidates)
-        if (!c.isVetoed) c,
-    ]..sort((a, b) => score(b).compareTo(score(a)));
-    rows = [
-      ...live,
-      for (final c in snapshot.candidates)
-        if (c.isVetoed) c,
-    ];
+    // Vetoed places are ranked like the rest; a veto only lowers the score.
+    rows = [...snapshot.candidates]
+      ..sort((a, b) => score(b).compareTo(score(a)));
     final w = winner;
     tiedWith = w == null || poll.tieBreak == null
         ? const []
         : [
-            for (final c in live)
+            for (final c in rows)
               if (c != w && score(c) == score(w)) c,
           ];
   }
@@ -57,7 +52,7 @@ class PollResult {
   late final Step1Choice step1Winner;
   late final Candidate? winner;
 
-  /// Step 2 rows for the breakdown: best first, vetoed places last.
+  /// Step 2 rows for the breakdown, best score first.
   late final List<Candidate> rows;
 
   /// The other places with the winner's score, when a tie-break decided.
@@ -390,7 +385,10 @@ class _OutsideHero extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             tile(
-              Text('${result.score(w)}', style: big.copyWith(color: c.accent)),
+              Text(
+                scoreText(result.score(w)),
+                style: big.copyWith(color: c.accent),
+              ),
               l10n.resultPeople(approvers.length),
             ),
           ],
@@ -755,9 +753,8 @@ class _Step2Breakdown extends StatelessWidget {
     final r = result;
     final controller = r.controller;
     final counted = r.outcome == PollOutcome.outside;
-    final maxScore = r.rows
-        .where((x) => !x.isVetoed)
-        .fold(1, (m, x) => math.max(m, r.score(x)));
+    // Bars are relative to the best score; zero and below draw no bar.
+    final maxScore = r.rows.fold(1, (m, x) => math.max(m, r.score(x)));
     final muted = r.rows.isEmpty
         ? l10n.breakdownEmpty
         : !counted
@@ -796,17 +793,18 @@ class _Step2Breakdown extends StatelessWidget {
             child: _Step2Row(
               name: row.place.name,
               win: counted && row == r.winner,
-              vetoed: row.isVetoed,
               score: r.score(row),
               maxScore: maxScore,
-              superBy: row.isVetoed
-                  ? null
-                  : controller.superLikerOf(row.place.id) == null
+              superBy: controller.superLikerOf(row.place.id) == null
                   ? null
                   : nameOf(controller.superLikerOf(row.place.id)!.id),
-              right: row.isVetoed
-                  ? l10n.vetoByShort(nameOf(row.vetoedBy))
-                  : l10n.pointsCount(r.score(row)),
+              vetoBy: row.isVetoed
+                  ? l10n.vetoByShort(
+                      row.vetoedBy.map(nameOf).join(', '),
+                      scoreText(-row.vetoPenalty),
+                    )
+                  : null,
+              right: pointsText(l10n, r.score(row)),
             ),
           ),
         ],
@@ -819,17 +817,20 @@ class _Step2Row extends StatelessWidget {
   const _Step2Row({
     required this.name,
     required this.win,
-    required this.vetoed,
     required this.score,
     required this.maxScore,
     required this.superBy,
+    required this.vetoBy,
     required this.right,
   });
 
   final String name;
-  final bool win, vetoed;
+  final bool win;
   final int score, maxScore;
   final String? superBy;
+
+  /// "veto · Ali · −2", or null when nobody vetoed the place.
+  final String? vetoBy;
   final String right;
 
   @override
@@ -858,10 +859,9 @@ class _Step2Row extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: vetoed ? c.ink3 : c.ink,
+                        color: c.ink,
                         fontSize: 13,
                         fontWeight: win ? FontWeight.w700 : FontWeight.w500,
-                        decoration: vetoed ? TextDecoration.lineThrough : null,
                       ),
                     ),
                   ),
@@ -875,6 +875,23 @@ class _Step2Row extends StatelessWidget {
                         color: c.gold,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                  if (vetoBy != null) ...[
+                    const SizedBox(width: 8),
+                    Icon(Icons.block, size: 12, color: c.veto),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        vetoBy!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: c.veto,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -893,21 +910,20 @@ class _Step2Row extends StatelessWidget {
             ),
           ],
         ),
-        if (!vetoed) ...[
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              height: 8,
-              color: c.surface2,
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: score / maxScore,
-                child: _Bar(color: win ? c.accent : c.border2, height: 8),
-              ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            height: 8,
+            color: c.surface2,
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              // A negative factor would throw; the number keeps the sign.
+              widthFactor: (score / maxScore).clamp(0.0, 1.0),
+              child: _Bar(color: win ? c.accent : c.border2, height: 8),
             ),
           ),
-        ],
+        ),
       ],
     );
   }

@@ -8,6 +8,7 @@ import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../poll/poll_repository.dart';
+import '../poll/score_format.dart';
 import '../poll/weather_view.dart';
 import '../rating/rating_format.dart';
 import '../rating/rating_sheet.dart';
@@ -695,7 +696,7 @@ class _DaySheet extends StatelessWidget {
                   else
                     for (final cand in d.candidates.where(
                       (c) =>
-                          c.score > 0 || c.vetoed || c.name == day.winnerName,
+                          c.score != 0 || c.vetoed || c.name == day.winnerName,
                     ))
                       ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 40),
@@ -705,28 +706,24 @@ class _DaySheet extends StatelessWidget {
                               child: Text(
                                 cand.name,
                                 style: TextStyle(
-                                  color: cand.vetoed
-                                      ? c.ink3
-                                      : cand.name == day.winnerName
+                                  color: cand.name == day.winnerName
                                       ? c.ink
                                       : c.ink2,
                                   fontSize: 13,
                                   fontWeight: cand.name == day.winnerName
                                       ? FontWeight.w700
                                       : FontWeight.w500,
-                                  decoration: cand.vetoed
-                                      ? TextDecoration.lineThrough
-                                      : null,
                                 ),
                               ),
                             ),
                             Flexible(
                               child: Text(
-                                cand.vetoed
-                                    ? '🚫 ${l10n.historyVetoNote(cand.vetoedBy ?? '—')}'
-                                    : cand.superLikedBy.isEmpty
-                                    ? ''
-                                    : '⭐ ${cand.superLikedBy.join(', ')}',
+                                [
+                                  if (cand.superLikedBy.isNotEmpty)
+                                    '⭐ ${cand.superLikedBy.join(', ')}',
+                                  if (cand.vetoed)
+                                    '🚫 ${l10n.historyVetoNote(cand.vetoedBy.join(', '))}',
+                                ].join(' · '),
                                 textAlign: TextAlign.end,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -736,10 +733,10 @@ class _DaySheet extends StatelessWidget {
                             SizedBox(
                               width: 32,
                               child: Text(
-                                cand.vetoed ? '—' : '${cand.score}',
+                                scoreText(cand.score),
                                 textAlign: TextAlign.end,
                                 style: TextStyle(
-                                  color: cand.vetoed ? c.ink3 : c.ink,
+                                  color: c.ink,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   fontFeatures: const [

@@ -116,16 +116,20 @@ class HistoryCandidate {
     required this.name,
     required this.score,
     this.superLikedBy = const [],
-    this.vetoedBy,
-    this.vetoed = false,
+    this.vetoedBy = const [],
   });
 
   final int placeId;
   final String name;
+
+  /// Approvals, +1 per super-like, -2 per veto (F-24); can be below zero.
   final int score;
   final List<String> superLikedBy;
-  final bool vetoed;
-  final String? vetoedBy;
+
+  /// Names of the members who vetoed it ('—' for a deleted account).
+  final List<String> vetoedBy;
+
+  bool get vetoed => vetoedBy.isNotEmpty;
 }
 
 /// What the day sheet shows beyond the list row.
@@ -137,7 +141,7 @@ class HistoryDetail {
     this.notes = const [],
   });
 
-  /// Highest score first; vetoed places last.
+  /// Highest score first.
   final List<HistoryCandidate> candidates;
 
   /// The cafeteria menu that day, if one was published.
@@ -175,10 +179,11 @@ class HistoryRepository {
     final candidateRows = _client
         .from('poll_candidates')
         .select(
-          'place_id, vetoed_at, places(name), '
-          'vetoer:profiles!poll_candidates_vetoed_by_fkey(display_name)',
+          'place_id, places(name), '
+          'vetoes(created_at, profiles(display_name))',
         )
-        .eq('poll_id', day.pollId!);
+        .eq('poll_id', day.pollId!)
+        .order('created_at', referencedTable: 'vetoes');
     final approvalRows = _client
         .from('approvals')
         .select('place_id, is_super, profiles(display_name)')
@@ -212,25 +217,27 @@ class HistoryRepository {
         if (name != null) (supers[place] ??= []).add(name);
       }
     }
-    final candidates =
-        [
-          for (final c in await candidateRows)
-            HistoryCandidate(
-              placeId: c['place_id'] as int,
-              name:
-                  (c['places'] as Map<String, dynamic>?)?['name'] as String? ??
-                  '—',
-              score: scores[c['place_id']] ?? 0,
-              superLikedBy: supers[c['place_id']] ?? const [],
-              vetoed: c['vetoed_at'] != null,
-              vetoedBy:
-                  (c['vetoer'] as Map<String, dynamic>?)?['display_name']
-                      as String?,
-            ),
-        ]..sort((a, b) {
-          if (a.vetoed != b.vetoed) return a.vetoed ? 1 : -1;
-          return b.score.compareTo(a.score);
-        });
+    final candidates = [
+      for (final c in await candidateRows)
+        () {
+          final vetoes = c['vetoes'] as List<dynamic>? ?? const [];
+          return HistoryCandidate(
+            placeId: c['place_id'] as int,
+            name:
+                (c['places'] as Map<String, dynamic>?)?['name'] as String? ??
+                '—',
+            score: (scores[c['place_id']] ?? 0) - 2 * vetoes.length,
+            superLikedBy: supers[c['place_id']] ?? const [],
+            vetoedBy: [
+              for (final v in vetoes)
+                ((v as Map<String, dynamic>)['profiles']
+                            as Map<String, dynamic>?)?['display_name']
+                        as String? ??
+                    '—',
+            ],
+          );
+        }(),
+    ]..sort((a, b) => b.score.compareTo(a.score));
     final menu = await menuRow;
     final rating = switch (await ratingRow) {
       final Map<String, dynamic> r => RatingSummary.fromJson(r),
