@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../poll/poll_repository.dart';
 import '../poll/weather_view.dart';
+import '../rating/rating_format.dart';
 import '../rating/rating_sheet.dart';
 import 'history_repository.dart';
 
@@ -376,7 +377,7 @@ class _DayRow extends StatelessWidget {
     final lang = l10n.localeName;
     final title = _title(l10n, day);
     final meta = historyMeta(l10n, day);
-    final rated = day.ratingUps + day.ratingDowns;
+    final average = day.ratingAverage;
     final date = DateFormat('d MMMM', lang).format(day.date);
     return Semantics(
       button: true,
@@ -459,12 +460,12 @@ class _DayRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (rated > 0) ...[
+              if (average != null) ...[
                 const SizedBox(width: 8),
                 Text(
-                  '👍 ${day.ratingUps}/$rated',
+                  '★ ${formatStarAverage(l10n, average)}',
                   style: TextStyle(
-                    color: c.live,
+                    color: c.gold,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -603,7 +604,7 @@ class _DaySheet extends StatelessWidget {
       fontWeight: FontWeight.w500,
     );
     final lunch = day.weather?.lunch;
-    final rated = day.ratingUps + day.ratingDowns;
+    final average = day.ratingAverage;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -774,35 +775,26 @@ class _DaySheet extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  rated == 0
+                                  day.ratingCount == 0
                                       ? l10n.historyRatingNone
-                                      : l10n.historyRatingCount(rated),
+                                      : l10n.historyRatingCount(
+                                          day.ratingCount,
+                                        ),
                                   style: small,
                                 ),
                               ],
                             ),
                           ),
-                          if (rated > 0)
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '👍 ${day.ratingUps}',
-                                    style: TextStyle(color: c.live),
-                                  ),
-                                  TextSpan(
-                                    text: ' · ',
-                                    style: TextStyle(color: c.ink3),
-                                  ),
-                                  TextSpan(
-                                    text: '👎 ${day.ratingDowns}',
-                                    style: TextStyle(color: c.veto),
-                                  ),
-                                ],
-                              ),
-                              style: const TextStyle(
+                          if (average != null)
+                            Text(
+                              '★ ${formatStarAverage(l10n, average)}',
+                              style: TextStyle(
+                                color: c.gold,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                         ],

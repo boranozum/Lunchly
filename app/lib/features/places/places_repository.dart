@@ -186,20 +186,21 @@ class PlaceDraft {
 class PlaceStats {
   const PlaceStats({
     this.visits = const [],
-    this.thumbsUp = 0,
+    this.starSum = 0,
     this.ratings = 0,
   });
 
   /// Days it won, newest first.
   final List<DateTime> visits;
-  final int thumbsUp;
+
+  /// Post-lunch stars, added up, and how many ratings.
+  final int starSum;
   final int ratings;
 
   DateTime? get lastVisit => visits.isEmpty ? null : visits.first;
 
-  /// Share of 👍 in percent, or null without ratings.
-  int? get likePercent =>
-      ratings == 0 ? null : (thumbsUp * 100 / ratings).round();
+  /// Average stars (1–5), or null without ratings.
+  double? get averageStars => ratings == 0 ? null : starSum / ratings;
 }
 
 /// A Google Places search result (from the `places` Edge Function).
@@ -391,7 +392,7 @@ class PlacesRepository {
     };
     final ratings = await _client
         .from('lunch_ratings')
-        .select('poll_id, rating')
+        .select('poll_id, stars')
         .inFilter('poll_id', placeOfPoll.keys.toList());
 
     final visits = <int, List<DateTime>>{};
@@ -400,18 +401,18 @@ class PlacesRepository {
         DateTime.parse(p['poll_date'] as String),
       );
     }
-    final up = <int, int>{};
+    final sum = <int, int>{};
     final total = <int, int>{};
     for (final r in ratings) {
       final place = placeOfPoll[r['poll_id'] as int]!;
       total[place] = (total[place] ?? 0) + 1;
-      if (r['rating'] == 1) up[place] = (up[place] ?? 0) + 1;
+      sum[place] = (sum[place] ?? 0) + (r['stars'] as int);
     }
     return {
       for (final id in {...visits.keys, ...total.keys})
         id: PlaceStats(
           visits: visits[id] ?? const [],
-          thumbsUp: up[id] ?? 0,
+          starSum: sum[id] ?? 0,
           ratings: total[id] ?? 0,
         ),
     };

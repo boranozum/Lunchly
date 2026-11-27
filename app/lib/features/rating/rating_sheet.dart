@@ -6,6 +6,7 @@ import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../menu/menu_widgets.dart';
+import 'rating_format.dart';
 import 'rating_repository.dart';
 
 String ratingReasonLabel(AppLocalizations l10n, RatingReason r) => switch (r) {
@@ -15,6 +16,7 @@ String ratingReasonLabel(AppLocalizations l10n, RatingReason r) => switch (r) {
   RatingReason.price => l10n.ratingReasonPrice,
   RatingReason.crowded => l10n.ratingReasonCrowded,
   RatingReason.clean => l10n.ratingReasonClean,
+  RatingReason.parking => l10n.ratingReasonParking,
 };
 
 /// The Today card after an outside lunch (F-81): asks how it was, then shows
@@ -64,7 +66,7 @@ class _RatingCardState extends State<RatingCard> {
     _open();
   }
 
-  void _open([LunchRating? choice]) {
+  void _open([int? choice]) {
     final s = _summary;
     if (s == null || !s.rateable) return;
     showRatingSheet(
@@ -86,13 +88,15 @@ class _RatingCardState extends State<RatingCard> {
     final l10n = AppLocalizations.of(context);
     final place = s.placeName ?? l10n.choiceOutside;
 
-    final mine = s.myRating;
+    final mine = s.myStars;
     if (mine != null) {
-      final (emoji, text) = switch (mine) {
-        LunchRating.up => ('👍', l10n.ratingCardLiked(place)),
-        LunchRating.down => ('👎', l10n.ratingCardDisliked(place)),
-        LunchRating.notWent => ('🍽️', l10n.ratingCardNotWent),
-      };
+      final notWent = mine == notWentAnswer;
+      final text = notWent
+          ? l10n.ratingCardNotWent
+          : l10n.ratingCardMine(place, starLabel(l10n, mine));
+      final lead = notWent
+          ? const Text('🍽️', style: TextStyle(fontSize: 20))
+          : _StarCount(stars: mine);
       return Container(
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
         decoration: BoxDecoration(
@@ -102,7 +106,7 @@ class _RatingCardState extends State<RatingCard> {
         ),
         child: Row(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 20)),
+            lead,
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -157,31 +161,12 @@ class _RatingCardState extends State<RatingCard> {
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: _ThumbButton(
-                  emoji: '👍',
-                  label: l10n.ratingUp,
-                  height: 64,
-                  onTap: () => _open(LunchRating.up),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _ThumbButton(
-                  emoji: '👎',
-                  label: l10n.ratingDown,
-                  height: 64,
-                  onTap: () => _open(LunchRating.down),
-                ),
-              ),
-            ],
-          ),
+          StarPicker(onPick: _open),
+          const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
-              onPressed: () => _open(LunchRating.notWent),
+              onPressed: () => _open(notWentAnswer),
               style: TextButton.styleFrom(
                 minimumSize: const Size(0, 44),
                 foregroundColor: c.ink2,
@@ -195,80 +180,142 @@ class _RatingCardState extends State<RatingCard> {
   }
 }
 
-/// A big 👍 / 👎 choice.
-class _ThumbButton extends StatelessWidget {
-  const _ThumbButton({
-    required this.emoji,
-    required this.label,
-    required this.onTap,
+/// Five stars with a word under each. Tapping one picks it; [selected] fills
+/// the stars up to it.
+class StarPicker extends StatelessWidget {
+  const StarPicker({
+    super.key,
+    required this.onPick,
     this.selected,
-    this.height = 128,
+    this.large = false,
   });
 
-  final String emoji;
-  final String label;
-  final VoidCallback? onTap;
-
-  /// The color of the selected state, or null when not selected.
-  final Color? selected;
-  final double height;
+  final ValueChanged<int>? onPick;
+  final int? selected;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
     final c = LunchlyColors.of(context);
-    final tall = height > 80;
-    final content = [
-      Text(emoji, style: TextStyle(fontSize: tall ? 32 : 20, height: 1)),
-      SizedBox(height: tall ? 8 : 4),
-      Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: c.ink,
-          fontSize: tall ? 16 : 13,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    ];
-    return Semantics(
-      button: true,
-      selected: selected != null,
-      excludeSemantics: true,
-      label: label,
-      child: Material(
-        color: selected?.withValues(alpha: 0.12) ?? c.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tall ? 24 : 18),
-          side: BorderSide(color: selected ?? c.border, width: 1.5),
-        ),
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(tall ? 24 : 18),
-          ),
-          onTap: onTap,
-          child: SizedBox(
-            height: height,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: content,
+    final l10n = AppLocalizations.of(context);
+    final picked = selected ?? 0;
+    return Row(
+      children: [
+        for (var n = 1; n <= 5; n++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: n == picked,
+              excludeSemantics: true,
+              label: l10n.ratingStarButton(n, starLabel(l10n, n)),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: onPick == null ? null : () => onPick!(n),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: large ? 84 : 64),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          n <= picked
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          size: large ? 44 : 36,
+                          color: n <= picked ? c.gold : c.ink3,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          starLabel(l10n, n),
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: n == picked ? c.ink : c.ink2,
+                            fontSize: 11,
+                            height: 1.2,
+                            fontWeight: n == picked
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }
 
-/// Asks how lunch was (design: Rating). With [choice] the answer is saved
-/// right away, as when the user tapped 👍 or 👎 on the Today card. Every save
+/// "★ 4,2" with a gold star, or "—" when [text] is null.
+class StarAverageText extends StatelessWidget {
+  const StarAverageText(this.text, {super.key, required this.style});
+
+  final String? text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final value = text;
+    if (value == null) return Text('—', style: style);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '★ ',
+            style: TextStyle(color: c.gold),
+          ),
+          TextSpan(text: value),
+        ],
+      ),
+      style: style,
+    );
+  }
+}
+
+/// "★ 4" in gold.
+class _StarCount extends StatelessWidget {
+  const _StarCount({required this.stars, this.size = 20});
+
+  final int stars;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.star_rounded, color: c.gold, size: size),
+        const SizedBox(width: 2),
+        Text(
+          '$stars',
+          style: TextStyle(
+            color: c.ink,
+            fontSize: size * 0.8,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Asks how lunch was (design: Rating). With [choice] (stars, or
+/// [notWentAnswer]) the answer is saved right away, as when the user tapped a
+/// star on the Today card. Every save
 /// is reported through [onChanged], even if the sheet is then dismissed.
 Future<void> showRatingSheet(
   BuildContext context, {
   required RatingRepository repository,
   required RatingSummary summary,
   required ValueChanged<RatingSummary> onChanged,
-  LunchRating? choice,
+  int? choice,
 }) => showLunchlySheet<void>(
   context,
   builder: (_) => _RatingSheet(
@@ -292,7 +339,7 @@ class _RatingSheet extends StatefulWidget {
   final RatingRepository repository;
   final RatingSummary summary;
   final ValueChanged<RatingSummary> onChanged;
-  final LunchRating? choice;
+  final int? choice;
 
   @override
   State<_RatingSheet> createState() => _RatingSheetState();
@@ -301,8 +348,8 @@ class _RatingSheet extends StatefulWidget {
 class _RatingSheetState extends State<_RatingSheet> {
   late RatingSummary _summary = widget.summary;
 
-  /// The place's 👍 share before this answer, for "%86 → %89".
-  late int? _before = widget.summary.placePercentWithoutMe;
+  /// The place's average before this answer, for "4,0 → 4,2".
+  late double? _before = widget.summary.placeAverageWithoutMe;
   _Step _step = _Step.ask;
   bool _busy = false;
   final _reasons = <RatingReason>{};
@@ -323,7 +370,7 @@ class _RatingSheetState extends State<_RatingSheet> {
   }
 
   Future<bool> _save(
-    LunchRating rating, {
+    int stars, {
     Set<RatingReason> reasons = const {},
     String? note,
   }) async {
@@ -331,7 +378,7 @@ class _RatingSheetState extends State<_RatingSheet> {
     try {
       final s = await widget.repository.rate(
         _summary.pollId,
-        rating,
+        stars,
         reasons: reasons,
         note: note,
       );
@@ -346,13 +393,15 @@ class _RatingSheetState extends State<_RatingSheet> {
     }
   }
 
-  Future<void> _answer(LunchRating rating) async {
+  Future<void> _answer(int stars) async {
     if (_busy) return;
-    if (!await _save(rating) || !mounted) return;
+    if (!await _save(stars) || !mounted) return;
     setState(() {
       _reasons.clear();
       _note.clear();
-      _step = rating == LunchRating.down ? _Step.reasons : _Step.done;
+      _step = stars != notWentAnswer && stars <= reasonsMaxStars
+          ? _Step.reasons
+          : _Step.done;
     });
   }
 
@@ -364,7 +413,7 @@ class _RatingSheetState extends State<_RatingSheet> {
       return;
     }
     if (await _save(
-          LunchRating.down,
+          _summary.myStars!,
           reasons: _reasons,
           note: note.isEmpty ? null : note,
         ) &&
@@ -413,7 +462,7 @@ class _RatingSheetState extends State<_RatingSheet> {
     final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
     final place = _summary.placeName ?? l10n.choiceOutside;
-    final mine = _summary.myRating;
+    final mine = _summary.myStars;
     return [
       Center(
         child: Container(
@@ -444,33 +493,13 @@ class _RatingSheetState extends State<_RatingSheet> {
         ),
       ),
       const SizedBox(height: 20),
-      Row(
-        children: [
-          Expanded(
-            child: _ThumbButton(
-              emoji: '👍',
-              label: l10n.ratingUp,
-              selected: mine == LunchRating.up ? c.live : null,
-              onTap: _busy ? null : () => _answer(LunchRating.up),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _ThumbButton(
-              emoji: '👎',
-              label: l10n.ratingDown,
-              selected: mine == LunchRating.down ? c.veto : null,
-              onTap: _busy ? null : () => _answer(LunchRating.down),
-            ),
-          ),
-        ],
-      ),
+      StarPicker(large: true, selected: mine, onPick: _busy ? null : _answer),
       const SizedBox(height: 12),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           TextButton(
-            onPressed: _busy ? null : () => _answer(LunchRating.notWent),
+            onPressed: _busy ? null : () => _answer(notWentAnswer),
             style: TextButton.styleFrom(
               minimumSize: const Size(0, 44),
               foregroundColor: c.ink2,
@@ -496,7 +525,7 @@ class _RatingSheetState extends State<_RatingSheet> {
     final place = _summary.placeName ?? l10n.choiceOutside;
     return [
       Text(
-        '👎 ${l10n.ratingSaved(place)}',
+        '★ ${_summary.myStars} · ${l10n.ratingSaved(place)}',
         style: TextStyle(
           color: c.ink3,
           fontSize: 13,
@@ -566,35 +595,36 @@ class _RatingSheetState extends State<_RatingSheet> {
     final l10n = AppLocalizations.of(context);
     final s = _summary;
     final place = s.placeName ?? l10n.choiceOutside;
-    final (emoji, badge, title, sub) = switch (s.myRating) {
-      LunchRating.down => (
-        '👎',
-        c.vetoSoft,
-        l10n.ratingDoneDownTitle,
-        l10n.ratingDoneDownBody,
-      ),
-      LunchRating.notWent => (
-        '🍽️',
+    final mine = s.myStars ?? notWentAnswer;
+    final (Widget emblem, badge, title, sub) = switch (mine) {
+      notWentAnswer => (
+        const Text('🍽️', style: TextStyle(fontSize: 32)),
         c.surface2,
         l10n.ratingDoneNotWentTitle,
         l10n.ratingDoneNotWentBody,
       ),
+      <= lowMaxStars => (
+        _StarCount(stars: mine, size: 32),
+        c.vetoSoft,
+        l10n.ratingDoneDownTitle,
+        l10n.ratingDoneDownBody,
+      ),
       _ => (
-        '👍',
-        c.live.withValues(alpha: 0.14),
+        _StarCount(stars: mine, size: 32),
+        c.goldSoft,
         l10n.ratingDoneUpTitle,
         l10n.ratingDoneUpBody(place),
       ),
     };
-    final voted = s.ups + s.downs;
-    final scale = s.going > voted ? s.going : voted;
-    final after = s.placePercent;
+    String fmt(double v) => formatStarAverage(l10n, v);
+    final after = s.placeAverage;
     final before = _before;
     final score = after == null
-        ? '—'
-        : s.myRating == LunchRating.notWent || before == null || before == after
-        ? '%$after'
-        : '%$before → %$after';
+        ? null
+        : s.notWent || before == null || fmt(before) == fmt(after)
+        ? fmt(after)
+        : '${fmt(before)} → ${fmt(after)}';
+    final most = s.distribution.fold(0, (a, b) => a > b ? a : b);
     final small = TextStyle(
       color: c.ink2,
       fontSize: 13,
@@ -608,7 +638,7 @@ class _RatingSheetState extends State<_RatingSheet> {
           height: 72,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: badge, shape: BoxShape.circle),
-          child: Text(emoji, style: const TextStyle(fontSize: 32)),
+          child: emblem,
         ),
       ),
       const SizedBox(height: 16),
@@ -648,7 +678,7 @@ class _RatingSheetState extends State<_RatingSheet> {
                 ),
                 if (s.going > 0)
                   Text(
-                    l10n.ratingVotedOf(voted, s.going),
+                    l10n.ratingVotedOf(s.count, s.going),
                     style: TextStyle(
                       color: c.ink3,
                       fontSize: 11,
@@ -659,57 +689,78 @@ class _RatingSheetState extends State<_RatingSheet> {
             ),
             const SizedBox(height: 12),
             Semantics(
-              label: l10n.ratingBarLabel(s.ups, s.downs),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: SizedBox(
-                  height: 12,
-                  child: ColoredBox(
-                    color: c.border,
-                    child: scale == 0
-                        ? const SizedBox.expand()
-                        : Row(
-                            children: [
-                              if (s.ups > 0)
-                                Expanded(
-                                  flex: s.ups,
-                                  child: ColoredBox(color: c.live),
-                                ),
-                              if (s.downs > 0)
-                                Expanded(
-                                  flex: s.downs,
-                                  child: ColoredBox(color: c.veto),
-                                ),
-                              if (scale > voted)
-                                Expanded(
-                                  flex: scale - voted,
-                                  child: const SizedBox(),
-                                ),
-                            ],
-                          ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            ExcludeSemantics(
+              label: s.average == null
+                  ? l10n.historyRatingNone
+                  : l10n.ratingAverageLabel(
+                      formatStarAverage(l10n, s.average!),
+                      s.count,
+                    ),
+              excludeSemantics: true,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '👍 ${s.ups}',
-                    style: TextStyle(
-                      color: c.live,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                  SizedBox(
+                    width: 88,
+                    child: StarAverageText(
+                      s.average == null ? null : fmt(s.average!),
+                      style: TextStyle(
+                        color: c.ink,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
-                  Text(
-                    '👎 ${s.downs}',
-                    style: TextStyle(
-                      color: c.veto,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: Column(
+                      children: [
+                        for (var n = 5; n >= 1; n--)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 16,
+                                  child: Text(
+                                    '$n',
+                                    style: TextStyle(
+                                      color: c.ink3,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(999),
+                                    child: LinearProgressIndicator(
+                                      value: most == 0
+                                          ? 0
+                                          : s.distribution[n - 1] / most,
+                                      minHeight: 6,
+                                      color: n <= lowMaxStars ? c.veto : c.gold,
+                                      backgroundColor: c.border,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: 24,
+                                  child: Text(
+                                    '${s.distribution[n - 1]}',
+                                    textAlign: TextAlign.end,
+                                    style: TextStyle(
+                                      color: c.ink2,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],
@@ -723,7 +774,7 @@ class _RatingSheetState extends State<_RatingSheet> {
                 Expanded(
                   child: Text(l10n.ratingPlaceScore(place), style: small),
                 ),
-                Text(
+                StarAverageText(
                   score,
                   style: TextStyle(
                     color: c.ink,
@@ -747,7 +798,7 @@ class _RatingSheetState extends State<_RatingSheet> {
       Center(
         child: TextButton(
           onPressed: () => setState(() {
-            _before = _summary.placePercentWithoutMe;
+            _before = _summary.placeAverageWithoutMe;
             _step = _Step.ask;
           }),
           style: TextButton.styleFrom(

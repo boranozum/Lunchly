@@ -1625,7 +1625,7 @@ abstract class AppLocalizations {
   /// No description provided for @placesSortLike.
   ///
   /// In tr, this message translates to:
-  /// **'Beğeni'**
+  /// **'Yıldız'**
   String get placesSortLike;
 
   /// No description provided for @placesSortTooltip.
@@ -1646,11 +1646,11 @@ abstract class AppLocalizations {
   /// **'yeni'**
   String get placeLikeNew;
 
-  /// No description provided for @placeLikePercent.
+  /// No description provided for @placeStarsAverage.
   ///
   /// In tr, this message translates to:
-  /// **'%{percent}'**
-  String placeLikePercent(int percent);
+  /// **'★ {average}'**
+  String placeStarsAverage(String average);
 
   /// No description provided for @placeNeverVisited.
   ///
@@ -2345,7 +2345,7 @@ abstract class AppLocalizations {
   /// No description provided for @leadByRating.
   ///
   /// In tr, this message translates to:
-  /// **'Puanlar eşit · beğeni oranı daha yüksek'**
+  /// **'Puanlar eşit · ortalama yıldızı daha yüksek'**
   String get leadByRating;
 
   /// No description provided for @leadBySuperLike.
@@ -2723,7 +2723,7 @@ abstract class AppLocalizations {
   /// No description provided for @noticePlaceTieRating.
   ///
   /// In tr, this message translates to:
-  /// **'{other} ile eşitti. Beğeni oranı daha yüksek olan yer kazandı.'**
+  /// **'{other} ile eşitti. Ortalama yıldızı daha yüksek olan yer kazandı.'**
   String noticePlaceTieRating(String other);
 
   /// No description provided for @noticePlaceTieSuper.
@@ -3971,7 +3971,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyMetaTieRating.
   ///
   /// In tr, this message translates to:
-  /// **'eşitlik: beğeni oranı'**
+  /// **'eşitlik: ortalama yıldız'**
   String get historyMetaTieRating;
 
   /// No description provided for @historyMetaTieSuper.
@@ -4250,23 +4250,47 @@ abstract class AppLocalizations {
   /// **'{place} nasıldı?'**
   String ratingQuestion(String place);
 
-  /// No description provided for @ratingUp.
-  ///
-  /// In tr, this message translates to:
-  /// **'Beğendim'**
-  String get ratingUp;
-
-  /// No description provided for @ratingDown.
-  ///
-  /// In tr, this message translates to:
-  /// **'Beğenmedim'**
-  String get ratingDown;
-
   /// No description provided for @ratingNotWent.
   ///
   /// In tr, this message translates to:
   /// **'Gitmedim'**
   String get ratingNotWent;
+
+  /// No description provided for @ratingStar1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kötü'**
+  String get ratingStar1;
+
+  /// No description provided for @ratingStar2.
+  ///
+  /// In tr, this message translates to:
+  /// **'İdare eder'**
+  String get ratingStar2;
+
+  /// No description provided for @ratingStar3.
+  ///
+  /// In tr, this message translates to:
+  /// **'İyi'**
+  String get ratingStar3;
+
+  /// No description provided for @ratingStar4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok iyi'**
+  String get ratingStar4;
+
+  /// No description provided for @ratingStar5.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harika'**
+  String get ratingStar5;
+
+  /// No description provided for @ratingStarButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} yıldız, {label}'**
+  String ratingStarButton(int count, String label);
 
   /// No description provided for @ratingLater.
   ///
@@ -4289,7 +4313,7 @@ abstract class AppLocalizations {
   /// No description provided for @ratingReasonsTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Neyi beğenmedin?'**
+  /// **'Ne daha iyi olabilirdi?'**
   String get ratingReasonsTitle;
 
   /// No description provided for @ratingReasonsHint.
@@ -4333,6 +4357,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Temiz değildi'**
   String get ratingReasonClean;
+
+  /// No description provided for @ratingReasonParking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otopark yetersiz'**
+  String get ratingReasonParking;
 
   /// No description provided for @ratingNoteHint.
   ///
@@ -4400,16 +4430,22 @@ abstract class AppLocalizations {
   /// **'{voted}/{going} kişi oy verdi'**
   String ratingVotedOf(int voted, int going);
 
-  /// No description provided for @ratingBarLabel.
+  /// No description provided for @ratingAverageLabel.
   ///
   /// In tr, this message translates to:
-  /// **'{ups} kişi beğendi, {downs} kişi beğenmedi'**
-  String ratingBarLabel(int ups, int downs);
+  /// **'Ortalama {average} yıldız, {count} değerlendirme'**
+  String ratingAverageLabel(String average, int count);
+
+  /// No description provided for @ratingDistRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'{stars} yıldız: {count}'**
+  String ratingDistRow(int stars, int count);
 
   /// No description provided for @ratingPlaceScore.
   ///
   /// In tr, this message translates to:
-  /// **'{place}: genel beğeni'**
+  /// **'{place} · tüm değerlendirmeler'**
   String ratingPlaceScore(String place);
 
   /// No description provided for @ratingOk.
@@ -4430,17 +4466,11 @@ abstract class AppLocalizations {
   /// **'Değiştir'**
   String get ratingChange;
 
-  /// No description provided for @ratingCardLiked.
+  /// No description provided for @ratingCardMine.
   ///
   /// In tr, this message translates to:
-  /// **'{place} mekânını beğendin'**
-  String ratingCardLiked(String place);
-
-  /// No description provided for @ratingCardDisliked.
-  ///
-  /// In tr, this message translates to:
-  /// **'{place} mekânını beğenmedin'**
-  String ratingCardDisliked(String place);
+  /// **'{place} için “{label}” dedin'**
+  String ratingCardMine(String place, String label);
 
   /// No description provided for @ratingCardNotWent.
   ///
@@ -4469,7 +4499,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyReasons.
   ///
   /// In tr, this message translates to:
-  /// **'👎 nedenleri: {reasons}'**
+  /// **'Nedenler: {reasons}'**
   String historyReasons(String reasons);
 
   /// No description provided for @profileSaved.
@@ -5771,7 +5801,7 @@ abstract class AppLocalizations {
   /// No description provided for @openPollSlotFavouritesBody.
   ///
   /// In tr, this message translates to:
-  /// **'En çok beğenilenler'**
+  /// **'En çok yıldız alanlar'**
   String get openPollSlotFavouritesBody;
 
   /// No description provided for @openPollSlotRotation.

@@ -23,8 +23,8 @@ class HistoryDay {
     this.weather,
     this.winnerName,
     this.mySuperWon = false,
-    this.ratingUps = 0,
-    this.ratingDowns = 0,
+    this.ratingCount = 0,
+    this.ratingAverage,
     this.skipNameTr,
     this.skipNameEn,
   });
@@ -45,8 +45,10 @@ class HistoryDay {
 
   /// The user's super-like went to the winning place.
   final bool mySuperWon;
-  final int ratingUps;
-  final int ratingDowns;
+
+  /// Post-lunch ratings: how many, and their average stars (null if none).
+  final int ratingCount;
+  final double? ratingAverage;
 
   /// The holiday's name, or the group's note for a closed day.
   final String? skipNameTr;
@@ -101,8 +103,8 @@ class HistoryDay {
       },
       winnerName: json['winner_name'] as String?,
       mySuperWon: json['my_super_won'] == true,
-      ratingUps: json['rating_ups'] as int? ?? 0,
-      ratingDowns: json['rating_downs'] as int? ?? 0,
+      ratingCount: json['rating_count'] as int? ?? 0,
+      ratingAverage: (json['rating_avg'] as num?)?.toDouble(),
     );
   }
 }
@@ -141,7 +143,7 @@ class HistoryDetail {
   /// The cafeteria menu that day, if one was published.
   final Menu? menu;
 
-  /// 👎 reasons and notes of an outside day, without names (F-81).
+  /// Low-rating reasons and notes of an outside day, without names (F-81).
   final Map<RatingReason, int> reasons;
   final List<String> notes;
 }

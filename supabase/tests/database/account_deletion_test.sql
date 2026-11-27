@@ -63,9 +63,9 @@ insert into approvals (poll_id, place_id, user_id, is_super) values
   (1001, 1101, '00000000-0000-0000-0000-00000000e001', true),
   (1001, 1101, '00000000-0000-0000-0000-00000000e002', false),
   (1002, 1101, '00000000-0000-0000-0000-00000000e001', true);
-insert into lunch_ratings (poll_id, user_id, rating) values
-  (1001, '00000000-0000-0000-0000-00000000e001', 1),
-  (1001, '00000000-0000-0000-0000-00000000e002', -1);
+insert into lunch_ratings (poll_id, user_id, stars) values
+  (1001, '00000000-0000-0000-0000-00000000e001', 5),
+  (1001, '00000000-0000-0000-0000-00000000e002', 1);
 insert into private.lunch_feedback (poll_id, user_id, reasons) values
   (1001, '00000000-0000-0000-0000-00000000e001', '{slow}');
 insert into absences (group_id, user_id, absent_on) values

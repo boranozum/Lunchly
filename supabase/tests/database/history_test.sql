@@ -43,9 +43,9 @@ insert into step1_votes (poll_id, user_id, choice) values
 insert into approvals (poll_id, place_id, user_id, is_super) values
   (981, 971, '00000000-0000-0000-0000-00000000a701', true),
   (981, 971, '00000000-0000-0000-0000-00000000a702', false);
-insert into lunch_ratings (poll_id, user_id, rating) values
-  (981, '00000000-0000-0000-0000-00000000a701', 1),
-  (981, '00000000-0000-0000-0000-00000000a702', -1);
+insert into lunch_ratings (poll_id, user_id, stars) values
+  (981, '00000000-0000-0000-0000-00000000a701', 5),
+  (981, '00000000-0000-0000-0000-00000000a702', 1);
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000a701", "role": "authenticated"}';
@@ -58,6 +58,10 @@ select is((select array_agg(poll_id) from group_history('00000000-0000-0000-0000
 select row_eq($$ select outcome, winner_name, outside_votes, cafeteria_votes, my_super_won, rating_ups, rating_downs, is_fallback
                  from group_history('00000000-0000-0000-0000-0000000000a7') where poll_id = 981 $$,
   row('outside'::text, 'Dürüm'::text, 2, 0, true, 1, 1, false)::record, 'an outside day: winner, votes, my super-like, ratings');
+select row_eq($$ select rating_count, rating_avg from group_history('00000000-0000-0000-0000-0000000000a7') where poll_id = 981 $$,
+  row(2, 3.00::numeric)::record, 'star count and average for the day');
+select is((select rating_avg from group_history('00000000-0000-0000-0000-0000000000a7') where poll_id = 982), null::numeric,
+  'no average when nobody rated');
 select is((select is_fallback from group_history('00000000-0000-0000-0000-0000000000a7') where poll_id = 982), false,
   'a 1–1 tie on a bad-weather day is a real cafeteria win');
 select is((select is_fallback from group_history('00000000-0000-0000-0000-0000000000a7') where poll_id = 983), true,

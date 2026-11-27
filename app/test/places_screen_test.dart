@@ -215,7 +215,7 @@ final _places = [
 final _stats = {
   1: PlaceStats(
     visits: [DateTime(2026, 11, 21), DateTime(2026, 11, 2)],
-    thumbsUp: 6,
+    starSum: 30,
     ratings: 7,
   ),
   2: PlaceStats(visits: [DateTime(2026, 10, 20)]),
@@ -297,7 +297,7 @@ void main() {
     expect(find.text('3 mekân'), findsOneWidget);
     expect(_titles(tester), ['Çorbacı Ömer', 'Usta Dürüm', 'Green Bowl']);
     expect(find.text('Bugün listede'), findsOneWidget);
-    expect(find.text('%86'), findsOneWidget); // 6 of 7 👍
+    expect(find.text('4,3'), findsOneWidget); // 30 stars over 7 ratings
     expect(find.text('3 gün önce'), findsOneWidget);
     expect(find.text('5 hafta önce'), findsOneWidget);
     expect(find.text('hiç gidilmedi'), findsOneWidget);

@@ -875,7 +875,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesSortLast => 'Last visit';
 
   @override
-  String get placesSortLike => 'Likes';
+  String get placesSortLike => 'Stars';
 
   @override
   String placesSortTooltip(String label) {
@@ -889,8 +889,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeLikeNew => 'new';
 
   @override
-  String placeLikePercent(int percent) {
-    return '$percent%';
+  String placeStarsAverage(String average) {
+    return '★ $average';
   }
 
   @override
@@ -1320,7 +1320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leadByLastVisit => 'Tied on points · not visited for longer';
 
   @override
-  String get leadByRating => 'Tied on points · rated higher';
+  String get leadByRating => 'Tied on points · more stars on average';
 
   @override
   String get leadBySuperLike => 'Tied on points · has a super-like';
@@ -1584,7 +1584,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String noticePlaceTieRating(String other) {
-    return 'Tied with $other. The better-rated place won.';
+    return 'Tied with $other. The place with more stars on average won.';
   }
 
   @override
@@ -2439,7 +2439,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyMetaTieLastVisit => 'tie: longest since last visit';
 
   @override
-  String get historyMetaTieRating => 'tie: rating';
+  String get historyMetaTieRating => 'tie: star rating';
 
   @override
   String get historyMetaTieSuper => 'tie: super-like';
@@ -2607,13 +2607,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ratingUp => 'Liked it';
-
-  @override
-  String get ratingDown => 'Didn\'t like it';
-
-  @override
   String get ratingNotWent => 'I didn\'t go';
+
+  @override
+  String get ratingStar1 => 'Bad';
+
+  @override
+  String get ratingStar2 => 'Okay';
+
+  @override
+  String get ratingStar3 => 'Good';
+
+  @override
+  String get ratingStar4 => 'Very good';
+
+  @override
+  String get ratingStar5 => 'Great';
+
+  @override
+  String ratingStarButton(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0, $label';
+  }
 
   @override
   String get ratingLater => 'Later';
@@ -2627,7 +2647,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ratingReasonsTitle => 'What went wrong?';
+  String get ratingReasonsTitle => 'What could be better?';
 
   @override
   String get ratingReasonsHint =>
@@ -2650,6 +2670,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingReasonClean => 'Not clean';
+
+  @override
+  String get ratingReasonParking => 'Not enough parking';
 
   @override
   String get ratingNoteHint => 'Add a note (optional)';
@@ -2691,13 +2714,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String ratingBarLabel(int ups, int downs) {
-    return '$ups liked it, $downs didn\'t';
+  String ratingAverageLabel(String average, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Average $average stars, $count ratings',
+      one: 'Average $average stars, 1 rating',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ratingDistRow(int stars, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: '$stars stars',
+      one: '1 star',
+    );
+    return '$_temp0: $count';
   }
 
   @override
   String ratingPlaceScore(String place) {
-    return '$place overall';
+    return '$place · all ratings';
   }
 
   @override
@@ -2710,13 +2750,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratingChange => 'Change';
 
   @override
-  String ratingCardLiked(String place) {
-    return 'You liked $place';
-  }
-
-  @override
-  String ratingCardDisliked(String place) {
-    return 'You didn\'t like $place';
+  String ratingCardMine(String place, String label) {
+    return 'You rated $place “$label”';
   }
 
   @override
@@ -2733,7 +2768,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String historyReasons(String reasons) {
-    return '👎 reasons: $reasons';
+    return 'Reasons: $reasons';
   }
 
   @override
@@ -3532,7 +3567,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openPollSlotFavourites => 'Favourites';
 
   @override
-  String get openPollSlotFavouritesBody => 'The best-liked places';
+  String get openPollSlotFavouritesBody => 'The best-rated places';
 
   @override
   String get openPollSlotRotation => 'Not visited in a while';

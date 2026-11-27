@@ -489,7 +489,7 @@ class PollRepository {
     // Lunch ratings, for the tie-break after the last visit.
     final ratingRows = _client
         .from('lunch_ratings')
-        .select('rating, polls!inner(winner_place_id, group_id)')
+        .select('stars, polls!inner(winner_place_id, group_id)')
         .eq('polls.group_id', groupId);
     // Earlier polls this week that count toward the weekly limits.
     final weekRows = await _client
@@ -535,7 +535,7 @@ class PollRepository {
       final id = (row['polls'] as Map<String, dynamic>?)?['winner_place_id'];
       if (id is! int) continue;
       final (sum, count) = ratingSums[id] ?? (0, 0);
-      ratingSums[id] = (sum + (row['rating'] as int), count + 1);
+      ratingSums[id] = (sum + (row['stars'] as int), count + 1);
     }
     return (
       candidates: [

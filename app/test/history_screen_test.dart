@@ -84,7 +84,8 @@ final _days = [
     outsideVotes: 6,
     cafeteriaVotes: 3,
     mySuperWon: true,
-    ratingUps: 4,
+    ratingCount: 4,
+    ratingAverage: 4.25,
   ),
   HistoryDay(
     pollId: 2,
@@ -158,7 +159,7 @@ void main() {
 
     expect(find.text('Usta Dürüm'), findsOneWidget);
     expect(find.text('Dışarı 6–3'), findsOneWidget);
-    expect(find.text('👍 4/4'), findsOneWidget);
+    expect(find.text('★ 4,3'), findsOneWidget);
     expect(find.text('⭐'), findsOneWidget);
     expect(find.text('Yemekhane 5–3 · kötü hava'), findsOneWidget);
     expect(
@@ -199,7 +200,7 @@ void main() {
     expect(find.text('Değerlendirme'), findsOneWidget);
     expect(find.text('4 kişi değerlendirdi'), findsOneWidget);
     expect(
-      find.text('👎 nedenleri: Servis yavaştı ×2, Pahalı'),
+      find.text('Nedenler: Servis yavaştı ×2, Pahalı'),
       findsOneWidget,
     );
     expect(find.text('“Çok bekledik”'), findsOneWidget);
