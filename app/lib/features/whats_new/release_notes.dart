@@ -54,6 +54,7 @@ const releaseNoteIcons = <String, IconData>{
   'menu': Icons.restaurant_menu,
   'bell': Icons.notifications_none,
   'star': Icons.star_outline,
+  'veto': Icons.block,
   'fix': Icons.build_outlined,
   'sparkle': Icons.auto_awesome,
 };

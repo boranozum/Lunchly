@@ -1,5 +1,22 @@
 [
   {
+    "build": 7,
+    "version": "1.0.0",
+    "date": "2026-11-27",
+    "items": [
+      {
+        "icon": "veto",
+        "tr": { "title": "Veto artık −2 puan", "body": "Veto edilen yer listeden çıkmaz: oyları kalır, puanı 2 düşer. Aynı yeri birden fazla kişi veto edebilir." },
+        "en": { "title": "A veto is now −2 points", "body": "A vetoed place stays on the list with its votes, and its score drops by 2. Several people can veto the same place." }
+      },
+      {
+        "icon": "star",
+        "tr": { "title": "Öğle yemeğine 1–5 yıldız", "body": "👍/👎 yerine yıldız ver. 3 yıldız ve altında neyin kötü gittiğini seçebilirsin, artık otopark da var." },
+        "en": { "title": "Rate lunch with 1–5 stars", "body": "Stars replace 👍/👎. At 3 stars or fewer you can say what went wrong, now including parking." }
+      }
+    ]
+  },
+  {
     "build": 5,
     "version": "1.0.0",
     "date": "2026-11-26",
