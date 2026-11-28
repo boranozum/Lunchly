@@ -8,6 +8,7 @@ import 'package:lunchly/core/widgets.dart';
 import 'package:lunchly/features/group/group_repository.dart';
 import 'package:lunchly/features/home/car_sheet.dart';
 import 'package:lunchly/features/places/places_repository.dart';
+import 'package:lunchly/features/poll/cars_view.dart';
 import 'package:lunchly/features/poll/poll_repository.dart';
 import 'package:lunchly/features/poll/result_view.dart';
 import 'package:lunchly/features/poll/step2_view.dart';
@@ -201,10 +202,10 @@ Future<TodayController> _pumpResult(
   await controller.load();
   await tester.pumpWidget(
     _app(
-      Scaffold(
-        body: ListenableBuilder(
-          listenable: controller,
-          builder: (_, _) => SingleChildScrollView(
+      ListenableBuilder(
+        listenable: controller,
+        builder: (_, _) => Scaffold(
+          body: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: ResultView(
               controller: controller,
@@ -212,6 +213,12 @@ Future<TodayController> _pumpResult(
               isAdmin: admin,
             ),
           ),
+          bottomNavigationBar: CarDriverFooter.applies(controller)
+              ? Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: CarDriverFooter(controller: controller),
+                )
+              : null,
         ),
       ),
     ),
@@ -221,32 +228,49 @@ Future<TodayController> _pumpResult(
 }
 
 void main() {
+  test('Turkish genitive follows vowel harmony', () {
+    expect(
+      [
+        for (final n in ['Can', 'Ayşe', 'Mehmet', 'İpek', 'Deniz', 'Ufuk'])
+          turkishGenitive(n),
+      ],
+      ['Can’ın', 'Ayşe’nin', 'Mehmet’in', 'İpek’in', 'Deniz’in', 'Ufuk’un'],
+    );
+    expect(turkishGenitive('Gül'), 'Gül’ün');
+    expect(turkishGenitive('Barış'), 'Barış’ın');
+    expect(turkishGenitive('Ilgaz'), 'Ilgaz’ın');
+  });
+
   testWidgets('a passenger sees the cars and picks, then leaves, a seat', (
     tester,
   ) async {
     final polls = _FakePolls('u1');
     await _pumpResult(tester, polls);
 
+    expect(find.text('BUGÜN DIŞARIDAYIZ · ARABAYLA'), findsOneWidget);
+    expect(find.text('Arabayla 12 dk · 4 puan'), findsOneWidget);
     expect(find.text('ARABALAR'), findsOneWidget);
-    expect(find.text('Can · 4 koltuk'), findsOneWidget);
+    expect(find.text('4 kişi geliyor · 4 koltuk'), findsOneWidget);
+    expect(find.text('Can’ın arabası'), findsOneWidget);
+    expect(find.text('2/4'), findsOneWidget);
+    // The breakdown is left out on a driving day.
+    expect(find.text('NASIL KARAR VERİLDİ'), findsNothing);
     expect(find.text('Seçildi: en son 9 gün önce aldı'), findsOneWidget);
     expect(find.text('Koltuk seçmedi: Sen, Deniz'), findsOneWidget);
     // Not a driver or an admin: no departure button.
     expect(find.text('Yola çıkıyoruz'), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel('Koltuk 2, boş. Dokun, otur.'));
+    await tester.tap(find.bySemanticsLabel('Arka koltuk, boş').first);
     await tester.pumpAndSettle();
     expect(polls.calls, ['take u3 2']);
     expect(find.text('Koltuk seçmedi: Deniz'), findsOneWidget);
 
-    await tester.tap(
-      find.bySemanticsLabel('Koltuk 2: senin koltuğun. Dokun, kalk.'),
-    );
+    await tester.tap(find.bySemanticsLabel('Arka koltuk, senin'));
     await tester.pumpAndSettle();
     expect(polls.calls, ['take u3 2', 'leave']);
 
     // Someone else's seat can't be taken.
-    await tester.tap(find.bySemanticsLabel('Ön yolcu koltuğu: Ayşe'));
+    await tester.tap(find.bySemanticsLabel('Ön yolcu koltuğu, Ayşe'));
     await tester.pumpAndSettle();
     expect(polls.calls, ['take u3 2', 'leave']);
   });
@@ -273,8 +297,16 @@ void main() {
     await _pumpResult(tester, polls);
 
     expect(find.text('Bugün arabayı sen alıyorsun'), findsOneWidget);
-    expect(find.text('Seçildin: en son 9 gün önce aldın.'), findsOneWidget);
-    expect(find.text('Sen · 4 koltuk'), findsOneWidget);
+    expect(
+      find.text(
+        'Sıra sendeydi: en son 9 gün önce aldın. Arabanda 1 kişi var, '
+        '2 koltuk boş. Herkes hazır olunca “Yola çıkıyoruz” de.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Senin araban'), findsOneWidget);
+    // Drivers don't pick seats or skip the lunch.
+    expect(find.text('Bugün gelmiyorum'), findsNothing);
 
     await tester.tap(find.text('Yola çıkıyoruz'));
     await tester.pumpAndSettle();
@@ -304,7 +336,7 @@ void main() {
       );
     await _pumpResult(tester, polls);
     expect(find.text('Bugün arabayı sen alıyorsun'), findsOneWidget);
-    expect(find.textContaining('Seçildin'), findsNothing);
+    expect(find.textContaining('Sıra sendeydi'), findsNothing);
   });
 
   testWidgets('an admin can depart without driving', (tester) async {

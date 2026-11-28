@@ -22,6 +22,7 @@ import '../places/place_search_screen.dart';
 import '../places/place_widgets.dart';
 import '../places/places_screen.dart';
 import '../poll/open_poll_screen.dart';
+import '../poll/cars_view.dart' show CarDriverFooter;
 import '../poll/poll_repository.dart';
 import '../poll/step2_sheets.dart';
 import '../poll/step2_view.dart';
@@ -723,6 +724,8 @@ extension on _HomeScreenState {
     final l10n = AppLocalizations.of(context);
     final Widget child;
     switch (poll.outcome) {
+      case PollOutcome.outside when CarDriverFooter.applies(_today):
+        child = CarDriverFooter(controller: _today);
       case PollOutcome.outside:
         final winner = _today.snapshot!.candidates
             .where((c) => c.place.id == poll.winnerPlaceId)

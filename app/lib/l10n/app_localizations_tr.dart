@@ -3626,50 +3626,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Boş bir koltuğa dokun. Seçmezsen şoför “Yola çıkıyoruz” deyince boş bir koltuğa yerleşirsin.';
 
   @override
-  String get carsHintDriver =>
-      'Bugün şoförsün. Yolcular koltuklarını kendileri seçer.';
-
-  @override
-  String carTitle(String name, int seats) {
-    return '$name · $seats koltuk';
-  }
-
-  @override
   String get carSeatDriver => 'Şoför';
-
-  @override
-  String get carSeatFree => 'Boş';
 
   @override
   String get carSeatAuto => 'OTO';
 
   @override
   String get carSeatFront => 'Ön yolcu koltuğu';
-
-  @override
-  String carSeatNumber(int number) {
-    return 'Koltuk $number';
-  }
-
-  @override
-  String carSeatDriverLabel(String name) {
-    return 'Şoför koltuğu: $name';
-  }
-
-  @override
-  String carSeatFreeLabel(String seat) {
-    return '$seat, boş. Dokun, otur.';
-  }
-
-  @override
-  String carSeatTakenLabel(String seat, String name) {
-    return '$seat: $name';
-  }
-
-  @override
-  String carSeatMineLabel(String seat) {
-    return '$seat: senin koltuğun. Dokun, kalk.';
-  }
 
   @override
   String carsUnseated(String names) {
@@ -3718,18 +3681,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get driverBannerTitle => 'Bugün arabayı sen alıyorsun';
 
   @override
-  String get driverReasonNever => 'Seçildin: daha önce hiç araba almamıştın.';
+  String get driverReasonNever => 'Sıra sendeydi: daha önce hiç almamıştın.';
 
   @override
   String driverReasonDays(int days) {
-    return 'Seçildin: en son $days gün önce aldın.';
+    return 'Sıra sendeydi: en son $days gün önce aldın.';
   }
 
   @override
-  String get driverReasonFewest => 'Seçildin: en az sen almışsın.';
+  String get driverReasonFewest => 'Sıra sendeydi: en az sen almışsın.';
 
   @override
-  String get driverReasonRandom => 'Seçildin: kurayla.';
+  String get driverReasonRandom => 'Kurayla seçildin.';
 
   @override
   String get carReasonNever => 'Seçildi: hiç araba almamıştı';
@@ -3750,18 +3713,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dropSheetTitle => 'Bugün arabayı alamıyor musun?';
-
-  @override
-  String dropSheetBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'Arabandaki $count kişinin koltuğu boşalır; yeniden seçmeleri için bildirim gider. Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.',
-      zero: 'Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get dropSheetConfirm => 'Evet, bugün alamam';
@@ -3854,4 +3805,85 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorInvalidCarSeats => 'Koltuk sayısı 2, 4, 5 ya da 7 olmalı.';
+
+  @override
+  String get resultDriveEyebrow => 'BUGÜN DIŞARIDAYIZ · ARABAYLA';
+
+  @override
+  String carDriveMinutes(int minutes) {
+    return 'Arabayla $minutes dk';
+  }
+
+  @override
+  String carOf(String owner) {
+    return '$owner arabası';
+  }
+
+  @override
+  String get carOfYou => 'Senin araban';
+
+  @override
+  String carsGoingLine(int going, int seats) {
+    return '$going kişi geliyor · $seats koltuk';
+  }
+
+  @override
+  String get carLegendFree => 'Boş · dokun, otur';
+
+  @override
+  String get carLegendMine => 'Senin koltuğun';
+
+  @override
+  String get carSeatMiddle => 'Orta koltuk';
+
+  @override
+  String get carSeatBack => 'Arka koltuk';
+
+  @override
+  String get carSeatDriverSeat => 'Şoför koltuğu';
+
+  @override
+  String carSeatAria(String seat, String who) {
+    return '$seat, $who';
+  }
+
+  @override
+  String get carSeatAriaFree => 'boş';
+
+  @override
+  String get carSeatAriaMine => 'senin';
+
+  @override
+  String carDriverStatus(int passengers, int free) {
+    return 'Arabanda $passengers kişi var, $free koltuk boş. Herkes hazır olunca “Yola çıkıyoruz” de.';
+  }
+
+  @override
+  String get carDriverFull =>
+      'Araban dolu. Herkes hazır olunca “Yola çıkıyoruz” de.';
+
+  @override
+  String carDepartedAuto(String names) {
+    return 'Koltuk seçmeyen $names boş koltuklara yerleştirildi.';
+  }
+
+  @override
+  String dropSheetSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Arabandaki $count kişinin koltuğu boşalır; yeniden seçmeleri için bildirim gider.',
+      one: 'Arabandaki 1 kişinin koltuğu boşalır; yeniden seçmesi için bildirim gider.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dropSheetNext =>
+      'Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.';
+
+  @override
+  String get dropSheetStay =>
+      'Sen gelmeye devam ediyorsun; istersen boş bir koltuğa geçebilirsin.';
 }

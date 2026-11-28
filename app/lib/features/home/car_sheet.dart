@@ -252,23 +252,38 @@ class DropCarSheet extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.dropSheetBody(passengers),
-            style: TextStyle(
-              color: c.ink2,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              height: 1.5,
+          for (final item in [
+            if (passengers > 0) l10n.dropSheetSeats(passengers),
+            l10n.dropSheetNext,
+            l10n.dropSheetStay,
+          ]) ...[
+            const SizedBox(height: 12),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, size: 20, color: c.ink2),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    item,
+                    style: TextStyle(
+                      color: c.ink2,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
+          ],
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+              minimumSize: const Size.fromHeight(56),
               shape: const StadiumBorder(),
-              backgroundColor: c.warn,
+              backgroundColor: c.veto,
               foregroundColor: Colors.white,
               textStyle: const TextStyle(
                 fontFamily: fontFamily,
@@ -279,11 +294,19 @@ class DropCarSheet extends StatelessWidget {
             child: Text(l10n.dropSheetConfirm),
           ),
           const SizedBox(height: 8),
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(context, false),
-            style: TextButton.styleFrom(
-              minimumSize: const Size.fromHeight(44),
-              foregroundColor: c.ink2,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              shape: const StadiumBorder(),
+              backgroundColor: c.surface,
+              foregroundColor: c.ink,
+              side: BorderSide(color: c.border),
+              textStyle: const TextStyle(
+                fontFamily: fontFamily,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             child: Text(l10n.cancel),
           ),

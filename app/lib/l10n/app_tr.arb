@@ -2500,65 +2500,9 @@
   "updateBannerDismiss": "Kapat",
   "carsHeading": "ARABALAR",
   "carsHint": "Boş bir koltuğa dokun. Seçmezsen şoför “Yola çıkıyoruz” deyince boş bir koltuğa yerleşirsin.",
-  "carsHintDriver": "Bugün şoförsün. Yolcular koltuklarını kendileri seçer.",
-  "carTitle": "{name} · {seats} koltuk",
-  "@carTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "seats": {
-        "type": "int"
-      }
-    }
-  },
   "carSeatDriver": "Şoför",
-  "carSeatFree": "Boş",
   "carSeatAuto": "OTO",
   "carSeatFront": "Ön yolcu koltuğu",
-  "carSeatNumber": "Koltuk {number}",
-  "@carSeatNumber": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "carSeatDriverLabel": "Şoför koltuğu: {name}",
-  "@carSeatDriverLabel": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "carSeatFreeLabel": "{seat}, boş. Dokun, otur.",
-  "@carSeatFreeLabel": {
-    "placeholders": {
-      "seat": {
-        "type": "String"
-      }
-    }
-  },
-  "carSeatTakenLabel": "{seat}: {name}",
-  "@carSeatTakenLabel": {
-    "placeholders": {
-      "seat": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "carSeatMineLabel": "{seat}: senin koltuğun. Dokun, kalk.",
-  "@carSeatMineLabel": {
-    "placeholders": {
-      "seat": {
-        "type": "String"
-      }
-    }
-  },
   "carsUnseated": "Koltuk seçmedi: {names}",
   "@carsUnseated": {
     "placeholders": {
@@ -2600,8 +2544,8 @@
     }
   },
   "driverBannerTitle": "Bugün arabayı sen alıyorsun",
-  "driverReasonNever": "Seçildin: daha önce hiç araba almamıştın.",
-  "driverReasonDays": "Seçildin: en son {days} gün önce aldın.",
+  "driverReasonNever": "Sıra sendeydi: daha önce hiç almamıştın.",
+  "driverReasonDays": "Sıra sendeydi: en son {days} gün önce aldın.",
   "@driverReasonDays": {
     "placeholders": {
       "days": {
@@ -2609,8 +2553,8 @@
       }
     }
   },
-  "driverReasonFewest": "Seçildin: en az sen almışsın.",
-  "driverReasonRandom": "Seçildin: kurayla.",
+  "driverReasonFewest": "Sıra sendeydi: en az sen almışsın.",
+  "driverReasonRandom": "Kurayla seçildin.",
   "carReasonNever": "Seçildi: hiç araba almamıştı",
   "carReasonDays": "Seçildi: en son {days} gün önce aldı",
   "@carReasonDays": {
@@ -2624,14 +2568,6 @@
   "carReasonRandom": "Seçildi: kurayla",
   "driverDrop": "Bugün alamam",
   "dropSheetTitle": "Bugün arabayı alamıyor musun?",
-  "dropSheetBody": "{count, plural, =0{Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.} other{Arabandaki {count} kişinin koltuğu boşalır; yeniden seçmeleri için bildirim gider. Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.}}",
-  "@dropSheetBody": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "dropSheetConfirm": "Evet, bugün alamam",
   "carFallbackTitle": "Arabalar yetmedi",
   "carFallbackBody": "{place} kazandı ama {going} kişiye {seats} koltuk vardı. Kural gereği yemekhane seçildi.",
@@ -2694,5 +2630,82 @@
   "errorPollNotDrive": "Bugün arabayla gidilmiyor.",
   "errorAlreadyDriving": "Şoför sensin; koltuğun sabit.",
   "errorNotDriving": "Bunu sadece şoförler ve yöneticiler yapabilir.",
-  "errorInvalidCarSeats": "Koltuk sayısı 2, 4, 5 ya da 7 olmalı."
+  "errorInvalidCarSeats": "Koltuk sayısı 2, 4, 5 ya da 7 olmalı.",
+  "resultDriveEyebrow": "BUGÜN DIŞARIDAYIZ · ARABAYLA",
+  "carDriveMinutes": "Arabayla {minutes} dk",
+  "@carDriveMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "carOf": "{owner} arabası",
+  "@carOf": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "carOfYou": "Senin araban",
+  "carsGoingLine": "{going} kişi geliyor · {seats} koltuk",
+  "@carsGoingLine": {
+    "placeholders": {
+      "going": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "carLegendFree": "Boş · dokun, otur",
+  "carLegendMine": "Senin koltuğun",
+  "carSeatMiddle": "Orta koltuk",
+  "carSeatBack": "Arka koltuk",
+  "carSeatDriverSeat": "Şoför koltuğu",
+  "carSeatAria": "{seat}, {who}",
+  "@carSeatAria": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "carSeatAriaFree": "boş",
+  "carSeatAriaMine": "senin",
+  "carDriverStatus": "Arabanda {passengers} kişi var, {free} koltuk boş. Herkes hazır olunca “Yola çıkıyoruz” de.",
+  "@carDriverStatus": {
+    "placeholders": {
+      "passengers": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "carDriverFull": "Araban dolu. Herkes hazır olunca “Yola çıkıyoruz” de.",
+  "carDepartedAuto": "Koltuk seçmeyen {names} boş koltuklara yerleştirildi.",
+  "@carDepartedAuto": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "dropSheetSeats": "{count, plural, =1{Arabandaki 1 kişinin koltuğu boşalır; yeniden seçmesi için bildirim gider.} other{Arabandaki {count} kişinin koltuğu boşalır; yeniden seçmeleri için bildirim gider.}}",
+  "@dropSheetSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dropSheetNext": "Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.",
+  "dropSheetStay": "Sen gelmeye devam ediyorsun; istersen boş bir koltuğa geçebilirsin."
 }

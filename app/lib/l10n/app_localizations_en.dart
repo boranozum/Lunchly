@@ -3810,50 +3810,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a free seat. If you don\'t pick one, you get a free seat when a driver taps “We\'re heading out”.';
 
   @override
-  String get carsHintDriver =>
-      'You\'re driving today. Passengers pick their own seats.';
-
-  @override
-  String carTitle(String name, int seats) {
-    return '$name · $seats seats';
-  }
-
-  @override
   String get carSeatDriver => 'Driver';
-
-  @override
-  String get carSeatFree => 'Free';
 
   @override
   String get carSeatAuto => 'AUTO';
 
   @override
   String get carSeatFront => 'Front passenger seat';
-
-  @override
-  String carSeatNumber(int number) {
-    return 'Seat $number';
-  }
-
-  @override
-  String carSeatDriverLabel(String name) {
-    return 'Driver\'s seat: $name';
-  }
-
-  @override
-  String carSeatFreeLabel(String seat) {
-    return '$seat, free. Tap to sit.';
-  }
-
-  @override
-  String carSeatTakenLabel(String seat, String name) {
-    return '$seat: $name';
-  }
-
-  @override
-  String carSeatMineLabel(String seat) {
-    return '$seat: your seat. Tap to get up.';
-  }
 
   @override
   String carsUnseated(String names) {
@@ -3902,18 +3865,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverBannerTitle => 'You\'re driving today';
 
   @override
-  String get driverReasonNever => 'Picked: you haven\'t driven before.';
+  String get driverReasonNever =>
+      'It was your turn: you haven\'t driven before.';
 
   @override
   String driverReasonDays(int days) {
-    return 'Picked: you last drove $days days ago.';
+    return 'It was your turn: you last drove $days days ago.';
   }
 
   @override
-  String get driverReasonFewest => 'Picked: you\'ve driven the least.';
+  String get driverReasonFewest =>
+      'It was your turn: you\'ve driven the least.';
 
   @override
-  String get driverReasonRandom => 'Picked by draw.';
+  String get driverReasonRandom => 'You were picked by draw.';
 
   @override
   String get carReasonNever => 'Picked: never drove';
@@ -3934,19 +3899,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dropSheetTitle => 'Can\'t bring the car today?';
-
-  @override
-  String dropSheetBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          'The $count people in your car lose their seats and are asked to pick again. If the seats fall short, the next person is picked; if nobody else can drive, today turns into cafeteria.',
-      one: 'The person in your car loses their seat and is asked to pick again. If the seats fall short, the next person is picked; if nobody else can drive, today turns into cafeteria.',
-      zero: 'If the seats fall short, the next person is picked; if nobody else can drive, today turns into cafeteria.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get dropSheetConfirm => 'Yes, I can\'t today';
@@ -4038,4 +3990,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorInvalidCarSeats => 'Seats must be 2, 4, 5 or 7.';
+
+  @override
+  String get resultDriveEyebrow => 'OUT TODAY · BY CAR';
+
+  @override
+  String carDriveMinutes(int minutes) {
+    return '$minutes min by car';
+  }
+
+  @override
+  String carOf(String owner) {
+    return '$owner car';
+  }
+
+  @override
+  String get carOfYou => 'Your car';
+
+  @override
+  String carsGoingLine(int going, int seats) {
+    return '$going going · $seats seats';
+  }
+
+  @override
+  String get carLegendFree => 'Free · tap to sit';
+
+  @override
+  String get carLegendMine => 'Your seat';
+
+  @override
+  String get carSeatMiddle => 'Middle seat';
+
+  @override
+  String get carSeatBack => 'Back seat';
+
+  @override
+  String get carSeatDriverSeat => 'Driver\'s seat';
+
+  @override
+  String carSeatAria(String seat, String who) {
+    return '$seat, $who';
+  }
+
+  @override
+  String get carSeatAriaFree => 'free';
+
+  @override
+  String get carSeatAriaMine => 'yours';
+
+  @override
+  String carDriverStatus(int passengers, int free) {
+    return '$passengers in your car, $free seats free. When everyone\'s ready, tap “We\'re heading out”.';
+  }
+
+  @override
+  String get carDriverFull =>
+      'Your car is full. When everyone\'s ready, tap “We\'re heading out”.';
+
+  @override
+  String carDepartedAuto(String names) {
+    return '$names had no seat and got a free one.';
+  }
+
+  @override
+  String dropSheetSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The $count people in your car lose their seats and are asked to pick again.',
+      one:
+          'The person in your car loses their seat and is asked to pick again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dropSheetNext =>
+      'If the seats fall short, the next person is picked; if nobody else can drive, today turns into cafeteria.';
+
+  @override
+  String get dropSheetStay =>
+      'You\'re still coming; you can take a free seat if you like.';
 }

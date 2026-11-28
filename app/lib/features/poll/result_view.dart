@@ -103,11 +103,21 @@ class ResultView extends StatelessWidget {
     final c = LunchlyColors.of(context);
     final r = PollResult(controller);
     final notices = _notices(context, r);
+    // A driving day and the not-enough-cars cafeteria use the compact hero
+    // and leave out the breakdown (design 119, 121).
+    final carDay = r.outcome == PollOutcome.outside && controller.isCarDay;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         switch (r.outcome) {
+          PollOutcome.outside when carDay => CarDayHero(controller: controller),
+          PollOutcome.cafeteria when r.carFallback => CompactHero(
+            icon: Icons.restaurant,
+            eyebrow: l10n.resultCafEyebrow,
+            title: l10n.choiceCafeteria,
+            sub: l10n.carFallbackTitle,
+          ),
           PollOutcome.outside when r.winner != null => _OutsideHero(
             result: r,
             repository: repository,
@@ -120,15 +130,17 @@ class ResultView extends StatelessWidget {
           ),
         },
         for (final n in notices) ...[const SizedBox(height: 16), n],
-        if (r.outcome == PollOutcome.outside && controller.isCarDay) ...[
-          const SizedBox(height: 24),
+        if (carDay) ...[
+          const SizedBox(height: 12),
           CarsSection(
             controller: controller,
             repository: repository,
             isAdmin: isAdmin,
           ),
         ],
-        if (r.outcome != PollOutcome.noDecision) ...[
+        if (r.outcome != PollOutcome.noDecision &&
+            !carDay &&
+            !r.carFallback) ...[
           const SizedBox(height: 24),
           Semantics(
             header: true,
