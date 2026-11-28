@@ -678,6 +678,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onSetAbsent: _setAbsent,
                   onAddMenu: _addMenu,
                   ratings: widget.ratingRepository,
+                  isAdmin: widget.active.isAdmin,
                   onOpenPoll: widget.active.isAdmin ? _openPoll : null,
                   onCancelScheduled: widget.active.isAdmin
                       ? _cancelScheduled

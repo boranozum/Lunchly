@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
+import '../home/car_sheet.dart';
 import '../places/place_widgets.dart';
 import '../places/places_repository.dart';
 import 'poll_repository.dart';
@@ -290,6 +291,7 @@ class _CandidateCard extends StatelessWidget {
     final vetoBlocked =
         (controller.vetoBlock != null || controller.isOffline) && !vetoedByMe;
     final meta = candidateMeta(l10n, place);
+    final carShort = leader ? controller.carShortfall : null;
     String nameOf(Profile p) =>
         p.id == controller.myId ? l10n.you : p.displayName;
     String vetoerName(String? id) => id == controller.myId
@@ -457,6 +459,15 @@ class _CandidateCard extends StatelessWidget {
               ),
             ],
           ),
+          if (carShort != null) ...[
+            const SizedBox(height: 12),
+            _CarWarning(
+              going: carShort.going,
+              seats: carShort.seats,
+              controller: controller,
+              repository: repository,
+            ),
+          ],
           const SizedBox(height: 12),
           Row(
             children: [
@@ -734,6 +745,110 @@ class _ProposeButton extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Koltuklar yetmiyor" on the leading place while the poll is open (F-35,
+/// design 130): closing like this means cafeteria. "Arabamı ekle" opens
+/// Profile › Araba for someone without a car today.
+class _CarWarning extends StatelessWidget {
+  const _CarWarning({
+    required this.going,
+    required this.seats,
+    required this.controller,
+    required this.repository,
+  });
+
+  final int going, seats;
+  final TodayController controller;
+  final GroupRepository repository;
+
+  Future<void> _addCar(BuildContext context) async {
+    final me = controller.memberById(controller.myId);
+    if (me == null) return;
+    final saved = await CarSheet.show(
+      context,
+      profile: me,
+      repository: repository,
+      today: controller.clock(),
+    );
+    if (saved != null) await controller.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final me = controller.memberById(controller.myId);
+    final canAdd = me != null && !me.hasCarOn(controller.clock());
+    return Semantics(
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: c.warnSoft,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(
+                Icons.directions_car_outlined,
+                size: 18,
+                color: c.warn,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.carWarnTitle,
+                    style: TextStyle(
+                      color: c.warn,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.carWarnBody(going, seats),
+                    style: TextStyle(
+                      color: c.ink2,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      height: 1.5,
+                    ),
+                  ),
+                  if (canAdd) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: () => _addCar(context),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        shape: const StadiumBorder(),
+                        foregroundColor: c.warn,
+                        side: BorderSide(color: c.warn),
+                        textStyle: const TextStyle(
+                          fontFamily: fontFamily,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      child: Text(l10n.carWarnAdd),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

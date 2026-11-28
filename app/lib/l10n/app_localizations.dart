@@ -6151,6 +6151,366 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kapat'**
   String get updateBannerDismiss;
+
+  /// No description provided for @carsHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'ARABALAR'**
+  String get carsHeading;
+
+  /// No description provided for @carsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş bir koltuğa dokun. Seçmezsen şoför “Yola çıkıyoruz” deyince boş bir koltuğa yerleşirsin.'**
+  String get carsHint;
+
+  /// No description provided for @carsHintDriver.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün şoförsün. Yolcular koltuklarını kendileri seçer.'**
+  String get carsHintDriver;
+
+  /// No description provided for @carTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · {seats} koltuk'**
+  String carTitle(String name, int seats);
+
+  /// No description provided for @carSeatDriver.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şoför'**
+  String get carSeatDriver;
+
+  /// No description provided for @carSeatFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş'**
+  String get carSeatFree;
+
+  /// No description provided for @carSeatAuto.
+  ///
+  /// In tr, this message translates to:
+  /// **'OTO'**
+  String get carSeatAuto;
+
+  /// No description provided for @carSeatFront.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ön yolcu koltuğu'**
+  String get carSeatFront;
+
+  /// No description provided for @carSeatNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koltuk {number}'**
+  String carSeatNumber(int number);
+
+  /// No description provided for @carSeatDriverLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şoför koltuğu: {name}'**
+  String carSeatDriverLabel(String name);
+
+  /// No description provided for @carSeatFreeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seat}, boş. Dokun, otur.'**
+  String carSeatFreeLabel(String seat);
+
+  /// No description provided for @carSeatTakenLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seat}: {name}'**
+  String carSeatTakenLabel(String seat, String name);
+
+  /// No description provided for @carSeatMineLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seat}: senin koltuğun. Dokun, kalk.'**
+  String carSeatMineLabel(String seat);
+
+  /// No description provided for @carsUnseated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koltuk seçmedi: {names}'**
+  String carsUnseated(String names);
+
+  /// No description provided for @carsUnseatedNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şoför “Yola çıkıyoruz” deyince boş koltuklara yerleşirler.'**
+  String get carsUnseatedNote;
+
+  /// No description provided for @carNotGoing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün gelmiyorum'**
+  String get carNotGoing;
+
+  /// No description provided for @carComingBack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ben de geliyorum'**
+  String get carComingBack;
+
+  /// No description provided for @carNotGoingNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelenler listesinden çıktın; koltuğun boşaldı.'**
+  String get carNotGoingNote;
+
+  /// No description provided for @carDepart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yola çıkıyoruz'**
+  String get carDepart;
+
+  /// No description provided for @carDeparted.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} “Yola çıkıyoruz” dedi · {time}'**
+  String carDeparted(String name, String time);
+
+  /// No description provided for @carDepartedYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'“Yola çıkıyoruz” dedin · {time}'**
+  String carDepartedYou(String time);
+
+  /// No description provided for @carDepartPlaced.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Herkesin koltuğu vardı.} other{{count} kişi boş koltuklara yerleştirildi.}}'**
+  String carDepartPlaced(int count);
+
+  /// No description provided for @driverBannerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün arabayı sen alıyorsun'**
+  String get driverBannerTitle;
+
+  /// No description provided for @driverReasonNever.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçildin: daha önce hiç araba almamıştın.'**
+  String get driverReasonNever;
+
+  /// No description provided for @driverReasonDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçildin: en son {days} gün önce aldın.'**
+  String driverReasonDays(int days);
+
+  /// No description provided for @driverReasonFewest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçildin: en az sen almışsın.'**
+  String get driverReasonFewest;
+
+  /// No description provided for @driverReasonRandom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçildin: kurayla.'**
+  String get driverReasonRandom;
+
+  /// No description provided for @carReasonNever.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçildi: hiç araba almamıştı'**
+  String get carReasonNever;
+
+  /// No description provided for @carReasonDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçildi: en son {days} gün önce aldı'**
+  String carReasonDays(int days);
+
+  /// No description provided for @carReasonFewest.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçildi: en az o almış'**
+  String get carReasonFewest;
+
+  /// No description provided for @carReasonRandom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçildi: kurayla'**
+  String get carReasonRandom;
+
+  /// No description provided for @driverDrop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün alamam'**
+  String get driverDrop;
+
+  /// No description provided for @dropSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün arabayı alamıyor musun?'**
+  String get dropSheetTitle;
+
+  /// No description provided for @dropSheetBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.} other{Arabandaki {count} kişinin koltuğu boşalır; yeniden seçmeleri için bildirim gider. Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.}}'**
+  String dropSheetBody(int count);
+
+  /// No description provided for @dropSheetConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet, bugün alamam'**
+  String get dropSheetConfirm;
+
+  /// No description provided for @carFallbackTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabalar yetmedi'**
+  String get carFallbackTitle;
+
+  /// No description provided for @carFallbackBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} kazandı ama {going} kişiye {seats} koltuk vardı. Kural gereği yemekhane seçildi.'**
+  String carFallbackBody(String place, int going, int seats);
+
+  /// No description provided for @carFallbackBodyShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelenlere yetecek araba yoktu. Kural gereği yemekhane seçildi.'**
+  String get carFallbackBodyShort;
+
+  /// No description provided for @carWarnTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koltuklar yetmiyor'**
+  String get carWarnTitle;
+
+  /// No description provided for @carWarnBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{going} kişi uygun dedi, gelenlerin arabalarında {seats} koltuk var. Böyle kapanırsa yemekhane seçilir.'**
+  String carWarnBody(int going, int seats);
+
+  /// No description provided for @carWarnAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabamı ekle'**
+  String get carWarnAdd;
+
+  /// No description provided for @profileCar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba'**
+  String get profileCar;
+
+  /// No description provided for @profileCarNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabam yok'**
+  String get profileCarNone;
+
+  /// No description provided for @profileCarSeats.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seats} koltuk'**
+  String profileCarSeats(int seats);
+
+  /// No description provided for @profileCarAwayToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seats} koltuk · bugün arabasız'**
+  String profileCarAwayToday(int seats);
+
+  /// No description provided for @carSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba'**
+  String get carSheetTitle;
+
+  /// No description provided for @carHave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabam var'**
+  String get carHave;
+
+  /// No description provided for @carHaveBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm gruplarında geçerli. Arabayla gidilen günlerde şoförler bu bilgiyle seçilir.'**
+  String get carHaveBody;
+
+  /// No description provided for @carSeatsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'KOLTUK SAYISI · SÜRÜCÜ DAHİL'**
+  String get carSeatsLabel;
+
+  /// No description provided for @carNoCarToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün arabam yok'**
+  String get carNoCarToday;
+
+  /// No description provided for @carNoCarTodayBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sadece bugün için; yarın kendiliğinden kapanır. Bugün şoför seçildiysen sıradaki kişi seçilir.'**
+  String get carNoCarTodayBody;
+
+  /// No description provided for @carSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get carSave;
+
+  /// No description provided for @carSeatsSetting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba ve koltuk seçimi'**
+  String get carSeatsSetting;
+
+  /// No description provided for @carSeatsSettingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabayla gidilen günlerde şoförleri uygulama seçer, herkes sonuç ekranından koltuğunu seçer.'**
+  String get carSeatsSettingBody;
+
+  /// No description provided for @errorSeatTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu koltuk az önce doldu. Başka bir koltuk seç.'**
+  String get errorSeatTaken;
+
+  /// No description provided for @errorSeatNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu koltuk artık yok; arabalar değişmiş olabilir.'**
+  String get errorSeatNotFound;
+
+  /// No description provided for @errorPollNotDrive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün arabayla gidilmiyor.'**
+  String get errorPollNotDrive;
+
+  /// No description provided for @errorAlreadyDriving.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şoför sensin; koltuğun sabit.'**
+  String get errorAlreadyDriving;
+
+  /// No description provided for @errorNotDriving.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunu sadece şoförler ve yöneticiler yapabilir.'**
+  String get errorNotDriving;
+
+  /// No description provided for @errorInvalidCarSeats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Koltuk sayısı 2, 4, 5 ya da 7 olmalı.'**
+  String get errorInvalidCarSeats;
 }
 
 class _AppLocalizationsDelegate

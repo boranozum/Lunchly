@@ -13,7 +13,13 @@ class Profile {
     required this.locale,
     required this.avatarColor,
     this.avatarPath,
+    this.carSeats,
+    this.noCarOn,
   });
+
+  /// The columns [Profile.fromJson] reads.
+  static const columns =
+      'id, display_name, locale, avatar_color, avatar_url, car_seats, no_car_on';
 
   final String id;
   final String displayName;
@@ -25,12 +31,32 @@ class Profile {
   /// Object path in the private `avatars` bucket, or null without a photo.
   final String? avatarPath;
 
+  /// Seats in the user's car including the driver; null without a car
+  /// (F-35).
+  final int? carSeats;
+
+  /// The day the car isn't with them ("Bugün arabam yok").
+  final DateTime? noCarOn;
+
+  /// Has a car with them on [day].
+  bool hasCarOn(DateTime day) =>
+      carSeats != null &&
+      (noCarOn == null ||
+          noCarOn!.year != day.year ||
+          noCarOn!.month != day.month ||
+          noCarOn!.day != day.day);
+
   factory Profile.fromJson(Map<String, dynamic> json) => Profile(
     id: json['id'] as String,
     displayName: json['display_name'] as String,
     locale: json['locale'] as String,
     avatarColor: json['avatar_color'] as String? ?? 'terracotta',
     avatarPath: json['avatar_url'] as String?,
+    carSeats: (json['car_seats'] as num?)?.toInt(),
+    noCarOn: switch (json['no_car_on']) {
+      final String d => DateTime.parse(d),
+      _ => null,
+    },
   );
 
   /// The shape [Profile.fromJson] reads (for the offline cache).
@@ -40,6 +66,14 @@ class Profile {
     'locale': locale,
     'avatar_color': avatarColor,
     'avatar_url': avatarPath,
+    'car_seats': carSeats,
+    'no_car_on': switch (noCarOn) {
+      final DateTime d =>
+        '${d.year.toString().padLeft(4, '0')}-'
+            '${d.month.toString().padLeft(2, '0')}-'
+            '${d.day.toString().padLeft(2, '0')}',
+      null => null,
+    },
   };
 }
 
@@ -53,6 +87,7 @@ class Group {
     this.workdays = const {1, 2, 3, 4, 5},
     this.ratingPrompt = const TimeOfDay(hour: 13, minute: 30),
     this.autoPolls = true,
+    this.carSeatsEnabled = true,
   });
 
   final String id;
@@ -71,6 +106,9 @@ class Group {
   /// hand (`open_poll`).
   final bool autoPolls;
 
+  /// Drivers and seats are picked on days the group drives (F-35).
+  final bool carSeatsEnabled;
+
   factory Group.fromJson(Map<String, dynamic> json) => Group(
     id: json['id'] as String,
     name: json['name'] as String,
@@ -86,6 +124,7 @@ class Group {
         _time(json['rating_prompt_time']) ??
         const TimeOfDay(hour: 13, minute: 30),
     autoPolls: json['auto_polls'] as bool? ?? true,
+    carSeatsEnabled: json['car_seats_enabled'] as bool? ?? true,
   );
 
   /// Postgres `time` comes as "HH:MM:SS".
@@ -229,7 +268,7 @@ class GroupRepository {
   Future<Profile?> fetchMyProfile() async {
     final row = await _client
         .from('profiles')
-        .select('id, display_name, locale, avatar_color, avatar_url')
+        .select(Profile.columns)
         .eq('id', _uid)
         .maybeSingle();
     return row == null ? null : Profile.fromJson(row);
@@ -305,7 +344,7 @@ class GroupRepository {
         .select(
           'role, joined_at, '
           'groups(id, name, invite_code, poll_open_time, poll_close_time, '
-          'workdays, rating_prompt_time, auto_polls)',
+          'workdays, rating_prompt_time, auto_polls, car_seats_enabled)',
         )
         .eq('user_id', _uid)
         .order('joined_at');
@@ -585,7 +624,7 @@ class GroupRepository {
           'rating_prompt_time, office_lat, office_lng, '
           'bad_weather_feels_like_min, bad_weather_feels_like_max, '
           'bad_weather_precip_mm_h, bad_weather_max_walk_minutes, '
-          'max_walk_minutes, max_drive_minutes, auto_polls',
+          'max_walk_minutes, max_drive_minutes, auto_polls, car_seats_enabled',
         )
         .eq('id', groupId)
         .single();
@@ -611,6 +650,31 @@ class GroupRepository {
   Future<void> setAutoPolls(String groupId, bool on) => _client.rpc<void>(
     'set_auto_polls',
     params: {'p_group_id': groupId, 'p_on': on},
+  );
+
+  /// Turns picking drivers and seats on or off (admins only). Raises
+  /// `not_an_admin`.
+  Future<void> setCarSeatsEnabled(String groupId, bool on) => _client.rpc<void>(
+    'set_car_seats_enabled',
+    params: {'p_group_id': groupId, 'p_on': on},
+  );
+
+  /// Sets the user's car: seats including the driver (2, 4, 5 or 7), or null
+  /// for no car. Raises `invalid_car_seats`.
+  Future<void> setCar(int? seats) =>
+      _client.rpc<void>('set_car', params: {'p_seats': seats});
+
+  /// "Bugün arabam yok" for [day] (today). Turning it on while driving that
+  /// day takes the car out.
+  Future<void> setNoCarToday(DateTime day, bool on) => _client.rpc<void>(
+    'set_no_car_today',
+    params: {
+      'p_date':
+          '${day.year.toString().padLeft(4, '0')}-'
+          '${day.month.toString().padLeft(2, '0')}-'
+          '${day.day.toString().padLeft(2, '0')}',
+      'p_on': on,
+    },
   );
 
   /// Saves the bad-weather thresholds (admins only). Raises `not_an_admin`
@@ -772,6 +836,7 @@ class GroupSettings {
     this.adminCount = 1,
     this.holidayExceptions = 0,
     this.autoPolls = true,
+    this.carSeatsEnabled = true,
   });
 
   final String id;
@@ -797,6 +862,9 @@ class GroupSettings {
 
   /// See [Group.autoPolls].
   final bool autoPolls;
+
+  /// See [Group.carSeatsEnabled].
+  final bool carSeatsEnabled;
 
   factory GroupSettings.fromJson(
     Map<String, dynamic> json, {
@@ -847,6 +915,7 @@ class GroupSettings {
       adminCount: adminCount,
       holidayExceptions: holidayExceptions,
       autoPolls: json['auto_polls'] as bool? ?? true,
+      carSeatsEnabled: json['car_seats_enabled'] as bool? ?? true,
     );
   }
 
@@ -858,6 +927,7 @@ class GroupSettings {
     TravelLimits? travel,
     int? holidayExceptions,
     bool? autoPolls,
+    bool? carSeatsEnabled,
   }) => GroupSettings(
     id: id,
     name: name ?? this.name,
@@ -873,6 +943,7 @@ class GroupSettings {
     adminCount: adminCount,
     holidayExceptions: holidayExceptions ?? this.holidayExceptions,
     autoPolls: autoPolls ?? this.autoPolls,
+    carSeatsEnabled: carSeatsEnabled ?? this.carSeatsEnabled,
   );
 }
 

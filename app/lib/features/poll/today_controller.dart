@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart'
 
 import '../../core/error_messages.dart';
 import '../group/group_repository.dart';
+import '../places/places_repository.dart';
 import 'poll_repository.dart';
 import 'today_cache.dart';
 
@@ -720,6 +721,77 @@ class TodayController extends ChangeNotifier {
     );
     notifyListeners();
     refreshSoon();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Cars & seats (F-35)
+  // ---------------------------------------------------------------------------
+
+  CarDay get cars => _snapshot?.cars ?? const CarDay();
+
+  /// Today's lunch is outside, driven to, with drivers picked.
+  bool get isCarDay {
+    final poll = _snapshot?.poll;
+    return poll != null &&
+        poll.isClosed &&
+        poll.outcome == PollOutcome.outside &&
+        !cars.isEmpty;
+  }
+
+  /// While the poll is open: if the leading place is driven to and the cars
+  /// of the people who approved something can't seat them all, how many are
+  /// going and how many seats there are. Closing like this means cafeteria.
+  ({int going, int seats})? get carShortfall {
+    if (!group.carSeatsEnabled) return null;
+    final leader = standing.leaderId;
+    if (leader == null) return null;
+    if (candidateFor(leader)?.place.travelMode != TravelMode.drive) {
+      return null;
+    }
+    final goers = <String>{
+      for (final users in (_snapshot?.approvals ?? const {}).values)
+        ...users.keys,
+    };
+    final today = _today;
+    final seats = [for (final id in goers) memberById(id)].fold(
+      0,
+      (sum, m) => sum + (m != null && m.hasCarOn(today) ? m.carSeats! : 0),
+    );
+    return seats < goers.length ? (going: goers.length, seats: seats) : null;
+  }
+
+  Future<void> _carAction(Future<void> Function(int pollId) call) async {
+    final poll = _snapshot?.poll;
+    if (poll == null) return;
+    try {
+      await call(poll.id);
+    } catch (e) {
+      if (isNetworkError(e)) _wentOffline();
+      refreshSoon();
+      rethrow;
+    }
+    await load();
+  }
+
+  /// Takes (or moves to) a passenger seat; tapping your own seat leaves it.
+  Future<void> takeSeat(String driverId, int seatNo) => _carAction(
+    (id) => cars.at(driverId, seatNo)?.userId == myId
+        ? polls.leaveSeat(id)
+        : polls.takeSeat(id, driverId, seatNo),
+  );
+
+  /// "Gelmiyorum" (false) or back in (true).
+  Future<void> setGoing(bool going) =>
+      _carAction((id) => polls.setGoing(id, going));
+
+  /// "Bugün alamam": the driver's car leaves for today.
+  Future<void> dropCar() => _carAction(polls.dropCar);
+
+  /// "Yola çıkıyoruz". Returns how many people were seated.
+  Future<int> depart() async {
+    var placed = 0;
+    await _carAction((id) async => placed = await polls.depart(id));
+    return placed;
   }
 
   /// Today is a day the schedule would skip: not a workday (for a group with

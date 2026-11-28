@@ -2,7 +2,17 @@
 
 export type Job = {
   id: number;
-  kind: "poll_open" | "menu_reminder" | "vote_nudge" | "result" | "rating";
+  kind:
+    | "poll_open"
+    | "menu_reminder"
+    | "vote_nudge"
+    | "result"
+    | "rating"
+    | "car_driver"
+    | "car_seated"
+    | "car_reseat"
+    | "car_new_driver"
+    | "car_cafeteria";
   poll_id: number;
   group_id: string;
   group_name: string;
@@ -14,6 +24,14 @@ export type Job = {
   going: number;
   closes_local: string;
   nudge_minutes: number;
+  /// Set when not enough cars turned the day into cafeteria (F-35).
+  fallback?: "not_enough_cars" | null;
+  fallback_place_name?: string | null;
+  fallback_going?: number | null;
+  fallback_seats?: number | null;
+  /// Per-person car pushes: rule/days (car_driver), driver/seat (car_seated),
+  /// driver (car_reseat, car_new_driver).
+  payload?: { rule?: string; days?: number | null; driver?: string; seat?: string };
   recipients: { token: string; platform: "android" | "ios"; locale: string }[];
 };
 
@@ -56,7 +74,56 @@ export function messageFor(job: Job, locale: string): Text {
       return en
         ? t(`How was ${job.place_name ?? "lunch"}?`, "Tap to rate it 👍 or 👎.")
         : t(`${job.place_name ?? "Öğle yemeği"} nasıldı?`, "Dokun, 👍 ya da 👎 ile değerlendir.");
+    case "car_driver": {
+      const p = job.payload ?? {};
+      const place = job.place_name ?? (en ? "Lunch" : "Öğle yemeği");
+      // No reason when every car was needed (only_cars).
+      const why = p.rule === "last_drove"
+        ? p.days == null
+          ? (en ? "You haven't driven yet." : "Daha önce hiç almadın.")
+          : (en ? `You last drove ${p.days} days ago.` : `En son ${p.days} gün önce almıştın.`)
+        : p.rule === "fewest_drives"
+        ? (en ? "You've driven the least." : "En az sen almışsın.")
+        : p.rule === "random"
+        ? (en ? "Picked by draw." : "Kurayla seçildin.")
+        : "";
+      return en
+        ? t("You're driving today", `${place}. ${why}`.trim())
+        : t("Bugün arabayı sen alıyorsun", `${place}. ${why}`.trim());
+    }
+    case "car_seated": {
+      const p = job.payload ?? {};
+      const key = (p.seat ?? "back") as "front" | "middle" | "back";
+      const seat = en
+        ? { front: "Front seat", middle: "Middle row", back: "Back seat" }[key]
+        : { front: "Ön koltuk", middle: "Orta sıra", back: "Arka koltuk" }[key];
+      // No case suffix after the name: it would change with the name.
+      return en
+        ? t(`You're in ${p.driver}'s car`, `${seat}. We're heading out.`)
+        : t(`Arabadaki yerin hazır: ${p.driver}`, `${seat}. Yola çıkıyoruz.`);
+    }
+    case "car_reseat":
+      return en
+        ? t("Pick your seat again", `${job.payload?.driver ?? "The driver"} can't bring the car today.`)
+        : t("Koltuğunu yeniden seç", `${job.payload?.driver ?? "Sürücü"} bugün arabayı alamıyor.`);
+    case "car_new_driver":
+      return en
+        ? t("You're driving now", `${job.payload?.driver ?? "A driver"} can't bring the car today.`)
+        : t("Arabayı artık sen alıyorsun", `${job.payload?.driver ?? "Bir sürücü"} bugün arabayı alamıyor.`);
+    case "car_cafeteria":
+      return en
+        ? t("Cafeteria today", "Not enough cars left. Enjoy!")
+        : t("Bugün yemekhanedeyiz", "Yeterli araba kalmadı. Afiyet olsun!");
     case "result": {
+      if (job.fallback === "not_enough_cars") {
+        const place = job.fallback_place_name;
+        const body = job.fallback_going != null && job.fallback_seats != null
+          ? en
+            ? `Not enough cars${place ? ` for ${place}` : ""}: ${job.fallback_going} going, ${job.fallback_seats} seats.`
+            : `Arabalar yetmedi${place ? ` (${place})` : ""}: ${job.fallback_going} kişi, ${job.fallback_seats} koltuk.`
+          : en ? "Not enough cars." : "Arabalar yetmedi.";
+        return en ? t("Today: cafeteria", body) : t("Bugün: yemekhane", body);
+      }
       if (job.outcome === "outside" && job.place_name) {
         const walk = travelText(job, en);
         const going = job.going > 0

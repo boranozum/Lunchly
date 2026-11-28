@@ -15,6 +15,8 @@ class TravelSettingsPage extends StatefulWidget {
     required this.groupName,
     required this.initial,
     required this.onSave,
+    this.carSeatsEnabled = true,
+    this.onCarSeatsChanged,
   });
 
   final String groupName;
@@ -22,6 +24,11 @@ class TravelSettingsPage extends StatefulWidget {
 
   /// Saves; returns whether it worked (errors are shown by the caller).
   final Future<bool> Function(TravelLimits) onSave;
+
+  /// "Araba ve koltuk seçimi" (F-35); saved right away by
+  /// [onCarSeatsChanged], which returns whether it worked. Null hides it.
+  final bool carSeatsEnabled;
+  final Future<bool> Function(bool)? onCarSeatsChanged;
 
   @override
   State<TravelSettingsPage> createState() => _TravelSettingsPageState();
@@ -31,7 +38,15 @@ class _TravelSettingsPageState extends State<TravelSettingsPage> {
   static const _max = 60;
 
   late TravelLimits _t = widget.initial;
+  late bool _cars = widget.carSeatsEnabled;
   bool _busy = false;
+
+  Future<void> _setCars(bool on) async {
+    final before = _cars;
+    setState(() => _cars = on);
+    final ok = await widget.onCarSeatsChanged!(on);
+    if (!ok && mounted) setState(() => _cars = before);
+  }
 
   Future<void> _save() async {
     if (_busy || !_t.isValid) return;
@@ -132,6 +147,54 @@ class _TravelSettingsPageState extends State<TravelSettingsPage> {
           ),
           const SizedBox(height: 16),
           Text(l10n.travelSettingsFootnote, style: note),
+          if (widget.onCarSeatsChanged != null) ...[
+            const SizedBox(height: 24),
+            Container(
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: c.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Semantics(
+                toggled: _cars,
+                child: InkWell(
+                  onTap: () => _setCars(!_cars),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.carSeatsSetting,
+                                style: TextStyle(
+                                  color: c.ink,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(l10n.carSeatsSettingBody, style: note),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        ExcludeSemantics(
+                          child: Switch(value: _cars, onChanged: _setCars),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

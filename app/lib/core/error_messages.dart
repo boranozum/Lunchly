@@ -97,6 +97,18 @@ String? _knownMessage(AppLocalizations l10n, Object error) {
         return l10n.errorLastPlace;
       case 'poll_closed':
         return l10n.errorPollClosed;
+      case 'seat_taken':
+        return l10n.errorSeatTaken;
+      case 'seat_not_found':
+        return l10n.errorSeatNotFound;
+      case 'poll_not_drive':
+        return l10n.errorPollNotDrive;
+      case 'already_driving':
+        return l10n.errorAlreadyDriving;
+      case 'not_driving':
+        return l10n.errorNotDriving;
+      case 'invalid_car_seats':
+        return l10n.errorInvalidCarSeats;
       case 'date_in_past':
         return l10n.errorDateInPast;
       case 'invalid_weather_settings':

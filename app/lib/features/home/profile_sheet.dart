@@ -24,6 +24,7 @@ import '../settings/account_deletion.dart';
 import '../settings/notification_prefs.dart';
 import '../settings/notification_settings_screen.dart';
 import '../whats_new/whats_new_sheet.dart';
+import 'car_sheet.dart';
 import 'edit_profile_sheet.dart';
 import 'version_footer.dart';
 
@@ -109,6 +110,18 @@ class _ProfileSheetState extends State<ProfileSheet> {
     if (updated == null || !mounted) return;
     setState(() => _profile = updated);
     showMessage(context, l10n.profileSaved);
+    widget.onProfileChanged?.call();
+  }
+
+  Future<void> _editCar() async {
+    final updated = await CarSheet.show(
+      context,
+      profile: _profile,
+      repository: _repo,
+    );
+    if (updated == null || !mounted) return;
+    setState(() => _profile = updated);
+    showMessage(context, AppLocalizations.of(context).profileSaved);
     widget.onProfileChanged?.call();
   }
 
@@ -266,7 +279,43 @@ class _ProfileSheetState extends State<ProfileSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
+          InkWell(
+            onTap: _editCar,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.profileCar,
+                      style: TextStyle(
+                        color: c.ink,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    switch (_profile.carSeats) {
+                      null => l10n.profileCarNone,
+                      final n when !_profile.hasCarOn(DateTime.now()) =>
+                        l10n.profileCarAwayToday(n),
+                      final n => l10n.profileCarSeats(n),
+                    },
+                    style: TextStyle(
+                      color: c.ink3,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.chevron_right, size: 20, color: c.ink3),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           _SettingRow(
             label: l10n.language,
             child: PillSegmented(

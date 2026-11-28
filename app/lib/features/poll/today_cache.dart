@@ -152,6 +152,7 @@ Map<String, dynamic> todaySnapshotToJson(TodaySnapshot s) => {
   'super_used': s.superUsedThisWeek,
   'veto_used': s.vetoUsedThisWeek,
   'menu': s.menu?.toJson(),
+  'cars': s.cars.toJson(),
 };
 
 TodaySnapshot todaySnapshotFromJson(Map<String, dynamic> json) {
@@ -202,6 +203,10 @@ TodaySnapshot todaySnapshotFromJson(Map<String, dynamic> json) {
     menu: switch (json['menu']) {
       final Map<String, dynamic> m => Menu.fromJson(m),
       _ => null,
+    },
+    cars: switch (json['cars']) {
+      final Map<String, dynamic> c => CarDay.fromJson(c),
+      _ => const CarDay(),
     },
   );
 }

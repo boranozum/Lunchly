@@ -3801,4 +3801,241 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateBannerDismiss => 'Dismiss';
+
+  @override
+  String get carsHeading => 'CARS';
+
+  @override
+  String get carsHint =>
+      'Tap a free seat. If you don\'t pick one, you get a free seat when a driver taps “We\'re heading out”.';
+
+  @override
+  String get carsHintDriver =>
+      'You\'re driving today. Passengers pick their own seats.';
+
+  @override
+  String carTitle(String name, int seats) {
+    return '$name · $seats seats';
+  }
+
+  @override
+  String get carSeatDriver => 'Driver';
+
+  @override
+  String get carSeatFree => 'Free';
+
+  @override
+  String get carSeatAuto => 'AUTO';
+
+  @override
+  String get carSeatFront => 'Front passenger seat';
+
+  @override
+  String carSeatNumber(int number) {
+    return 'Seat $number';
+  }
+
+  @override
+  String carSeatDriverLabel(String name) {
+    return 'Driver\'s seat: $name';
+  }
+
+  @override
+  String carSeatFreeLabel(String seat) {
+    return '$seat, free. Tap to sit.';
+  }
+
+  @override
+  String carSeatTakenLabel(String seat, String name) {
+    return '$seat: $name';
+  }
+
+  @override
+  String carSeatMineLabel(String seat) {
+    return '$seat: your seat. Tap to get up.';
+  }
+
+  @override
+  String carsUnseated(String names) {
+    return 'No seat yet: $names';
+  }
+
+  @override
+  String get carsUnseatedNote =>
+      'They get free seats when a driver taps “We\'re heading out”.';
+
+  @override
+  String get carNotGoing => 'I\'m not coming today';
+
+  @override
+  String get carComingBack => 'I\'m coming after all';
+
+  @override
+  String get carNotGoingNote => 'You\'re off the list; your seat is free.';
+
+  @override
+  String get carDepart => 'We\'re heading out';
+
+  @override
+  String carDeparted(String name, String time) {
+    return '$name tapped “We\'re heading out” · $time';
+  }
+
+  @override
+  String carDepartedYou(String time) {
+    return 'You tapped “We\'re heading out” · $time';
+  }
+
+  @override
+  String carDepartPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people were given free seats.',
+      one: '1 person was given a free seat.',
+      zero: 'Everyone had a seat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get driverBannerTitle => 'You\'re driving today';
+
+  @override
+  String get driverReasonNever => 'Picked: you haven\'t driven before.';
+
+  @override
+  String driverReasonDays(int days) {
+    return 'Picked: you last drove $days days ago.';
+  }
+
+  @override
+  String get driverReasonFewest => 'Picked: you\'ve driven the least.';
+
+  @override
+  String get driverReasonRandom => 'Picked by draw.';
+
+  @override
+  String get carReasonNever => 'Picked: never drove';
+
+  @override
+  String carReasonDays(int days) {
+    return 'Picked: last drove $days days ago';
+  }
+
+  @override
+  String get carReasonFewest => 'Picked: drove the least';
+
+  @override
+  String get carReasonRandom => 'Picked by draw';
+
+  @override
+  String get driverDrop => 'Can\'t drive today';
+
+  @override
+  String get dropSheetTitle => 'Can\'t bring the car today?';
+
+  @override
+  String dropSheetBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The $count people in your car lose their seats and are asked to pick again. If the seats fall short, the next person is picked; if nobody else can drive, today turns into cafeteria.',
+      one: 'The person in your car loses their seat and is asked to pick again. If the seats fall short, the next person is picked; if nobody else can drive, today turns into cafeteria.',
+      zero: 'If the seats fall short, the next person is picked; if nobody else can drive, today turns into cafeteria.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dropSheetConfirm => 'Yes, I can\'t today';
+
+  @override
+  String get carFallbackTitle => 'Not enough cars';
+
+  @override
+  String carFallbackBody(String place, int going, int seats) {
+    return '$place won, but there were $seats seats for $going people. By the rule, it\'s the cafeteria.';
+  }
+
+  @override
+  String get carFallbackBodyShort =>
+      'There weren\'t enough cars for everyone going. By the rule, it\'s the cafeteria.';
+
+  @override
+  String get carWarnTitle => 'Not enough seats';
+
+  @override
+  String carWarnBody(int going, int seats) {
+    return '$going people said yes and their cars have $seats seats. If it closes like this, it\'s the cafeteria.';
+  }
+
+  @override
+  String get carWarnAdd => 'Add my car';
+
+  @override
+  String get profileCar => 'Car';
+
+  @override
+  String get profileCarNone => 'No car';
+
+  @override
+  String profileCarSeats(int seats) {
+    return '$seats seats';
+  }
+
+  @override
+  String profileCarAwayToday(int seats) {
+    return '$seats seats · no car today';
+  }
+
+  @override
+  String get carSheetTitle => 'Car';
+
+  @override
+  String get carHave => 'I have a car';
+
+  @override
+  String get carHaveBody =>
+      'Applies in all your groups. On days the group drives, drivers are picked from this.';
+
+  @override
+  String get carSeatsLabel => 'SEATS · DRIVER INCLUDED';
+
+  @override
+  String get carNoCarToday => 'No car today';
+
+  @override
+  String get carNoCarTodayBody =>
+      'Only for today; it turns off by itself tomorrow. If you were picked to drive today, the next person is picked.';
+
+  @override
+  String get carSave => 'Save';
+
+  @override
+  String get carSeatsSetting => 'Cars & seats';
+
+  @override
+  String get carSeatsSettingBody =>
+      'On days the group drives, the app picks the drivers and everyone picks a seat on the result screen.';
+
+  @override
+  String get errorSeatTaken => 'Someone just took that seat. Pick another one.';
+
+  @override
+  String get errorSeatNotFound =>
+      'That seat is gone; the cars may have changed.';
+
+  @override
+  String get errorPollNotDrive => 'The group isn\'t driving today.';
+
+  @override
+  String get errorAlreadyDriving => 'You\'re the driver; your seat is fixed.';
+
+  @override
+  String get errorNotDriving => 'Only drivers and admins can do this.';
+
+  @override
+  String get errorInvalidCarSeats => 'Seats must be 2, 4, 5 or 7.';
 }

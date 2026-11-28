@@ -244,6 +244,7 @@ class TodayBody extends StatelessWidget {
     this.ratings,
     this.onOpenPoll,
     this.onCancelScheduled,
+    this.isAdmin = false,
   });
 
   final TodayController controller;
@@ -263,6 +264,9 @@ class TodayBody extends StatelessWidget {
 
   /// Cancels a poll opened by hand for later; set for admins only.
   final VoidCallback? onCancelScheduled;
+
+  /// The user is an admin of the group (e.g. can press "Yola çıkıyoruz").
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -355,7 +359,11 @@ class TodayBody extends StatelessWidget {
       ],
       if (phase == TodayPhase.closed)
         if (controller.snapshot!.poll!.isClosed)
-          ResultView(controller: controller, repository: repository)
+          ResultView(
+            controller: controller,
+            repository: repository,
+            isAdmin: isAdmin,
+          )
         else
           _ResultCard(controller: controller),
       if (askRating)
@@ -907,9 +915,7 @@ class _ScheduledCard extends StatelessWidget {
     final now = controller.clock();
     final poll = controller.snapshot!.poll!;
     final opener = controller.memberById(poll.openedBy);
-    final places = [
-      for (final cand in controller.candidates) cand.place.name,
-    ];
+    final places = [for (final cand in controller.candidates) cand.place.name];
     final facts = [
       (l10n.scheduledPlaces, places.isEmpty ? '—' : places.join(', ')),
       (

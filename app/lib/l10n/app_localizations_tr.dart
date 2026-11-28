@@ -3617,4 +3617,241 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get updateBannerDismiss => 'Kapat';
+
+  @override
+  String get carsHeading => 'ARABALAR';
+
+  @override
+  String get carsHint =>
+      'Boş bir koltuğa dokun. Seçmezsen şoför “Yola çıkıyoruz” deyince boş bir koltuğa yerleşirsin.';
+
+  @override
+  String get carsHintDriver =>
+      'Bugün şoförsün. Yolcular koltuklarını kendileri seçer.';
+
+  @override
+  String carTitle(String name, int seats) {
+    return '$name · $seats koltuk';
+  }
+
+  @override
+  String get carSeatDriver => 'Şoför';
+
+  @override
+  String get carSeatFree => 'Boş';
+
+  @override
+  String get carSeatAuto => 'OTO';
+
+  @override
+  String get carSeatFront => 'Ön yolcu koltuğu';
+
+  @override
+  String carSeatNumber(int number) {
+    return 'Koltuk $number';
+  }
+
+  @override
+  String carSeatDriverLabel(String name) {
+    return 'Şoför koltuğu: $name';
+  }
+
+  @override
+  String carSeatFreeLabel(String seat) {
+    return '$seat, boş. Dokun, otur.';
+  }
+
+  @override
+  String carSeatTakenLabel(String seat, String name) {
+    return '$seat: $name';
+  }
+
+  @override
+  String carSeatMineLabel(String seat) {
+    return '$seat: senin koltuğun. Dokun, kalk.';
+  }
+
+  @override
+  String carsUnseated(String names) {
+    return 'Koltuk seçmedi: $names';
+  }
+
+  @override
+  String get carsUnseatedNote =>
+      'Şoför “Yola çıkıyoruz” deyince boş koltuklara yerleşirler.';
+
+  @override
+  String get carNotGoing => 'Bugün gelmiyorum';
+
+  @override
+  String get carComingBack => 'Ben de geliyorum';
+
+  @override
+  String get carNotGoingNote =>
+      'Gelenler listesinden çıktın; koltuğun boşaldı.';
+
+  @override
+  String get carDepart => 'Yola çıkıyoruz';
+
+  @override
+  String carDeparted(String name, String time) {
+    return '$name “Yola çıkıyoruz” dedi · $time';
+  }
+
+  @override
+  String carDepartedYou(String time) {
+    return '“Yola çıkıyoruz” dedin · $time';
+  }
+
+  @override
+  String carDepartPlaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kişi boş koltuklara yerleştirildi.',
+      zero: 'Herkesin koltuğu vardı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get driverBannerTitle => 'Bugün arabayı sen alıyorsun';
+
+  @override
+  String get driverReasonNever => 'Seçildin: daha önce hiç araba almamıştın.';
+
+  @override
+  String driverReasonDays(int days) {
+    return 'Seçildin: en son $days gün önce aldın.';
+  }
+
+  @override
+  String get driverReasonFewest => 'Seçildin: en az sen almışsın.';
+
+  @override
+  String get driverReasonRandom => 'Seçildin: kurayla.';
+
+  @override
+  String get carReasonNever => 'Seçildi: hiç araba almamıştı';
+
+  @override
+  String carReasonDays(int days) {
+    return 'Seçildi: en son $days gün önce aldı';
+  }
+
+  @override
+  String get carReasonFewest => 'Seçildi: en az o almış';
+
+  @override
+  String get carReasonRandom => 'Seçildi: kurayla';
+
+  @override
+  String get driverDrop => 'Bugün alamam';
+
+  @override
+  String get dropSheetTitle => 'Bugün arabayı alamıyor musun?';
+
+  @override
+  String dropSheetBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Arabandaki $count kişinin koltuğu boşalır; yeniden seçmeleri için bildirim gider. Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.',
+      zero: 'Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dropSheetConfirm => 'Evet, bugün alamam';
+
+  @override
+  String get carFallbackTitle => 'Arabalar yetmedi';
+
+  @override
+  String carFallbackBody(String place, int going, int seats) {
+    return '$place kazandı ama $going kişiye $seats koltuk vardı. Kural gereği yemekhane seçildi.';
+  }
+
+  @override
+  String get carFallbackBodyShort =>
+      'Gelenlere yetecek araba yoktu. Kural gereği yemekhane seçildi.';
+
+  @override
+  String get carWarnTitle => 'Koltuklar yetmiyor';
+
+  @override
+  String carWarnBody(int going, int seats) {
+    return '$going kişi uygun dedi, gelenlerin arabalarında $seats koltuk var. Böyle kapanırsa yemekhane seçilir.';
+  }
+
+  @override
+  String get carWarnAdd => 'Arabamı ekle';
+
+  @override
+  String get profileCar => 'Araba';
+
+  @override
+  String get profileCarNone => 'Arabam yok';
+
+  @override
+  String profileCarSeats(int seats) {
+    return '$seats koltuk';
+  }
+
+  @override
+  String profileCarAwayToday(int seats) {
+    return '$seats koltuk · bugün arabasız';
+  }
+
+  @override
+  String get carSheetTitle => 'Araba';
+
+  @override
+  String get carHave => 'Arabam var';
+
+  @override
+  String get carHaveBody =>
+      'Tüm gruplarında geçerli. Arabayla gidilen günlerde şoförler bu bilgiyle seçilir.';
+
+  @override
+  String get carSeatsLabel => 'KOLTUK SAYISI · SÜRÜCÜ DAHİL';
+
+  @override
+  String get carNoCarToday => 'Bugün arabam yok';
+
+  @override
+  String get carNoCarTodayBody =>
+      'Sadece bugün için; yarın kendiliğinden kapanır. Bugün şoför seçildiysen sıradaki kişi seçilir.';
+
+  @override
+  String get carSave => 'Kaydet';
+
+  @override
+  String get carSeatsSetting => 'Araba ve koltuk seçimi';
+
+  @override
+  String get carSeatsSettingBody =>
+      'Arabayla gidilen günlerde şoförleri uygulama seçer, herkes sonuç ekranından koltuğunu seçer.';
+
+  @override
+  String get errorSeatTaken => 'Bu koltuk az önce doldu. Başka bir koltuk seç.';
+
+  @override
+  String get errorSeatNotFound =>
+      'Bu koltuk artık yok; arabalar değişmiş olabilir.';
+
+  @override
+  String get errorPollNotDrive => 'Bugün arabayla gidilmiyor.';
+
+  @override
+  String get errorAlreadyDriving => 'Şoför sensin; koltuğun sabit.';
+
+  @override
+  String get errorNotDriving =>
+      'Bunu sadece şoförler ve yöneticiler yapabilir.';
+
+  @override
+  String get errorInvalidCarSeats => 'Koltuk sayısı 2, 4, 5 ya da 7 olmalı.';
 }

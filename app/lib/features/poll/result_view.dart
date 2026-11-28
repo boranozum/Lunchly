@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../places/place_widgets.dart';
+import 'cars_view.dart';
 import 'poll_repository.dart';
 import 'score_format.dart';
 import 'step2_view.dart' show sourceLabel;
@@ -33,6 +34,11 @@ class PollResult {
     winner = snapshot.candidates
         .where((c) => c.place.id == poll.winnerPlaceId)
         .firstOrNull;
+    carPlace = poll.notEnoughCars
+        ? snapshot.candidates
+              .where((c) => c.place.id == poll.fallbackPlaceId)
+              .firstOrNull
+        : null;
     // Vetoed places are ranked like the rest; a veto only lowers the score.
     rows = [...snapshot.candidates]
       ..sort((a, b) => score(b).compareTo(score(a)));
@@ -52,6 +58,9 @@ class PollResult {
   late final Step1Choice step1Winner;
   late final Candidate? winner;
 
+  /// The place that won before there weren't enough cars.
+  late final Candidate? carPlace;
+
   /// Step 2 rows for the breakdown, best score first.
   late final List<Candidate> rows;
 
@@ -64,7 +73,12 @@ class PollResult {
 
   /// Outside won Step 1 but there was nowhere to go.
   bool get fellBack =>
-      outcome == PollOutcome.cafeteria && step1Winner == Step1Choice.outside;
+      outcome == PollOutcome.cafeteria &&
+      step1Winner == Step1Choice.outside &&
+      !poll.notEnoughCars;
+
+  /// A place won, but the cars couldn't seat everyone going (F-35).
+  bool get carFallback => poll.notEnoughCars;
 }
 
 /// The closed poll (design: Result): the winner, notices about tie-breaks,
@@ -74,10 +88,14 @@ class ResultView extends StatelessWidget {
     super.key,
     required this.controller,
     required this.repository,
+    this.isAdmin = false,
   });
 
   final TodayController controller;
   final GroupRepository repository;
+
+  /// Admins can press "Yola çıkıyoruz" too.
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -95,9 +113,21 @@ class ResultView extends StatelessWidget {
             repository: repository,
           ),
           PollOutcome.noDecision => _NoDecisionHero(controller: controller),
-          _ => _CafeteriaHero(fellBack: r.fellBack, weather: r.poll.weather),
+          _ => _CafeteriaHero(
+            fellBack: r.fellBack,
+            carFallback: r.carFallback,
+            weather: r.poll.weather,
+          ),
         },
         for (final n in notices) ...[const SizedBox(height: 16), n],
+        if (r.outcome == PollOutcome.outside && controller.isCarDay) ...[
+          const SizedBox(height: 24),
+          CarsSection(
+            controller: controller,
+            repository: repository,
+            isAdmin: isAdmin,
+          ),
+        ],
         if (r.outcome != PollOutcome.noDecision) ...[
           const SizedBox(height: 24),
           Semantics(
@@ -138,7 +168,23 @@ class ResultView extends StatelessWidget {
           bg: c.surface2,
           fg: c.ink,
         ),
-      if (r.fellBack)
+      if (r.carFallback)
+        _Notice(
+          title: l10n.carFallbackTitle,
+          body:
+              r.carPlace != null &&
+                  poll.fallbackGoing != null &&
+                  poll.fallbackSeats != null
+              ? l10n.carFallbackBody(
+                  r.carPlace!.place.name,
+                  poll.fallbackGoing!,
+                  poll.fallbackSeats!,
+                )
+              : l10n.carFallbackBodyShort,
+          bg: c.warnSoft,
+          fg: c.warn,
+        )
+      else if (r.fellBack)
         _Notice(
           title: l10n.noticeFallbackTitle,
           body: l10n.noticeFallbackBody,
@@ -427,9 +473,14 @@ class _OutsideHero extends StatelessWidget {
 }
 
 class _CafeteriaHero extends StatelessWidget {
-  const _CafeteriaHero({required this.fellBack, this.weather});
+  const _CafeteriaHero({
+    required this.fellBack,
+    this.carFallback = false,
+    this.weather,
+  });
 
   final bool fellBack;
+  final bool carFallback;
   final PollWeather? weather;
 
   @override
@@ -441,7 +492,9 @@ class _CafeteriaHero extends StatelessWidget {
       children: [
         _HeroTitle(
           l10n.choiceCafeteria,
-          sub: fellBack
+          sub: carFallback
+              ? l10n.carFallbackTitle
+              : fellBack
               ? l10n.resultCafFallbackSub
               : weather?.lunch == null
               ? null
@@ -752,7 +805,9 @@ class _Step2Breakdown extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final r = result;
     final controller = r.controller;
-    final counted = r.outcome == PollOutcome.outside;
+    // Not enough cars: the places were still voted on, and one won.
+    final counted = r.outcome == PollOutcome.outside || r.carFallback;
+    final top = r.winner ?? r.carPlace;
     // Bars are relative to the best score; zero and below draw no bar.
     final maxScore = r.rows.fold(1, (m, x) => math.max(m, r.score(x)));
     final muted = r.rows.isEmpty
@@ -792,7 +847,7 @@ class _Step2Breakdown extends StatelessWidget {
             opacity: counted ? 1 : 0.6,
             child: _Step2Row(
               name: row.place.name,
-              win: counted && row == r.winner,
+              win: counted && row == top,
               score: r.score(row),
               maxScore: maxScore,
               superBy: controller.superLikerOf(row.place.id) == null

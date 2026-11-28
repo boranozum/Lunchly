@@ -232,6 +232,22 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
         builder: (_) => TravelSettingsPage(
           groupName: settings.name,
           initial: settings.travel,
+          carSeatsEnabled: settings.carSeatsEnabled,
+          onCarSeatsChanged: (on) async {
+            try {
+              await _repo.setCarSeatsEnabled(settings.id, on);
+              if (!mounted) return true;
+              setState(() {
+                _settings = _settings!.copyWith(carSeatsEnabled: on);
+                _changed = true;
+              });
+              showMessage(context, AppLocalizations.of(context).settingsSaved);
+              return true;
+            } catch (e, st) {
+              if (mounted) showError(context, e, st);
+              return false;
+            }
+          },
           onSave: (t) async {
             try {
               await _repo.updateTravelSettings(settings.id, t);

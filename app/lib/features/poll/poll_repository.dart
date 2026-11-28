@@ -4,6 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../group/group_repository.dart';
 import '../menu/menu_repository.dart';
 import '../places/places_repository.dart';
+import 'cars.dart';
+
+export 'cars.dart';
 
 enum Step1Choice { cafeteria, outside }
 
@@ -31,6 +34,12 @@ class Poll {
     this.weather,
     this.isManual = false,
     this.openedBy,
+    this.notEnoughCars = false,
+    this.fallbackPlaceId,
+    this.fallbackGoing,
+    this.fallbackSeats,
+    this.departedAt,
+    this.departedBy,
   });
 
   final int id;
@@ -67,6 +76,19 @@ class Poll {
 
   /// The admin who opened it by hand.
   final String? openedBy;
+
+  /// An outside lunch became cafeteria: not enough cars (F-35).
+  final bool notEnoughCars;
+
+  /// The place that won before [notEnoughCars], and the people going and
+  /// seats there were then.
+  final int? fallbackPlaceId;
+  final int? fallbackGoing;
+  final int? fallbackSeats;
+
+  /// When a driver (or an admin) pressed "Yola çıkıyoruz", and who.
+  final DateTime? departedAt;
+  final String? departedBy;
 
   bool isOpenAt(DateTime now) => !isClosed && now.isBefore(closesAt);
 
@@ -110,6 +132,15 @@ class Poll {
     },
     isManual: json['is_manual'] as bool? ?? false,
     openedBy: json['opened_by'] as String?,
+    notEnoughCars: json['fallback'] == 'not_enough_cars',
+    fallbackPlaceId: json['fallback_place_id'] as int?,
+    fallbackGoing: (json['fallback_going'] as num?)?.toInt(),
+    fallbackSeats: (json['fallback_seats'] as num?)?.toInt(),
+    departedAt: switch (json['departed_at']) {
+      final String at => DateTime.parse(at).toLocal(),
+      _ => null,
+    },
+    departedBy: json['departed_by'] as String?,
   );
 
   /// The shape [Poll.fromJson] reads (for the offline cache).
@@ -144,6 +175,12 @@ class Poll {
     'weather': weather?.toJson(),
     'is_manual': isManual,
     'opened_by': openedBy,
+    'fallback': notEnoughCars ? 'not_enough_cars' : null,
+    'fallback_place_id': fallbackPlaceId,
+    'fallback_going': fallbackGoing,
+    'fallback_seats': fallbackSeats,
+    'departed_at': departedAt?.toUtc().toIso8601String(),
+    'departed_by': departedBy,
   };
 }
 
@@ -304,6 +341,7 @@ class TodaySnapshot {
     this.superUsedThisWeek = false,
     this.vetoUsedThisWeek = false,
     this.menu,
+    this.cars = const CarDay(),
   });
 
   /// Today's poll, or null if it hasn't opened (or won't today).
@@ -341,11 +379,15 @@ class TodaySnapshot {
   /// Today's cafeteria menu, once someone publishes it (F-52).
   final Menu? menu;
 
+  /// Drivers, seats and who's going on a day the group drives (F-35).
+  final CarDay cars;
+
   TodaySnapshot copyWith({
     Map<String, Step1Choice>? votes,
     Set<String>? absent,
     List<Candidate>? candidates,
     Approvals? approvals,
+    CarDay? cars,
   }) => TodaySnapshot(
     poll: poll,
     members: members,
@@ -359,6 +401,7 @@ class TodaySnapshot {
     superUsedThisWeek: superUsedThisWeek,
     vetoUsedThisWeek: vetoUsedThisWeek,
     menu: menu,
+    cars: cars ?? this.cars,
   );
 }
 
@@ -389,16 +432,15 @@ class PollRepository {
         .select(
           'id, status, opens_at, closes_at, closed_at, outcome, close_reason, '
           'winner_place_id, tie_break, closed_by, is_bad_weather, weather, '
-          'is_manual, opened_by',
+          'is_manual, opened_by, fallback, fallback_place_id, fallback_going, '
+          'fallback_seats, departed_at, departed_by',
         )
         .eq('group_id', groupId)
         .eq('poll_date', day)
         .maybeSingle();
     final memberRows = _client
         .from('group_members')
-        .select(
-          'joined_at, profiles(id, display_name, locale, avatar_color, avatar_url)',
-        )
+        .select('joined_at, profiles(${Profile.columns})')
         .eq('group_id', groupId)
         .order('joined_at');
     final absentRows = _client
@@ -431,6 +473,10 @@ class PollRepository {
         ? <String, Step1Choice>{}
         : await fetchVotes(poll.id);
     final step2 = poll == null ? null : await _fetchStep2(groupId, poll, today);
+    final cars =
+        poll != null && poll.isClosed && poll.outcome == PollOutcome.outside
+        ? await fetchCars(groupId, poll.id, today)
+        : const CarDay();
 
     final skipDays = <DateTime, SkipDay>{
       for (final row in await holidayRows)
@@ -469,8 +515,87 @@ class PollRepository {
         final Map<String, dynamic> row => Menu.fromJson(row),
         null => null,
       },
+      cars: cars,
     );
   }
+
+  /// Today's drivers (with the day each last drove for the group), seats and
+  /// goers. Empty when the group doesn't drive today.
+  Future<CarDay> fetchCars(String groupId, int pollId, DateTime today) async {
+    final driverRows = await _client
+        .from('poll_drivers')
+        .select('user_id, seats, pick_order, rule')
+        .eq('poll_id', pollId)
+        .order('pick_order');
+    if (driverRows.isEmpty) return const CarDay();
+    final seats = _client
+        .from('poll_car_seats')
+        .select('driver_id, seat_no, user_id, auto')
+        .eq('poll_id', pollId);
+    final goers = _client
+        .from('poll_goers')
+        .select('user_id, going')
+        .eq('poll_id', pollId);
+    final history = await _client
+        .from('poll_drivers')
+        .select('user_id, polls!inner(poll_date, group_id, outcome)')
+        .inFilter('user_id', [for (final d in driverRows) d['user_id']])
+        .eq('polls.group_id', groupId)
+        .eq('polls.outcome', 'outside')
+        .lt('polls.poll_date', dateKey(today));
+    final last = <String, DateTime>{};
+    for (final row in history) {
+      final id = row['user_id'] as String;
+      final day = DateTime.parse(
+        (row['polls'] as Map<String, dynamic>)['poll_date'] as String,
+      );
+      if (last[id] == null || day.isAfter(last[id]!)) last[id] = day;
+    }
+    return CarDay(
+      drivers: [
+        for (final row in driverRows)
+          CarDriver.fromJson({
+            ...row,
+            'last_drove': last[row['user_id']]?.toIso8601String(),
+          }),
+      ],
+      seats: [for (final row in await seats) CarSeat.fromJson(row)],
+      going: {
+        for (final row in await goers)
+          row['user_id'] as String: row['going'] as bool,
+      },
+    );
+  }
+
+  /// "Gelmiyorum" (false) or back in (true).
+  Future<void> setGoing(int pollId, bool going) => _client.rpc<void>(
+    'set_going',
+    params: {'p_poll_id': pollId, 'p_going': going},
+  );
+
+  /// Raises `seat_taken`, `seat_not_found`, `already_driving` or
+  /// `poll_not_drive`.
+  Future<void> takeSeat(int pollId, String driverId, int seatNo) =>
+      _client.rpc<void>(
+        'take_seat',
+        params: {
+          'p_poll_id': pollId,
+          'p_driver_id': driverId,
+          'p_seat_no': seatNo,
+        },
+      );
+
+  Future<void> leaveSeat(int pollId) =>
+      _client.rpc<void>('leave_seat', params: {'p_poll_id': pollId});
+
+  /// "Bugün alamam". Raises `not_driving`.
+  Future<void> dropCar(int pollId) =>
+      _client.rpc<void>('drop_car', params: {'p_poll_id': pollId});
+
+  /// "Yola çıkıyoruz": seats everyone without one. Returns how many were
+  /// placed. Raises `not_driving` for a member who neither drives nor admins.
+  Future<int> depart(int pollId) async =>
+      (await _client.rpc<num>('depart', params: {'p_poll_id': pollId})).toInt();
 
   Future<
     ({
@@ -715,6 +840,24 @@ class PollRepository {
           if (row['poll_id'] == null || row['poll_id'] == pollId) onChange();
         },
       );
+    }
+    if (pollId != null) {
+      // Delete events can't be filtered; each key carries the poll id.
+      for (final table in ['poll_goers', 'poll_drivers', 'poll_car_seats']) {
+        channel.onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: table,
+          callback: (payload) {
+            final row = payload.newRecord.isNotEmpty
+                ? payload.newRecord
+                : payload.oldRecord;
+            if (row['poll_id'] == null || row['poll_id'] == pollId) {
+              onChange();
+            }
+          },
+        );
+      }
     }
     // Delete events can't be filtered, so filter by group here.
     channel.onPostgresChanges(
