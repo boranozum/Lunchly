@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
@@ -577,44 +579,58 @@ class _ApproverStack extends StatelessWidget {
   final GroupRepository repository;
   final Color ring;
 
+  /// Avatar size, its ring, and how much each one overlaps the next (as in
+  /// [AvatarStack]).
+  static const _size = 20.0, _outer = _size + 4, _overlap = 6.0;
+
+  /// How many circles fit in [width]; past it the last becomes "+N".
+  static int _fit(double width) => width.isFinite
+      ? math.max(2, ((width - _outer) / (_outer - _overlap)).floor() + 1)
+      : 1 << 20;
+
   @override
-  Widget build(BuildContext context) {
-    final c = LunchlyColors.of(context);
-    if (superId == null) {
-      return AvatarStack(
-        people: people,
-        repository: repository,
-        size: 20,
-        ring: ring,
-      );
-    }
-    // Super-liker first, ringed in gold, then everyone else.
-    final superP = people.firstWhere((p) => p.id == superId);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        AvatarStack(
-          people: [superP],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final c = LunchlyColors.of(context);
+      final max = _fit(constraints.maxWidth);
+      if (superId == null) {
+        return AvatarStack(
+          people: people,
           repository: repository,
-          size: 20,
-          ring: c.gold,
-        ),
-        if (people.length > 1)
-          Transform.translate(
-            offset: const Offset(-6, 0),
-            child: AvatarStack(
-              people: [
-                for (final p in people)
-                  if (p.id != superId) p,
-              ],
-              repository: repository,
-              size: 20,
-              ring: ring,
-            ),
+          size: _size,
+          ring: ring,
+          max: max,
+        );
+      }
+      // Super-liker first, ringed in gold, then everyone else.
+      final superP = people.firstWhere((p) => p.id == superId);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AvatarStack(
+            people: [superP],
+            repository: repository,
+            size: _size,
+            ring: c.gold,
           ),
-      ],
-    );
-  }
+          if (people.length > 1)
+            Transform.translate(
+              offset: const Offset(-_overlap, 0),
+              child: AvatarStack(
+                people: [
+                  for (final p in people)
+                    if (p.id != superId) p,
+                ],
+                repository: repository,
+                size: _size,
+                ring: ring,
+                max: _fit(constraints.maxWidth - _outer),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 class _RoundButton extends StatelessWidget {

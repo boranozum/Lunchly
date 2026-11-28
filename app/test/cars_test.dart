@@ -85,12 +85,13 @@ class _FakePolls extends PollRepository {
     going: const {'u1': true, 'u2': true, 'u3': true, 'u4': true},
   );
   final calls = <String>[];
+  List<Profile> members = _members;
 
   @override
   Future<TodaySnapshot> fetchToday(String groupId, DateTime today) async =>
       TodaySnapshot(
         poll: poll,
-        members: _members,
+        members: members,
         votes: const {},
         absent: const {},
         skipDays: const {},
@@ -401,6 +402,59 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Arabamı ekle'), findsOneWidget);
+  });
+
+  testWidgets('many approvers fit the row, the rest as "+N"', (tester) async {
+    tester.view.physicalSize =
+        const Size(390, 1400) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final people = [for (var i = 1; i <= 12; i++) _person('u$i', 'Kişi $i')];
+    for (final superBy in [null, 'u2']) {
+      final polls = _FakePolls('u1')
+        ..members = people
+        ..poll = Poll(
+          id: 7,
+          opensAt: DateTime(2026, 11, 24, 10, 30),
+          closesAt: DateTime(2026, 11, 24, 12, 45),
+          isClosed: false,
+        )
+        ..approvals = {
+          1: {for (final p in people) p.id: p.id == superBy},
+        }
+        ..cars = const CarDay();
+      final controller = TodayController(
+        group: _group,
+        polls: polls,
+        groups: _FakeGroups(),
+        clock: () => _now,
+      );
+      addTearDown(controller.dispose);
+      await controller.load();
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Step2Section(
+                key: ValueKey(superBy),
+                controller: controller,
+                repository: _FakeGroups(),
+                actions: Step2Actions(
+                  approve: (_) {},
+                  superLike: (_) {},
+                  veto: (_) {},
+                  propose: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'super: $superBy');
+      expect(find.textContaining(RegExp(r'^\+\d+$')), findsOneWidget);
+    }
   });
 
   group('Profile › Araba', () {
