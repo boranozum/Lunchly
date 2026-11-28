@@ -546,7 +546,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('İş günleri'), findsNothing);
     expect(find.text('10:30'), findsNothing);
-    expect(find.textContaining('Anket saatleri ve günleri sorulmaz'), findsOneWidget);
+    expect(
+      find.textContaining('Anket saatleri ve günleri sorulmaz'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Grubu oluştur'));
     await tester.pumpAndSettle();

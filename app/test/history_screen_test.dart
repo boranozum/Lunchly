@@ -199,10 +199,7 @@ void main() {
     expect(find.text('Kebapçı Sıfır'), findsNothing);
     expect(find.text('Değerlendirme'), findsOneWidget);
     expect(find.text('4 kişi değerlendirdi'), findsOneWidget);
-    expect(
-      find.text('Nedenler: Servis yavaştı ×2, Pahalı'),
-      findsOneWidget,
-    );
+    expect(find.text('Nedenler: Servis yavaştı ×2, Pahalı'), findsOneWidget);
     expect(find.text('“Çok bekledik”'), findsOneWidget);
   });
 
