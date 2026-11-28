@@ -956,6 +956,34 @@
       }
     }
   },
+  "tourSkip": "Skip",
+  "tourLater": "Later",
+  "tourMoreNews": "Other updates",
+  "tourPage": "Page {page} of {total}",
+  "@tourPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tourArtCarSeats": "Car from above: the driver and two passengers seated, two seats free",
+  "tourArtCarProfile": "Car in your profile: 5 seats picked",
+  "tourArtDriver": "DRIVER",
+  "tourArtDriverSince": "Hasn't driven for 9 days",
+  "tourArtFreeSeats": "FREE SEATS",
+  "tourArtTapToSit": "Tap to sit",
+  "tourArtProfile": "Profile",
+  "tourArtCar": "Car",
+  "tourArtNoCar": "None",
+  "tourArtSeatsHint": "Seats including the driver · counts in all your groups",
+  "carsOffTipTitle": "You're driving today",
+  "carsOffTipBody": "Lunchly can pick who drives, in turn, and everyone picks a seat.",
+  "carsOffTipOpen": "Turn on in Transport",
+  "carsOffTipDismiss": "Don't show again",
   "placesImportSection": "FROM YOUR OTHER GROUPS",
   "placesImportMissing": "{count, plural, =0{all already in this list} =1{1 not in this list} other{{count} not in this list}}",
   "placesImportPick": "Choose",

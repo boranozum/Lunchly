@@ -5342,6 +5342,114 @@ abstract class AppLocalizations {
   /// **'{name} bekleyenleri dürttü · {time}'**
   String nudgedBy(String name, String time);
 
+  /// No description provided for @tourSkip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geç'**
+  String get tourSkip;
+
+  /// No description provided for @tourLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonra'**
+  String get tourLater;
+
+  /// No description provided for @tourMoreNews.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer yenilikler'**
+  String get tourMoreNews;
+
+  /// No description provided for @tourPage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa {page} / {total}'**
+  String tourPage(int page, int total);
+
+  /// No description provided for @tourArtCarSeats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üstten araba: şoför ve iki yolcu yerinde, iki koltuk boş'**
+  String get tourArtCarSeats;
+
+  /// No description provided for @tourArtCarProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profilde araba: 5 koltuk seçili'**
+  String get tourArtCarProfile;
+
+  /// No description provided for @tourArtDriver.
+  ///
+  /// In tr, this message translates to:
+  /// **'ŞOFÖR'**
+  String get tourArtDriver;
+
+  /// No description provided for @tourArtDriverSince.
+  ///
+  /// In tr, this message translates to:
+  /// **'9 gündür almadı'**
+  String get tourArtDriverSince;
+
+  /// No description provided for @tourArtFreeSeats.
+  ///
+  /// In tr, this message translates to:
+  /// **'BOŞ KOLTUK'**
+  String get tourArtFreeSeats;
+
+  /// No description provided for @tourArtTapToSit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dokun, otur'**
+  String get tourArtTapToSit;
+
+  /// No description provided for @tourArtProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil'**
+  String get tourArtProfile;
+
+  /// No description provided for @tourArtCar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araba'**
+  String get tourArtCar;
+
+  /// No description provided for @tourArtNoCar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yok'**
+  String get tourArtNoCar;
+
+  /// No description provided for @tourArtSeatsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürücü dahil koltuk sayısı · tüm gruplarında geçerli'**
+  String get tourArtSeatsHint;
+
+  /// No description provided for @carsOffTipTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arabayla gidiyorsunuz'**
+  String get carsOffTipTitle;
+
+  /// No description provided for @carsOffTipBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kimin araba alacağını Lunchly sırayla seçebilir, herkes koltuğunu seçer.'**
+  String get carsOffTipBody;
+
+  /// No description provided for @carsOffTipOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ulaşım’da aç'**
+  String get carsOffTipOpen;
+
+  /// No description provided for @carsOffTipDismiss.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir daha gösterme'**
+  String get carsOffTipDismiss;
+
   /// No description provided for @placesImportSection.
   ///
   /// In tr, this message translates to:

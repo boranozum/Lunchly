@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart' show TileProvider;
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +37,7 @@ class GroupSettingsScreen extends StatefulWidget {
     required this.onLeft,
     this.onOpenPlaces,
     this.mapTileProvider,
+    this.openTravel = false,
   });
 
   final Group group;
@@ -52,6 +55,10 @@ class GroupSettingsScreen extends StatefulWidget {
   /// Overrides the map tiles (tests).
   final TileProvider? mapTileProvider;
 
+  /// Opens Ulaşım on top as soon as the settings load (the feature tour's
+  /// and the result card's "Ulaşım'da aç").
+  final bool openTravel;
+
   static Future<void> push(
     BuildContext context, {
     required Group group,
@@ -59,6 +66,7 @@ class GroupSettingsScreen extends StatefulWidget {
     required VoidCallback onChanged,
     required VoidCallback onLeft,
     Future<void> Function()? onOpenPlaces,
+    bool openTravel = false,
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => GroupSettingsScreen(
@@ -67,6 +75,7 @@ class GroupSettingsScreen extends StatefulWidget {
         onChanged: onChanged,
         onLeft: onLeft,
         onOpenPlaces: onOpenPlaces,
+        openTravel: openTravel,
       ),
     ),
   );
@@ -81,6 +90,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
   int? _places;
   String? _officeLabel;
   bool _changed = false;
+  bool _openedTravel = false;
 
   GroupRepository get _repo => widget.repository;
 
@@ -97,6 +107,10 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
       if (!mounted) return;
       setState(() => _settings = settings);
       _loadOfficeLabel(settings.office);
+      if (widget.openTravel && !_openedTravel) {
+        _openedTravel = true;
+        unawaited(_editTravel());
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }

@@ -18,6 +18,7 @@ import 'package:lunchly/features/places/places_repository.dart';
 import 'package:lunchly/features/poll/people_sheet.dart';
 import 'package:lunchly/features/poll/poll_repository.dart';
 import 'package:lunchly/features/poll/today_view.dart' show NotSyncedMark;
+import 'package:lunchly/features/whats_new/feature_tour.dart';
 import 'package:lunchly/features/whats_new/release_notes.dart';
 import 'package:lunchly/features/whats_new/whats_new_sheet.dart';
 import 'package:lunchly/l10n/app_localizations.dart';
@@ -760,6 +761,69 @@ void main() {
       final server = _Server()..poll = _openPoll();
       await _pump(tester, server, releaseNotes: notes());
       expect(find.byType(WhatsNewSheet), findsNothing);
+    });
+
+    ReleaseNotesService withTour() => ReleaseNotesService(
+      loadJson: () async => '''
+[{"build": 8, "version": "1.0.0", "date": "2026-11-28",
+  "tour": [
+    {"audience": "admin", "art": "car_seats", "action": "transport", "skip_if": "car_seats_enabled",
+     "tr": {"eyebrow": "YENİ", "title": "Yönetici sayfası", "body": "Gövde", "cta": "Ulaşım’da aç"},
+     "en": {"eyebrow": "NEW", "title": "Admin page", "body": "Body", "cta": "Open"}},
+    {"audience": "member", "art": "car_seats", "action": "next",
+     "tr": {"eyebrow": "YENİ", "title": "Üye sayfası", "body": "Gövde", "cta": "Devam"},
+     "en": {"eyebrow": "NEW", "title": "Member page", "body": "Body", "cta": "Continue"}}
+  ],
+  "items": [{"icon": "car", "tr": {"title": "Arabalar ve koltuklar", "body": "Gövde"},
+             "en": {"title": "Cars and seats", "body": "Body"}}]}]
+''',
+      installedBuild: () async => 8,
+    );
+    const carsOff = Group(
+      id: 'g1',
+      name: 'Kızılay Ofis',
+      inviteCode: 'K7XP4MNZ3Q',
+      carSeatsEnabled: false,
+    );
+
+    testWidgets('a big feature: its tour first, then the list', (tester) async {
+      await _pump(
+        tester,
+        _Server(),
+        now: _at(9, 0),
+        group: carsOff,
+        releaseNotes: withTour(),
+      );
+      expect(find.byType(FeatureTourScreen), findsOneWidget);
+      expect(find.text('Yönetici sayfası'), findsOneWidget);
+      expect(find.byType(WhatsNewSheet), findsNothing);
+
+      await tester.tap(find.text('Geç'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FeatureTourScreen), findsNothing);
+      expect(find.byType(WhatsNewSheet), findsOneWidget);
+      expect(find.text('Arabalar ve koltuklar'), findsOneWidget);
+    });
+
+    testWidgets('members get the member page', (tester) async {
+      await _pump(
+        tester,
+        _Server(),
+        now: _at(9, 0),
+        role: 'member',
+        group: carsOff,
+        releaseNotes: withTour(),
+      );
+      expect(find.text('Üye sayfası'), findsOneWidget);
+      expect(find.text('Yönetici sayfası'), findsNothing);
+    });
+
+    testWidgets('admins of a group with cars already on get no tour', (
+      tester,
+    ) async {
+      await _pump(tester, _Server(), now: _at(9, 0), releaseNotes: withTour());
+      expect(find.byType(FeatureTourScreen), findsNothing);
+      expect(find.byType(WhatsNewSheet), findsOneWidget);
     });
   });
 

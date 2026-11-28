@@ -250,6 +250,7 @@ class TodayBody extends StatelessWidget {
     this.onOpenPoll,
     this.onCancelScheduled,
     this.isAdmin = false,
+    this.onOpenTransport,
   });
 
   final TodayController controller;
@@ -272,6 +273,9 @@ class TodayBody extends StatelessWidget {
 
   /// The user is an admin of the group (e.g. can press "Yola çıkıyoruz").
   final bool isAdmin;
+
+  /// Opens group settings › Ulaşım; set for admins only.
+  final VoidCallback? onOpenTransport;
 
   @override
   Widget build(BuildContext context) {
@@ -368,6 +372,7 @@ class TodayBody extends StatelessWidget {
             controller: controller,
             repository: repository,
             isAdmin: isAdmin,
+            onOpenTransport: onOpenTransport,
           )
         else
           _ResultCard(controller: controller),

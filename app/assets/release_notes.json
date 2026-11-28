@@ -1,5 +1,39 @@
 [
   {
+    "build": 8,
+    "version": "1.0.0",
+    "date": "2026-11-28",
+    "tour": [
+      {
+        "audience": "admin", "art": "car_seats", "action": "transport", "skip_if": "car_seats_enabled",
+        "tr": {"eyebrow": "YENİ · ARABALAR VE KOLTUKLAR", "title": "Kim araba alacak, Lunchly seçsin", "body": "Arabayla gidilen günlerde şoförleri sırayla seçer, herkes koltuğunu uçaktaki gibi seçer. Bu grupta kapalı; açmak senin elinde.", "cta": "Ulaşım’da aç"},
+        "en": {"eyebrow": "NEW · CARS AND SEATS", "title": "Let Lunchly pick who drives", "body": "On days you drive, it picks the drivers in turn and everyone picks a seat, like checking in for a flight. It's off in this group; you can turn it on.", "cta": "Turn on in Transport"}
+      },
+      {
+        "audience": "member", "art": "car_seats", "action": "next",
+        "tr": {"eyebrow": "YENİ · ARABALAR VE KOLTUKLAR", "title": "Arabayla gidilen günlerde koltuğunu seç", "body": "Şoförleri Lunchly sırayla seçer, sen sonuç ekranından koltuğunu seçersin. Grubunun yöneticisi açınca başlar.", "cta": "Devam"},
+        "en": {"eyebrow": "NEW · CARS AND SEATS", "title": "Pick your seat on days you drive", "body": "Lunchly picks the drivers in turn and you pick your seat on the result screen. It starts once your group's admin turns it on.", "cta": "Continue"}
+      },
+      {
+        "audience": "all", "art": "car_profile", "action": "car_profile", "skip_if": "has_car",
+        "tr": {"eyebrow": "ARABAN VAR MI?", "title": "Arabanı profiline ekle", "body": "Şoför seçilirken sadece arabasını ekleyenler sayılır. Koltuk sayısını bir kez gir, tüm gruplarında geçerli.", "cta": "Arabanı ekle"},
+        "en": {"eyebrow": "HAVE A CAR?", "title": "Add your car to your profile", "body": "Only people who added a car can be picked to drive. Enter your seats once; it counts in all your groups.", "cta": "Add your car"}
+      }
+    ],
+    "items": [
+      {
+        "icon": "car",
+        "tr": {"title": "Arabalar ve koltuklar", "body": "Arabayla gidilen günlerde şoförler sırayla seçilir, herkes koltuğunu seçer. Yönetici Ulaşım’dan açar; arabanı profiline ekle."},
+        "en": {"title": "Cars and seats", "body": "On days you drive, drivers are picked in turn and everyone picks a seat. An admin turns it on in Transport; add your car to your profile."}
+      },
+      {
+        "icon": "bell",
+        "tr": {"title": "Bekleyenleri dürt", "body": "Yöneticiler anketin son 10 dakikasında, oy vermeyenlere tek dokunuşla hatırlatma gönderebilir."},
+        "en": {"title": "Nudge everyone waiting", "body": "In the poll's last 10 minutes, admins can remind everyone who hasn't voted with one tap."}
+      }
+    ]
+  },
+  {
     "build": 7,
     "version": "1.0.0",
     "date": "2026-11-27",

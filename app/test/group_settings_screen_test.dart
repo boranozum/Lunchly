@@ -42,6 +42,7 @@ class _FakeRepo extends GroupRepository {
   Future<void> setAutoPolls(String groupId, bool on) async {
     autoPolls.add(on);
   }
+
   String? failWith;
 
   @override
@@ -190,7 +191,10 @@ class _Calls {
   int left = 0;
 }
 
-Future<(_FakeRepo, _Calls)> _pump(WidgetTester tester) async {
+Future<(_FakeRepo, _Calls)> _pump(
+  WidgetTester tester, {
+  bool openTravel = false,
+}) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
   addTearDown(tester.view.reset);
@@ -219,6 +223,7 @@ Future<(_FakeRepo, _Calls)> _pump(WidgetTester tester) async {
                     onChanged: () => calls.changed++,
                     onLeft: () => calls.left++,
                     mapTileProvider: _NoTiles(),
+                    openTravel: openTravel,
                   ),
                 ),
               ),
@@ -277,7 +282,10 @@ void main() {
     expect(repo.autoPolls, [false]);
     expect(find.text('Elle açılır'), findsOneWidget);
     expect(find.text('10:30–11:45'), findsNothing);
-    expect(find.text('Kapalı: anketi yöneticiler gerektiğinde açar.'), findsOneWidget);
+    expect(
+      find.text('Kapalı: anketi yöneticiler gerektiğinde açar.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('68: rows not built yet say so', (tester) async {
@@ -313,6 +321,18 @@ void main() {
     expect(repo.weather.single.feelsLikeMin, 6);
     expect(repo.weather.single.precipMmH, 0.5);
     expect(find.text('Yağmur / < 6°C'), findsOneWidget);
+  });
+
+  testWidgets('"Ulaşım\'da aç" opens settings straight on Ulaşım; back '
+      'returns to settings', (tester) async {
+    await _pump(tester, openTravel: true);
+    expect(
+      find.bySemanticsLabel('Yürüme sınırı değerini azalt'),
+      findsOneWidget,
+    );
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('15 dk yürüyüş · 15 dk araba'), findsOneWidget);
   });
 
   testWidgets('travel: walking and driving limits', (tester) async {

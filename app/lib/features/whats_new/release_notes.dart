@@ -26,6 +26,45 @@ class ReleaseNoteItem {
   IconData get iconData => releaseNoteIcons[icon] ?? Icons.auto_awesome;
 }
 
+/// Who a tour page is for, in the active group.
+enum TourAudience { admin, member, all }
+
+/// One full-screen page of a big feature's tour (design 136–140), shown
+/// before the release notes sheet. Every page ends in an action.
+class TourPage {
+  const TourPage({
+    required this.audience,
+    required this.art,
+    required this.action,
+    required this.texts,
+    this.skipIf,
+  });
+
+  final TourAudience audience;
+
+  /// A key from [tourArts]: the illustration at the top.
+  final String art;
+
+  /// A key from [tourActions]: what the main button does.
+  final String action;
+
+  /// A key from [tourSkipIfs]: leave the page out when it's already true
+  /// (e.g. cars are already on in this group).
+  final String? skipIf;
+
+  /// Language code → eyebrow, title, body and cta.
+  final Map<String, Map<String, String>> texts;
+
+  String text(String lang, String key) =>
+      texts[lang]?[key] ?? texts['tr']![key]!;
+
+  bool isFor({required bool admin}) => switch (audience) {
+    TourAudience.all => true,
+    TourAudience.admin => admin,
+    TourAudience.member => !admin,
+  };
+}
+
 /// What one build brought; an entry in `assets/release_notes.json`.
 class ReleaseNote {
   const ReleaseNote({
@@ -33,13 +72,31 @@ class ReleaseNote {
     required this.version,
     required this.date,
     required this.items,
+    this.tour = const [],
   });
 
   final int build;
   final String version;
   final DateTime date;
   final List<ReleaseNoteItem> items;
+
+  /// Only for builds with a feature that changes how the day works.
+  final List<TourPage> tour;
 }
+
+/// Illustrations a tour page may name.
+const tourArts = {'car_seats', 'car_profile'};
+
+/// Main-button actions a tour page may name: `next` goes on, `transport`
+/// opens group settings › Ulaşım (admins), `car_profile` the profile's car.
+const tourActions = {'next', 'transport', 'car_profile'};
+
+/// Conditions that leave a page out: cars already on in the group, or the
+/// user already entered a car.
+const tourSkipIfs = {'car_seats_enabled', 'has_car'};
+
+/// The texts every tour page has, in TR and EN.
+const tourTextKeys = ['eyebrow', 'title', 'body', 'cta'];
 
 /// The icons an item may name. The release notes test checks every item
 /// against this list.
@@ -55,6 +112,7 @@ const releaseNoteIcons = <String, IconData>{
   'bell': Icons.notifications_none,
   'star': Icons.star_outline,
   'veto': Icons.block,
+  'car': Icons.directions_car_outlined,
   'fix': Icons.build_outlined,
   'sparkle': Icons.auto_awesome,
 };
@@ -82,6 +140,22 @@ List<ReleaseNote> parseReleaseNotes(String json) {
               icon: item['icon'] as String,
               title: texts(item, 'title'),
               body: texts(item, 'body'),
+            ),
+        ],
+        tour: [
+          for (final page
+              in ((raw['tour'] as List<dynamic>?) ?? const [])
+                  .cast<Map<String, dynamic>>())
+            TourPage(
+              audience: TourAudience.values.byName(page['audience'] as String),
+              art: page['art'] as String,
+              action: page['action'] as String,
+              skipIf: page['skip_if'] as String?,
+              texts: {
+                for (final lang in const ['tr', 'en'])
+                  if (page[lang] case final Map<String, dynamic> t)
+                    lang: t.cast<String, String>(),
+              },
             ),
         ],
       ),

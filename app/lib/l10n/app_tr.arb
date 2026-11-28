@@ -2204,6 +2204,34 @@
       }
     }
   },
+  "tourSkip": "Geç",
+  "tourLater": "Sonra",
+  "tourMoreNews": "Diğer yenilikler",
+  "tourPage": "Sayfa {page} / {total}",
+  "@tourPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tourArtCarSeats": "Üstten araba: şoför ve iki yolcu yerinde, iki koltuk boş",
+  "tourArtCarProfile": "Profilde araba: 5 koltuk seçili",
+  "tourArtDriver": "ŞOFÖR",
+  "tourArtDriverSince": "9 gündür almadı",
+  "tourArtFreeSeats": "BOŞ KOLTUK",
+  "tourArtTapToSit": "Dokun, otur",
+  "tourArtProfile": "Profil",
+  "tourArtCar": "Araba",
+  "tourArtNoCar": "Yok",
+  "tourArtSeatsHint": "Sürücü dahil koltuk sayısı · tüm gruplarında geçerli",
+  "carsOffTipTitle": "Arabayla gidiyorsunuz",
+  "carsOffTipBody": "Kimin araba alacağını Lunchly sırayla seçebilir, herkes koltuğunu seçer.",
+  "carsOffTipOpen": "Ulaşım’da aç",
+  "carsOffTipDismiss": "Bir daha gösterme",
   "placesImportSection": "DİĞER GRUPLARINDAN",
   "placesImportMissing": "{count, plural, =0{hepsi bu listede} other{{count} tanesi bu listede yok}}",
   "@placesImportMissing": {

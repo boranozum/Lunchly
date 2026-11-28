@@ -3289,6 +3289,65 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourLater => 'Later';
+
+  @override
+  String get tourMoreNews => 'Other updates';
+
+  @override
+  String tourPage(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get tourArtCarSeats =>
+      'Car from above: the driver and two passengers seated, two seats free';
+
+  @override
+  String get tourArtCarProfile => 'Car in your profile: 5 seats picked';
+
+  @override
+  String get tourArtDriver => 'DRIVER';
+
+  @override
+  String get tourArtDriverSince => 'Hasn\'t driven for 9 days';
+
+  @override
+  String get tourArtFreeSeats => 'FREE SEATS';
+
+  @override
+  String get tourArtTapToSit => 'Tap to sit';
+
+  @override
+  String get tourArtProfile => 'Profile';
+
+  @override
+  String get tourArtCar => 'Car';
+
+  @override
+  String get tourArtNoCar => 'None';
+
+  @override
+  String get tourArtSeatsHint =>
+      'Seats including the driver · counts in all your groups';
+
+  @override
+  String get carsOffTipTitle => 'You\'re driving today';
+
+  @override
+  String get carsOffTipBody =>
+      'Lunchly can pick who drives, in turn, and everyone picks a seat.';
+
+  @override
+  String get carsOffTipOpen => 'Turn on in Transport';
+
+  @override
+  String get carsOffTipDismiss => 'Don\'t show again';
+
+  @override
   String get placesImportSection => 'FROM YOUR OTHER GROUPS';
 
   @override

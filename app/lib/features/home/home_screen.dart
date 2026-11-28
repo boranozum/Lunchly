@@ -30,8 +30,10 @@ import '../poll/today_controller.dart';
 import '../poll/today_view.dart';
 import '../settings/group_settings_screen.dart';
 import '../update/update_gate.dart';
+import '../whats_new/feature_tour.dart';
 import '../whats_new/release_notes.dart';
 import '../whats_new/whats_new_sheet.dart';
+import 'car_sheet.dart';
 import 'group_sheet.dart';
 import 'profile_sheet.dart';
 import 'schedule_sheet.dart';
@@ -134,12 +136,41 @@ class _HomeScreenState extends State<HomeScreen> {
       final notes = await service.unseen();
       if (notes.isEmpty || !mounted) return;
       await service.markShown(notes);
+      // A big feature's tour first (design 136–140), then the list.
+      final pages = tourPagesFor(
+        notes,
+        admin: widget.active.isAdmin,
+        carSeatsEnabled: widget.active.group.carSeatsEnabled,
+        hasCar: widget.profile.carSeats != null,
+      );
+      if (pages.isNotEmpty && mounted) {
+        await FeatureTourScreen.show(
+          context,
+          pages: pages,
+          note: notes.first,
+          myName: widget.profile.displayName,
+          actions: TourActions(
+            onTransport: () => _pushGroupSettings(openTravel: true),
+            onCarProfile: _openCar,
+          ),
+        );
+      }
       if (mounted) {
         await WhatsNewSheet.show(context, notes: notes, service: service);
       }
     } catch (_) {
       // A changelog isn't worth an error message.
     }
+  }
+
+  /// Profile › Araba, from the feature tour.
+  Future<void> _openCar() async {
+    final saved = await CarSheet.show(
+      context,
+      profile: widget.profile,
+      repository: widget.repository,
+    );
+    if (saved != null) widget.onGroupsChanged();
   }
 
   /// A vote queued offline was refused by the server once it got there
@@ -462,19 +493,24 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Closes the schedule sheet and opens group settings in its place.
   void _openGroupSettings() {
     Navigator.of(context).pop();
-    GroupSettingsScreen.push(
-      context,
-      group: widget.active.group,
-      repository: widget.repository,
-      onChanged: widget.onGroupsChanged,
-      onLeft: widget.onGroupsChanged,
-      onOpenPlaces: () => PlacesScreen.push(
+    _pushGroupSettings();
+  }
+
+  /// Group settings; with [openTravel], straight on Ulaşım (the cars switch).
+  Future<void> _pushGroupSettings({bool openTravel = false}) =>
+      GroupSettingsScreen.push(
         context,
         group: widget.active.group,
-        repository: widget.placesRepository,
-      ),
-    );
-  }
+        repository: widget.repository,
+        onChanged: widget.onGroupsChanged,
+        onLeft: widget.onGroupsChanged,
+        onOpenPlaces: () => PlacesScreen.push(
+          context,
+          group: widget.active.group,
+          repository: widget.placesRepository,
+        ),
+        openTravel: openTravel,
+      );
 
   Future<void> _openProfile() async {
     setState(() => _profileOpen = true);
@@ -681,6 +717,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   onAddMenu: _addMenu,
                   ratings: widget.ratingRepository,
                   isAdmin: widget.active.isAdmin,
+                  onOpenTransport: widget.active.isAdmin
+                      ? () => _pushGroupSettings(openTravel: true)
+                      : null,
                   onOpenPoll: widget.active.isAdmin ? _openPoll : null,
                   onCancelScheduled: widget.active.isAdmin
                       ? _cancelScheduled

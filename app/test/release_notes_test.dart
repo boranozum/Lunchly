@@ -64,6 +64,35 @@ void main() {
       }
     });
 
+    test('tour pages name known art, actions and conditions, in TR and EN', () {
+      for (final n in notes) {
+        for (final page in n.tour) {
+          final where = 'build ${n.build}';
+          expect(tourArts, contains(page.art), reason: where);
+          expect(tourActions, contains(page.action), reason: where);
+          if (page.skipIf != null) {
+            expect(tourSkipIfs, contains(page.skipIf), reason: where);
+          }
+          for (final lang in ['tr', 'en']) {
+            for (final key in tourTextKeys) {
+              expect(
+                page.texts[lang]?[key],
+                isNotEmpty,
+                reason: '$where $lang $key',
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('a tour has a page for admins and one for members', () {
+      for (final n in notes.where((n) => n.tour.isNotEmpty)) {
+        expect(n.tour.any((p) => p.isFor(admin: true)), isTrue);
+        expect(n.tour.any((p) => p.isFor(admin: false)), isTrue);
+      }
+    });
+
     test('no entry above the build in pubspec.yaml', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       final build = int.parse(

@@ -3112,6 +3112,65 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get tourSkip => 'Geç';
+
+  @override
+  String get tourLater => 'Sonra';
+
+  @override
+  String get tourMoreNews => 'Diğer yenilikler';
+
+  @override
+  String tourPage(int page, int total) {
+    return 'Sayfa $page / $total';
+  }
+
+  @override
+  String get tourArtCarSeats =>
+      'Üstten araba: şoför ve iki yolcu yerinde, iki koltuk boş';
+
+  @override
+  String get tourArtCarProfile => 'Profilde araba: 5 koltuk seçili';
+
+  @override
+  String get tourArtDriver => 'ŞOFÖR';
+
+  @override
+  String get tourArtDriverSince => '9 gündür almadı';
+
+  @override
+  String get tourArtFreeSeats => 'BOŞ KOLTUK';
+
+  @override
+  String get tourArtTapToSit => 'Dokun, otur';
+
+  @override
+  String get tourArtProfile => 'Profil';
+
+  @override
+  String get tourArtCar => 'Araba';
+
+  @override
+  String get tourArtNoCar => 'Yok';
+
+  @override
+  String get tourArtSeatsHint =>
+      'Sürücü dahil koltuk sayısı · tüm gruplarında geçerli';
+
+  @override
+  String get carsOffTipTitle => 'Arabayla gidiyorsunuz';
+
+  @override
+  String get carsOffTipBody =>
+      'Kimin araba alacağını Lunchly sırayla seçebilir, herkes koltuğunu seçer.';
+
+  @override
+  String get carsOffTipOpen => 'Ulaşım’da aç';
+
+  @override
+  String get carsOffTipDismiss => 'Bir daha gösterme';
+
+  @override
   String get placesImportSection => 'DİĞER GRUPLARINDAN';
 
   @override

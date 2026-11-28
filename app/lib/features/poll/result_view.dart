@@ -2,12 +2,14 @@ import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/brand.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../places/place_widgets.dart';
+import '../places/places_repository.dart' show TravelMode;
 import 'cars_view.dart';
 import 'poll_repository.dart';
 import 'score_format.dart';
@@ -89,6 +91,7 @@ class ResultView extends StatelessWidget {
     required this.controller,
     required this.repository,
     this.isAdmin = false,
+    this.onOpenTransport,
   });
 
   final TodayController controller;
@@ -96,6 +99,9 @@ class ResultView extends StatelessWidget {
 
   /// Admins can press "Yola çıkıyoruz" too.
   final bool isAdmin;
+
+  /// Opens group settings › Ulaşım; set for admins only.
+  final VoidCallback? onOpenTransport;
 
   @override
   Widget build(BuildContext context) {
@@ -129,6 +135,17 @@ class ResultView extends StatelessWidget {
             weather: r.poll.weather,
           ),
         },
+        if (onOpenTransport != null &&
+            r.outcome == PollOutcome.outside &&
+            r.winner?.place.travelMode == TravelMode.drive &&
+            !controller.group.carSeatsEnabled) ...[
+          const SizedBox(height: 16),
+          CarsOffTip(
+            groupId: controller.group.id,
+            day: r.poll.closesAt,
+            onOpen: onOpenTransport!,
+          ),
+        ],
         for (final n in notices) ...[const SizedBox(height: 16), n],
         if (carDay) ...[
           const SizedBox(height: 12),
@@ -992,6 +1009,172 @@ class _Step2Row extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// On a drive day while cars are off (F-35 is off by default), admins see
+/// how Lunchly could pick the drivers (design 141). Dismissible, and shown on
+/// at most [maxDays] drive days per group, kept on the device.
+class CarsOffTip extends StatefulWidget {
+  const CarsOffTip({
+    super.key,
+    required this.groupId,
+    required this.day,
+    required this.onOpen,
+  });
+
+  final String groupId;
+
+  /// The poll's day; each drive day counts once.
+  final DateTime day;
+  final VoidCallback onOpen;
+
+  static const maxDays = 3;
+
+  @override
+  State<CarsOffTip> createState() => _CarsOffTipState();
+}
+
+class _CarsOffTipState extends State<CarsOffTip> {
+  bool _show = false;
+
+  String get _daysKey => 'cars_off_tip_days_${widget.groupId}';
+  String get _goneKey => 'cars_off_tip_gone_${widget.groupId}';
+  String get _day => DateFormat('yyyy-MM-dd').format(widget.day);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(CarsOffTip old) {
+    super.didUpdateWidget(old);
+    if (old.groupId != widget.groupId || old.day != widget.day) {
+      _show = false;
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_goneKey) ?? false) return;
+      final days = prefs.getStringList(_daysKey) ?? const [];
+      if (!days.contains(_day)) {
+        if (days.length >= CarsOffTip.maxDays) return;
+        await prefs.setStringList(_daysKey, [...days, _day]);
+      }
+      if (mounted) setState(() => _show = true);
+    } catch (_) {
+      // A hint isn't worth an error.
+    }
+  }
+
+  Future<void> _dismiss() async {
+    setState(() => _show = false);
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_goneKey, true);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_show) return const SizedBox.shrink();
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 6, 16),
+      decoration: BoxDecoration(
+        color: c.accentSoft,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ExcludeSemantics(
+                  child: Icon(
+                    Icons.directions_car_outlined,
+                    size: 22,
+                    color: c.accentInk,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.carsOffTipTitle,
+                          style: TextStyle(
+                            color: c.ink,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.carsOffTipBody,
+                        style: TextStyle(
+                          color: c.ink2,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox.square(
+                dimension: 44,
+                child: IconButton(
+                  tooltip: l10n.carsOffTipDismiss,
+                  onPressed: _dismiss,
+                  icon: Icon(Icons.close, size: 18, color: c.ink3),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 44,
+            child: FilledButton(
+              onPressed: widget.onOpen,
+              style: FilledButton.styleFrom(
+                backgroundColor: c.accent,
+                foregroundColor: c.onAccent,
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                textStyle: const TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              child: Text(l10n.carsOffTipOpen),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
