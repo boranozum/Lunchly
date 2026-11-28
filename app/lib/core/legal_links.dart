@@ -7,15 +7,17 @@ import 'theme.dart';
 /// The website's privacy policy and support pages (site/ in the repo,
 /// served at lunchlyapp.fyi). Each page has a Turkish and an English
 /// section; the fragment jumps to the one in the app's language.
-Uri privacyPolicyUri(String languageCode) =>
-    Uri.https('lunchlyapp.fyi', '/privacy', null).replace(
-      fragment: languageCode == 'en' ? 'en' : 'tr',
-    );
+Uri privacyPolicyUri(String languageCode) => Uri.https(
+  'lunchlyapp.fyi',
+  '/privacy',
+  null,
+).replace(fragment: languageCode == 'en' ? 'en' : 'tr');
 
-Uri supportUri(String languageCode) =>
-    Uri.https('lunchlyapp.fyi', '/support', null).replace(
-      fragment: languageCode == 'en' ? 'en' : 'tr',
-    );
+Uri supportUri(String languageCode) => Uri.https(
+  'lunchlyapp.fyi',
+  '/support',
+  null,
+).replace(fragment: languageCode == 'en' ? 'en' : 'tr');
 
 Future<void> _openInBrowser(Uri uri) async {
   await launchUrl(uri, mode: LaunchMode.externalApplication);

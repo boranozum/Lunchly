@@ -289,9 +289,7 @@ class _OpenPollScreenState extends State<OpenPollScreen> {
     final now = _now;
     final opensAt = _later ? _at(_start) : null;
     // "Now" counts from this moment, to the second.
-    final closesAt = _later
-        ? _at(_end)
-        : now.add(Duration(minutes: _length));
+    final closesAt = _later ? _at(_end) : now.add(Duration(minutes: _length));
     try {
       await widget.polls.openPoll(
         widget.group.id,
@@ -438,9 +436,7 @@ class _OpenPollScreenState extends State<OpenPollScreen> {
                     ),
                     TextButton(
                       onPressed: _addMenu,
-                      style: TextButton.styleFrom(
-                        foregroundColor: c.accentInk,
-                      ),
+                      style: TextButton.styleFrom(foregroundColor: c.accentInk),
                       child: Text(
                         l10n.openPollMenuChange,
                         style: const TextStyle(fontWeight: FontWeight.w700),
@@ -589,10 +585,7 @@ class _OpenPollScreenState extends State<OpenPollScreen> {
           ? Column(
               children: [
                 Text(errorMessage(l10n, _placesError!)),
-                TextButton(
-                  onPressed: _loadPlaces,
-                  child: Text(l10n.retry),
-                ),
+                TextButton(onPressed: _loadPlaces, child: Text(l10n.retry)),
               ],
             )
           : const Center(child: CircularProgressIndicator());
@@ -705,7 +698,10 @@ class _OpenPollScreenState extends State<OpenPollScreen> {
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _StepTitle(title: l10n.openPollTimesTitle, body: l10n.openPollTimesBody),
+        _StepTitle(
+          title: l10n.openPollTimesTitle,
+          body: l10n.openPollTimesBody,
+        ),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
@@ -758,9 +754,7 @@ class _OpenPollScreenState extends State<OpenPollScreen> {
               const SizedBox(height: 20),
               _StepperRow(
                 label: l10n.openPollEnd,
-                sublabel: l10n.openPollStaysOpen(
-                  l10n.durationMinutes(_length),
-                ),
+                sublabel: l10n.openPollStaysOpen(l10n.durationMinutes(_length)),
                 value: hm(end),
                 downLabel: l10n.openPollEndEarlier,
                 upLabel: l10n.openPollEndLater,
@@ -1394,10 +1388,7 @@ class _LengthChip extends StatelessWidget {
         color: selected ? c.accentSoft : c.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: selected ? c.accent : c.border,
-            width: 1.5,
-          ),
+          side: BorderSide(color: selected ? c.accent : c.border, width: 1.5),
         ),
         child: InkWell(
           onTap: onTap,
