@@ -6,6 +6,7 @@ export type Job = {
     | "poll_open"
     | "menu_reminder"
     | "vote_nudge"
+    | "admin_nudge"
     | "result"
     | "rating"
     | "car_driver"
@@ -32,6 +33,8 @@ export type Job = {
   /// Per-person car pushes: rule/days (car_driver), driver/seat (car_seated),
   /// driver (car_reseat, car_new_driver).
   payload?: { rule?: string; days?: number | null; driver?: string; seat?: string };
+  /// Display name of the admin who nudged (admin_nudge, F-27).
+  nudged_by_name: string | null;
   recipients: { token: string; platform: "android" | "ios"; locale: string }[];
 };
 
@@ -70,6 +73,14 @@ export function messageFor(job: Job, locale: string): Text {
       return en
         ? t("Waiting for your vote", `${job.nudge_minutes} minutes until the poll closes.`)
         : t("Oyunu bekliyoruz", `Kapanışa ${job.nudge_minutes} dakika kaldı.`);
+    case "admin_nudge": {
+      const who = job.nudged_by_name;
+      return en
+        ? t(who ? `${who} nudged you` : "You've been nudged",
+          `You haven't voted yet. Voting closes at ${job.closes_local}.`)
+        : t(who ? `${who} seni dürttü` : "Dürtüldün",
+          `Henüz oy vermedin. Son oy saati ${job.closes_local}.`);
+    }
     case "rating":
       return en
         ? t(`How was ${job.place_name ?? "lunch"}?`, "Tap to rate it 👍 or 👎.")
