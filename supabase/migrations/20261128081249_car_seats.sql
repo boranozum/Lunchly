@@ -31,8 +31,13 @@ comment on column public.profiles.car_seats is
 comment on column public.profiles.no_car_on is
   'The day the user has no car with them ("Bugün arabam yok"); only that day counts.';
 
+-- Off by default, for existing and new groups: shipped builds (up to 7) have
+-- no way to enter a car, so every drive-to winner would fall back to
+-- cafeteria. Admins turn it on in group settings › Ulaşım. Once builds with
+-- the car screens are the minimum, a later migration can make new groups
+-- start on.
 alter table public.groups
-  add column car_seats_enabled boolean not null default true;
+  add column car_seats_enabled boolean not null default false;
 
 comment on column public.groups.car_seats_enabled is
   'Pick drivers and seats on days the group drives (F-35). Off: no cars, no not-enough-cars fallback.';

@@ -31,9 +31,10 @@ insert into public.profiles (id, display_name)
 select pg_temp.u(n), (array['Ayşe','Burak','Can','Deniz','Emre','Fatma','Gül','Hakan','İpek'])[n]
 from generate_series(1, 9) n;
 
-insert into public.groups (id, name, invite_code) values
-  ('00000000-0000-0000-0000-0000000000c1', 'cars', 'CARSEATSGG'),
-  ('00000000-0000-0000-0000-0000000000c2', 'other', 'CARSEATSHH');
+-- Cars are off by default; this group's admin has turned them on.
+insert into public.groups (id, name, invite_code, car_seats_enabled) values
+  ('00000000-0000-0000-0000-0000000000c1', 'cars', 'CARSEATSGG', true),
+  ('00000000-0000-0000-0000-0000000000c2', 'other', 'CARSEATSHH', true);
 insert into public.group_members (group_id, user_id, role)
 select '00000000-0000-0000-0000-0000000000c1', pg_temp.u(n),
        case when n = 1 then 'admin' else 'member' end
@@ -191,6 +192,9 @@ select results_eq(
   $$ select outcome, fallback, winner_place_id from polls where id = (select id from s where name = 'walk') $$,
   $$ values ('outside'::text, null::text, 802::bigint) $$,
   'walking place: no cars');
+
+select col_default_is('public', 'groups', 'car_seats_enabled', 'false',
+  'cars start off for every group; an admin turns them on');
 
 select pg_temp.login(pg_temp.u(2));
 select throws_ok($$ select set_car_seats_enabled('00000000-0000-0000-0000-0000000000c1', false) $$,

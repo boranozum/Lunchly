@@ -124,7 +124,7 @@ class Group {
         _time(json['rating_prompt_time']) ??
         const TimeOfDay(hour: 13, minute: 30),
     autoPolls: json['auto_polls'] as bool? ?? true,
-    carSeatsEnabled: json['car_seats_enabled'] as bool? ?? true,
+    carSeatsEnabled: json['car_seats_enabled'] as bool? ?? false,
   );
 
   /// Postgres `time` comes as "HH:MM:SS".
@@ -915,7 +915,7 @@ class GroupSettings {
       adminCount: adminCount,
       holidayExceptions: holidayExceptions,
       autoPolls: json['auto_polls'] as bool? ?? true,
-      carSeatsEnabled: json['car_seats_enabled'] as bool? ?? true,
+      carSeatsEnabled: json['car_seats_enabled'] as bool? ?? false,
     );
   }
 
