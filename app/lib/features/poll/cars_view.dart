@@ -194,6 +194,34 @@ class CarsSection extends StatefulWidget {
 class _CarsSectionState extends State<CarsSection> {
   bool _busy = false;
 
+  /// The row of cars; made on the first layout so it opens on the user's
+  /// car (as driver or passenger) when that one is off screen.
+  ScrollController? _carsScroll;
+
+  @override
+  void dispose() {
+    _carsScroll?.dispose();
+    super.dispose();
+  }
+
+  ScrollController _carsScrollFor(double cardWidth, double gap, double view) {
+    final existing = _carsScroll;
+    if (existing != null) return existing;
+    final cars = _c.cars;
+    final me = _c.myId;
+    final index = cars.drivers.indexWhere(
+      (d) => d.userId == me || cars.seatOf(me)?.driverId == d.userId,
+    );
+    final n = cars.drivers.length;
+    final max = math.max(0.0, n * cardWidth + (n - 1) * gap - view);
+    // Already in view: stay at the start.
+    final visible = index >= 0 && (index + 1) * cardWidth + index * gap <= view;
+    final offset = index < 0 || visible
+        ? 0.0
+        : math.min(max, index * (cardWidth + gap));
+    return _carsScroll = ScrollController(initialScrollOffset: offset);
+  }
+
   TodayController get _c => widget.controller;
 
   Future<void> _run(Future<void> Function() action) async {
@@ -319,6 +347,7 @@ class _CarsSectionState extends State<CarsSection> {
             final half = (constraints.maxWidth - gap) / 2;
             final width = carCards.length > 2 ? half - 16 : half;
             return SingleChildScrollView(
+              controller: _carsScrollFor(width, gap, constraints.maxWidth),
               scrollDirection: Axis.horizontal,
               clipBehavior: Clip.none,
               physics: carCards.length > 2

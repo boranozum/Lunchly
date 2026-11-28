@@ -377,6 +377,45 @@ void main() {
     );
   });
 
+  testWidgets('the row opens on my car when it is off screen', (tester) async {
+    final polls = _FakePolls('u1')
+      ..cars = const CarDay(
+        drivers: [
+          CarDriver(
+            userId: 'u3',
+            seats: 4,
+            pickOrder: 1,
+            rule: DriverRule.lastDrove,
+          ),
+          CarDriver(
+            userId: 'u2',
+            seats: 2,
+            pickOrder: 2,
+            rule: DriverRule.lastDrove,
+          ),
+          CarDriver(
+            userId: 'u4',
+            seats: 7,
+            pickOrder: 3,
+            rule: DriverRule.lastDrove,
+          ),
+        ],
+        seats: [CarSeat(driverId: 'u4', seatNo: 3, userId: 'u1')],
+        going: {'u1': true, 'u2': true, 'u3': true, 'u4': true},
+      );
+    await _pumpResult(tester, polls);
+    final screen =
+        tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    final mine = find
+        .ancestor(
+          of: find.text('Deniz’in arabası'),
+          matching: find.byType(Semantics),
+        )
+        .first;
+    expect(tester.getTopRight(mine).dx, lessThanOrEqualTo(screen));
+    expect(tester.getTopLeft(mine).dx, greaterThanOrEqualTo(0));
+  });
+
   testWidgets('no reason when every car was needed', (tester) async {
     final polls = _FakePolls('u3')
       ..cars = const CarDay(
