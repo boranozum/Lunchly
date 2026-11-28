@@ -333,9 +333,7 @@ class _CarsSectionState extends State<CarsSection> {
                 Row(
                   children: [
                     AvatarStack(
-                      people: [
-                        for (final id in unseated) ?_c.memberById(id),
-                      ],
+                      people: [for (final id in unseated) ?_c.memberById(id)],
                       repository: widget.repository,
                       size: 24,
                       ring: c.surface,
@@ -924,7 +922,11 @@ class _Seat extends StatelessWidget {
                     color: c.ink,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.trip_origin, size: 12, color: c.bg),
+                  alignment: Alignment.center,
+                  child: CustomPaint(
+                    size: const Size.square(12),
+                    painter: _SteeringWheel(c.bg),
+                  ),
                 ),
               ),
             if (taken?.auto == true)
@@ -992,4 +994,32 @@ class _DashedBorder extends CustomPainter {
   @override
   bool shouldRepaint(_DashedBorder old) =>
       old.color != color || old.radius != radius || old.width != width;
+}
+
+/// The driver badge's steering wheel (as the design's icon): a rim, a hub
+/// and three spokes.
+class _SteeringWheel extends CustomPainter {
+  _SteeringWheel(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Drawn on a 24×24 grid, like the icon.
+    final k = size.width / 24;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5 * k
+      ..strokeCap = StrokeCap.round;
+    const center = Offset(12, 12);
+    canvas.drawCircle(center * k, 9 * k, paint);
+    canvas.drawCircle(center * k, 2 * k, paint);
+    canvas.drawLine(const Offset(12, 14) * k, const Offset(12, 21) * k, paint);
+    canvas.drawLine(const Offset(10, 12) * k, const Offset(3, 12) * k, paint);
+    canvas.drawLine(const Offset(14, 12) * k, const Offset(21, 12) * k, paint);
+  }
+
+  @override
+  bool shouldRepaint(_SteeringWheel old) => old.color != color;
 }
