@@ -321,6 +321,62 @@ void main() {
     expect(polls.calls, ['depart', 'drop']);
   });
 
+  testWidgets('three cars scroll sideways and are drawn the same length', (
+    tester,
+  ) async {
+    final polls = _FakePolls('u1')
+      ..cars = const CarDay(
+        drivers: [
+          CarDriver(
+            userId: 'u3',
+            seats: 4,
+            pickOrder: 1,
+            rule: DriverRule.lastDrove,
+          ),
+          CarDriver(
+            userId: 'u2',
+            seats: 2,
+            pickOrder: 2,
+            rule: DriverRule.lastDrove,
+          ),
+          CarDriver(
+            userId: 'u4',
+            seats: 7,
+            pickOrder: 3,
+            rule: DriverRule.lastDrove,
+          ),
+        ],
+        going: {'u1': true, 'u2': true, 'u3': true, 'u4': true},
+      );
+    await _pumpResult(tester, polls);
+
+    final cards = [
+      for (final t in [
+        'Can’ın arabası',
+        'Ayşe’nin arabası',
+        'Deniz’in arabası',
+      ])
+        find.ancestor(of: find.text(t), matching: find.byType(Semantics)).first,
+    ];
+    final heights = [for (final f in cards) tester.getSize(f).height];
+    expect(heights.toSet(), hasLength(1));
+    // The third car starts off screen, past the first two.
+    final screen =
+        tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect(tester.getTopLeft(cards[2]).dx, greaterThan(screen - 60));
+    expect(
+      find.ancestor(
+        of: find.text('Deniz’in arabası'),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is SingleChildScrollView &&
+              w.scrollDirection == Axis.horizontal,
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('no reason when every car was needed', (tester) async {
     final polls = _FakePolls('u3')
       ..cars = const CarDay(

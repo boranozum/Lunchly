@@ -226,10 +226,20 @@ class _CarsSectionState extends State<CarsSection> {
         if (s.auto) s.userId,
     ];
 
+    // Every car is drawn as long as the longest one today, with room for the
+    // same number of reason lines, so the cards line up.
+    final bodyRows = cars.drivers.fold(1, (m, d) => math.max(m, d.rows.length));
+    final today = _c.clock();
+    final reasonLines = cars.drivers.any(
+      (d) =>
+          d.userId != me && driverReason(l10n, d, today, mine: false) != null,
+    );
     final carCards = [
       for (final car in cars.drivers)
         _CarCard(
           car: car,
+          bodyRows: bodyRows,
+          reserveReason: reasonLines,
           controller: _c,
           repository: widget.repository,
           onSeat: myCar != null || _busy
@@ -301,21 +311,31 @@ class _CarsSectionState extends State<CarsSection> {
           ),
         ),
         const SizedBox(height: 12),
-        for (var i = 0; i < carCards.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: carCards[i]),
-              const SizedBox(width: 12),
-              Expanded(
-                child: i + 1 < carCards.length
-                    ? carCards[i + 1]
-                    : const SizedBox(),
+        // Two cars fill the width; with more, the row scrolls sideways and
+        // the next car peeks in from the right.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const gap = 12.0;
+            final half = (constraints.maxWidth - gap) / 2;
+            final width = carCards.length > 2 ? half - 16 : half;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              physics: carCards.length > 2
+                  ? null
+                  : const NeverScrollableScrollPhysics(),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final (i, card) in carCards.indexed) ...[
+                    if (i > 0) const SizedBox(width: gap),
+                    SizedBox(width: width, child: card),
+                  ],
+                ],
               ),
-            ],
-          ),
-        ],
+            );
+          },
+        ),
         const SizedBox(height: 12),
         const _Legend(),
         if (unseated.isNotEmpty) ...[
@@ -668,6 +688,8 @@ class _Legend extends StatelessWidget {
 class _CarCard extends StatelessWidget {
   const _CarCard({
     required this.car,
+    required this.bodyRows,
+    required this.reserveReason,
     required this.controller,
     required this.repository,
     required this.onSeat,
@@ -676,6 +698,13 @@ class _CarCard extends StatelessWidget {
   final CarDriver car;
   final TodayController controller;
   final GroupRepository repository;
+
+  /// Seat rows to draw the car for: the longest car today, so a 2-seater
+  /// is as long as the others.
+  final int bodyRows;
+
+  /// Whether to keep room for two lines of reason (some car has one).
+  final bool reserveReason;
 
   /// Null when the user can't pick seats (they drive).
   final ValueChanged<int>? onSeat;
@@ -760,47 +789,62 @@ class _CarCard extends StatelessWidget {
                   );
                   return Column(
                     children: [
-                      Container(
-                        height: 8,
-                        margin: const EdgeInsets.symmetric(horizontal: 22),
-                        decoration: BoxDecoration(
-                          color: c.border2,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                      for (final row in car.rows) ...[
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                      SizedBox(
+                        // Windscreen, then 10 + 46 per seat row.
+                        height: 8 + 56.0 * bodyRows,
+                        child: Column(
                           children: [
-                            for (final (j, seat) in row.indexed) ...[
-                              if (j > 0) const SizedBox(width: gap),
-                              _Seat(
-                                car: car,
-                                seat: seat,
-                                width: seatW,
-                                controller: controller,
-                                repository: repository,
-                                onTap: onSeat,
+                            Container(
+                              height: 8,
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 22,
+                              ),
+                              decoration: BoxDecoration(
+                                color: c.border2,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                            for (final row in car.rows) ...[
+                              const SizedBox(height: 10),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  for (final (j, seat) in row.indexed) ...[
+                                    if (j > 0) const SizedBox(width: gap),
+                                    _Seat(
+                                      car: car,
+                                      seat: seat,
+                                      width: seatW,
+                                      controller: controller,
+                                      repository: repository,
+                                      onTap: onSeat,
+                                    ),
+                                  ],
+                                ],
                               ),
                             ],
                           ],
                         ),
-                      ],
+                      ),
                     ],
                   );
                 },
               ),
             ),
-            if (reason != null) ...[
+            if (reserveReason) ...[
               const SizedBox(height: 10),
-              Text(
-                reason,
-                style: TextStyle(
-                  color: c.ink3,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
+              SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(11) * 1.4 * 2,
+                child: Text(
+                  reason ?? '',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: c.ink3,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
