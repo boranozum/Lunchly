@@ -52,6 +52,11 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 - **Implementation note (F-24):** the veto penalty is fixed at 2, not a group setting. If groups ask for one later, add it as named levels (Hafif −1 / Normal −2 / Güçlü: removes the place), defaulting to Normal. Vetoes live in `public.vetoes` (one row per member per poll, written only by `veto_place`, in the Realtime publication); `poll_candidates.vetoed_by`/`vetoed_at` are deprecated and no longer written, but stay because builds up to 6 select them. In the app, the score on each Step 2 card, in the result breakdown and in the History day sheet is the net score, with a real minus sign when negative. A vetoed place stays where it is in the list, with a chip under its source label ("Veto: Ali, Selin · −4"); your own veto button shows as pressed. The confirm sheet shows the score before and after ("2 → 0"). Result bars clamp at zero width. The server no longer raises `cannot_veto_last_place`; the app keeps that error mapping for old servers. Builds up to 6 don't see vetoes made after the change (they show the score without the penalty), so raise `min_build` once the build with this change is live on both platforms. Past vetoes were copied into `vetoes`; their approvals had already been discarded, so History now shows those places at −2.
 - **F-25 Resolution:** highest score wins (score = approvals + 1 per super-like − 2 per veto), even when every score is zero or negative. **Tie-breaks, in order:** least recently visited → higher average star rating → has a super-like → random. While the poll is open, the leader is shown using the same order without the random draw: places still level are shown as tied, and closing picks one of them at random. The result names the rule that decided (`polls.tie_break`).
 - **F-26 Live results:** vote counts and who voted for what update in real time (Supabase Realtime). Votes are **visible, not anonymous**, because this is a small group of friends.
+- **F-27 Nudge the waiting members:** in the "Kimler var?" sheet (opened from the voters row), an **admin** can press **"Bekleyenleri dürt"**. It sends one push, naming the admin ("Ana seni dürttü"), to every member who hasn't voted in step 1 and isn't marked away today. The admin who pressed it isn't nudged. There is one button for everyone waiting, with no per-person nudge. Added on 2026-11-28.
+  - **When:** only while the poll is open, in its **last 10 minutes**. If the poll lasts 10 minutes or less, it's the last 5 minutes. Before that, the button is greyed out with a hint saying when it opens.
+  - **Once per poll,** whichever admin presses it. Afterwards the sheet shows "Bekleyenleri 11:38'de sen dürttün" to that admin and "Ana 11:38'de bekleyenleri dürttü" to everyone else. If nobody else is waiting, the button is hidden.
+  - **Who gets it:** members who have the vote reminder (F-74, `notify_vote_nudge`) turned on. There is no separate toggle. It can arrive alongside the automatic reminder (F-72).
+  - **Implementation note (F-27):** `public.nudge_waiting(p_poll_id)` checks the rules, sets `polls.nudged_at`/`nudged_by`, queues one `admin_nudge` job in `private.push_jobs` and wakes the `push` function straight away. It returns how many members were waiting. Recipients are worked out when the job is claimed (`claim_push_jobs`, which also returns `nudged_by_name`). Error codes: `poll_not_found` (also for non-members), `not_an_admin`, `poll_closed`, `poll_not_open_yet`, `nudge_not_yet`, `nudge_already_sent`, `nobody_waiting`. Design: canvas frames 107/108 (greyed-out button) and 131–135.
 
 ### 2.4 Poll lifecycle
 - **F-30 Auto-close** at the deadline.
@@ -91,7 +96,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 ### 2.8 Notifications (FCM)
 - **F-70 Poll opened**
 - **F-71 Menu reminder** (F-54)
-- **F-72 Vote nudge:** sent 10 minutes before close to available members who haven't voted
+- **F-72 Vote nudge:** sent 10 minutes before close to available members who haven't voted. Admins can also send one by hand (F-27).
 - **F-73 Result announced**
 - **F-74 Per-user toggles** for each notification type.
 
