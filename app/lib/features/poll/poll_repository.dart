@@ -526,7 +526,7 @@ class PollRepository {
         .from('poll_drivers')
         .select('user_id, seats, pick_order, rule')
         .eq('poll_id', pollId)
-        .order('pick_order');
+        .order('pick_order', ascending: true);
     if (driverRows.isEmpty) return const CarDay();
     final seats = _client
         .from('poll_car_seats')
