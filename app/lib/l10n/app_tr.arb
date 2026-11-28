@@ -2149,6 +2149,61 @@
   "peopleYouWaiting": "Oy vermedin",
   "peopleFootOpen": "Oylar grupta herkese açık. Anket kapanana kadar değişebilir.",
   "peopleFootClosed": "Anket kapandı; bunlar son oylar.",
+  "nudgeButton": "Bekleyenleri dürt",
+  "nudgeHintOpen": "{count} kişiye senin adınla bildirim gider. Her ankette bir kez.",
+  "@nudgeHintOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgeHintLater": "Anketin son {minutes} dakikasında açılır · {time}. Her ankette bir kez.",
+  "@nudgeHintLater": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgeNotYet": "Dürtme anketin son {minutes} dakikasında açılır.",
+  "@nudgeNotYet": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgeSent": "{count} kişiye bildirim gitti.",
+  "@nudgeSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgedByMe": "Bekleyenleri sen dürttün · {time}",
+  "@nudgedByMe": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgedBy": "{name} bekleyenleri dürttü · {time}",
+  "@nudgedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "placesImportSection": "DİĞER GRUPLARINDAN",
   "placesImportMissing": "{count, plural, =0{hepsi bu listede} other{{count} tanesi bu listede yok}}",
   "@placesImportMissing": {
@@ -2254,6 +2309,9 @@
   "errorPollExists": "Bugün bu grupta zaten bir anket var.",
   "errorPollNotOpenYet": "Anket henüz açılmadı.",
   "errorPollAlreadyOpen": "Anket açıldı; artık iptal edilemez.",
+  "errorNudgeNotYet": "Dürtme anketin son dakikalarında açılır.",
+  "errorNudgeAlreadySent": "Bu ankette bekleyenler zaten dürtüldü.",
+  "errorNobodyWaiting": "Oy bekleyen kimse kalmadı.",
   "manualPollsEyebrow": "Bu grupta anketler elle açılır",
   "noPollOpenedTitle": "Bugün anket açılmadı",
   "manualNoPollAdminBody": "Bugün buluşuyorsanız anketi sen aç: menüyü ekle, mekânları seç, süreyi belirle.",

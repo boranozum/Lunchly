@@ -3244,6 +3244,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'The poll is closed; these are the final votes.';
 
   @override
+  String get nudgeButton => 'Nudge everyone waiting';
+
+  @override
+  String nudgeHintOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people get',
+      one: '1 person gets',
+    );
+    return '$_temp0 a notification in your name. Once per poll.';
+  }
+
+  @override
+  String nudgeHintLater(int minutes, String time) {
+    return 'Opens in the poll\'s last $minutes minutes · $time. Once per poll.';
+  }
+
+  @override
+  String nudgeNotYet(int minutes) {
+    return 'Nudging opens in the poll\'s last $minutes minutes.';
+  }
+
+  @override
+  String nudgeSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notified $count people.',
+      one: 'Notified 1 person.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nudgedByMe(String time) {
+    return 'You nudged everyone waiting · $time';
+  }
+
+  @override
+  String nudgedBy(String name, String time) {
+    return '$name nudged everyone waiting · $time';
+  }
+
+  @override
   String get placesImportSection => 'FROM YOUR OTHER GROUPS';
 
   @override
@@ -3410,6 +3455,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPollAlreadyOpen =>
       'The poll has opened and can no longer be cancelled.';
+
+  @override
+  String get errorNudgeNotYet => 'Nudging opens in the poll\'s last minutes.';
+
+  @override
+  String get errorNudgeAlreadySent =>
+      'Everyone waiting has already been nudged in this poll.';
+
+  @override
+  String get errorNobodyWaiting => 'Nobody is left to vote.';
 
   @override
   String get manualPollsEyebrow => 'Polls in this group are opened by hand';

@@ -901,6 +901,61 @@
   "peopleYouWaiting": "You haven't voted",
   "peopleFootOpen": "Votes are visible to the group. They can change until the poll closes.",
   "peopleFootClosed": "The poll is closed; these are the final votes.",
+  "nudgeButton": "Nudge everyone waiting",
+  "nudgeHintOpen": "{count, plural, =1{1 person gets} other{{count} people get}} a notification in your name. Once per poll.",
+  "@nudgeHintOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgeHintLater": "Opens in the poll's last {minutes} minutes · {time}. Once per poll.",
+  "@nudgeHintLater": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgeNotYet": "Nudging opens in the poll's last {minutes} minutes.",
+  "@nudgeNotYet": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgeSent": "{count, plural, =1{Notified 1 person.} other{Notified {count} people.}}",
+  "@nudgeSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nudgedByMe": "You nudged everyone waiting · {time}",
+  "@nudgedByMe": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgedBy": "{name} nudged everyone waiting · {time}",
+  "@nudgedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "placesImportSection": "FROM YOUR OTHER GROUPS",
   "placesImportMissing": "{count, plural, =0{all already in this list} =1{1 not in this list} other{{count} not in this list}}",
   "placesImportPick": "Choose",
@@ -940,6 +995,9 @@
   "errorPollExists": "This group already has a poll today.",
   "errorPollNotOpenYet": "The poll hasn't opened yet.",
   "errorPollAlreadyOpen": "The poll has opened and can no longer be cancelled.",
+  "errorNudgeNotYet": "Nudging opens in the poll's last minutes.",
+  "errorNudgeAlreadySent": "Everyone waiting has already been nudged in this poll.",
+  "errorNobodyWaiting": "Nobody is left to vote.",
   "manualPollsEyebrow": "Polls in this group are opened by hand",
   "noPollOpenedTitle": "No poll today",
   "manualNoPollAdminBody": "If you're meeting today, open the poll: add the menu, choose the places, set the time.",

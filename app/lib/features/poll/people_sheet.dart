@@ -2,35 +2,44 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/avatars.dart';
 import '../../core/theme.dart';
+import '../../core/ui_helpers.dart';
 import '../../core/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import 'poll_repository.dart';
 import 'today_controller.dart';
+import 'today_view.dart' show hhmmOf;
 
 /// "Who's in?" sheet (design boards 107/108), opened from the header's voters
 /// row: who voted for what, who hasn't voted yet and who is out today. Votes
-/// are visible to the group (F-26). Updates live while open.
+/// are visible to the group (F-26). Updates live while open. Admins can nudge
+/// everyone waiting from here (F-27, design boards 131–134).
 class PeopleSheet extends StatelessWidget {
   const PeopleSheet({
     super.key,
     required this.controller,
     required this.repository,
+    this.isAdmin = false,
   });
 
   final TodayController controller;
   final GroupRepository repository;
+  final bool isAdmin;
 
   static Future<void> show(
     BuildContext context, {
     required TodayController controller,
     required GroupRepository repository,
+    bool isAdmin = false,
   }) => showLunchlySheet<void>(
     context,
     builder: (_) => ListenableBuilder(
       listenable: controller,
-      builder: (_, _) =>
-          PeopleSheet(controller: controller, repository: repository),
+      builder: (_, _) => PeopleSheet(
+        controller: controller,
+        repository: repository,
+        isAdmin: isAdmin,
+      ),
     ),
   );
 
@@ -132,6 +141,14 @@ class PeopleSheet extends StatelessWidget {
               ],
             ),
           ],
+          if (!closed && snapshot.poll != null)
+            _Nudge(
+              controller: controller,
+              isAdmin: isAdmin,
+              waitingOthers: waiting
+                  .where((p) => p.id != controller.myId)
+                  .length,
+            ),
           if (away.isNotEmpty) ...[
             const SizedBox(height: 20),
             _Section(
@@ -315,6 +332,156 @@ class _ChoiceChip extends StatelessWidget {
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
+      ),
+    );
+  }
+}
+
+/// F-27: the admin's "Bekleyenleri dürt" button under the waiting list (greyed
+/// out until the poll's last minutes), and afterwards, for everyone, who
+/// nudged and when. Once per poll.
+class _Nudge extends StatefulWidget {
+  const _Nudge({
+    required this.controller,
+    required this.isAdmin,
+    required this.waitingOthers,
+  });
+
+  final TodayController controller;
+  final bool isAdmin;
+
+  /// Members still waiting, not counting me (I'm not nudged by my own tap).
+  final int waitingOthers;
+
+  @override
+  State<_Nudge> createState() => _NudgeState();
+}
+
+class _NudgeState extends State<_Nudge> {
+  bool _busy = false;
+
+  Future<void> _nudge(bool ready, int minutes) async {
+    final l10n = AppLocalizations.of(context);
+    if (!ready) {
+      showMessage(context, l10n.nudgeNotYet(minutes));
+      return;
+    }
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final count = await widget.controller.nudgeWaiting();
+      if (mounted) showMessage(context, l10n.nudgeSent(count));
+    } catch (e, st) {
+      if (mounted) showError(context, e, st);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final controller = widget.controller;
+    final poll = controller.snapshot!.poll!;
+
+    final nudgedAt = poll.nudgedAt;
+    if (nudgedAt != null) {
+      final time = hhmmOf(nudgedAt);
+      final byMe = poll.nudgedBy == controller.myId;
+      final name = controller.memberById(poll.nudgedBy)?.displayName;
+      // Someone who has since left the group isn't named.
+      final text = byMe
+          ? l10n.nudgedByMe(time)
+          : (name == null ? null : l10n.nudgedBy(name, time));
+      if (text == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: c.surface2,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              ExcludeSemantics(
+                child: Icon(Icons.notifications_none, size: 16, color: c.ink2),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    color: c.ink2,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (!widget.isAdmin || widget.waitingOthers == 0) {
+      return const SizedBox.shrink();
+    }
+    final ready = !controller.clock().isBefore(poll.nudgeOpensAt);
+    final minutes = poll.nudgeMinutes;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            enabled: ready,
+            child: SizedBox(
+              height: 48,
+              child: FilledButton.icon(
+                // Greyed out but still tappable before the window: the tap
+                // says when it opens.
+                onPressed: _busy ? null : () => _nudge(ready, minutes),
+                style: FilledButton.styleFrom(
+                  backgroundColor: ready ? c.accent : c.surface2,
+                  foregroundColor: ready ? c.onAccent : c.ink3,
+                  shape: const StadiumBorder(),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                icon: _busy
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: c.onAccent,
+                        ),
+                      )
+                    : const Icon(Icons.notifications_none, size: 18),
+                label: Text(l10n.nudgeButton),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            ready
+                ? l10n.nudgeHintOpen(widget.waitingOthers)
+                : l10n.nudgeHintLater(minutes, hhmmOf(poll.nudgeOpensAt)),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: c.ink3,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              height: 1.5,
+            ),
+          ),
+        ],
       ),
     );
   }

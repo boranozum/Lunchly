@@ -67,6 +67,10 @@ class _Server {
   int forceCloses = 0;
   Object? voteError;
 
+  /// nudge_waiting calls (F-27), and an error to raise instead.
+  int nudges = 0;
+  Object? nudgeError;
+
   /// open_poll calls: (opensAt, closesAt, placeIds).
   final opened = <(DateTime?, DateTime, List<int>?)>[];
   int cancels = 0;
@@ -192,6 +196,22 @@ class _FakePolls extends PollRepository {
       closedAt: _at(11, 0),
       closedBy: 'u1',
     );
+  }
+
+  @override
+  Future<int> nudgeWaiting(int pollId) async {
+    if (server.nudgeError != null) throw server.nudgeError!;
+    server.nudges++;
+    final p = server.poll!;
+    server.poll = Poll(
+      id: p.id,
+      opensAt: p.opensAt,
+      closesAt: p.closesAt,
+      isClosed: false,
+      nudgedAt: _at(11, 38),
+      nudgedBy: 'u1',
+    );
+    return 1;
   }
 
   @override
@@ -586,6 +606,137 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Afiyet olsun!'), findsOneWidget);
+    });
+  });
+
+  group('nudge everyone waiting (F-27)', () {
+    /// Opens the people sheet from the voters row.
+    Future<Finder> openSheet(WidgetTester tester) async {
+      await tester.tap(_rich('1/3 oy verdi'));
+      await tester.pumpAndSettle();
+      return find.byType(PeopleSheet);
+    }
+
+    Finder inSheet(Finder sheet, String text) =>
+        find.descendant(of: sheet, matching: find.text(text));
+
+    testWidgets('greyed out before the last 10 minutes; a tap says when', (
+      tester,
+    ) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+      final sheet = await openSheet(tester);
+
+      final button = inSheet(sheet, 'Bekleyenleri dürt');
+      await tester.ensureVisible(button);
+      expect(button, findsOneWidget);
+      expect(
+        inSheet(
+          sheet,
+          'Anketin son 10 dakikasında açılır · 11:35. Her ankette bir kez.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(server.nudges, 0);
+      expect(
+        find.text('Dürtme anketin son 10 dakikasında açılır.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('in the window an admin nudges once, then sees who did', (
+      tester,
+    ) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server, now: _at(11, 38));
+      final sheet = await openSheet(tester);
+
+      // Mehmet is waiting; I am too, but I'm not nudged by my own tap.
+      expect(
+        inSheet(
+          sheet,
+          '1 kişiye senin adınla bildirim gider. Her ankette bir kez.',
+        ),
+        findsOneWidget,
+      );
+      final button = inSheet(sheet, 'Bekleyenleri dürt');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await _settle(tester);
+
+      expect(server.nudges, 1);
+      expect(find.text('1 kişiye bildirim gitti.'), findsOneWidget);
+      expect(inSheet(sheet, 'Bekleyenleri dürt'), findsNothing);
+      expect(
+        inSheet(sheet, 'Bekleyenleri sen dürttün · 11:38'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a poll of 10 minutes or less opens it in the last 5', (
+      tester,
+    ) async {
+      final server = _Server()
+        ..poll = Poll(
+          id: 7,
+          opensAt: _at(11, 35),
+          closesAt: _at(11, 45),
+          isClosed: false,
+        );
+      await _pump(tester, server, now: _at(11, 38));
+      final sheet = await openSheet(tester);
+
+      expect(
+        inSheet(
+          sheet,
+          'Anketin son 5 dakikasında açılır · 11:40. Her ankette bir kez.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('members see no button', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server, now: _at(11, 38), role: 'member');
+      final sheet = await openSheet(tester);
+      expect(inSheet(sheet, 'Bekleyenleri dürt'), findsNothing);
+    });
+
+    testWidgets('after a nudge everyone sees who nudged', (tester) async {
+      final server = _Server();
+      server.poll = Poll(
+        id: 7,
+        opensAt: _at(10, 30),
+        closesAt: _at(11, 45),
+        isClosed: false,
+        nudgedAt: _at(11, 38),
+        nudgedBy: 'u2',
+      );
+      await _pump(tester, server, now: _at(11, 40), role: 'member');
+      final sheet = await openSheet(tester);
+      expect(
+        inSheet(sheet, 'Ayşe bekleyenleri dürttü · 11:38'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a refused nudge shows the server reason', (tester) async {
+      final server = _Server()
+        ..poll = _openPoll()
+        ..nudgeError = const PostgrestException(message: 'nudge_already_sent');
+      await _pump(tester, server, now: _at(11, 38));
+      final sheet = await openSheet(tester);
+
+      final button = inSheet(sheet, 'Bekleyenleri dürt');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Bu ankette bekleyenler zaten dürtüldü.'),
+        findsOneWidget,
+      );
     });
   });
 

@@ -664,6 +664,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     VotersRow(
                       controller: _today,
                       repository: widget.repository,
+                      isAdmin: widget.active.isAdmin,
                     ),
                   ],
                 ],

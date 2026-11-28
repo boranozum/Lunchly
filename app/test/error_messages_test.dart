@@ -22,6 +22,22 @@ void main() {
       expect(isUnexpectedError(error), isFalse);
     });
 
+    test('nudge error codes (F-27)', () {
+      for (final code in [
+        'nudge_not_yet',
+        'nudge_already_sent',
+        'nobody_waiting',
+      ]) {
+        final error = PostgrestException(message: code);
+        expect(
+          errorMessage(l10n, error),
+          isNot(l10n.errorGeneric),
+          reason: code,
+        );
+        expect(isUnexpectedError(error), isFalse, reason: code);
+      }
+    });
+
     test('known auth error', () {
       final error = AuthException('Token has expired', code: 'otp_expired');
       expect(errorMessage(l10n, error), l10n.errorCodeExpired);

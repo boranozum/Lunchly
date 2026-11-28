@@ -142,10 +142,14 @@ class VotersRow extends StatelessWidget {
     super.key,
     required this.controller,
     required this.repository,
+    this.isAdmin = false,
   });
 
   final TodayController controller;
   final GroupRepository repository;
+
+  /// Admins can nudge everyone waiting from the sheet (F-27).
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -179,6 +183,7 @@ class VotersRow extends StatelessWidget {
           context,
           controller: controller,
           repository: repository,
+          isAdmin: isAdmin,
         ),
         borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(

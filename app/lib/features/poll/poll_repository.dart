@@ -40,6 +40,8 @@ class Poll {
     this.fallbackSeats,
     this.departedAt,
     this.departedBy,
+    this.nudgedAt,
+    this.nudgedBy,
   });
 
   final int id;
@@ -89,6 +91,20 @@ class Poll {
   /// When a driver (or an admin) pressed "Yola çıkıyoruz", and who.
   final DateTime? departedAt;
   final String? departedBy;
+
+  /// When an admin nudged everyone still waiting, and who (F-27). Once per
+  /// poll.
+  final DateTime? nudgedAt;
+  final String? nudgedBy;
+
+  /// Minutes before closing when admins can nudge (F-27): 10, or 5 when the
+  /// poll lasts 10 minutes or less.
+  int get nudgeMinutes =>
+      closesAt.difference(opensAt) <= const Duration(minutes: 10) ? 5 : 10;
+
+  /// From when admins can nudge (F-27).
+  DateTime get nudgeOpensAt =>
+      closesAt.subtract(Duration(minutes: nudgeMinutes));
 
   bool isOpenAt(DateTime now) => !isClosed && now.isBefore(closesAt);
 
@@ -141,6 +157,11 @@ class Poll {
       _ => null,
     },
     departedBy: json['departed_by'] as String?,
+    nudgedAt: switch (json['nudged_at']) {
+      final String at => DateTime.parse(at).toLocal(),
+      _ => null,
+    },
+    nudgedBy: json['nudged_by'] as String?,
   );
 
   /// The shape [Poll.fromJson] reads (for the offline cache).
@@ -181,6 +202,8 @@ class Poll {
     'fallback_seats': fallbackSeats,
     'departed_at': departedAt?.toUtc().toIso8601String(),
     'departed_by': departedBy,
+    'nudged_at': nudgedAt?.toUtc().toIso8601String(),
+    'nudged_by': nudgedBy,
   };
 }
 
@@ -433,7 +456,7 @@ class PollRepository {
           'id, status, opens_at, closes_at, closed_at, outcome, close_reason, '
           'winner_place_id, tie_break, closed_by, is_bad_weather, weather, '
           'is_manual, opened_by, fallback, fallback_place_id, fallback_going, '
-          'fallback_seats, departed_at, departed_by',
+          'fallback_seats, departed_at, departed_by, nudged_at, nudged_by',
         )
         .eq('group_id', groupId)
         .eq('poll_date', day)
@@ -748,6 +771,18 @@ class PollRepository {
 
   Future<void> forceClose(int pollId) =>
       _client.rpc<void>('force_close_poll', params: {'p_poll_id': pollId});
+
+  /// Nudges everyone who hasn't voted (admins only, once per poll, in its
+  /// last minutes; F-27). Returns how many were waiting. Raises
+  /// `nudge_not_yet`, `nudge_already_sent`, `nobody_waiting`, `poll_closed`
+  /// or `not_an_admin`.
+  Future<int> nudgeWaiting(int pollId) async {
+    final count = await _client.rpc<int>(
+      'nudge_waiting',
+      params: {'p_poll_id': pollId},
+    );
+    return count;
+  }
 
   /// Opens today's poll by hand (admins only): from [opensAt] (null: now)
   /// until [closesAt], with [placeIds] as the whole list or, when null, the

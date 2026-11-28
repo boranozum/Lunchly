@@ -139,6 +139,12 @@ String? _knownMessage(AppLocalizations l10n, Object error) {
         return l10n.errorPollNotOpenYet;
       case 'poll_already_open':
         return l10n.errorPollAlreadyOpen;
+      case 'nudge_not_yet':
+        return l10n.errorNudgeNotYet;
+      case 'nudge_already_sent':
+        return l10n.errorNudgeAlreadySent;
+      case 'nobody_waiting':
+        return l10n.errorNobodyWaiting;
     }
   }
   return null;

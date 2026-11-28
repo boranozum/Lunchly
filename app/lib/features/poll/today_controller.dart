@@ -815,6 +815,15 @@ class TodayController extends ChangeNotifier {
     await load();
   }
 
+  /// Nudges everyone still waiting (F-27); returns how many were waiting.
+  Future<int> nudgeWaiting() async {
+    final poll = _snapshot?.poll;
+    if (poll == null) return 0;
+    final count = await polls.nudgeWaiting(poll.id);
+    await load();
+    return count;
+  }
+
   @override
   void notifyListeners() {
     if (!_disposed) super.notifyListeners();

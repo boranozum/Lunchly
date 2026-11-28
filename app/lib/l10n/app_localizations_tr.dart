@@ -3079,6 +3079,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String get peopleFootClosed => 'Anket kapandı; bunlar son oylar.';
 
   @override
+  String get nudgeButton => 'Bekleyenleri dürt';
+
+  @override
+  String nudgeHintOpen(int count) {
+    return '$count kişiye senin adınla bildirim gider. Her ankette bir kez.';
+  }
+
+  @override
+  String nudgeHintLater(int minutes, String time) {
+    return 'Anketin son $minutes dakikasında açılır · $time. Her ankette bir kez.';
+  }
+
+  @override
+  String nudgeNotYet(int minutes) {
+    return 'Dürtme anketin son $minutes dakikasında açılır.';
+  }
+
+  @override
+  String nudgeSent(int count) {
+    return '$count kişiye bildirim gitti.';
+  }
+
+  @override
+  String nudgedByMe(String time) {
+    return 'Bekleyenleri sen dürttün · $time';
+  }
+
+  @override
+  String nudgedBy(String name, String time) {
+    return '$name bekleyenleri dürttü · $time';
+  }
+
+  @override
   String get placesImportSection => 'DİĞER GRUPLARINDAN';
 
   @override
@@ -3242,6 +3275,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorPollAlreadyOpen => 'Anket açıldı; artık iptal edilemez.';
+
+  @override
+  String get errorNudgeNotYet => 'Dürtme anketin son dakikalarında açılır.';
+
+  @override
+  String get errorNudgeAlreadySent => 'Bu ankette bekleyenler zaten dürtüldü.';
+
+  @override
+  String get errorNobodyWaiting => 'Oy bekleyen kimse kalmadı.';
 
   @override
   String get manualPollsEyebrow => 'Bu grupta anketler elle açılır';

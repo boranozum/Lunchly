@@ -5300,6 +5300,48 @@ abstract class AppLocalizations {
   /// **'Anket kapandı; bunlar son oylar.'**
   String get peopleFootClosed;
 
+  /// No description provided for @nudgeButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyenleri dürt'**
+  String get nudgeButton;
+
+  /// No description provided for @nudgeHintOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişiye senin adınla bildirim gider. Her ankette bir kez.'**
+  String nudgeHintOpen(int count);
+
+  /// No description provided for @nudgeHintLater.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anketin son {minutes} dakikasında açılır · {time}. Her ankette bir kez.'**
+  String nudgeHintLater(int minutes, String time);
+
+  /// No description provided for @nudgeNotYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dürtme anketin son {minutes} dakikasında açılır.'**
+  String nudgeNotYet(int minutes);
+
+  /// No description provided for @nudgeSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişiye bildirim gitti.'**
+  String nudgeSent(int count);
+
+  /// No description provided for @nudgedByMe.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyenleri sen dürttün · {time}'**
+  String nudgedByMe(String time);
+
+  /// No description provided for @nudgedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} bekleyenleri dürttü · {time}'**
+  String nudgedBy(String name, String time);
+
   /// No description provided for @placesImportSection.
   ///
   /// In tr, this message translates to:
@@ -5533,6 +5575,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Anket açıldı; artık iptal edilemez.'**
   String get errorPollAlreadyOpen;
+
+  /// No description provided for @errorNudgeNotYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dürtme anketin son dakikalarında açılır.'**
+  String get errorNudgeNotYet;
+
+  /// No description provided for @errorNudgeAlreadySent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ankette bekleyenler zaten dürtüldü.'**
+  String get errorNudgeAlreadySent;
+
+  /// No description provided for @errorNobodyWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oy bekleyen kimse kalmadı.'**
+  String get errorNobodyWaiting;
 
   /// No description provided for @manualPollsEyebrow.
   ///
