@@ -144,16 +144,42 @@ class _HomeScreenState extends State<HomeScreen> {
         hasCar: widget.profile.carSeats != null,
       );
       if (pages.isNotEmpty && mounted) {
-        await FeatureTourScreen.show(
-          context,
-          pages: pages,
-          note: notes.first,
-          myName: widget.profile.displayName,
-          actions: TourActions(
-            onTransport: () => _pushGroupSettings(openTravel: true),
-            onCarProfile: _openCar,
-          ),
-        );
+        // Reloading the groups replaces this screen, so a change made from
+        // the tour reloads only once the tour and the list are done. The
+        // actions open from the tour's own context.
+        final profile = widget.profile;
+        final repository = widget.repository;
+        final reload = widget.onGroupsChanged;
+        var changed = false;
+        try {
+          await FeatureTourScreen.show(
+            context,
+            pages: pages,
+            note: notes.first,
+            myName: profile.displayName,
+            actions: TourActions(
+              onTransport: (ctx) => _pushGroupSettings(
+                ctx,
+                openTravel: true,
+                onChanged: () => changed = true,
+              ),
+              onCarProfile: (ctx) async {
+                final saved = await CarSheet.show(
+                  ctx,
+                  profile: profile,
+                  repository: repository,
+                );
+                if (saved != null) changed = true;
+              },
+            ),
+          );
+          if (mounted) {
+            await WhatsNewSheet.show(context, notes: notes, service: service);
+          }
+        } finally {
+          if (changed) reload();
+        }
+        return;
       }
       if (mounted) {
         await WhatsNewSheet.show(context, notes: notes, service: service);
@@ -161,16 +187,6 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (_) {
       // A changelog isn't worth an error message.
     }
-  }
-
-  /// Profile › Araba, from the feature tour.
-  Future<void> _openCar() async {
-    final saved = await CarSheet.show(
-      context,
-      profile: widget.profile,
-      repository: widget.repository,
-    );
-    if (saved != null) widget.onGroupsChanged();
   }
 
   /// A vote queued offline was refused by the server once it got there
@@ -493,24 +509,31 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Closes the schedule sheet and opens group settings in its place.
   void _openGroupSettings() {
     Navigator.of(context).pop();
-    _pushGroupSettings();
+    _pushGroupSettings(context);
   }
 
   /// Group settings; with [openTravel], straight on Ulaşım (the cars switch).
-  Future<void> _pushGroupSettings({bool openTravel = false}) =>
-      GroupSettingsScreen.push(
-        context,
-        group: widget.active.group,
-        repository: widget.repository,
-        onChanged: widget.onGroupsChanged,
-        onLeft: widget.onGroupsChanged,
-        onOpenPlaces: () => PlacesScreen.push(
-          context,
-          group: widget.active.group,
-          repository: widget.placesRepository,
-        ),
-        openTravel: openTravel,
-      );
+  /// [onChanged] defaults to reloading the groups, which replaces this
+  /// screen; the feature tour defers that.
+  Future<void> _pushGroupSettings(
+    BuildContext context, {
+    bool openTravel = false,
+    VoidCallback? onChanged,
+  }) {
+    final group = widget.active.group;
+    final places = widget.placesRepository;
+    final reload = widget.onGroupsChanged;
+    return GroupSettingsScreen.push(
+      context,
+      group: group,
+      repository: widget.repository,
+      onChanged: onChanged ?? reload,
+      onLeft: reload,
+      onOpenPlaces: () =>
+          PlacesScreen.push(context, group: group, repository: places),
+      openTravel: openTravel,
+    );
+  }
 
   Future<void> _openProfile() async {
     setState(() => _profileOpen = true);
@@ -718,7 +741,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ratings: widget.ratingRepository,
                   isAdmin: widget.active.isAdmin,
                   onOpenTransport: widget.active.isAdmin
-                      ? () => _pushGroupSettings(openTravel: true)
+                      ? () => _pushGroupSettings(context, openTravel: true)
                       : null,
                   onOpenPoll: widget.active.isAdmin ? _openPoll : null,
                   onCancelScheduled: widget.active.isAdmin

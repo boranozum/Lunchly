@@ -10,11 +10,11 @@ import 'release_notes.dart';
 class TourActions {
   const TourActions({required this.onTransport, required this.onCarProfile});
 
-  /// Group settings › Ulaşım (admins).
-  final Future<void> Function() onTransport;
+  /// Group settings › Ulaşım (admins). Each gets the tour's own context.
+  final Future<void> Function(BuildContext context) onTransport;
 
   /// Profile › Araba.
-  final Future<void> Function() onCarProfile;
+  final Future<void> Function(BuildContext context) onCarProfile;
 }
 
 /// The pages of [notes]' tours that apply here: for this role, minus the
@@ -101,7 +101,7 @@ class _FeatureTourScreenState extends State<FeatureTourScreen> {
     if (action != null) {
       setState(() => _busy = true);
       try {
-        await action();
+        await action(context);
       } finally {
         if (mounted) setState(() => _busy = false);
       }

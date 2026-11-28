@@ -121,7 +121,7 @@ void main() {
     Future<List<String>> pump(
       WidgetTester tester,
       List<TourPage> pages, {
-      Future<void> Function()? onTransport,
+      Future<void> Function(BuildContext)? onTransport,
     }) async {
       final calls = <String>[];
       await tester.pumpWidget(
@@ -136,8 +136,8 @@ void main() {
                   myName: 'Boran',
                   actions: TourActions(
                     onTransport:
-                        onTransport ?? () async => calls.add('transport'),
-                    onCarProfile: () async => calls.add('car'),
+                        onTransport ?? (_) async => calls.add('transport'),
+                    onCarProfile: (_) async => calls.add('car'),
                   ),
                 ),
                 child: const Text('aç'),
@@ -206,7 +206,7 @@ void main() {
       await pump(
         tester,
         [_admin, _car],
-        onTransport: () async {
+        onTransport: (_) async {
           await Future<void>.delayed(const Duration(seconds: 1));
           done = true;
         },

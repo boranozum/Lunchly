@@ -58,6 +58,9 @@ SupabaseClient _client() => SupabaseClient(
 
 /// What the "server" holds for today. Both fake repositories share it.
 class _Server {
+  /// Seats passed to set_car.
+  final cars = <int?>[];
+
   final savedNames = <String>[];
   Poll? poll;
   final votes = <String, Step1Choice>{'u2': Step1Choice.cafeteria};
@@ -300,6 +303,9 @@ class _FakeGroups extends GroupRepository {
   final _Server server;
 
   @override
+  Future<void> setCar(int? seats) async => server.cars.add(seats);
+
+  @override
   Future<Map<String, int>> fetchMemberCounts(Iterable<String> groupIds) async =>
       {'g1': 4, 'g2': 14};
 
@@ -360,6 +366,7 @@ Future<List<Group>> _pump(
   // Off to keep what an earlier pump saved on the device (F-103 cache).
   bool resetPrefs = true,
   ReleaseNotesService? releaseNotes,
+  VoidCallback? onGroupsChanged,
 }) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
@@ -396,7 +403,7 @@ Future<List<Group>> _pump(
         historyRepository: HistoryRepository(_client()),
         ratingRepository: RatingRepository(_client()),
         onGroupSelected: selected.add,
-        onGroupsChanged: () {},
+        onGroupsChanged: onGroupsChanged ?? () {},
         openGroupSheet: openGroupSheet,
         releaseNotes: releaseNotes,
         clock: () => now ?? _at(11, 7),
@@ -816,6 +823,47 @@ void main() {
       );
       expect(find.text('Üye sayfası'), findsOneWidget);
       expect(find.text('Yönetici sayfası'), findsNothing);
+    });
+
+    testWidgets('a change made from the tour reloads the groups only after '
+        'the tour and the list (reloading replaces the home screen)', (
+      tester,
+    ) async {
+      final server = _Server();
+      var reloads = 0;
+      await _pump(
+        tester,
+        server,
+        now: _at(9, 0),
+        onGroupsChanged: () => reloads++,
+        releaseNotes: ReleaseNotesService(
+          loadJson: () async => '''
+[{"build": 8, "version": "1.0.0", "date": "2026-11-28",
+  "tour": [
+    {"audience": "all", "art": "car_profile", "action": "car_profile", "skip_if": "has_car",
+     "tr": {"eyebrow": "ARABAN VAR MI?", "title": "Arabanı profiline ekle", "body": "Gövde", "cta": "Arabanı ekle"},
+     "en": {"eyebrow": "CAR?", "title": "Add your car", "body": "Body", "cta": "Add your car"}}
+  ],
+  "items": [{"icon": "car", "tr": {"title": "Arabalar ve koltuklar", "body": "Gövde"},
+             "en": {"title": "Cars and seats", "body": "Body"}}]}]
+''',
+          installedBuild: () async => 8,
+        ),
+      );
+      await tester.tap(find.text('Arabanı ekle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Arabam var'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(server.cars, [5]);
+      expect(find.byType(FeatureTourScreen), findsNothing);
+      expect(find.byType(WhatsNewSheet), findsOneWidget);
+      expect(reloads, 0);
+
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      expect(reloads, 1);
     });
 
     testWidgets('admins of a group with cars already on get no tour', (
