@@ -83,8 +83,8 @@ export function messageFor(job: Job, locale: string): Text {
     }
     case "rating":
       return en
-        ? t(`How was ${job.place_name ?? "lunch"}?`, "Tap to rate it 👍 or 👎.")
-        : t(`${job.place_name ?? "Öğle yemeği"} nasıldı?`, "Dokun, 👍 ya da 👎 ile değerlendir.");
+        ? t(`How was ${job.place_name ?? "lunch"}?`, "Tap to rate it 1–5 stars.")
+        : t(`${job.place_name ?? "Öğle yemeği"} nasıldı?`, "Dokun, 1–5 yıldızla değerlendir.");
     case "car_driver": {
       const p = job.payload ?? {};
       const place = job.place_name ?? (en ? "Lunch" : "Öğle yemeği");
