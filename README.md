@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/logo/final/lunchly-horizontal-reversed.svg">
+    <img src="design/logo/final/lunchly-horizontal.svg" alt="Lunchly" width="420">
+  </picture>
+</p>
+
 # Lunchly
 
 Lunchly is a mobile app for iOS and Android that helps an office group decide where to have lunch each workday.
