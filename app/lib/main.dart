@@ -20,6 +20,14 @@ import 'features/menu/share_intake.dart';
 import 'features/update/update_gate.dart';
 import 'l10n/app_localizations.dart';
 
+/// Errors gotrue puts on the auth stream. A token refresh that fails for lack
+/// of network is retried on the next auto-refresh tick, so it isn't reported;
+/// without this handler it reached [PlatformDispatcher.onError] as a fatal.
+void _onAuthStreamError(Object error, StackTrace stack) {
+  if (error is AuthRetryableFetchException) return;
+  CrashReporting.recordError(error, stack);
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // First, so that crash reports cover the rest of start-up.
@@ -36,7 +44,7 @@ Future<void> main() async {
     CrashReporting.setUser(state.session?.user.id);
     // Back to the device language after signing out.
     if (state.event == AuthChangeEvent.signedOut) appLocale.value = null;
-  });
+  }, onError: _onAuthStreamError);
 
   await PushNotifications.init(); // Android only for now
   await loadThemeMode();
