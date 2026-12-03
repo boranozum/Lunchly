@@ -25,6 +25,7 @@
 // enabled (the same key the `geo` function uses).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { logUsage } from "../_shared/usage.ts";
 
 const GOOGLE_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY") ?? "";
 const SEARCH_RESULTS = 8;
@@ -140,7 +141,7 @@ function toResult(p: any, office: LatLng | null, walkLimit: number) {
   };
 }
 
-async function google(path: string, body: unknown) {
+async function google(path: string, body: unknown, groupId: string) {
   const res = await fetch(`https://places.googleapis.com/v1/places:${path}`, {
     method: "POST",
     headers: {
@@ -150,6 +151,7 @@ async function google(path: string, body: unknown) {
     },
     body: JSON.stringify(body),
   });
+  await logUsage({ provider: "google_places", operation: path, ok: res.ok, groupId });
   if (!res.ok) throw new Error(`places ${path} ${res.status}: ${await res.text()}`);
   // deno-lint-ignore no-explicit-any
   return ((await res.json()).places ?? []) as any[];
@@ -162,6 +164,7 @@ async function routeMinutes(
   to: LatLng[],
   mode: "WALK" | "DRIVE",
   timeZone: string,
+  groupId: string,
 ): Promise<(number | null)[]> {
   const waypoint = (p: LatLng) => ({
     waypoint: { location: { latLng: { latitude: p.lat, longitude: p.lng } } },
@@ -185,6 +188,14 @@ async function routeMinutes(
       }),
     },
   );
+  // Billed per element: one origin × the destinations.
+  await logUsage({
+    provider: "google_routes",
+    operation: `matrix_${mode.toLowerCase()}`,
+    units: to.length,
+    ok: res.ok,
+    groupId,
+  });
   if (!res.ok) throw new Error(`routes ${mode} ${res.status}: ${await res.text()}`);
   const out: (number | null)[] = to.map(() => null);
   // deno-lint-ignore no-explicit-any
@@ -264,8 +275,8 @@ Deno.serve(async (req) => {
     let drive: (number | null)[];
     try {
       [walk, drive] = await Promise.all([
-        routeMinutes(office, points, "WALK", timeZone),
-        routeMinutes(office, points, "DRIVE", timeZone),
+        routeMinutes(office, points, "WALK", timeZone, body.groupId as string),
+        routeMinutes(office, points, "DRIVE", timeZone, body.groupId as string),
       ]);
     } catch (e) {
       console.error(e);
@@ -305,7 +316,7 @@ Deno.serve(async (req) => {
         regionCode: "TR",
         pageSize: SEARCH_RESULTS,
         ...(circle ? { locationBias: { circle } } : {}),
-      });
+      }, body.groupId);
       return json({ results: places.map((p) => toResult(p, office, walkLimit)) });
     }
     if (body.action === "nearby") {
@@ -318,7 +329,7 @@ Deno.serve(async (req) => {
         languageCode: lang,
         regionCode: "TR",
         locationRestriction: { circle: { ...circle, radius: 1200 } },
-      });
+      }, body.groupId);
       return json({ results: places.map((p) => toResult(p, office, walkLimit)) });
     }
     return json({ error: "invalid_request" }, 400);

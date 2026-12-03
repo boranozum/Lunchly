@@ -18,6 +18,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
+import { geminiTokens, logUsage } from "../_shared/usage.ts";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const CATEGORIES = ["soup", "main", "side", "dessert", "other"] as const;
@@ -51,6 +52,7 @@ class MenuError extends Error {
 async function gemini(
   parts: unknown[],
   schema: Record<string, unknown>,
+  usage: { operation: "menu_read" | "menu_translate"; groupId: string },
 ): Promise<unknown> {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) throw new MenuError("menu_not_configured", 503);
@@ -73,10 +75,12 @@ async function gemini(
   );
   if (!res.ok) {
     console.error(`gemini ${res.status}: ${await res.text()}`);
+    await logUsage({ provider: "gemini", ...usage, ok: false });
     throw new MenuError("menu_read_failed", 502);
   }
 
   const body = await res.json();
+  await logUsage({ provider: "gemini", ...usage, ...geminiTokens(body) });
   const candidate = body.candidates?.[0];
   if (!candidate || candidate.finishReason !== "STOP") {
     console.error(
@@ -227,6 +231,7 @@ Deno.serve(async (req) => {
           { text: readPrompt(images.length) },
         ],
         READ_SCHEMA,
+        { operation: "menu_read", groupId },
       );
       return json(cleanItems(raw));
     }
@@ -244,6 +249,7 @@ Deno.serve(async (req) => {
             '(yogurt with cucumber)".\n\n' + JSON.stringify(names),
         }],
         TRANSLATE_SCHEMA,
+        { operation: "menu_translate", groupId },
       ) as { names_en?: unknown };
       const out = Array.isArray(raw.names_en) ? raw.names_en : [];
       return json({

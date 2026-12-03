@@ -10,6 +10,7 @@
 // Geocoding API enabled. Only signed-in users may call it.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { logUsage } from "../_shared/usage.ts";
 
 const GOOGLE_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY") ?? "";
 const MAX_RESULTS = 5;
@@ -53,6 +54,7 @@ async function search(query: string, lang: string, near?: LatLng) {
     },
     body: JSON.stringify(body),
   });
+  await logUsage({ provider: "google_places", operation: "geo_search", ok: res.ok });
   if (!res.ok) throw new Error(`places ${res.status}: ${await res.text()}`);
   const data = await res.json();
   // deno-lint-ignore no-explicit-any
@@ -74,8 +76,13 @@ async function reverse(lat: number, lng: number, lang: string) {
   url.searchParams.set("language", lang);
   url.searchParams.set("key", GOOGLE_KEY);
   const res = await fetch(url);
+  const data = res.ok ? await res.json() : null;
+  await logUsage({
+    provider: "google_geocode",
+    operation: "reverse",
+    ok: res.ok && (data.status === "OK" || data.status === "ZERO_RESULTS"),
+  });
   if (!res.ok) throw new Error(`geocode ${res.status}`);
-  const data = await res.json();
   if (data.status !== "OK" && data.status !== "ZERO_RESULTS") {
     throw new Error(`geocode ${data.status}`);
   }

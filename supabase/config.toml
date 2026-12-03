@@ -451,3 +451,6 @@ verify_jwt = false
 
 [functions.feedback-notion]
 verify_jwt = false
+
+[functions.daily-report]
+verify_jwt = false
