@@ -68,6 +68,19 @@ class _Server {
   final skipDays = <DateTime, SkipDay>{};
   final cast = <Step1Choice>[];
   final absentCalls = <bool>[];
+
+  /// Away by default ("Genelde katılmıyorum"), joined today, and the calls.
+  final watchers = <String>{};
+  final joined = <String>{};
+  final watcherCalls = <bool>[];
+  int joinCalls = 0;
+
+  /// What the server does on any poll action: a watcher joins for the day.
+  void joinOnVote() {
+    absent.remove('u1');
+    if (watchers.contains('u1')) joined.add('u1');
+  }
+
   int forceCloses = 0;
   Object? voteError;
 
@@ -142,6 +155,8 @@ class _FakePolls extends PollRepository {
       members: _members,
       votes: {...server.votes},
       absent: {...server.absent},
+      watchers: {...server.watchers},
+      joined: {...server.joined},
       skipDays: {...server.skipDays},
       candidates: [...server.candidates],
       approvals: {
@@ -156,6 +171,7 @@ class _FakePolls extends PollRepository {
   @override
   Future<void> setApproval(int pollId, int placeId, bool approved) async {
     server.checkOnline();
+    server.joinOnVote();
     if (approved) {
       (server.approvals[placeId] ??= {})['u1'] ??= false;
     } else {
@@ -185,6 +201,7 @@ class _FakePolls extends PollRepository {
     if (server.voteError != null) throw server.voteError!;
     server.cast.add(choice);
     server.votes['u1'] = choice;
+    server.joinOnVote();
   }
 
   @override
@@ -336,9 +353,37 @@ class _FakeGroups extends GroupRepository {
     server.absentCalls.add(absent);
     if (absent) {
       server.absent.add('u1');
+      server.joined.remove('u1');
       server.votes.remove('u1');
     } else {
       server.absent.remove('u1');
+    }
+  }
+
+  @override
+  Future<DayStatus> fetchDayStatus(String groupId, DateTime day) async =>
+      DayStatus(
+        absent: server.absent.contains('u1'),
+        watcher: server.watchers.contains('u1'),
+        joined: server.joined.contains('u1'),
+      );
+
+  @override
+  Future<void> joinDay(String groupId, DateTime day) async {
+    server.joinCalls++;
+    server.absent.remove('u1');
+    server.joined.add('u1');
+  }
+
+  @override
+  Future<void> setAwayByDefault(String groupId, bool on) async {
+    server.watcherCalls.add(on);
+    if (on) {
+      server.watchers.add('u1');
+      if (server.votes.containsKey('u1')) server.joined.add('u1');
+    } else {
+      server.watchers.remove('u1');
+      server.joined.remove('u1');
     }
   }
 }
@@ -597,6 +642,8 @@ void main() {
       await _pump(tester, server);
 
       await _openGroupSheet(tester);
+      await tester.ensureVisible(find.text('Anketi şimdi kapat'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Anketi şimdi kapat'));
       await tester.pumpAndSettle();
       expect(find.text('Anket şimdi kapansın mı?'), findsOneWidget);
@@ -614,6 +661,115 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Afiyet olsun!'), findsOneWidget);
+    });
+  });
+
+  group('watcher: away by default (frames 153–157)', () {
+    testWidgets('a watcher is not counted; a vote joins for today', (
+      tester,
+    ) async {
+      final server = _Server()
+        ..poll = _openPoll()
+        ..watchers.add('u1');
+      await _pump(tester, server);
+
+      expect(find.text('Bu grupta izleyicisin'), findsOneWidget);
+      // Ayşe voted; Mehmet waits; Selin is out; I'm watching.
+      expect(_rich('1/2 oy verdi'), findsOneWidget);
+      expect(_rich('Sen izliyorsun · Selin katılmıyor'), findsOneWidget);
+      expect(find.text('Bugün katılmıyorum'), findsNothing);
+
+      await tester.tap(find.text('Dışarı'));
+      await tester.pump();
+      expect(
+        find.text('Bugün katılıyorsun. Yarın yine izleyici olursun.'),
+        findsOneWidget,
+      );
+      await _settle(tester);
+      expect(server.cast, [Step1Choice.outside]);
+      expect(server.joined, {'u1'});
+      expect(find.text('Bu grupta izleyicisin'), findsNothing);
+      expect(find.text('Yarın yine izleyici olursun.'), findsOneWidget);
+      expect(_rich('2/3 oy verdi'), findsOneWidget);
+    });
+
+    testWidgets('"Bugün katılıyorum" joins without voting', (tester) async {
+      final server = _Server()
+        ..poll = _openPoll()
+        ..watchers.add('u1');
+      await _pump(tester, server);
+
+      await tester.tap(find.text('Bugün katılıyorum'));
+      await _settle(tester);
+      expect(server.joinCalls, 1);
+      expect(server.absentCalls, isEmpty);
+      expect(find.text('Bugün katılıyorsun'), findsOneWidget);
+      expect(_rich('1/3 oy verdi'), findsOneWidget);
+    });
+
+    testWidgets('turned on from the group sheet', (tester) async {
+      final server = _Server()..poll = _openPoll();
+      await _pump(tester, server);
+      await _openGroupSheet(tester);
+
+      expect(find.text('Bugün katılmıyorum'), findsOneWidget);
+      await tester.tap(find.text('Genelde katılmıyorum'));
+      await tester.pumpAndSettle();
+      expect(server.watcherCalls, [true]);
+      expect(
+        find.text('İzleyici oldun. Oy verdiğin gün katılmış sayılırsın.'),
+        findsOneWidget,
+      );
+      // The today row turns into "Bugün katılıyorum", off.
+      // The Today banner behind the sheet shows it too.
+      expect(find.text('Bugün katılmıyorum'), findsNothing);
+      expect(find.text('Bugün katılıyorum'), findsNWidgets(2));
+      final today = tester.widget<Switch>(find.byType(Switch).first);
+      expect(today.value, isFalse);
+
+      // Joining from the sheet.
+      await tester.tap(find.text('Bugün katılıyorum').last);
+      await tester.pumpAndSettle();
+      expect(server.joinCalls, 1);
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+      await _settle(tester);
+    });
+
+    testWidgets('turned on after voting keeps today joined', (tester) async {
+      final server = _Server()
+        ..poll = _openPoll()
+        ..votes['u1'] = Step1Choice.outside;
+      await _pump(tester, server);
+      await _openGroupSheet(tester);
+
+      await tester.tap(find.text('Genelde katılmıyorum'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('İzleyici oldun. Bugün oy verdiğin için bugün katılıyorsun.'),
+        findsOneWidget,
+      );
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+      await _settle(tester);
+    });
+
+    testWidgets('the people sheet lists watchers on their own', (tester) async {
+      final server = _Server()
+        ..poll = _openPoll()
+        ..watchers.add('u3');
+      await _pump(tester, server);
+
+      expect(_rich('1/2 oy verdi'), findsOneWidget);
+      expect(_rich('Selin katılmıyor · 1 izliyor'), findsOneWidget);
+      await tester.tap(_rich('1/2 oy verdi'));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(PeopleSheet);
+      Finder inSheet(String text) =>
+          find.descendant(of: sheet, matching: find.textContaining(text));
+
+      expect(inSheet('İZLİYOR · 1'), findsOneWidget);
+      expect(inSheet('· 1 izliyor'), findsOneWidget);
+      expect(inSheet('Genelde katılmıyorlar.'), findsOneWidget);
+      expect(inSheet('HENÜZ OY VERMEDİ · 1'), findsOneWidget);
     });
   });
 
@@ -1052,7 +1208,7 @@ void main() {
     // Global settings stay in the profile sheet.
     expect(find.text('Tema'), findsNothing);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(Switch).first);
     await tester.pumpAndSettle();
     expect(server.absentCalls, [true]);
     // The toast shows on top of the open sheet, not behind it.

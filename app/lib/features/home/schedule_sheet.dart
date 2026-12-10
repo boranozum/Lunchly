@@ -152,6 +152,8 @@ class ScheduleSheet extends StatelessWidget {
               line: switch (phase) {
                 TodayPhase.open when controller.isAbsent =>
                   l10n.scheduleLineAbsent,
+                TodayPhase.open when controller.isWatching =>
+                  l10n.scheduleLineWatching,
                 TodayPhase.open when controller.myVote != null =>
                   l10n.scheduleLineVoted,
                 TodayPhase.open => l10n.scheduleLineNotVoted,

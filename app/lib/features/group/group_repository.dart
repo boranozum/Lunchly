@@ -253,6 +253,32 @@ class AccountDeletionBlocked implements Exception {
 
 /// Profile and group membership calls. Writes go through RPCs (see
 /// supabase/migrations/*_multi_group.sql); errors carry snake_case codes.
+/// The user's day in one group: out ([absent]), away by default
+/// ([watcher]) and, for a watcher, joined today ([joined]).
+class DayStatus {
+  const DayStatus({
+    required this.absent,
+    required this.watcher,
+    required this.joined,
+  });
+
+  final bool absent;
+  final bool watcher;
+  final bool joined;
+
+  /// A watcher who hasn't joined today.
+  bool get watching => watcher && !joined && !absent;
+
+  /// Not counted today, either way.
+  bool get out => absent || watching;
+
+  DayStatus copyWith({bool? absent, bool? watcher, bool? joined}) => DayStatus(
+    absent: absent ?? this.absent,
+    watcher: watcher ?? this.watcher,
+    joined: joined ?? this.joined,
+  );
+}
+
 class GroupRepository {
   GroupRepository(this._client);
 
@@ -480,6 +506,45 @@ class GroupRepository {
       await _client.from('absences').delete().match(key);
     }
   }
+
+  /// Whether the user is out today, away by default ("Genelde katılmıyorum")
+  /// or joined today, in one group.
+  Future<DayStatus> fetchDayStatus(String groupId, DateTime day) async {
+    final absent = isAbsent(groupId, day);
+    final member = _client
+        .from('group_members')
+        .select('away_by_default')
+        .eq('group_id', groupId)
+        .eq('user_id', _uid)
+        .maybeSingle();
+    final joined = _client
+        .from('day_joins')
+        .select('joined_on')
+        .eq('group_id', groupId)
+        .eq('user_id', _uid)
+        .eq('joined_on', _dateKey(day))
+        .maybeSingle();
+    return DayStatus(
+      absent: await absent,
+      watcher: (await member)?['away_by_default'] == true,
+      joined: await joined != null,
+    );
+  }
+
+  /// A watcher joins for [day]. The server also drops the day's absence.
+  Future<void> joinDay(String groupId, DateTime day) =>
+      _client.from('day_joins').upsert({
+        'group_id': groupId,
+        'user_id': _uid,
+        'joined_on': _dateKey(day),
+      }, ignoreDuplicates: true);
+
+  /// Out by default in this group, joining only on days the user votes or
+  /// says so. Turning it on after voting today keeps today joined.
+  Future<void> setAwayByDefault(String groupId, bool on) => _client.rpc<void>(
+    'set_away_by_default',
+    params: {'p_group_id': groupId, 'p_on': on},
+  );
 
   final _avatarUrls = <String, String>{};
 

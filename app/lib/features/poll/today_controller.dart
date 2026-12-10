@@ -417,12 +417,48 @@ class TodayController extends ChangeNotifier {
 
   bool get isAbsent => _snapshot?.absent.contains(myId) ?? false;
 
+  /// Away by default in this group ("Genelde katılmıyorum").
+  bool get isWatcher => _snapshot?.watchers.contains(myId) ?? false;
+
+  /// The user is a watcher who hasn't joined today (see [watching]).
+  bool get isWatching => watching(myId);
+
+  /// A watcher who joined today, by voting or "Bugün katılıyorum".
+  bool get isWatcherJoined => isWatcher && !isWatching && !isAbsent;
+
+  /// [id] is away by default and hasn't joined today: no join, no vote, and
+  /// not marked out (that's [absentMembers]). A vote joins on the server;
+  /// counting it here shows that before the refresh.
+  bool watching(String id) {
+    final s = _snapshot;
+    if (s == null || !s.watchers.contains(id)) return false;
+    return !s.joined.contains(id) &&
+        !s.absent.contains(id) &&
+        !s.votes.containsKey(id) &&
+        !s.approvals.values.any((a) => a.containsKey(id));
+  }
+
+  /// The user's day in this group, for the group sheet.
+  DayStatus? get myDayStatus => _snapshot == null
+      ? null
+      : DayStatus(
+          absent: isAbsent,
+          watcher: isWatcher,
+          joined: isWatcher && !isWatching,
+        );
+
   Step1Choice? get myVote => _snapshot?.votes[myId];
 
-  /// Members not out today; they make up the vote count.
+  /// Members not out or watching today; they make up the vote count.
   List<Profile> get available => [
     for (final m in _snapshot?.members ?? const <Profile>[])
-      if (!_snapshot!.absent.contains(m.id)) m,
+      if (!_snapshot!.absent.contains(m.id) && !watching(m.id)) m,
+  ];
+
+  /// Watchers who haven't joined today.
+  List<Profile> get watchingMembers => [
+    for (final m in _snapshot?.members ?? const <Profile>[])
+      if (watching(m.id)) m,
   ];
 
   List<Profile> get absentMembers => [
@@ -604,14 +640,21 @@ class TodayController extends ChangeNotifier {
   }
 
   /// Marks the user out (or back in) for today in this group. Going out also
-  /// withdraws their votes, Step 2 included (the server does the same).
+  /// withdraws their votes, Step 2 included (the server does the same). For a
+  /// watcher, back in means joined today.
   Future<void> setAbsent(bool absent) async {
     final snapshot = _snapshot;
     if (snapshot == null) return;
+    final watcher = isWatcher;
     _snapshot = snapshot.copyWith(
       absent: absent
           ? {...snapshot.absent, myId}
           : ({...snapshot.absent}..remove(myId)),
+      joined: absent
+          ? ({...snapshot.joined}..remove(myId))
+          : watcher
+          ? {...snapshot.joined, myId}
+          : null,
       votes: absent ? ({...snapshot.votes}..remove(myId)) : null,
       approvals: absent
           ? {
@@ -622,7 +665,41 @@ class TodayController extends ChangeNotifier {
     );
     notifyListeners();
     try {
-      await groups.setAbsent(group.id, _today, absent);
+      if (!absent && watcher) {
+        await groups.joinDay(group.id, _today);
+      } else {
+        await groups.setAbsent(group.id, _today, absent);
+      }
+    } catch (e) {
+      if (!_disposed) {
+        if (isNetworkError(e)) _wentOffline();
+        _snapshot = snapshot;
+        notifyListeners();
+      }
+      rethrow;
+    }
+    refreshSoon();
+  }
+
+  /// Turns "Genelde katılmıyorum" on or off for this group. Turning it on
+  /// after voting today keeps today joined (the server does the same).
+  Future<void> setWatcher(bool on) async {
+    final snapshot = _snapshot;
+    if (snapshot == null) return;
+    final voted =
+        snapshot.votes.containsKey(myId) ||
+        snapshot.approvals.values.any((a) => a.containsKey(myId));
+    _snapshot = snapshot.copyWith(
+      watchers: on
+          ? {...snapshot.watchers, myId}
+          : ({...snapshot.watchers}..remove(myId)),
+      joined: on && voted
+          ? {...snapshot.joined, myId}
+          : ({...snapshot.joined}..remove(myId)),
+    );
+    notifyListeners();
+    try {
+      await groups.setAwayByDefault(group.id, on);
     } catch (e) {
       if (!_disposed) {
         if (isNetworkError(e)) _wentOffline();

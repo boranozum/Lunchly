@@ -139,6 +139,8 @@ Map<String, dynamic> todaySnapshotToJson(TodaySnapshot s) => {
   'members': [for (final m in s.members) m.toJson()],
   'votes': {for (final e in s.votes.entries) e.key: e.value.name},
   'absent': s.absent.toList(),
+  'watchers': s.watchers.toList(),
+  'joined': s.joined.toList(),
   'skip_days': {
     for (final e in s.skipDays.entries)
       dateKey(e.key): {'name_tr': e.value.nameTr, 'name_en': e.value.nameEn},
@@ -172,6 +174,8 @@ TodaySnapshot todaySnapshotFromJson(Map<String, dynamic> json) {
         e.key: Step1Choice.values.byName(e.value as String),
     },
     absent: {for (final id in json['absent'] as List? ?? const []) '$id'},
+    watchers: {for (final id in json['watchers'] as List? ?? const []) '$id'},
+    joined: {for (final id in json['joined'] as List? ?? const []) '$id'},
     skipDays: {
       for (final e in map('skip_days').entries)
         DateTime.parse(e.key): SkipDay(

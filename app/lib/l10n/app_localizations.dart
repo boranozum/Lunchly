@@ -6739,6 +6739,114 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sen gelmeye devam ediyorsun; istersen boş bir koltuğa geçebilirsin.'**
   String get dropSheetStay;
+
+  /// No description provided for @awayByDefault.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genelde katılmıyorum'**
+  String get awayByDefault;
+
+  /// No description provided for @awayByDefaultHintOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzleyici ol: anket ve dürtme bildirimi gelmez, oy sayımına girmezsin'**
+  String get awayByDefaultHintOff;
+
+  /// No description provided for @awayByDefaultHintOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün katılmıyor sayılırsın. Oy verdiğin gün katılırsın. Sonuç bildirimi gelir.'**
+  String get awayByDefaultHintOn;
+
+  /// No description provided for @awayByDefaultOnToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzleyici oldun. Oy verdiğin gün katılmış sayılırsın.'**
+  String get awayByDefaultOnToast;
+
+  /// No description provided for @awayByDefaultOnVotedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzleyici oldun. Bugün oy verdiğin için bugün katılıyorsun.'**
+  String get awayByDefaultOnVotedToast;
+
+  /// No description provided for @awayByDefaultOffToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Artık her gün katılıyor sayılırsın.'**
+  String get awayByDefaultOffToast;
+
+  /// No description provided for @joiningToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün katılıyorum'**
+  String get joiningToday;
+
+  /// No description provided for @joiningTodayHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarın yine izleyici olursun'**
+  String get joiningTodayHint;
+
+  /// No description provided for @watcherBannerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grupta izleyicisin'**
+  String get watcherBannerTitle;
+
+  /// No description provided for @watcherBannerBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün katılmıyor sayılırsın: oy sayımına girmezsin, hatırlatma ve dürtme gelmez. Oy verirsen bugün katılmış olursun.'**
+  String get watcherBannerBody;
+
+  /// No description provided for @watcherJoinedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün katılıyorsun'**
+  String get watcherJoinedTitle;
+
+  /// No description provided for @watcherJoinedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarın yine izleyici olursun.'**
+  String get watcherJoinedBody;
+
+  /// No description provided for @watcherJoinedToast.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün katılıyorsun. Yarın yine izleyici olursun.'**
+  String get watcherJoinedToast;
+
+  /// No description provided for @watchingYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen izliyorsun'**
+  String get watchingYou;
+
+  /// No description provided for @watchingCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} izliyor'**
+  String watchingCount(int count);
+
+  /// No description provided for @peopleWatchingHeading.
+  ///
+  /// In tr, this message translates to:
+  /// **'İZLİYOR · {count}'**
+  String peopleWatchingHeading(int count);
+
+  /// No description provided for @peopleWatchingFoot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genelde katılmıyorlar. Oy verirlerse o gün katılmış sayılırlar.'**
+  String get peopleWatchingFoot;
+
+  /// No description provided for @scheduleLineWatching.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grupta izleyicisin; oy verirsen bugün katılırsın'**
+  String get scheduleLineWatching;
 }
 
 class _AppLocalizationsDelegate

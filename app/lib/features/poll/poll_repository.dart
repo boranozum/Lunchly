@@ -357,6 +357,8 @@ class TodaySnapshot {
     required this.votes,
     required this.absent,
     required this.skipDays,
+    this.watchers = const {},
+    this.joined = const {},
     this.candidates = const [],
     this.approvals = const {},
     this.lastVisits = const {},
@@ -378,6 +380,12 @@ class TodaySnapshot {
 
   /// User ids marked out today.
   final Set<String> absent;
+
+  /// User ids away by default in this group ("Genelde katılmıyorum").
+  final Set<String> watchers;
+
+  /// Watchers who joined today ("Bugün katılıyorum", or by voting).
+  final Set<String> joined;
 
   /// Holidays from today on, by local date (time is midnight).
   final Map<DateTime, SkipDay> skipDays;
@@ -408,6 +416,8 @@ class TodaySnapshot {
   TodaySnapshot copyWith({
     Map<String, Step1Choice>? votes,
     Set<String>? absent,
+    Set<String>? watchers,
+    Set<String>? joined,
     List<Candidate>? candidates,
     Approvals? approvals,
     CarDay? cars,
@@ -416,6 +426,8 @@ class TodaySnapshot {
     members: members,
     votes: votes ?? this.votes,
     absent: absent ?? this.absent,
+    watchers: watchers ?? this.watchers,
+    joined: joined ?? this.joined,
     skipDays: skipDays,
     candidates: candidates ?? this.candidates,
     approvals: approvals ?? this.approvals,
@@ -463,7 +475,7 @@ class PollRepository {
         .maybeSingle();
     final memberRows = _client
         .from('group_members')
-        .select('joined_at, profiles(${Profile.columns})')
+        .select('joined_at, away_by_default, profiles(${Profile.columns})')
         .eq('group_id', groupId)
         .order('joined_at');
     final absentRows = _client
@@ -471,6 +483,11 @@ class PollRepository {
         .select('user_id')
         .eq('group_id', groupId)
         .eq('absent_on', day);
+    final joinRows = _client
+        .from('day_joins')
+        .select('user_id')
+        .eq('group_id', groupId)
+        .eq('joined_on', day);
     final holidayRows = _client
         .from('holidays')
         .select('holiday_date, name_tr, name_en')
@@ -518,15 +535,22 @@ class PollRepository {
       }
     }
 
+    final members = await memberRows;
     return TodaySnapshot(
       poll: poll,
       members: [
-        for (final row in await memberRows)
+        for (final row in members)
           if (row['profiles'] != null)
             Profile.fromJson(row['profiles'] as Map<String, dynamic>),
       ],
       votes: votes,
       absent: {for (final row in await absentRows) row['user_id'] as String},
+      watchers: {
+        for (final row in members)
+          if (row['away_by_default'] == true && row['profiles'] != null)
+            (row['profiles'] as Map<String, dynamic>)['id'] as String,
+      },
+      joined: {for (final row in await joinRows) row['user_id'] as String},
       skipDays: skipDays,
       candidates: step2?.candidates ?? const [],
       approvals: step2?.approvals ?? const {},
@@ -809,7 +833,7 @@ class PollRepository {
       _client.rpc<void>('cancel_poll', params: {'p_poll_id': pollId});
 
   /// Calls [onChange] when today's poll, its votes, shortlist or approvals,
-  /// absences, or the group's menu change.
+  /// absences, day joins, who is away by default, or the group's menu change.
   /// Returns a function that stops listening.
   VoidCallback watch(
     String groupId, {
@@ -895,17 +919,21 @@ class PollRepository {
       }
     }
     // Delete events can't be filtered, so filter by group here.
-    channel.onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'absences',
-      callback: (payload) {
-        final row = payload.newRecord.isNotEmpty
-            ? payload.newRecord
-            : payload.oldRecord;
-        if (row['group_id'] == null || row['group_id'] == groupId) onChange();
-      },
-    );
+    for (final table in ['absences', 'day_joins']) {
+      channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
+        callback: (payload) {
+          final row = payload.newRecord.isNotEmpty
+              ? payload.newRecord
+              : payload.oldRecord;
+          if (row['group_id'] == null || row['group_id'] == groupId) {
+            onChange();
+          }
+        },
+      );
+    }
     channel.onPostgresChanges(
       event: PostgresChangeEvent.all,
       schema: 'public',

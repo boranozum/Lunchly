@@ -173,6 +173,18 @@ class VotersRow extends StatelessWidget {
       2 => l10n.awayNames(l10n.nameAndName(others[0], others[1])),
       _ => l10n.awayCount(away.length),
     };
+    // Watchers who haven't joined: "Sen izliyorsun", or "2 izliyor".
+    final watching = controller.watchingMembers;
+    final watchText = watching.isEmpty
+        ? null
+        : controller.isWatching && watching.length == 1
+        ? l10n.watchingYou
+        : l10n.watchingCount(watching.length);
+    final outText = [
+      if (controller.isWatching) ?watchText,
+      ?awayText,
+      if (!controller.isWatching) ?watchText,
+    ].join(' · ');
 
     // Tapping opens the "who's in" sheet (design boards 107/108).
     return Semantics(
@@ -213,7 +225,7 @@ class VotersRow extends StatelessWidget {
                         ),
                       ),
                       TextSpan(text: ' ${l10n.votedSuffix}'),
-                      if (awayText != null) TextSpan(text: ' · $awayText'),
+                      if (outText.isNotEmpty) TextSpan(text: ' · $outText'),
                     ],
                   ),
                   maxLines: 1,
@@ -282,8 +294,10 @@ class TodayBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final phase = controller.phase;
     final absent = controller.isAbsent;
+    final watching = controller.isWatching;
     final canMarkAway =
         !absent &&
+        !watching &&
         (phase == TodayPhase.before ||
             phase == TodayPhase.opening ||
             phase == TodayPhase.scheduled ||
@@ -335,6 +349,10 @@ class TodayBody extends StatelessWidget {
         const _Skeleton(),
       if (absent && phase != TodayPhase.loading && phase != TodayPhase.noPoll)
         _AbsentBanner(onImIn: () => onSetAbsent(false)),
+      if (watching && phase == TodayPhase.open)
+        _WatcherBanner(onJoin: () => onSetAbsent(false))
+      else if (controller.isWatcherJoined && phase == TodayPhase.open)
+        const _WatcherJoinedCard(),
       if (phase == TodayPhase.before) _BeforeCard(controller: controller),
       if (phase == TodayPhase.scheduled)
         _ScheduledCard(controller: controller, onCancel: onCancelScheduled),
@@ -615,9 +633,19 @@ class _ChoiceTile extends StatelessWidget {
 }
 
 class _AbsentBanner extends StatelessWidget {
-  const _AbsentBanner({required this.onImIn});
+  const _AbsentBanner({
+    required this.onImIn,
+    this.icon = Icons.event_busy,
+    this.title,
+    this.body,
+    this.action,
+  });
 
   final VoidCallback onImIn;
+  final IconData icon;
+  final String? title;
+  final String? body;
+  final String? action;
 
   @override
   Widget build(BuildContext context) {
@@ -635,14 +663,14 @@ class _AbsentBanner extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.event_busy, color: c.ink2),
+            Icon(icon, color: c.ink2),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.absentBannerTitle,
+                    title ?? l10n.absentBannerTitle,
                     style: TextStyle(
                       color: c.ink,
                       fontSize: 16,
@@ -651,7 +679,7 @@ class _AbsentBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    l10n.absentBannerBody,
+                    body ?? l10n.absentBannerBody,
                     style: TextStyle(
                       color: c.ink2,
                       fontSize: 13,
@@ -673,7 +701,86 @@ class _AbsentBanner extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    child: Text(l10n.imIn),
+                    child: Text(action ?? l10n.imIn),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A watcher who hasn't joined today (design frame 154). Voting also joins.
+class _WatcherBanner extends StatelessWidget {
+  const _WatcherBanner({required this.onJoin});
+
+  final VoidCallback onJoin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return _AbsentBanner(
+      onImIn: onJoin,
+      icon: Icons.visibility_outlined,
+      title: l10n.watcherBannerTitle,
+      body: l10n.watcherBannerBody,
+      action: l10n.joiningToday,
+    );
+  }
+}
+
+/// A watcher who joined today (design frame 155).
+class _WatcherJoinedCard extends StatelessWidget {
+  const _WatcherJoinedCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          border: Border.all(color: c.border),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: c.accentSoft,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.check, size: 18, color: c.accent),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.watcherJoinedTitle,
+                    style: TextStyle(
+                      color: c.ink,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.watcherJoinedBody,
+                    style: TextStyle(
+                      color: c.ink3,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),

@@ -130,7 +130,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final waitingForMe =
         _today.phase == TodayPhase.open &&
         _today.myVote == null &&
-        !_today.isAbsent;
+        !_today.isAbsent &&
+        !_today.isWatching;
     if (waitingForMe || _groupsOpen || _profileOpen || _scheduleOpen) return;
     try {
       final notes = await service.unseen();
@@ -216,8 +217,10 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     if (_today.myVote == choice) return;
+    final joining = _today.isWatching;
     try {
       await _today.vote(choice);
+      if (joining && mounted) showMessage(context, l10n.watcherJoinedToast);
     } catch (e, st) {
       if (mounted) showError(context, e, st);
     }
@@ -319,11 +322,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _approve(Candidate cand) async {
     if (_blockedByAbsence()) return;
+    final joining = _today.isWatching;
     try {
       await _today.setApproval(
         cand.place.id,
         !_today.approvedByMe(cand.place.id),
       );
+      if (joining && mounted) {
+        showMessage(context, AppLocalizations.of(context).watcherJoinedToast);
+      }
     } catch (e, st) {
       if (mounted) showError(context, e, st);
     }
@@ -440,10 +447,18 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _setAbsent(bool absent) async {
     if (_blockedOffline()) return;
     final l10n = AppLocalizations.of(context);
+    final watcher = _today.isWatcher;
     try {
       await _today.setAbsent(absent);
       if (mounted) {
-        showMessage(context, absent ? l10n.absentMarked : l10n.imInToast);
+        showMessage(
+          context,
+          absent
+              ? l10n.absentMarked
+              : watcher
+              ? l10n.watcherJoinedToast
+              : l10n.imInToast,
+        );
       }
     } catch (e, st) {
       if (mounted) showError(context, e, st);
@@ -462,8 +477,9 @@ class _HomeScreenState extends State<HomeScreen> {
       repository: widget.repository,
       onLeftGroup: widget.onGroupsChanged,
       onGroupChanged: widget.onGroupsChanged,
-      absent: _today.snapshot == null ? null : _today.isAbsent,
+      status: _today.myDayStatus,
       onSetAbsent: _today.snapshot == null ? null : _today.setAbsent,
+      onSetWatcher: _today.snapshot == null ? null : _today.setWatcher,
       onOpenPlaces: () => PlacesScreen.push(
         context,
         group: widget.active.group,

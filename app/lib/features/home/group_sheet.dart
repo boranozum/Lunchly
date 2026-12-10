@@ -40,8 +40,9 @@ class GroupSheet extends StatefulWidget {
     required this.active,
     required this.repository,
     required this.onLeftGroup,
-    this.absent,
+    this.status,
     this.onSetAbsent,
+    this.onSetWatcher,
     this.onForceClose,
     this.onGroupChanged,
     this.onOpenPlaces,
@@ -52,11 +53,15 @@ class GroupSheet extends StatefulWidget {
   final GroupRepository repository;
   final VoidCallback onLeftGroup;
 
-  /// Whether the user is out today, if already known (otherwise loaded).
-  final bool? absent;
+  /// The user's day in this group, if already known (otherwise loaded).
+  final DayStatus? status;
 
-  /// Marks the user out or back in; defaults to writing it directly.
+  /// Marks the user out or back in (a watcher: joined today); defaults to
+  /// writing it directly.
   final Future<void> Function(bool absent)? onSetAbsent;
+
+  /// Turns "Genelde katılmıyorum" on or off; defaults to calling the RPC.
+  final Future<void> Function(bool on)? onSetWatcher;
 
   /// Closes today's poll; null when there is no open poll to close.
   final Future<void> Function()? onForceClose;
@@ -73,8 +78,9 @@ class GroupSheet extends StatefulWidget {
     required Membership active,
     required GroupRepository repository,
     required VoidCallback onLeftGroup,
-    bool? absent,
+    DayStatus? status,
     Future<void> Function(bool absent)? onSetAbsent,
+    Future<void> Function(bool on)? onSetWatcher,
     Future<void> Function()? onForceClose,
     VoidCallback? onGroupChanged,
     Future<void> Function()? onOpenPlaces,
@@ -85,8 +91,9 @@ class GroupSheet extends StatefulWidget {
       active: active,
       repository: repository,
       onLeftGroup: onLeftGroup,
-      absent: absent,
+      status: status,
       onSetAbsent: onSetAbsent,
+      onSetWatcher: onSetWatcher,
       onForceClose: onForceClose,
       onGroupChanged: onGroupChanged,
       onOpenPlaces: onOpenPlaces,
@@ -103,8 +110,8 @@ class _GroupSheetState extends State<GroupSheet> {
   final _today = DateTime.now();
 
   bool _picking = false;
-  bool? _absent;
-  bool _absentBusy = false;
+  DayStatus? _status;
+  bool _statusBusy = false;
   Map<String, int>? _memberCounts;
   int? _places;
 
@@ -120,12 +127,12 @@ class _GroupSheetState extends State<GroupSheet> {
 
   void _load() {
     // Each value fills in on its own; a failure just leaves it blank.
-    _absent = widget.absent;
-    if (_absent == null) {
+    _status = widget.status;
+    if (_status == null) {
       _repo
-          .isAbsent(_group.id, _today)
+          .fetchDayStatus(_group.id, _today)
           .then(
-            (v) => mounted ? setState(() => _absent = v) : null,
+            (v) => mounted ? setState(() => _status = v) : null,
             onError: (_) {},
           );
     }
@@ -161,24 +168,73 @@ class _GroupSheetState extends State<GroupSheet> {
     } catch (_) {}
   }
 
-  Future<void> _toggleAbsent(bool value) async {
+  /// The today row: "Bugün katılmıyorum" ([absent] true = out), or for a
+  /// watcher "Bugün katılıyorum" (the caller passes the inverted value).
+  Future<void> _toggleAbsent(bool absent) async {
     final l10n = AppLocalizations.of(context);
+    final before = _status!;
     setState(() {
-      _absent = value;
-      _absentBusy = true;
+      _status = before.copyWith(
+        absent: absent,
+        joined: before.watcher ? !absent : before.joined,
+      );
+      _statusBusy = true;
     });
     try {
-      await (widget.onSetAbsent?.call(value) ??
-          _repo.setAbsent(_group.id, _today, value));
+      await (widget.onSetAbsent?.call(absent) ??
+          (!absent && before.watcher
+              ? _repo.joinDay(_group.id, _today)
+              : _repo.setAbsent(_group.id, _today, absent)));
       if (mounted) {
-        showMessage(context, value ? l10n.absentMarked : l10n.absentCleared);
+        showMessage(
+          context,
+          absent
+              ? l10n.absentMarked
+              : before.watcher
+              ? l10n.watcherJoinedToast
+              : l10n.absentCleared,
+        );
       }
     } catch (e, st) {
       if (!mounted) return;
-      setState(() => _absent = !value);
+      setState(() => _status = before);
       showError(context, e, st);
     } finally {
-      if (mounted) setState(() => _absentBusy = false);
+      if (mounted) setState(() => _statusBusy = false);
+    }
+  }
+
+  /// "Genelde katılmıyorum" (design frame 153).
+  Future<void> _toggleWatcher(bool on) async {
+    final l10n = AppLocalizations.of(context);
+    final before = _status!;
+    setState(() {
+      _status = before.copyWith(watcher: on, joined: on && before.joined);
+      _statusBusy = true;
+    });
+    try {
+      await (widget.onSetWatcher?.call(on) ??
+          _repo.setAwayByDefault(_group.id, on));
+      // Turning it on after voting keeps today joined: ask what stuck.
+      final status = await _repo
+          .fetchDayStatus(_group.id, _today)
+          .then<DayStatus?>((v) => v, onError: (_) => null);
+      if (!mounted) return;
+      if (status != null) setState(() => _status = status);
+      showMessage(
+        context,
+        !on
+            ? l10n.awayByDefaultOffToast
+            : (status?.joined ?? false)
+            ? l10n.awayByDefaultOnVotedToast
+            : l10n.awayByDefaultOnToast,
+      );
+    } catch (e, st) {
+      if (!mounted) return;
+      setState(() => _status = before);
+      showError(context, e, st);
+    } finally {
+      if (mounted) setState(() => _statusBusy = false);
     }
   }
 
@@ -349,6 +405,9 @@ class _GroupSheetState extends State<GroupSheet> {
     final l10n = AppLocalizations.of(context);
     final isAdmin = widget.active.isAdmin;
     final code = _group.inviteCode;
+    final status = _status;
+    final watcher = status?.watcher ?? false;
+    final busy = status == null || _statusBusy;
 
     return Column(
       key: const ValueKey('settings'),
@@ -362,53 +421,27 @@ class _GroupSheetState extends State<GroupSheet> {
         const SizedBox(height: 24),
         _Card(
           children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 64),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.absentToday,
-                            style: TextStyle(
-                              color: c.ink,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l10n.absentTodayHint,
-                            style: TextStyle(
-                              color: c.ink3,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Switch(
-                      value: _absent ?? false,
-                      onChanged: _absent == null || _absentBusy
-                          ? null
-                          : _toggleAbsent,
-                      activeTrackColor: c.accent,
-                      activeThumbColor: Colors.white,
-                      inactiveTrackColor: c.border2,
-                      inactiveThumbColor: Colors.white,
-                      trackOutlineColor: const WidgetStatePropertyAll(
-                        Colors.transparent,
-                      ),
-                    ),
-                  ],
-                ),
+            if (watcher)
+              _SwitchRow(
+                title: l10n.joiningToday,
+                hint: l10n.joiningTodayHint,
+                value: !(status?.out ?? true),
+                onChanged: busy ? null : (v) => _toggleAbsent(!v),
+              )
+            else
+              _SwitchRow(
+                title: l10n.absentToday,
+                hint: l10n.absentTodayHint,
+                value: status?.absent ?? false,
+                onChanged: busy ? null : _toggleAbsent,
               ),
+            _SwitchRow(
+              title: l10n.awayByDefault,
+              hint: watcher
+                  ? l10n.awayByDefaultHintOn
+                  : l10n.awayByDefaultHintOff,
+              value: watcher,
+              onChanged: busy ? null : _toggleWatcher,
             ),
             _Row(
               label: l10n.inviteCodeLabel,
@@ -680,6 +713,80 @@ class _SheetButton extends StatelessWidget {
 }
 
 /// Rounded surface2 card whose children are separated by inset dividers.
+/// A titled switch row with a small hint under the title.
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.title,
+    required this.hint,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String hint;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final onChanged = this.onChanged;
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onChanged == null ? null : () => onChanged(!value),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          color: c.ink,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        hint,
+                        style: TextStyle(
+                          color: c.ink3,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Switch(
+                  value: value,
+                  onChanged: onChanged,
+                  activeTrackColor: c.accent,
+                  activeThumbColor: Colors.white,
+                  inactiveTrackColor: c.border2,
+                  inactiveThumbColor: Colors.white,
+                  trackOutlineColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Card extends StatelessWidget {
   const _Card({required this.children});
 

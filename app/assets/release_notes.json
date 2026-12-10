@@ -1,5 +1,17 @@
 [
   {
+    "build": 10,
+    "version": "1.0.0",
+    "date": "2026-12-10",
+    "items": [
+      {
+        "icon": "eye",
+        "tr": { "title": "Genelde katılmıyorum", "body": "Bir grupta çoğu gün yoksan grup sayfasından izleyici ol: anket bildirimi ve dürtme gelmez, sayıma girmezsin. Oy verdiğin gün katılırsın." },
+        "en": { "title": "Usually not joining", "body": "If you're out most days in a group, watch it instead from the group sheet: no poll notifications or nudges, and you're not counted. You join on days you vote." }
+      }
+    ]
+  },
+  {
     "build": 8,
     "version": "1.0.0",
     "date": "2026-11-28",

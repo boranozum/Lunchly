@@ -115,6 +115,7 @@ const releaseNoteIcons = <String, IconData>{
   'car': Icons.directions_car_outlined,
   'fix': Icons.build_outlined,
   'sparkle': Icons.auto_awesome,
+  'eye': Icons.visibility_outlined,
 };
 
 const releaseNotesAsset = 'assets/release_notes.json';

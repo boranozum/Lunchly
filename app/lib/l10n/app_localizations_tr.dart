@@ -3987,4 +3987,70 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get dropSheetStay =>
       'Sen gelmeye devam ediyorsun; istersen boş bir koltuğa geçebilirsin.';
+
+  @override
+  String get awayByDefault => 'Genelde katılmıyorum';
+
+  @override
+  String get awayByDefaultHintOff =>
+      'İzleyici ol: anket ve dürtme bildirimi gelmez, oy sayımına girmezsin';
+
+  @override
+  String get awayByDefaultHintOn =>
+      'Her gün katılmıyor sayılırsın. Oy verdiğin gün katılırsın. Sonuç bildirimi gelir.';
+
+  @override
+  String get awayByDefaultOnToast =>
+      'İzleyici oldun. Oy verdiğin gün katılmış sayılırsın.';
+
+  @override
+  String get awayByDefaultOnVotedToast =>
+      'İzleyici oldun. Bugün oy verdiğin için bugün katılıyorsun.';
+
+  @override
+  String get awayByDefaultOffToast => 'Artık her gün katılıyor sayılırsın.';
+
+  @override
+  String get joiningToday => 'Bugün katılıyorum';
+
+  @override
+  String get joiningTodayHint => 'Yarın yine izleyici olursun';
+
+  @override
+  String get watcherBannerTitle => 'Bu grupta izleyicisin';
+
+  @override
+  String get watcherBannerBody =>
+      'Her gün katılmıyor sayılırsın: oy sayımına girmezsin, hatırlatma ve dürtme gelmez. Oy verirsen bugün katılmış olursun.';
+
+  @override
+  String get watcherJoinedTitle => 'Bugün katılıyorsun';
+
+  @override
+  String get watcherJoinedBody => 'Yarın yine izleyici olursun.';
+
+  @override
+  String get watcherJoinedToast =>
+      'Bugün katılıyorsun. Yarın yine izleyici olursun.';
+
+  @override
+  String get watchingYou => 'Sen izliyorsun';
+
+  @override
+  String watchingCount(int count) {
+    return '$count izliyor';
+  }
+
+  @override
+  String peopleWatchingHeading(int count) {
+    return 'İZLİYOR · $count';
+  }
+
+  @override
+  String get peopleWatchingFoot =>
+      'Genelde katılmıyorlar. Oy verirlerse o gün katılmış sayılırlar.';
+
+  @override
+  String get scheduleLineWatching =>
+      'Bu grupta izleyicisin; oy verirsen bugün katılırsın';
 }

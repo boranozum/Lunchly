@@ -2793,5 +2793,37 @@
     }
   },
   "dropSheetNext": "Koltuklar yetmezse sıradaki kişi seçilir; araba alabilecek kimse yoksa bugün yemekhaneye dönülür.",
-  "dropSheetStay": "Sen gelmeye devam ediyorsun; istersen boş bir koltuğa geçebilirsin."
+  "dropSheetStay": "Sen gelmeye devam ediyorsun; istersen boş bir koltuğa geçebilirsin.",
+  "awayByDefault": "Genelde katılmıyorum",
+  "awayByDefaultHintOff": "İzleyici ol: anket ve dürtme bildirimi gelmez, oy sayımına girmezsin",
+  "awayByDefaultHintOn": "Her gün katılmıyor sayılırsın. Oy verdiğin gün katılırsın. Sonuç bildirimi gelir.",
+  "awayByDefaultOnToast": "İzleyici oldun. Oy verdiğin gün katılmış sayılırsın.",
+  "awayByDefaultOnVotedToast": "İzleyici oldun. Bugün oy verdiğin için bugün katılıyorsun.",
+  "awayByDefaultOffToast": "Artık her gün katılıyor sayılırsın.",
+  "joiningToday": "Bugün katılıyorum",
+  "joiningTodayHint": "Yarın yine izleyici olursun",
+  "watcherBannerTitle": "Bu grupta izleyicisin",
+  "watcherBannerBody": "Her gün katılmıyor sayılırsın: oy sayımına girmezsin, hatırlatma ve dürtme gelmez. Oy verirsen bugün katılmış olursun.",
+  "watcherJoinedTitle": "Bugün katılıyorsun",
+  "watcherJoinedBody": "Yarın yine izleyici olursun.",
+  "watcherJoinedToast": "Bugün katılıyorsun. Yarın yine izleyici olursun.",
+  "watchingYou": "Sen izliyorsun",
+  "watchingCount": "{count} izliyor",
+  "@watchingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWatchingHeading": "İZLİYOR · {count}",
+  "@peopleWatchingHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWatchingFoot": "Genelde katılmıyorlar. Oy verirlerse o gün katılmış sayılırlar.",
+  "scheduleLineWatching": "Bu grupta izleyicisin; oy verirsen bugün katılırsın"
 }

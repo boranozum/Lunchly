@@ -64,6 +64,7 @@ class PeopleSheet extends StatelessWidget {
       controller.available.where((m) => !snapshot.votes.containsKey(m.id)),
     );
     final away = _meFirst(controller.absentMembers);
+    final watching = _meFirst(controller.watchingMembers);
     final closed = controller.phase == TodayPhase.closed;
 
     Widget person(Profile p, Widget trailing, {double dim = 1}) {
@@ -101,7 +102,10 @@ class PeopleSheet extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.peopleSummary(voted.length, waiting.length, away.length),
+            [
+              l10n.peopleSummary(voted.length, waiting.length, away.length),
+              if (watching.isNotEmpty) l10n.watchingCount(watching.length),
+            ].join(' · '),
             style: TextStyle(
               color: c.ink3,
               fontSize: 13,
@@ -162,6 +166,31 @@ class PeopleSheet extends StatelessWidget {
                     dim: 0.5,
                   ),
               ],
+            ),
+          ],
+          if (watching.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            _Section(
+              heading: l10n.peopleWatchingHeading(watching.length),
+              filled: true,
+              children: [
+                for (final p in watching)
+                  person(
+                    p,
+                    Icon(Icons.visibility_outlined, size: 16, color: c.ink3),
+                    dim: 0.5,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.peopleWatchingFoot,
+              style: TextStyle(
+                color: c.ink3,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                height: 1.5,
+              ),
             ),
           ],
           const SizedBox(height: 20),

@@ -4186,4 +4186,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dropSheetStay =>
       'You\'re still coming; you can take a free seat if you like.';
+
+  @override
+  String get awayByDefault => 'Usually not joining';
+
+  @override
+  String get awayByDefaultHintOff =>
+      'Watch instead: no poll or nudge notifications, and you\'re not counted';
+
+  @override
+  String get awayByDefaultHintOn =>
+      'You count as not joining every day. You join on days you vote. You still get the result.';
+
+  @override
+  String get awayByDefaultOnToast =>
+      'You\'re watching now. You join on days you vote.';
+
+  @override
+  String get awayByDefaultOnVotedToast =>
+      'You\'re watching now. You voted today, so you\'re joining today.';
+
+  @override
+  String get awayByDefaultOffToast => 'You count as joining every day again.';
+
+  @override
+  String get joiningToday => 'I\'m joining today';
+
+  @override
+  String get joiningTodayHint => 'You\'ll be watching again tomorrow';
+
+  @override
+  String get watcherBannerTitle => 'You\'re watching this group';
+
+  @override
+  String get watcherBannerBody =>
+      'You count as not joining every day: you\'re not counted and get no reminders or nudges. Vote and you\'re joining today.';
+
+  @override
+  String get watcherJoinedTitle => 'You\'re joining today';
+
+  @override
+  String get watcherJoinedBody => 'You\'ll be watching again tomorrow.';
+
+  @override
+  String get watcherJoinedToast =>
+      'You\'re joining today. You\'ll be watching again tomorrow.';
+
+  @override
+  String get watchingYou => 'You\'re watching';
+
+  @override
+  String watchingCount(int count) {
+    return '$count watching';
+  }
+
+  @override
+  String peopleWatchingHeading(int count) {
+    return 'WATCHING · $count';
+  }
+
+  @override
+  String get peopleWatchingFoot =>
+      'They usually don\'t join. If they vote, they join that day.';
+
+  @override
+  String get scheduleLineWatching =>
+      'You\'re watching this group; vote to join today';
 }
