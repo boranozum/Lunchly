@@ -4053,4 +4053,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get scheduleLineWatching =>
       'Bu grupta izleyicisin; oy verirsen bugün katılırsın';
+
+  @override
+  String get tourArtWatcher => 'Grup sayfası: “Genelde katılmıyorum” açık';
+
+  @override
+  String get tourArtWatcherHint => 'Oy verdiğin gün katılırsın';
+
+  @override
+  String get tourArtWatcherChip => 'Sen izliyorsun · sonuç yine gelir';
 }

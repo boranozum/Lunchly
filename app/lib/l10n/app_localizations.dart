@@ -6847,6 +6847,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu grupta izleyicisin; oy verirsen bugün katılırsın'**
   String get scheduleLineWatching;
+
+  /// No description provided for @tourArtWatcher.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup sayfası: “Genelde katılmıyorum” açık'**
+  String get tourArtWatcher;
+
+  /// No description provided for @tourArtWatcherHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oy verdiğin gün katılırsın'**
+  String get tourArtWatcherHint;
+
+  /// No description provided for @tourArtWatcherChip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sen izliyorsun · sonuç yine gelir'**
+  String get tourArtWatcherChip;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,13 @@
     "build": 10,
     "version": "1.0.0",
     "date": "2026-12-10",
+    "tour": [
+      {
+        "audience": "all", "art": "watcher", "action": "group_sheet",
+        "tr": {"eyebrow": "YENİ · İZLEYİCİ", "title": "Her gün gelmiyorsan izleyici ol", "body": "Bir grupta çoğu gün yoksan grup sayfasından “Genelde katılmıyorum”u aç: anket bildirimi ve dürtme gelmez, sayıma girmezsin. Oy verdiğin gün katılırsın.", "cta": "Grup sayfasını aç"},
+        "en": {"eyebrow": "NEW · WATCHING", "title": "Not there most days? Just watch", "body": "If you're out most days in a group, turn on “Usually not joining” in the group sheet: no poll notifications or nudges, and you're not counted. You join on days you vote.", "cta": "Open the group sheet"}
+      }
+    ],
     "items": [
       {
         "icon": "eye",

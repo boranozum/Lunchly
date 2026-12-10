@@ -2825,5 +2825,8 @@
     }
   },
   "peopleWatchingFoot": "Genelde katılmıyorlar. Oy verirlerse o gün katılmış sayılırlar.",
-  "scheduleLineWatching": "Bu grupta izleyicisin; oy verirsen bugün katılırsın"
+  "scheduleLineWatching": "Bu grupta izleyicisin; oy verirsen bugün katılırsın",
+  "tourArtWatcher": "Grup sayfası: “Genelde katılmıyorum” açık",
+  "tourArtWatcherHint": "Oy verdiğin gün katılırsın",
+  "tourArtWatcherChip": "Sen izliyorsun · sonuç yine gelir"
 }

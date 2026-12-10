@@ -85,11 +85,12 @@ class ReleaseNote {
 }
 
 /// Illustrations a tour page may name.
-const tourArts = {'car_seats', 'car_profile'};
+const tourArts = {'car_seats', 'car_profile', 'watcher'};
 
 /// Main-button actions a tour page may name: `next` goes on, `transport`
-/// opens group settings › Ulaşım (admins), `car_profile` the profile's car.
-const tourActions = {'next', 'transport', 'car_profile'};
+/// opens group settings › Ulaşım (admins), `car_profile` the profile's car,
+/// `group_sheet` the active group's sheet.
+const tourActions = {'next', 'transport', 'car_profile', 'group_sheet'};
 
 /// Conditions that leave a page out: cars already on in the group, or the
 /// user already entered a car.

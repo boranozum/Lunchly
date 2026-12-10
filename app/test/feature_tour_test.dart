@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lunchly/core/theme.dart';
+import 'package:lunchly/features/group/group_repository.dart';
 import 'package:lunchly/features/poll/result_view.dart';
 import 'package:lunchly/features/whats_new/feature_tour.dart';
 import 'package:lunchly/features/whats_new/release_notes.dart';
@@ -15,10 +16,11 @@ TourPage _page(
   String id,
   TourAudience audience, {
   String action = 'next',
+  String art = 'car_seats',
   String? skipIf,
 }) => TourPage(
   audience: audience,
-  art: 'car_seats',
+  art: art,
   action: action,
   skipIf: skipIf,
   texts: {
@@ -138,6 +140,12 @@ void main() {
                     onTransport:
                         onTransport ?? (_) async => calls.add('transport'),
                     onCarProfile: (_) async => calls.add('car'),
+                    onGroupSheet: (_) async => calls.add('group'),
+                  ),
+                  group: const Group(
+                    id: 'g2',
+                    name: 'Yazılım Ekibi',
+                    inviteCode: 'R8TW2HC5VE',
                   ),
                 ),
                 child: const Text('aç'),
@@ -179,6 +187,29 @@ void main() {
       await tester.tap(find.text('Diğer yenilikler'));
       await tester.pumpAndSettle();
       expect(calls, isEmpty);
+      expect(find.byType(FeatureTourScreen), findsNothing);
+    });
+
+    testWidgets('watcher page (design 158): one page, opens the group sheet', (
+      tester,
+    ) async {
+      final watch = _page(
+        'watch',
+        TourAudience.all,
+        art: 'watcher',
+        action: 'group_sheet',
+      );
+      final calls = await pump(tester, [watch]);
+      expect(find.text('Yazılım Ekibi'), findsOneWidget);
+      expect(find.text('Genelde katılmıyorum'), findsOneWidget);
+      expect(find.text('Sen izliyorsun · sonuç yine gelir'), findsOneWidget);
+      // One page: no dots; the second button leads to the other updates.
+      expect(find.bySemanticsLabel(RegExp('Sayfa')), findsNothing);
+      expect(find.text('Diğer yenilikler'), findsOneWidget);
+
+      await tester.tap(find.text('Düğme watch'));
+      await tester.pumpAndSettle();
+      expect(calls, ['group']);
       expect(find.byType(FeatureTourScreen), findsNothing);
     });
 

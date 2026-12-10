@@ -1216,5 +1216,8 @@
   "watchingCount": "{count} watching",
   "peopleWatchingHeading": "WATCHING · {count}",
   "peopleWatchingFoot": "They usually don't join. If they vote, they join that day.",
-  "scheduleLineWatching": "You're watching this group; vote to join today"
+  "scheduleLineWatching": "You're watching this group; vote to join today",
+  "tourArtWatcher": "Group sheet: “Usually not joining” turned on",
+  "tourArtWatcherHint": "You join on days you vote",
+  "tourArtWatcherChip": "You're watching · you still get the result"
 }

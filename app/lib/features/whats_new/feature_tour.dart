@@ -1,20 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/avatars.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../group/group_repository.dart';
 import '../onboarding/onboarding_widgets.dart';
 import 'release_notes.dart';
 
 /// What the tour's main buttons open. Each completes when the user comes
 /// back, and the tour then goes on.
 class TourActions {
-  const TourActions({required this.onTransport, required this.onCarProfile});
+  const TourActions({
+    required this.onTransport,
+    required this.onCarProfile,
+    this.onGroupSheet,
+  });
 
   /// Group settings › Ulaşım (admins). Each gets the tour's own context.
   final Future<void> Function(BuildContext context) onTransport;
 
   /// Profile › Araba.
   final Future<void> Function(BuildContext context) onCarProfile;
+
+  /// The active group's sheet ("Genelde katılmıyorum").
+  final Future<void> Function(BuildContext context)? onGroupSheet;
 }
 
 /// The pages of [notes]' tours that apply here: for this role, minus the
@@ -43,6 +52,7 @@ class FeatureTourScreen extends StatefulWidget {
     required this.note,
     required this.actions,
     required this.myName,
+    this.group,
   });
 
   final List<TourPage> pages;
@@ -54,12 +64,16 @@ class FeatureTourScreen extends StatefulWidget {
   /// For the profile illustration.
   final String myName;
 
+  /// The active group, for the watcher illustration.
+  final Group? group;
+
   static Future<void> show(
     BuildContext context, {
     required List<TourPage> pages,
     required ReleaseNote note,
     required TourActions actions,
     required String myName,
+    Group? group,
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
@@ -68,6 +82,7 @@ class FeatureTourScreen extends StatefulWidget {
         note: note,
         actions: actions,
         myName: myName,
+        group: group,
       ),
     ),
   );
@@ -96,6 +111,7 @@ class _FeatureTourScreenState extends State<FeatureTourScreen> {
     final action = switch (_page.action) {
       'transport' => widget.actions.onTransport,
       'car_profile' => widget.actions.onCarProfile,
+      'group_sheet' => widget.actions.onGroupSheet,
       _ => null,
     };
     if (action != null) {
@@ -159,7 +175,11 @@ class _FeatureTourScreenState extends State<FeatureTourScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Illustration(art: page.art, myName: widget.myName),
+                    _Illustration(
+                      art: page.art,
+                      myName: widget.myName,
+                      group: widget.group,
+                    ),
                     const SizedBox(height: 28),
                     Text(
                       page.text(lang, 'eyebrow'),
@@ -257,19 +277,25 @@ class _FeatureTourScreenState extends State<FeatureTourScreen> {
 }
 
 class _Illustration extends StatelessWidget {
-  const _Illustration({required this.art, required this.myName});
+  const _Illustration({required this.art, required this.myName, this.group});
 
   final String art;
   final String myName;
+  final Group? group;
 
   @override
   Widget build(BuildContext context) {
     final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
     final carSeats = art == 'car_seats';
+    final watcher = art == 'watcher';
     return Semantics(
       image: true,
-      label: carSeats ? l10n.tourArtCarSeats : l10n.tourArtCarProfile,
+      label: watcher
+          ? l10n.tourArtWatcher
+          : carSeats
+          ? l10n.tourArtCarSeats
+          : l10n.tourArtCarProfile,
       child: ExcludeSemantics(
         child: Container(
           height: 300,
@@ -279,7 +305,18 @@ class _Illustration extends StatelessWidget {
             borderRadius: BorderRadius.circular(28),
           ),
           alignment: Alignment.center,
-          child: carSeats ? const _CarArt() : _ProfileArt(name: myName),
+          child: watcher
+              // Scales down with large text instead of overflowing the box.
+              ? Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _WatcherArt(group: group),
+                  ),
+                )
+              : carSeats
+              ? const _CarArt()
+              : _ProfileArt(name: myName),
         ),
       ),
     );
@@ -419,6 +456,161 @@ class _CarArt extends StatelessWidget {
 }
 
 /// The profile's car row with 5 seats picked.
+/// The group sheet's two rows, "Genelde katılmıyorum" on (design 158).
+class _WatcherArt extends StatelessWidget {
+  const _WatcherArt({this.group});
+
+  final Group? group;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final group = this.group;
+
+    Widget toggle(bool on) => Container(
+      width: 44,
+      height: 26,
+      padding: const EdgeInsets.all(3),
+      alignment: on ? Alignment.centerRight : Alignment.centerLeft,
+      decoration: BoxDecoration(
+        color: on ? c.accent : c.border2,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Container(
+        width: 20,
+        height: 20,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
+      ),
+    );
+
+    Widget row(String title, String hint, bool on) => Container(
+      padding: const EdgeInsets.all(12),
+      decoration: on
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: c.accent, width: 2),
+            )
+          : null,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: c.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hint,
+                  style: TextStyle(
+                    color: c.ink3,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          toggle(on),
+        ],
+      ),
+    );
+
+    return SizedBox(
+      width: 300,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: c.bg,
+              border: Border.all(color: c.border),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (group != null) ...[
+                  Row(
+                    children: [
+                      GroupBadge(group: group, size: 36),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          group.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: c.ink,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Container(
+                  decoration: BoxDecoration(
+                    color: c.surface2,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Column(
+                    children: [
+                      row(l10n.joiningToday, l10n.joiningTodayHint, false),
+                      row(l10n.awayByDefault, l10n.tourArtWatcherHint, true),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            margin: const EdgeInsets.only(left: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: c.accentSoft,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.visibility_outlined, size: 16, color: c.accentInk),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    l10n.tourArtWatcherChip,
+                    style: TextStyle(
+                      color: c.accentInk,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ProfileArt extends StatelessWidget {
   const _ProfileArt({required this.name});
 

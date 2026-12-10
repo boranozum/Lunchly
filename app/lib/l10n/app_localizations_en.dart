@@ -4252,4 +4252,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scheduleLineWatching =>
       'You\'re watching this group; vote to join today';
+
+  @override
+  String get tourArtWatcher => 'Group sheet: “Usually not joining” turned on';
+
+  @override
+  String get tourArtWatcherHint => 'You join on days you vote';
+
+  @override
+  String get tourArtWatcherChip =>
+      'You\'re watching · you still get the result';
 }

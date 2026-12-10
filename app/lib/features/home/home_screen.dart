@@ -152,13 +152,21 @@ class _HomeScreenState extends State<HomeScreen> {
         final repository = widget.repository;
         final reload = widget.onGroupsChanged;
         var changed = false;
+        GroupSheetResult? sheetResult;
         try {
           await FeatureTourScreen.show(
             context,
             pages: pages,
             note: notes.first,
             myName: profile.displayName,
+            group: widget.active.group,
             actions: TourActions(
+              onGroupSheet: (ctx) async {
+                sheetResult = await _showGroupSheet(
+                  ctx,
+                  onChanged: () => changed = true,
+                );
+              },
               onTransport: (ctx) => _pushGroupSettings(
                 ctx,
                 openTravel: true,
@@ -180,6 +188,8 @@ class _HomeScreenState extends State<HomeScreen> {
         } finally {
           if (changed) reload();
         }
+        // A group picked or set up from the sheet, once the tour is done.
+        if (!changed && mounted) await _handleGroupResult(sheetResult);
         return;
       }
       if (mounted) {
@@ -468,20 +478,31 @@ class _HomeScreenState extends State<HomeScreen> {
   /// The group sheet (boards 33/34/88): the active group's settings, and
   /// switching to another group.
   Future<void> _openGroups() async {
+    final result = await _showGroupSheet(context);
+    if (mounted) await _handleGroupResult(result);
+  }
+
+  /// Shows the group sheet from [ctx] (the feature tour passes its own).
+  /// [onChanged] replaces reloading the groups right away.
+  Future<GroupSheetResult?> _showGroupSheet(
+    BuildContext ctx, {
+    VoidCallback? onChanged,
+  }) async {
     final l10n = AppLocalizations.of(context);
+    final changed = onChanged ?? widget.onGroupsChanged;
     setState(() => _groupsOpen = true);
     final result = await GroupSheet.show(
-      context,
+      ctx,
       memberships: widget.memberships,
       active: widget.active,
       repository: widget.repository,
-      onLeftGroup: widget.onGroupsChanged,
-      onGroupChanged: widget.onGroupsChanged,
+      onLeftGroup: changed,
+      onGroupChanged: changed,
       status: _today.myDayStatus,
       onSetAbsent: _today.snapshot == null ? null : _today.setAbsent,
       onSetWatcher: _today.snapshot == null ? null : _today.setWatcher,
       onOpenPlaces: () => PlacesScreen.push(
-        context,
+        ctx,
         group: widget.active.group,
         repository: widget.placesRepository,
       ),
@@ -492,8 +513,11 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           : null,
     );
-    if (!mounted) return;
-    setState(() => _groupsOpen = false);
+    if (mounted) setState(() => _groupsOpen = false);
+    return result;
+  }
+
+  Future<void> _handleGroupResult(GroupSheetResult? result) async {
     switch (result) {
       case SwitchTo(:final group):
         if (group.id == widget.active.group.id) return;
