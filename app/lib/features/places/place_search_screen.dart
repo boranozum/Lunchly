@@ -374,26 +374,31 @@ class _ImportSheetState extends State<_ImportSheet> {
           const SizedBox(height: 16),
           Row(
             children: [
-              for (final (value, label) in [
-                (
-                  g.walkMinutes == null
-                      ? '—'
-                      : l10n.durationMinutes(g.walkMinutes!),
-                  l10n.placeFactWalk,
-                ),
-                (
-                  g.driveMinutes == null
-                      ? '—'
-                      : l10n.durationMinutes(g.driveMinutes!),
-                  l10n.placeFactDrive,
-                ),
+              for (final (i, (value, label)) in [
+                // One travel tile, the way the group would go: a 36-minute
+                // walk is beside the point when the place is over the
+                // walking limit and the group drives.
+                if (g.isDriven)
+                  (
+                    g.driveMinutes == null
+                        ? '—'
+                        : l10n.durationMinutes(g.driveMinutes!),
+                    l10n.placeFactDrive,
+                  )
+                else
+                  (
+                    g.walkMinutes == null
+                        ? '—'
+                        : l10n.durationMinutes(g.walkMinutes!),
+                    l10n.placeFactWalk,
+                  ),
                 (
                   g.priceLevel == null ? '—' : priceLabel(g.priceLevel!),
                   l10n.placeFactPrice,
                 ),
                 (rating, l10n.placeFactRating),
-              ]) ...[
-                if (label != l10n.placeFactWalk) const SizedBox(width: 8),
+              ].indexed) ...[
+                if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.all(12),

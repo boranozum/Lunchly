@@ -508,6 +508,35 @@ void main() {
     expect(find.text('Listede'), findsNWidgets(2));
   });
 
+  testWidgets('add sheet: one travel tile, the way the group goes', (
+    tester,
+  ) async {
+    final repo = _FakePlaces(places: [..._places]);
+    await _pump(tester, repo);
+    await tester.tap(find.text('Mekân ekle'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'köfte');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    // Over the walking limit: the drive, not a 72-minute walk.
+    await tester.tap(find.byTooltip('Uzak Burger: listeye ekle'));
+    await tester.pumpAndSettle();
+    expect(find.text('15 dk'), findsOneWidget);
+    expect(find.text('araba'), findsOneWidget);
+    expect(find.text('72 dk'), findsNothing);
+    expect(find.text('yürüme'), findsNothing);
+    await tester.tapAt(const Offset(195, 40));
+    await tester.pumpAndSettle();
+
+    // Walking distance: the walk only.
+    await tester.tap(find.byTooltip('Köfte Durağı: listeye ekle'));
+    await tester.pumpAndSettle();
+    expect(find.text('23 dk'), findsOneWidget);
+    expect(find.text('yürüme'), findsOneWidget);
+    expect(find.text('araba'), findsNothing);
+  });
+
   testWidgets('search unavailable: add by hand', (tester) async {
     final repo = _FakePlaces(places: [..._places], searchFails: true);
     await _pump(tester, repo);

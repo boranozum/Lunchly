@@ -238,6 +238,12 @@ class GooglePlace {
   /// The mode the place would get with the group's walking limit.
   final TravelMode? travelMode;
 
+  /// Driving when the mode says so, or when only a driving time is known
+  /// (same rule as [Place.isDriven]).
+  bool get isDriven =>
+      travelMode == TravelMode.drive ||
+      (travelMode == null && walkMinutes == null && driveMinutes != null);
+
   factory GooglePlace.fromJson(Map<String, dynamic> json) => GooglePlace(
     googlePlaceId: json['googlePlaceId'] as String,
     name: json['name'] as String,
