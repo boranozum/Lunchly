@@ -45,7 +45,7 @@ The two steps are answered **on the same screen at the same time**. Step 2 appro
 
 ### 2.3 Daily poll — Step 2: Where outside (approval voting)
 - **F-20 Shortlist:** about 5 candidates generated when the poll opens (see F-40), plus member proposals.
-- **F-21 Approval vote:** tick every place you're OK with. Ticking zero places is allowed.
+- **F-21 Approval vote:** tick every place you're OK with. Ticking zero places is allowed. Approving or super-liking a place with no Step 1 vote casts an **Outside** Step 1 vote (added 2026-12-10 from tester feedback). It's a real vote: the Outside button lights up, it can be switched to Cafeteria, and like any Step 1 vote it clears an absence for the day. An existing Step 1 vote is never changed, a veto casts no vote, and taking the approval back keeps the vote.
 - **F-22 Propose a place:** any member can add one place per day to today's shortlist, from the curated list or from a Google Places search.
 - **F-23 Super-like ⭐:** **1 per member per week** (resets Monday 00:00). It counts as **+2** instead of +1 on one place.
 - **F-24 Veto 🚫:** **1 per member per week**. It counts as **−2** on one place: the place stays on today's shortlist and keeps its approvals, and its score drops by 2 (a place can be vetoed by several members, −2 each). Scores can go below zero. Any place can be vetoed, including the only one. You **can't use a super-like and a veto on the same day**. Changed on 2026-11-27 from "removes the place and discards its votes", after TestFlight feedback that one veto was too strong in larger groups (1 of 11 people could knock out a place everyone else wanted).

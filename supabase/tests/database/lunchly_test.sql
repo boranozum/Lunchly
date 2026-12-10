@@ -311,6 +311,11 @@ select i.v, pl.id, 'rotation' from tests.ids i cross join public.places pl
 where i.k in ('A-2026-11-30', 'A-2026-12-01') and pl.group_id = (select a_id from tests.g);
 select tests.login(tests.a());
 select public.set_super_like((select v from tests.ids where k = 'A-2026-11-30'), (select v from tests.ids where k = 'Kebapci'));
+-- A super-like now implies an Outside vote; drop it to recreate a
+-- no_decision day with a super-like (possible before that rule).
+select tests.login(null);
+delete from public.step1_votes where poll_id = (select v from tests.ids where k = 'A-2026-11-30');
+select tests.login(tests.a());
 select public.force_close_poll((select v from tests.ids where k = 'A-2026-11-30'));
 select is((select outcome from public.polls where id = (select v from tests.ids where k = 'A-2026-11-30')), 'no_decision',
   'no votes means no_decision');
