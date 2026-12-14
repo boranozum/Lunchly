@@ -20,3 +20,6 @@ supabase/functions/.env
 
 # Generated launch video output (/brag)
 brag-output/
+
+# Local copies of signing keys and other secrets (never commit)
+secrets/
