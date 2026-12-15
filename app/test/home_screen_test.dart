@@ -18,6 +18,7 @@ import 'package:lunchly/features/places/places_repository.dart';
 import 'package:lunchly/features/poll/people_sheet.dart';
 import 'package:lunchly/features/poll/poll_repository.dart';
 import 'package:lunchly/features/poll/today_view.dart' show NotSyncedMark;
+import 'package:lunchly/features/home/group_sheet.dart';
 import 'package:lunchly/features/whats_new/feature_tour.dart';
 import 'package:lunchly/features/whats_new/release_notes.dart';
 import 'package:lunchly/features/whats_new/whats_new_sheet.dart';
@@ -412,6 +413,8 @@ Future<List<Group>> _pump(
   bool resetPrefs = true,
   ReleaseNotesService? releaseNotes,
   VoidCallback? onGroupsChanged,
+  // Bumping it replaces the home screen, as reloading the groups does.
+  ValueNotifier<int>? homeGeneration,
 }) async {
   tester.view.physicalSize =
       const Size(390, 844) * tester.view.devicePixelRatio;
@@ -434,24 +437,28 @@ Future<List<Group>> _pump(
         data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
         child: child!,
       ),
-      home: HomeScreen(
-        profile: _me,
-        memberships: [
-          Membership(group: group, role: role),
-          const Membership(group: _team, role: 'member'),
-        ],
-        active: Membership(group: group, role: role),
-        repository: _FakeGroups(server),
-        pollRepository: _FakePolls(server),
-        placesRepository: _FakePlaces(server),
-        menuRepository: _FakeMenus(),
-        historyRepository: HistoryRepository(_client()),
-        ratingRepository: RatingRepository(_client()),
-        onGroupSelected: selected.add,
-        onGroupsChanged: onGroupsChanged ?? () {},
-        openGroupSheet: openGroupSheet,
-        releaseNotes: releaseNotes,
-        clock: () => now ?? _at(11, 7),
+      home: ValueListenableBuilder<int>(
+        valueListenable: homeGeneration ?? ValueNotifier(0),
+        builder: (context, generation, _) => HomeScreen(
+          key: ValueKey(generation),
+          profile: _me,
+          memberships: [
+            Membership(group: group, role: role),
+            const Membership(group: _team, role: 'member'),
+          ],
+          active: Membership(group: group, role: role),
+          repository: _FakeGroups(server),
+          pollRepository: _FakePolls(server),
+          placesRepository: _FakePlaces(server),
+          menuRepository: _FakeMenus(),
+          historyRepository: HistoryRepository(_client()),
+          ratingRepository: RatingRepository(_client()),
+          onGroupSelected: selected.add,
+          onGroupsChanged: onGroupsChanged ?? () {},
+          openGroupSheet: openGroupSheet,
+          releaseNotes: releaseNotes,
+          clock: () => now ?? _at(11, 7),
+        ),
       ),
     ),
   );
@@ -1020,6 +1027,39 @@ void main() {
       await tester.tap(find.text('Tamam'));
       await tester.pumpAndSettle();
       expect(reloads, 1);
+    });
+
+    testWidgets('the group sheet button does nothing once the home screen '
+        'behind the tour was replaced', (tester) async {
+      final generation = ValueNotifier(0);
+      await _pump(
+        tester,
+        _Server(),
+        now: _at(9, 0),
+        homeGeneration: generation,
+        releaseNotes: ReleaseNotesService(
+          loadJson: () async => '''
+[{"build": 10, "version": "1.0.0", "date": "2026-12-10",
+  "tour": [
+    {"audience": "all", "art": "watcher", "action": "group_sheet",
+     "tr": {"eyebrow": "YENİ", "title": "İzleyici", "body": "Gövde", "cta": "Grubu aç"},
+     "en": {"eyebrow": "NEW", "title": "Watcher", "body": "Body", "cta": "Open group"}}
+  ],
+  "items": [{"icon": "car", "tr": {"title": "İzleyici modu", "body": "Gövde"},
+             "en": {"title": "Watcher mode", "body": "Body"}}]}]
+''',
+          installedBuild: () async => 10,
+        ),
+      );
+      expect(find.byType(FeatureTourScreen), findsOneWidget);
+
+      generation.value++;
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Grubu aç'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(FeatureTourScreen), findsNothing);
+      expect(find.byType(GroupSheet), findsNothing);
     });
 
     testWidgets('admins of a group with cars already on get no tour', (

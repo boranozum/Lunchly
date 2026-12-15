@@ -160,18 +160,25 @@ class _HomeScreenState extends State<HomeScreen> {
             note: notes.first,
             myName: profile.displayName,
             group: widget.active.group,
+            // The home screen can be replaced while the tour is open (a
+            // notification opens another group, say): then the actions
+            // that need it do nothing, and the tour just moves on.
             actions: TourActions(
               onGroupSheet: (ctx) async {
+                if (!mounted) return;
                 sheetResult = await _showGroupSheet(
                   ctx,
                   onChanged: () => changed = true,
                 );
               },
-              onTransport: (ctx) => _pushGroupSettings(
-                ctx,
-                openTravel: true,
-                onChanged: () => changed = true,
-              ),
+              onTransport: (ctx) async {
+                if (!mounted) return;
+                await _pushGroupSettings(
+                  ctx,
+                  openTravel: true,
+                  onChanged: () => changed = true,
+                );
+              },
               onCarProfile: (ctx) async {
                 final saved = await CarSheet.show(
                   ctx,
@@ -488,7 +495,7 @@ class _HomeScreenState extends State<HomeScreen> {
     BuildContext ctx, {
     VoidCallback? onChanged,
   }) async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(ctx);
     final changed = onChanged ?? widget.onGroupsChanged;
     setState(() => _groupsOpen = true);
     final result = await GroupSheet.show(
