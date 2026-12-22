@@ -838,6 +838,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadFailed => 'Couldn\'t load today\'s poll.';
 
   @override
+  String get placesLoadFailed => 'Couldn\'t load the places.';
+
+  @override
+  String refreshFailed(String time) {
+    return 'Couldn\'t refresh. Showing how it was at $time.';
+  }
+
+  @override
   String get devAccountsHeading => 'TEST ACCOUNTS (DEBUG)';
 
   @override

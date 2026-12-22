@@ -223,24 +223,22 @@ class MenuEmptyCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  SizedBox(
-                    height: 44,
-                    child: TextButton(
-                      onPressed: onAdd,
-                      style: TextButton.styleFrom(
-                        backgroundColor: c.accentSoft,
-                        foregroundColor: c.accentInk,
-                        minimumSize: const Size(0, 44),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        shape: const StadiumBorder(),
-                        textStyle: const TextStyle(
-                          fontFamily: fontFamily,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
+                  TextButton(
+                    onPressed: onAdd,
+                    style: TextButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      backgroundColor: c.accentSoft,
+                      foregroundColor: c.accentInk,
+                      minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      shape: const StadiumBorder(),
+                      textStyle: const TextStyle(
+                        fontFamily: fontFamily,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                       ),
-                      child: Text(l10n.menuAdd),
                     ),
+                    child: Text(l10n.menuAdd),
                   ),
                 ],
               ),

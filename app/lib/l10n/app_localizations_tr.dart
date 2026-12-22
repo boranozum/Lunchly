@@ -837,6 +837,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get loadFailed => 'Bugünkü anket yüklenemedi.';
 
   @override
+  String get placesLoadFailed => 'Mekânlar yüklenemedi.';
+
+  @override
+  String refreshFailed(String time) {
+    return 'Güncellenemedi. $time itibarıyla olan durum gösteriliyor.';
+  }
+
+  @override
   String get devAccountsHeading => 'TEST HESAPLARI (DEBUG)';
 
   @override

@@ -242,6 +242,8 @@
   "errorPollClosed": "The poll has closed; your vote wasn't saved.",
   "errorNotAdmin": "Only admins can do this.",
   "loadFailed": "Couldn't load today's poll.",
+  "placesLoadFailed": "Couldn't load the places.",
+  "refreshFailed": "Couldn't refresh. Showing how it was at {time}.",
   "devAccountsHeading": "TEST ACCOUNTS (DEBUG)",
   "devAddAccount": "Add account",
   "devForgetAccount": "Remove from list",

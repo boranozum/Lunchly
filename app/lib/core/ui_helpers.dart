@@ -4,6 +4,22 @@ import '../l10n/app_localizations.dart';
 import 'crash_reporting.dart';
 import 'error_messages.dart';
 
+/// Text at an accessibility size (about 150% and up). Rows that sit side by
+/// side stack from here on, and fixed headers scroll.
+bool isLargeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(16) >= 24;
+
+/// Headings of 32 px and up grow with the text size only this far, as the
+/// system's large titles do: further, single words would break across lines.
+const headingMaxScale = 1.7;
+
+/// Space to add on each side so content is at most [maxWidth] wide on a
+/// tablet; 0 on a phone.
+double contentInset(BuildContext context, {double maxWidth = 640}) {
+  final extra = MediaQuery.sizeOf(context).width - maxWidth;
+  return extra > 0 ? extra / 2 : 0;
+}
+
 void showError(BuildContext context, Object error, [StackTrace? stackTrace]) {
   // Keep the raw error in the console; the snackbar only shows a friendly message.
   debugPrint('showError: ${error.runtimeType}: $error');

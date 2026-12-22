@@ -469,6 +469,16 @@
   "errorPollClosed": "Anket kapandı; oyun kaydedilmedi.",
   "errorNotAdmin": "Bunu yalnızca yöneticiler yapabilir.",
   "loadFailed": "Bugünkü anket yüklenemedi.",
+  "placesLoadFailed": "Mekânlar yüklenemedi.",
+  "refreshFailed": "Güncellenemedi. {time} itibarıyla olan durum gösteriliyor.",
+  "@refreshFailed": {
+    "description": "Bar at the bottom of Bugün after a refresh failed with a server error.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "devAccountsHeading": "TEST HESAPLARI (DEBUG)",
   "devAddAccount": "Hesap ekle",
   "devForgetAccount": "Listeden çıkar",

@@ -208,6 +208,7 @@ class _ProposeSheetState extends State<ProposeSheet> {
   }
 
   Future<void> _load() async {
+    if (_failed) setState(() => _failed = false);
     try {
       final results = await Future.wait([
         widget.repository.fetchPlaces(widget.groupId),
@@ -313,7 +314,17 @@ class _ProposeSheetState extends State<ProposeSheet> {
           ],
           const SizedBox(height: 16),
           if (_failed)
-            Text(l10n.loadFailed, style: TextStyle(color: c.ink2))
+            Column(
+              children: [
+                Text(
+                  l10n.placesLoadFailed,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: c.ink2),
+                ),
+                TextButton(onPressed: _load, child: Text(l10n.retry)),
+                const SizedBox(height: 8),
+              ],
+            )
           else if (places == null)
             const Padding(
               padding: EdgeInsets.all(24),

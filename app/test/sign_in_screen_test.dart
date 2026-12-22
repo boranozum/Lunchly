@@ -54,4 +54,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('largest text size: the preview cards give way to the headline', (
+    tester,
+  ) async {
+    tester.view.physicalSize =
+        const Size(390, 844) * tester.view.devicePixelRatio;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(Brightness.light));
+    expect(find.text('Usta Dürüm'), findsOneWidget);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump();
+    expect(find.text('Usta Dürüm'), findsNothing);
+    expect(
+      find.text('Öğle yemeği kararı, günde bir dokunuşla.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

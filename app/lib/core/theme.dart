@@ -178,7 +178,7 @@ ThemeData buildTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: c.surface,
-      hintStyle: TextStyle(color: c.border2, fontWeight: FontWeight.w500),
+      hintStyle: TextStyle(color: c.ink3, fontWeight: FontWeight.w500),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       enabledBorder: border(c.border2),
       focusedBorder: border(c.accent, 2),

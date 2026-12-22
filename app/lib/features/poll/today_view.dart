@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/avatars.dart';
 import '../../core/brand.dart';
 import '../../core/theme.dart';
+import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../menu/menu_widgets.dart';
@@ -108,6 +109,7 @@ class AvatarStack extends StatelessWidget {
         child: Text(
           '+$hidden',
           maxLines: 1,
+          textScaler: TextScaler.noScaling,
           style: TextStyle(
             color: c.ink2,
             fontSize: size * 0.45,
@@ -186,6 +188,38 @@ class VotersRow extends StatelessWidget {
       if (!controller.isWatching) ?watchText,
     ].join(' · ');
 
+    final large = isLargeText(context);
+    final avatars = AvatarStack(
+      people: available,
+      repository: repository,
+      size: 20,
+      ring: c.bg,
+      dimmed: {
+        for (final m in available)
+          if (!snapshot.votes.containsKey(m.id)) m.id,
+      },
+    );
+    final text = Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: l10n.votedOf(voted.length, available.length),
+            style: TextStyle(color: c.ink, fontWeight: FontWeight.w700),
+          ),
+          TextSpan(text: ' ${l10n.votedSuffix}'),
+          if (outText.isNotEmpty) TextSpan(text: ' · $outText'),
+        ],
+      ),
+      maxLines: large ? null : 1,
+      overflow: large ? null : TextOverflow.ellipsis,
+      style: TextStyle(
+        color: c.ink3,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+
     // Tapping opens the "who's in" sheet (design boards 107/108).
     return Semantics(
       button: true,
@@ -202,42 +236,18 @@ class VotersRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 44),
           child: Row(
             children: [
-              AvatarStack(
-                people: available,
-                repository: repository,
-                size: 20,
-                ring: c.bg,
-                dimmed: {
-                  for (final m in available)
-                    if (!snapshot.votes.containsKey(m.id)) m.id,
-                },
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: l10n.votedOf(voted.length, available.length),
-                        style: TextStyle(
-                          color: c.ink,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      TextSpan(text: ' ${l10n.votedSuffix}'),
-                      if (outText.isNotEmpty) TextSpan(text: ' · $outText'),
-                    ],
+              if (large)
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [const SizedBox(height: 8), avatars, text],
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: c.ink3,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
+                )
+              else ...[
+                avatars,
+                const SizedBox(width: 12),
+                Expanded(child: text),
+              ],
               const SizedBox(width: 8),
               Icon(Icons.chevron_right, size: 16, color: c.ink3),
             ],
@@ -263,6 +273,7 @@ class TodayBody extends StatelessWidget {
     this.onCancelScheduled,
     this.isAdmin = false,
     this.onOpenTransport,
+    this.header,
   });
 
   final TodayController controller;
@@ -288,6 +299,10 @@ class TodayBody extends StatelessWidget {
 
   /// Opens group settings › Ulaşım; set for admins only.
   final VoidCallback? onOpenTransport;
+
+  /// Scrolls above the content. The home screen puts its title block here at
+  /// accessibility text sizes, where fixed it would fill the screen.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -343,6 +358,7 @@ class TodayBody extends StatelessWidget {
         !now.isBefore(promptAt);
 
     final children = <Widget>[
+      ?header,
       if (phase == TodayPhase.loading && controller.error != null)
         _LoadError(onRetry: controller.load)
       else if (phase == TodayPhase.loading)
@@ -409,8 +425,9 @@ class TodayBody extends StatelessWidget {
         ),
     ];
 
+    final side = 20 + contentInset(context);
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      padding: EdgeInsets.fromLTRB(side, 4, side, 24),
       itemCount: children.length,
       separatorBuilder: (_, _) => const SizedBox(height: 16),
       itemBuilder: (_, i) => children[i],
@@ -435,48 +452,54 @@ class _Step1 extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final mine = controller.isAbsent ? null : controller.myVote;
 
-    return Opacity(
-      opacity: controller.isAbsent ? 0.5 : 1,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 8),
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.step1Heading,
-              style: TextStyle(
-                color: c.ink3,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.88,
-              ),
+    final tiles = [
+      for (final choice in Step1Choice.values)
+        _ChoiceTile(
+          choice: choice,
+          selected: mine == choice,
+          muted: controller.isAbsent,
+          pending: mine == choice && controller.step1Pending,
+          voters: controller.votersFor(choice),
+          repository: repository,
+          onTap: () => onVote(choice),
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.step1Heading,
+            style: TextStyle(
+              color: c.ink3,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.88,
             ),
           ),
-          const SizedBox(height: 12),
+        ),
+        const SizedBox(height: 12),
+        if (isLargeText(context))
+          for (final (i, tile) in tiles.indexed) ...[
+            if (i > 0) const SizedBox(height: 12),
+            tile,
+          ]
+        else
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final choice in Step1Choice.values) ...[
-                  if (choice != Step1Choice.values.first)
-                    const SizedBox(width: 12),
-                  Expanded(
-                    child: _ChoiceTile(
-                      choice: choice,
-                      selected: mine == choice,
-                      pending: mine == choice && controller.step1Pending,
-                      voters: controller.votersFor(choice),
-                      repository: repository,
-                      onTap: () => onVote(choice),
-                    ),
-                  ),
+                for (final (i, tile) in tiles.indexed) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: tile),
                 ],
               ],
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -489,6 +512,7 @@ class _ChoiceTile extends StatelessWidget {
     required this.repository,
     required this.onTap,
     this.pending = false,
+    this.muted = false,
   });
 
   final Step1Choice choice;
@@ -496,6 +520,9 @@ class _ChoiceTile extends StatelessWidget {
 
   /// The vote was made offline and hasn't reached the server yet.
   final bool pending;
+
+  /// Can't be voted for (I'm out today): looks flat, its text stays readable.
+  final bool muted;
   final List<Profile> voters;
   final GroupRepository repository;
   final VoidCallback onTap;
@@ -507,7 +534,11 @@ class _ChoiceTile extends StatelessWidget {
     final label = choice == Step1Choice.cafeteria
         ? l10n.choiceCafeteria
         : l10n.choiceOutside;
-    final bg = selected ? c.accentSoft : c.surface;
+    final bg = selected
+        ? c.accentSoft
+        : muted
+        ? c.bg
+        : c.surface;
     final radius = BorderRadius.circular(20);
 
     return Semantics(
@@ -524,7 +555,11 @@ class _ChoiceTile extends StatelessWidget {
           color: bg,
           borderRadius: radius,
           border: Border.all(color: selected ? c.accent : c.border, width: 2),
-          boxShadow: selected ? c.accentShadows : c.shadows,
+          boxShadow: selected
+              ? c.accentShadows
+              : muted
+              ? null
+              : c.shadows,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -552,7 +587,11 @@ class _ChoiceTile extends StatelessWidget {
                               ? Icons.restaurant
                               : Icons.directions_walk,
                           size: 20,
-                          color: selected ? c.onAccent : c.ink,
+                          color: selected
+                              ? c.onAccent
+                              : muted
+                              ? c.ink3
+                              : c.ink,
                         ),
                       ),
                       if (pending) const NotSyncedMark(),

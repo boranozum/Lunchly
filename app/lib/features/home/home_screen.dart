@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -234,6 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     if (_today.myVote == choice) return;
+    unawaited(HapticFeedback.selectionClick());
     final joining = _today.isWatching;
     try {
       await _today.vote(choice);
@@ -339,6 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _approve(Candidate cand) async {
     if (_blockedByAbsence()) return;
+    unawaited(HapticFeedback.selectionClick());
     final joining = _today.isWatching;
     try {
       await _today.setApproval(
@@ -371,6 +374,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     try {
       await _today.setSuperLike(undo ? null : cand.place.id);
+      unawaited(HapticFeedback.lightImpact());
       if (mounted) {
         showMessage(
           context,
@@ -403,6 +407,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!confirmed || !mounted) return;
     try {
       await _today.veto(cand.place.id);
+      unawaited(HapticFeedback.mediumImpact());
       if (mounted) showMessage(context, l10n.vetoedToast(cand.place.name));
     } catch (e, st) {
       if (mounted) showError(context, e, st);
@@ -436,9 +441,15 @@ class _HomeScreenState extends State<HomeScreen> {
           if (mounted) showError(context, e, st);
         }
       case ProposeSearch():
-        final places = await widget.placesRepository.fetchPlaces(
-          widget.active.group.id,
-        );
+        final List<Place> places;
+        try {
+          places = await widget.placesRepository.fetchPlaces(
+            widget.active.group.id,
+          );
+        } catch (e, st) {
+          if (mounted) showError(context, e, st);
+          return;
+        }
         if (!mounted) return;
         await PlaceSearchScreen.push(
           context,
@@ -658,6 +669,78 @@ class _HomeScreenState extends State<HomeScreen> {
         _today.snapshot?.poll != null &&
         (phase == TodayPhase.open || phase == TodayPhase.closed);
 
+    final large = isLargeText(context);
+    final inset = contentInset(context);
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          date,
+          style: TextStyle(
+            color: c.ink3,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.homeTitle,
+            style: TextStyle(
+              color: c.ink,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.48,
+            ),
+          ),
+        ),
+      ],
+    );
+    final pill = _TimePill(
+      time: pillTime,
+      sub: pillSub,
+      // Steam dots while the group is still deciding (also when I'm out
+      // today); the clock otherwise.
+      live: phase == TodayPhase.open,
+      pressed: _scheduleOpen,
+      onTap: _openSchedule,
+    );
+    // Fixed above the poll, except at accessibility text sizes: there the
+    // pill goes under the title and the block scrolls with the poll.
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (large) ...[
+          title,
+          const SizedBox(height: 12),
+          pill,
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: title),
+              // Leaves the title room when the pill reads long (offline:
+              // "· son veri 11:02").
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 240),
+                child: pill,
+              ),
+            ],
+          ),
+        if (showVoters) ...[
+          // The row is 44 tall for tapping; this keeps its avatars where
+          // they were.
+          const SizedBox(height: 2),
+          VotersRow(
+            controller: _today,
+            repository: widget.repository,
+            isAdmin: widget.active.isAdmin,
+          ),
+        ],
+      ],
+    );
+
     return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
@@ -665,7 +748,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 20, 0),
+              padding: EdgeInsets.fromLTRB(12 + inset, 8, 20 + inset, 0),
               child: Row(
                 children: [
                   Expanded(
@@ -711,75 +794,20 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             // A newer build is out (design frames 10–11).
-            const UpdateBanner(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              child: Column(
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              date,
-                              style: TextStyle(
-                                color: c.ink3,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                l10n.homeTitle,
-                                style: TextStyle(
-                                  color: c.ink,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -0.48,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Leaves the title room when the pill reads long
-                      // (offline: "· son veri 11:02").
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 240),
-                        child: _TimePill(
-                          time: pillTime,
-                          sub: pillSub,
-                          // Steam dots while the group is still deciding
-                          // (also when I'm out today); the clock otherwise.
-                          live: phase == TodayPhase.open,
-                          pressed: _scheduleOpen,
-                          onTap: _openSchedule,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (showVoters) ...[
-                    // The row is 44 tall for tapping; this keeps its avatars
-                    // where they were.
-                    const SizedBox(height: 2),
-                    VotersRow(
-                      controller: _today,
-                      repository: widget.repository,
-                      isAdmin: widget.active.isAdmin,
-                    ),
-                  ],
-                ],
-              ),
+              padding: EdgeInsets.symmetric(horizontal: inset),
+              child: const UpdateBanner(),
             ),
+            if (!large)
+              Padding(
+                padding: EdgeInsets.fromLTRB(20 + inset, 12, 20 + inset, 16),
+                child: titleBlock,
+              ),
             Expanded(
               child: LunchlyRefreshIndicator(
                 onRefresh: _today.load,
                 child: TodayBody(
+                  header: large ? titleBlock : null,
                   controller: _today,
                   repository: widget.repository,
                   onVote: _vote,
@@ -815,11 +843,14 @@ extension on _HomeScreenState {
   /// The offline bar (F-103) above the result footer; either can be missing.
   Widget? _bottomBar(TodayPhase phase, Poll? poll) {
     final result = _resultFooter(phase, poll);
-    if (!_today.isOffline) return result;
-    final offline = _OfflineBar(
-      pending: _today.pendingCount,
-      safeBottom: result == null,
-    );
+    if (!_today.isOffline && !_today.refreshFailed) return result;
+    final offline = _today.isOffline
+        ? _OfflineBar(pending: _today.pendingCount, safeBottom: result == null)
+        : _RefreshFailedBar(
+            syncedAt: _today.syncedAt,
+            onRetry: _today.load,
+            safeBottom: result == null,
+          );
     if (result == null) return offline;
     return Column(mainAxisSize: MainAxisSize.min, children: [offline, result]);
   }
@@ -852,6 +883,7 @@ extension on _HomeScreenState {
           ),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(56),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
             shape: const StadiumBorder(),
             backgroundColor: c.accent,
             foregroundColor: c.onAccent,
@@ -887,7 +919,10 @@ extension on _HomeScreenState {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          padding: EdgeInsets.symmetric(
+            horizontal: 20 + contentInset(context),
+            vertical: 16,
+          ),
           child: child,
         ),
       ),
@@ -920,7 +955,10 @@ class _OfflineBar extends StatelessWidget {
           top: false,
           bottom: safeBottom,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: EdgeInsets.symmetric(
+              horizontal: 20 + contentInset(context),
+              vertical: 16,
+            ),
             child: Row(
               children: [
                 Icon(Icons.wifi_off, size: 16, color: c.warn),
@@ -942,6 +980,72 @@ class _OfflineBar extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A refresh failed with a server error: says how old the screen is, and
+/// tries again. (Offline has its own bar, and retries by itself.)
+class _RefreshFailedBar extends StatelessWidget {
+  const _RefreshFailedBar({
+    required this.syncedAt,
+    required this.onRetry,
+    required this.safeBottom,
+  });
+
+  final DateTime? syncedAt;
+  final VoidCallback onRetry;
+
+  /// Pads for the home indicator: nothing sits below the bar.
+  final bool safeBottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final at = syncedAt;
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.warnSoft,
+          border: Border(top: BorderSide(color: c.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          bottom: safeBottom,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 20 + contentInset(context),
+              vertical: 8,
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.sync_problem, size: 16, color: c.warn),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    at == null
+                        ? l10n.loadFailed
+                        : l10n.refreshFailed(hhmmOf(at)),
+                    style: TextStyle(
+                      color: c.warn,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: onRetry,
+                  style: TextButton.styleFrom(foregroundColor: c.warn),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
@@ -1043,7 +1147,7 @@ class _TimePill extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
-            height: 44,
+            constraints: const BoxConstraints(minHeight: 44),
             padding: const EdgeInsets.fromLTRB(14, 0, 10, 0),
             child: Row(
               mainAxisSize: MainAxisSize.min,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
+import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../home/car_sheet.dart';
@@ -68,99 +69,112 @@ class Step2Section extends StatelessWidget {
         ? l10n.vetoTokenTomorrow
         : l10n.vetoTokenAvailable;
 
-    return Opacity(
-      opacity: controller.isAbsent ? 0.5 : 1,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.step2Heading,
-              style: TextStyle(
-                color: c.ink3,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.88,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.step2Hint,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.step2Heading,
             style: TextStyle(
-              color: c.ink2,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              height: 1.5,
+              color: c.ink3,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.88,
             ),
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Token(
-                icon: Icons.star_rounded,
-                text: superText,
-                active: mySuper != null,
-                color: c.gold,
-                soft: c.goldSoft,
-                onColor: Theme.of(context).brightness == Brightness.dark
-                    ? const Color(0xFF1E1503)
-                    : Colors.white,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.step2Hint,
+          style: TextStyle(
+            color: c.ink2,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            height: 1.5,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _Token(
+              icon: Icons.star_rounded,
+              text: superText,
+              active: mySuper != null,
+              color: c.gold,
+              soft: c.goldSoft,
+              onColor: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF1E1503)
+                  : Colors.white,
+            ),
+            _Token(
+              icon: Icons.block,
+              text: vetoText,
+              active: myVeto != null,
+              color: c.veto,
+              soft: c.vetoSoft,
+              onColor: c.onVeto,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (candidates.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: c.surface,
+              border: Border.all(color: c.border),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              l10n.step2Empty,
+              style: TextStyle(
+                color: c.ink2,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                height: 1.5,
               ),
-              _Token(
-                icon: Icons.block,
-                text: vetoText,
-                active: myVeto != null,
-                color: c.veto,
-                soft: c.vetoSoft,
-                onColor: c.onVeto,
-              ),
-            ],
+            ),
+          ),
+        for (final cand in candidates) ...[
+          _CandidateCard(
+            candidate: cand,
+            controller: controller,
+            repository: repository,
+            leader: cand.place.id == standing.leaderId,
+            tied: standing.tied.contains(cand.place.id),
+            decidedBy: cand.place.id == standing.leaderId
+                ? standing.decidedBy
+                : null,
+            actions: actions,
           ),
           const SizedBox(height: 12),
-          if (candidates.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: c.surface,
-                border: Border.all(color: c.border),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                l10n.step2Empty,
-                style: TextStyle(
-                  color: c.ink2,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.5,
-                ),
-              ),
-            ),
-          for (final cand in candidates) ...[
-            _CandidateCard(
-              candidate: cand,
-              controller: controller,
-              repository: repository,
-              leader: cand.place.id == standing.leaderId,
-              tied: standing.tied.contains(cand.place.id),
-              decidedBy: cand.place.id == standing.leaderId
-                  ? standing.decidedBy
-                  : null,
-              actions: actions,
-            ),
-            const SizedBox(height: 12),
-          ],
-          _ProposeButton(
+        ],
+        _Muted(
+          muted: controller.isAbsent,
+          child: _ProposeButton(
             used: controller.myProposal != null,
             onTap: actions.propose,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+/// Fades controls that can't be used while I'm out today. Only the controls:
+/// the scores and names around them are still there to follow.
+class _Muted extends StatelessWidget {
+  const _Muted({required this.muted, required this.child});
+
+  final bool muted;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Opacity(opacity: muted ? 0.5 : 1, child: child);
 }
 
 class _Token extends StatelessWidget {
@@ -182,8 +196,8 @@ class _Token extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = active ? onColor : color;
     return Container(
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         color: active ? color : soft,
         borderRadius: BorderRadius.circular(999),
@@ -196,7 +210,7 @@ class _Token extends StatelessWidget {
           Flexible(
             child: Text(
               text,
-              maxLines: 1,
+              maxLines: isLargeText(context) ? 3 : 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: fg,
@@ -300,6 +314,95 @@ class _CandidateCard extends StatelessWidget {
         ? l10n.you
         : controller.memberById(id)?.displayName ?? '—';
 
+    final who = Semantics(
+      label: approvers.isEmpty
+          ? l10n.noApprovalsYet
+          : l10n.approvedByLabel(approvers.map(nameOf).join(', ')),
+      excludeSemantics: true,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: approvers.isEmpty
+            ? Text(
+                l10n.noApprovalsYet,
+                style: TextStyle(
+                  color: c.ink3,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              )
+            : _ApproverStack(
+                people: approvers,
+                superId: superBy?.id,
+                repository: repository,
+                ring: sup ? c.goldSoft : c.surface,
+              ),
+      ),
+    );
+    final buttons = _Muted(
+      muted: controller.isAbsent,
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          _RoundButton(
+            tooltip: sup
+                ? l10n.superUndoLabel(place.name)
+                : l10n.superLabel(place.name),
+            selected: sup,
+            dimmed: starBlocked,
+            border: sup ? c.gold : c.border,
+            onTap: () => actions.superLike(candidate),
+            child: Icon(
+              sup ? Icons.star_rounded : Icons.star_outline_rounded,
+              size: 20,
+              color: sup ? c.gold : c.ink2,
+            ),
+          ),
+          _RoundButton(
+            tooltip: vetoedByMe
+                ? l10n.vetoedByYouLabel(place.name)
+                : l10n.vetoLabel(place.name),
+            selected: vetoedByMe,
+            dimmed: vetoBlocked,
+            border: vetoedByMe ? c.veto : c.border,
+            onTap: () => actions.veto(candidate),
+            child: Icon(Icons.block, size: 18, color: c.veto),
+          ),
+          Semantics(
+            button: true,
+            toggled: mine,
+            label: mine
+                ? l10n.approveUndoLabel(place.name)
+                : l10n.approveLabel(place.name),
+            excludeSemantics: true,
+            child: OutlinedButton.icon(
+              onPressed: () => actions.approve(candidate),
+              icon: Icon(mine ? Icons.check : Icons.add, size: 16),
+              label: Text(l10n.approve),
+              style: OutlinedButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                minimumSize: const Size(96, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                shape: const StadiumBorder(),
+                backgroundColor: mine ? c.accent : c.surface,
+                foregroundColor: mine ? c.onAccent : c.ink,
+                side: BorderSide(
+                  color: mine ? c.accent : c.border2,
+                  width: 1.5,
+                ),
+                textStyle: const TextStyle(
+                  fontFamily: fontFamily,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -324,22 +427,22 @@ class _CandidateCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    // The whole name, however long: nothing else on this screen
+                    // shows it. The badge drops below when it doesn't fit.
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            place.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: c.ink,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                        Text(
+                          place.name,
+                          style: TextStyle(
+                            color: c.ink,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (leader || tied) ...[
-                          const SizedBox(width: 8),
+                        if (leader || tied)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -358,11 +461,8 @@ class _CandidateCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ],
-                        if (controller.approvalPending(place.id)) ...[
-                          const SizedBox(width: 8),
+                        if (controller.approvalPending(place.id))
                           const NotSyncedMark(),
-                        ],
                       ],
                     ),
                     if (meta.isNotEmpty) ...[
@@ -471,94 +571,17 @@ class _CandidateCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  label: approvers.isEmpty
-                      ? l10n.noApprovalsYet
-                      : l10n.approvedByLabel(approvers.map(nameOf).join(', ')),
-                  excludeSemantics: true,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: approvers.isEmpty
-                        ? Text(
-                            l10n.noApprovalsYet,
-                            style: TextStyle(
-                              color: c.ink3,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          )
-                        : _ApproverStack(
-                            people: approvers,
-                            superId: superBy?.id,
-                            repository: repository,
-                            ring: sup ? c.goldSoft : c.surface,
-                          ),
-                  ),
-                ),
-              ),
-              _RoundButton(
-                tooltip: sup
-                    ? l10n.superUndoLabel(place.name)
-                    : l10n.superLabel(place.name),
-                selected: sup,
-                dimmed: starBlocked,
-                border: sup ? c.gold : c.border,
-                onTap: () => actions.superLike(candidate),
-                child: Icon(
-                  sup ? Icons.star_rounded : Icons.star_outline_rounded,
-                  size: 20,
-                  color: sup ? c.gold : c.ink2,
-                ),
-              ),
-              const SizedBox(width: 8),
-              _RoundButton(
-                tooltip: vetoedByMe
-                    ? l10n.vetoedByYouLabel(place.name)
-                    : l10n.vetoLabel(place.name),
-                selected: vetoedByMe,
-                dimmed: vetoBlocked,
-                border: vetoedByMe ? c.veto : c.border,
-                onTap: () => actions.veto(candidate),
-                child: Icon(Icons.block, size: 18, color: c.veto),
-              ),
-              const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                toggled: mine,
-                label: mine
-                    ? l10n.approveUndoLabel(place.name)
-                    : l10n.approveLabel(place.name),
-                excludeSemantics: true,
-                child: SizedBox(
-                  height: 44,
-                  child: OutlinedButton.icon(
-                    onPressed: () => actions.approve(candidate),
-                    icon: Icon(mine ? Icons.check : Icons.add, size: 16),
-                    label: Text(l10n.approve),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(96, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      shape: const StadiumBorder(),
-                      backgroundColor: mine ? c.accent : c.surface,
-                      foregroundColor: mine ? c.onAccent : c.ink,
-                      side: BorderSide(
-                        color: mine ? c.accent : c.border2,
-                        width: 1.5,
-                      ),
-                      textStyle: const TextStyle(
-                        fontFamily: fontFamily,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          if (isLargeText(context)) ...[
+            who,
+            const SizedBox(height: 12),
+            buttons,
+          ] else
+            Row(
+              children: [
+                Expanded(child: who),
+                buttons,
+              ],
+            ),
         ],
       ),
     );

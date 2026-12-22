@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lunchly/core/app_theme_mode.dart';
@@ -99,6 +100,12 @@ class _Server {
     if (offline) throw const SocketException('Failed host lookup');
   }
 
+  /// The server answers, but with an error.
+  bool broken = false;
+
+  /// Loading the group's places fails.
+  bool placesBroken = false;
+
   // Step 2
   final candidates = <Candidate>[];
   final approvals = <int, Map<String, bool>>{};
@@ -151,6 +158,7 @@ class _FakePolls extends PollRepository {
   @override
   Future<TodaySnapshot> fetchToday(String groupId, DateTime today) async {
     server.checkOnline();
+    if (server.broken) throw const PostgrestException(message: 'boom');
     return TodaySnapshot(
       poll: server.poll,
       members: _members,
@@ -291,12 +299,15 @@ class _FakePlaces extends PlacesRepository {
   final _Server server;
 
   @override
-  Future<List<Place>> fetchPlaces(String groupId) async => [
-    _usta,
-    _bereket,
-    _pide,
-    _place(4, 'Çorbacı Ömer', cuisine: 'Çorba', walk: 3),
-  ];
+  Future<List<Place>> fetchPlaces(String groupId) async {
+    if (server.placesBroken) throw const PostgrestException(message: 'boom');
+    return [
+      _usta,
+      _bereket,
+      _pide,
+      _place(4, 'Çorbacı Ömer', cuisine: 'Çorba', walk: 3),
+    ];
+  }
 
   @override
   Future<Map<int, PlaceStats>> fetchStats(String groupId) async => {
@@ -1600,6 +1611,56 @@ void main() {
       expect(find.text('Bugün önerdin'), findsOneWidget);
     });
 
+    Future<void> openPropose(WidgetTester tester) async {
+      await tester.scrollUntilVisible(_rich('Yer öner'), 200);
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      await tester.tap(_rich('Yer öner'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('propose: places that fail to load can be retried', (
+      tester,
+    ) async {
+      final server = _withShortlist(_Server()..poll = _openPoll())
+        ..placesBroken = true;
+      await _pump(tester, server);
+      await openPropose(tester);
+      expect(find.text('Mekânlar yüklenemedi.'), findsOneWidget);
+      expect(find.text('Bugünkü anket yüklenemedi.'), findsNothing);
+
+      server.placesBroken = false;
+      await tester.tap(find.text('Tekrar dene'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mekânlar yüklenemedi.'), findsNothing);
+      expect(find.text('Çorbacı Ömer'), findsOneWidget);
+    });
+
+    testWidgets('propose: a failed Google search says so', (tester) async {
+      final server = _withShortlist(_Server()..poll = _openPoll())
+        ..placesBroken = true;
+      await _pump(tester, server);
+      await openPropose(tester);
+      await tester.tap(find.text('Listede yok mu? Google’da ara'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bir şeyler ters gitti. Tekrar dene.'), findsOneWidget);
+    });
+
+    testWidgets('a long place name shows in full', (tester) async {
+      const name = 'Kebapçı Mahmut Usta Ocakbaşı ve Izgara Salonu';
+      final server = _Server()..poll = _openPoll();
+      server.candidates.add(
+        Candidate(place: _place(9, name), source: CandidateSource.favourite),
+      );
+      server.approvals[9] = {'u2': false}; // in the lead, so with its badge
+      await _pump(tester, server);
+      await tester.scrollUntilVisible(find.text(name), 200);
+      final text = tester.renderObject<RenderParagraph>(find.text(name));
+      expect(text.didExceedMaxLines, isFalse);
+      expect(find.text('Önde'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('empty shortlist', (tester) async {
       await _pump(tester, _Server()..poll = _openPoll());
       await tester.scrollUntilVisible(
@@ -1793,6 +1854,73 @@ void main() {
       find.text('Eşitlikte yemekhane · en fazla 5 dk yürüyüş'),
       findsOneWidget,
     );
+  });
+
+  group('largest text size', () {
+    for (final size in const [Size(390, 844), Size(320, 568)]) {
+      testWidgets('the poll can be reached and voted on ($size)', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final server = _withShortlist(_Server()..poll = _openPoll());
+        await _pump(tester, server);
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        // The title scrolls away with the poll instead of filling the screen.
+        final cafeteria = find.bySemanticsLabel('Yemekhane, 1 oy');
+        await tester.scrollUntilVisible(cafeteria, 200);
+        await tester.pumpAndSettle();
+        await tester.tap(cafeteria);
+        await tester.pumpAndSettle();
+        expect(server.cast, [Step1Choice.cafeteria]);
+
+        final approve = find.bySemanticsLabel('Usta Dürüm: uygun');
+        await tester.scrollUntilVisible(approve, 200);
+        await tester.ensureVisible(approve);
+        await tester.pumpAndSettle();
+        await tester.tap(approve);
+        await tester.pumpAndSettle();
+        expect(server.approvals[1], contains('u1'));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  testWidgets('on a tablet the content keeps a readable width', (tester) async {
+    await _pump(tester, _Server()..poll = _openPoll());
+    tester.view.physicalSize =
+        const Size(1032, 1376) * tester.view.devicePixelRatio;
+    await tester.pumpAndSettle();
+
+    final left = tester.getTopLeft(find.bySemanticsLabel('Yemekhane, 1 oy'));
+    final right = tester.getTopRight(find.bySemanticsLabel('Dışarı, 0 oy'));
+    expect(right.dx - left.dx, 600); // 640 less the 20 margins
+    expect(left.dx, tester.getTopLeft(find.text('Bugün öğlen?')).dx);
+  });
+
+  testWidgets('a refresh the server fails says so, and can be retried', (
+    tester,
+  ) async {
+    final server = _Server()..poll = _openPoll();
+    await _pump(tester, server);
+    expect(find.textContaining('Güncellenemedi'), findsNothing);
+
+    server.broken = true;
+    await tester.fling(find.byType(ListView), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Güncellenemedi. 11:07 itibarıyla olan durum gösteriliyor.'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Yemekhane, 1 oy'), findsOneWidget);
+
+    server.broken = false;
+    await tester.tap(find.text('Tekrar dene'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Güncellenemedi'), findsNothing);
   });
 
   group('offline (F-103)', () {

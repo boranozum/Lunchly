@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/brand.dart';
 import '../../core/theme.dart';
+import '../../core/ui_helpers.dart';
 
 /// Layout shared by the onboarding steps: optional top bar, scrolling body,
 /// and a footer pinned to the bottom for the main action.
@@ -172,14 +173,17 @@ class OnboardingHeading extends StatelessWidget {
           ],
           Semantics(
             header: true,
-            child: Text(
-              title,
-              style: TextStyle(
-                color: c.ink,
-                fontSize: 32,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.64,
-                height: 1.15,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: headingMaxScale,
+              child: Text(
+                title,
+                style: TextStyle(
+                  color: c.ink,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.64,
+                  height: 1.15,
+                ),
               ),
             ),
           ),
@@ -253,10 +257,15 @@ class PrimaryCtaButton extends StatelessWidget {
         child: FilledButton(
           // Kept enabled while busy so the colors don't flash; taps are ignored.
           onPressed: busy ? () {} : onPressed,
+          // The default padding shrinks as text grows, down to touching the
+          // pill's rounded ends.
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          ),
           child: busy
               ? LunchlyDots(color: c.onAccent)
               : icon == null
-              ? Text(label)
+              ? Text(label, textAlign: TextAlign.center)
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

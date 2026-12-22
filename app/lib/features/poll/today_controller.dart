@@ -118,6 +118,10 @@ class TodayController extends ChangeNotifier {
   /// The last request failed for lack of a connection.
   bool get isOffline => _offline;
 
+  /// The last refresh failed for another reason (a server error): what's on
+  /// screen is from [syncedAt], not live.
+  bool get refreshFailed => _error != null && !_offline && _snapshot != null;
+
   /// When today's state was last fetched from the server.
   DateTime? get syncedAt => _syncedAt;
 

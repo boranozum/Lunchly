@@ -39,6 +39,8 @@ class ProfileAvatar extends StatelessWidget {
           profile.displayName,
           languageCode: Localizations.localeOf(context).languageCode,
         ),
+        // The badge doesn't grow with the text size, so neither does this.
+        textScaler: TextScaler.noScaling,
         style: TextStyle(
           color: Colors.white,
           fontSize: size * 0.4,
@@ -100,6 +102,8 @@ class GroupBadge extends StatelessWidget {
           group.name,
           languageCode: Localizations.localeOf(context).languageCode,
         ),
+        // The badge doesn't grow with the text size, so neither does this.
+        textScaler: TextScaler.noScaling,
         style: TextStyle(
           color: Colors.white,
           fontSize: size * 0.4,

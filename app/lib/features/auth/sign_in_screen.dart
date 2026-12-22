@@ -468,89 +468,95 @@ class _WelcomeBody extends StatelessWidget {
           child: LunchlyLockup(),
         ),
         const SizedBox(height: 24),
-        ExcludeSemantics(
-          child: SizedBox(
-            height: 248,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  left: 40,
-                  top: 24,
-                  child: Container(
-                    width: 240,
-                    height: 240,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: c.accent.withValues(alpha: 0.12),
-                          blurRadius: 96,
-                          spreadRadius: 24,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  top: 16,
-                  child: _Floating(
-                    angle: -4,
-                    phase: 0,
-                    child: _PreviewCard(
-                      width: 152,
-                      label: l10n.welcomeCardPollLabel,
-                      labelColor: c.ink3,
-                      title: l10n.welcomeCardPollTitle,
-                      footer: Row(
-                        children: [
-                          Expanded(flex: 3, child: _Bar(color: c.border2)),
-                          const SizedBox(width: 4),
-                          Expanded(flex: 5, child: _Bar(color: c.accent)),
+        // Decoration with a fixed height: at accessibility text sizes the cards
+        // would grow over the headline.
+        if (!isLargeText(context))
+          ExcludeSemantics(
+            child: SizedBox(
+              height: 248,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: 40,
+                    top: 24,
+                    child: Container(
+                      width: 240,
+                      height: 240,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: c.accent.withValues(alpha: 0.12),
+                            blurRadius: 96,
+                            spreadRadius: 24,
+                          ),
                         ],
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  right: 0,
-                  top: 104,
-                  child: _Floating(
-                    angle: 3,
-                    phase: 0.5,
-                    child: _PreviewCard(
-                      width: 184,
-                      highlighted: true,
-                      label: l10n.welcomeCardResultLabel,
-                      labelColor: c.accentInk,
-                      title: l10n.welcomeCardResultTitle,
-                      footer: Text(
-                        l10n.welcomeCardResultMeta,
-                        style: TextStyle(
-                          color: c.ink3,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                  Positioned(
+                    left: 0,
+                    top: 16,
+                    child: _Floating(
+                      angle: -4,
+                      phase: 0,
+                      child: _PreviewCard(
+                        width: 152,
+                        label: l10n.welcomeCardPollLabel,
+                        labelColor: c.ink3,
+                        title: l10n.welcomeCardPollTitle,
+                        footer: Row(
+                          children: [
+                            Expanded(flex: 3, child: _Bar(color: c.border2)),
+                            const SizedBox(width: 4),
+                            Expanded(flex: 5, child: _Bar(color: c.accent)),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    right: 0,
+                    top: 104,
+                    child: _Floating(
+                      angle: 3,
+                      phase: 0.5,
+                      child: _PreviewCard(
+                        width: 184,
+                        highlighted: true,
+                        label: l10n.welcomeCardResultLabel,
+                        labelColor: c.accentInk,
+                        title: l10n.welcomeCardResultTitle,
+                        footer: Text(
+                          l10n.welcomeCardResultMeta,
+                          style: TextStyle(
+                            color: c.ink3,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         const SizedBox(height: 24),
         Semantics(
           header: true,
-          child: Text(
-            l10n.welcomeHeadline,
-            style: TextStyle(
-              color: c.ink,
-              fontSize: 32,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.64,
-              height: 1.15,
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: headingMaxScale,
+            child: Text(
+              l10n.welcomeHeadline,
+              style: TextStyle(
+                color: c.ink,
+                fontSize: 32,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.64,
+                height: 1.15,
+              ),
             ),
           ),
         ),

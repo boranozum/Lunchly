@@ -1550,6 +1550,18 @@ abstract class AppLocalizations {
   /// **'Bugünkü anket yüklenemedi.'**
   String get loadFailed;
 
+  /// No description provided for @placesLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekânlar yüklenemedi.'**
+  String get placesLoadFailed;
+
+  /// Bar at the bottom of Bugün after a refresh failed with a server error.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncellenemedi. {time} itibarıyla olan durum gösteriliyor.'**
+  String refreshFailed(String time);
+
   /// No description provided for @devAccountsHeading.
   ///
   /// In tr, this message translates to:
