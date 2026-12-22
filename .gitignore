@@ -23,3 +23,6 @@ brag-output/
 
 # Local copies of signing keys and other secrets (never commit)
 secrets/
+
+# Design review reports (/unslop-anything)
+.unslop-anything/
