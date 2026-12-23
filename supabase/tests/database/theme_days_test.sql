@@ -93,6 +93,13 @@ from (values
   ('Napoli',                     'İtalyan Restoranı',   '{italian}'),
   ('Trattoria Roma',             'Pizza',               '{italian,pizza}'),
   ('Kebapçı',                    'Italian Restaurant',  '{italian}'),
+  -- restaurants known by name
+  ('Düveroğlu Bilkent',          'Restoran',            '{antep}'),
+  ('Köfteci Yusuf',              'Restoran',            '{bursa}'),
+  ('Cennetkuşu Çukurambar',      'Türk restoranı',      '{urfa}'),
+  ('Big Baker Tepe Prime',       'Restoran',            '{burger}'),
+  ('Çatı Açık Büfe - ODTÜ',      'Restoran',            '{home_cooking}'),
+  ('Korelee Velux',              'Restaurant',          '{korean}'),
   -- looks like a cuisine, but isn't
   ('Peçenek Döner Eskişehir Yolu', 'Restoran',          '{}'),
   ('Urfa Kebap Eskişehir Yolu',  null,                  '{urfa}'),
@@ -102,6 +109,8 @@ from (values
   ('Romantik Kafe',              null,                  '{}'),
   ('Mantık Kafe',                null,                  '{}'),
   ('Cin Ali Köfte',              null,                  '{}'),
+  ('Köfteci Ramiz',              null,                  '{}'),
+  ('Cennetkuşu Çiçekçilik',      null,                  '{}'),
   ('Çınar Lokantası',            null,                  '{}'),
   ('Ankara Sofrası',             'Türk Restoranı',      '{}'),
   ('Vanilya Pastanesi',          'Kahvaltı',            '{}'),

@@ -76,9 +76,9 @@ Weeks with more than one day in 2027: Mersin/Adana, Urfa/Songkran, Gürcistan/Ha
 |---|---|---|
 | `adana` | Adana | adana |
 | `afyon` | Afyon | afyon |
-| `ankara` | Ankara | aspava (not the city name: it's too common in local place names) |
-| `antep` | Antep | antep |
-| `bursa` | Bursa | bursa, iskender (not İskenderun) |
+| `ankara` | Ankara | aspava (not the city name: it's too common in local place names). Four döner shops in Ankara were set once, by name, on 2026-12-23 |
+| `antep` | Antep | antep, Düveroğlu |
+| `bursa` | Bursa | bursa, iskender (not İskenderun), Köfteci Yusuf |
 | `edirne` | Edirne | edirne, tava ciğer |
 | `erzurum` | Erzurum | erzurum, cağ kebap, oltu |
 | `eskisehir` | Eskişehir | eskişehir, çibörek, çiğ börek |
@@ -90,18 +90,18 @@ Weeks with more than one day in 2027: Mersin/Adana, Urfa/Songkran, Gürcistan/Ha
 | `mersin` | Mersin | mersin, tantuni |
 | `sivas` | Sivas | sivas |
 | `tekirdag` | Tekirdağ | tekirdağ |
-| `urfa` | Urfa | urfa |
+| `urfa` | Urfa | urfa, Cennetkuşu Kebap / Çukurambar |
 | `van` | Van | van kahvaltı, van gölü kahvaltı |
-| `burger` | Hamburger | burger |
+| `burger` | Hamburger | burger, Big Baker |
 | `chinese` | Çin | çin (whole word), chinese |
 | `fish` | Balık | balık (not Balıkesir), fish, deniz ürünleri, deniz mahsulleri, seafood |
 | `french` | Fransız | fransız, french |
 | `georgian` | Gürcü | gürcü, gürcistan, georgian |
-| `home_cooking` | Ev yemekleri | ev yemek, esnaf lokanta |
+| `home_cooking` | Ev yemekleri | ev yemek, esnaf lokanta, Çatı Açık Büfe |
 | `indian` | Hint | hint (whole word), indian |
 | `italian` | İtalyan | italyan, italian, makarna, trattoria |
 | `japanese` | Japon | japon, japanese, sushi, suşi |
-| `korean` | Kore | kore (whole word), korean |
+| `korean` | Kore | kore (whole word), korean, Korelee |
 | `lebanese` | Lübnan | lübnan, lebanese |
 | `mexican` | Meksika | meksika, mexican, taco, burrito |
 | `pizza` | Pizza | pizza, pizzeria |
