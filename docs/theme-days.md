@@ -44,6 +44,7 @@ Priority: 1 = main, 2 = normal, 3 = light.
 | 18 Jun | Dünya Suşi Günü | `japanese` | 2 | Fri 18 Jun |
 | 14 Jul | Fransa Millî Günü | `french` | 3 | Wed 14 Jul |
 | 23 Jul | Hatay'ın anavatana katılması (1939) | `hatay` | 1 | Fri 23 Jul |
+| 23 Jul | Erzurum Kongresi (1919) | `erzurum` | 2 | Fri 23 Jul |
 | 27 Aug | Afyonkarahisar'ın kurtuluşu (1922) | `afyon` | 1 | Fri 27 Aug |
 | 1 Sep | Balık sezonu açıldı | `fish` | 2 | Wed 1 Sep |
 | 2 Sep | Eskişehir'in kurtuluşu (1922) | `eskisehir` | 2 | Thu 2 Sep |
@@ -63,9 +64,9 @@ Priority: 1 = main, 2 = normal, 3 = light.
 | 25 Dec | Gaziantep'in kurtuluşu (1921) | `antep` | 1 | Fri 24 Dec |
 | 27 Dec | Atatürk'ün Ankara'ya gelişi (1919) | `ankara` | 1 | Mon 27 Dec |
 
-36 days. In 2027, 33 fall on a poll day (Monday–Friday groups), in 25 different weeks. So a group sees **at most 25 themes in 2027**, and only for cuisines it has in its list.
+37 days. In 2027, 34 fall on a poll day (Monday–Friday groups), in 25 different weeks. So a group sees **at most 25 themes in 2027**, and only for cuisines it has in its list.
 
-Weeks with more than one day in 2027: Mersin/Adana, Urfa/Songkran, Gürcistan/Hamburger, Balık/Eskişehir/Sivas, İzmir/Bursa, Lübnan/Edirne, Kayseri/Antep.
+Weeks with more than one day in 2027: Mersin/Adana, Urfa/Songkran, Gürcistan/Hamburger, Hatay/Erzurum Kongresi (the same day; Hatay goes first because it has no other), Balık/Eskişehir/Sivas, İzmir/Bursa, Lübnan/Edirne, Kayseri/Antep.
 
 ## Cuisine keys
 

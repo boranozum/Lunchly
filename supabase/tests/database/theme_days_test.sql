@@ -153,7 +153,7 @@ select results_eq(
 -- -----------------------------------------------------------------------------
 -- 3. The list of days
 -- -----------------------------------------------------------------------------
-select is((select count(*)::int from theme_days), 36, '36 theme days, readable when signed in');
+select is((select count(*)::int from theme_days), 37, '37 theme days, readable when signed in');
 select throws_ok($$delete from theme_days$$, '42501', null, 'members can''t change the days');
 select pg_temp.login(null);
 select ok(not has_table_privilege('anon', 'public.theme_days', 'select'), 'anon can''t read the days');
@@ -171,12 +171,12 @@ select results_eq(
   $$select x.shown_on, coalesce(td.cuisine_key, td.place_tag)
     from private.group_theme_days(pg_temp.g(1), '2027-01-01', '2027-12-31') x
     join theme_days td on td.id = x.theme_day_id
-    where extract(isodow from x.shown_on) < 6 order by 1$$,
+    where extract(isodow from x.shown_on) < 6 order by 1, 2$$,
   $$values
     ('2027-01-04'::date, 'mersin'), ('2027-01-05', 'adana'), ('2027-01-18', 'pizza'), ('2027-01-26', 'indian'),
     ('2027-02-24', 'karadeniz'), ('2027-04-02', 'van'), ('2027-04-12', 'urfa'), ('2027-04-13', 'thai'),
     ('2027-05-05', 'mexican'), ('2027-05-21', 'home_cooking'), ('2027-05-26', 'georgian'), ('2027-05-28', 'burger'),
-    ('2027-06-02', 'italian'), ('2027-06-18', 'japanese'), ('2027-07-14', 'french'), ('2027-07-23', 'hatay'),
+    ('2027-06-02', 'italian'), ('2027-06-18', 'japanese'), ('2027-07-14', 'french'), ('2027-07-23', 'erzurum'), ('2027-07-23', 'hatay'),
     ('2027-08-27', 'afyon'), ('2027-09-01', 'fish'), ('2027-09-02', 'eskisehir'), ('2027-09-03', 'sivas'),
     ('2027-09-09', 'izmir'), ('2027-09-10', 'bursa'), ('2027-10-01', 'vegetarian-friendly'), ('2027-10-08', 'korean'),
     ('2027-10-13', 'ankara'), ('2027-10-25', 'italian'), ('2027-11-12', 'tekirdag'), ('2027-11-22', 'lebanese'),
@@ -250,6 +250,19 @@ insert into p values ('nomatch', pg_temp.open_on(pg_temp.g(1), '2027-07-14'));
 select is(pg_temp.theme((select id from p where k = 'nomatch')), null, 'no French place: no theme');
 insert into p values ('far', pg_temp.open_on(pg_temp.g(1), '2027-07-23'));
 select is(pg_temp.theme((select id from p where k = 'far')), null, 'too far to drive: no theme');
+
+-- Two themes on one day: the one the group has a place for, Hatay before Erzurum.
+insert into public.places (id, group_id, name, walk_minutes) overriding system value values
+  (8209, pg_temp.g(1), 'Palandöken Cağ Kebap', 5);
+delete from public.polls where id = (select id from p where k = 'far');
+insert into p values ('erzurum', pg_temp.open_on(pg_temp.g(1), '2027-07-23'));
+select is(pg_temp.theme_place((select id from p where k = 'erzurum')), 'Palandöken Cağ Kebap', 'Hatay out of reach: Erzurum Kongresi takes the day');
+delete from public.polls where id = (select id from p where k = 'erzurum');
+insert into public.places (id, group_id, name, walk_minutes) overriding system value values
+  (8210, pg_temp.g(1), 'Hatay Yakın', 5);
+insert into p values ('hatay', pg_temp.open_on(pg_temp.g(1), '2027-07-23'));
+select is(pg_temp.theme((select id from p where k = 'hatay')), 'hatay-katilis', 'a group with both gets Hatay');
+
 insert into p values ('tag', pg_temp.open_on(pg_temp.g(1), '2027-10-01'));
 select is(pg_temp.theme_place((select id from p where k = 'tag')), 'Yeşil Masa', 'the vegetarian day matches the tag');
 

@@ -92,6 +92,8 @@ values
   ('dunya-susi-gunu',       6, 18, 'japanese',     2, 'Dünya Suşi Günü',                            'International Sushi Day'),
   ('fransa-milli-gun',      7, 14, 'french',       3, 'Fransa Millî Günü',                          'Bastille Day'),
   ('hatay-katilis',         7, 23, 'hatay',        1, 'Hatay’ın anavatana katılış günü',            'The day Hatay joined Türkiye'),
+  -- The same day as Hatay, which has no other: Hatay goes first in a group with both.
+  ('erzurum-kongresi',      7, 23, 'erzurum',      2, 'Erzurum Kongresi’nin yıl dönümü',            'Anniversary of the Erzurum Congress'),
   ('afyon-kurtulus',        8, 27, 'afyon',        1, 'Afyonkarahisar’ın kurtuluş günü',            'Afyonkarahisar’s liberation day'),
   ('eskisehir-kurtulus',    9,  2, 'eskisehir',    2, 'Eskişehir’in kurtuluş günü',                 'Eskişehir’s liberation day'),
   ('sivas-kongresi',        9,  4, 'sivas',        1, 'Sivas Kongresi’nin yıl dönümü',              'Anniversary of the Sivas Congress'),
