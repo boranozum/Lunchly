@@ -4076,7 +4076,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get themesOnHint =>
-      'Sivas Kongresi gibi özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.';
+      'Özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.';
 
   @override
   String get themesOffHint =>

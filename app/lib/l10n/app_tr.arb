@@ -2840,7 +2840,7 @@
   "tourArtWatcherHint": "Oy verdiğin gün katılırsın",
   "tourArtWatcherChip": "Sen izliyorsun · sonuç yine gelir",
   "themesLabel": "Temalı günler",
-  "themesOnHint": "Sivas Kongresi gibi özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.",
+  "themesOnHint": "Özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.",
   "themesOffHint": "Kapalı: özel günlerde ankete tema mekânı eklenmez.",
   "themeCardBody": "{place} bugün oylamada.",
   "@themeCardBody": {

@@ -300,7 +300,7 @@ void main() {
     final (repo, _) = await _pump(tester);
     final row = find.text('Temalı günler');
     await tester.ensureVisible(row);
-    expect(find.textContaining('Sivas Kongresi gibi'), findsOneWidget);
+    expect(find.textContaining('Özel günlerde listeden'), findsOneWidget);
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(repo.themes, [false]);
@@ -311,7 +311,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(repo.themes, [false, true]);
-    expect(find.textContaining('Sivas Kongresi gibi'), findsOneWidget);
+    expect(find.textContaining('Özel günlerde listeden'), findsOneWidget);
   });
 
   testWidgets('160: a failed change goes back', (tester) async {
@@ -322,7 +322,7 @@ void main() {
     await tester.tap(row);
     await tester.pumpAndSettle();
     expect(repo.themes, isEmpty);
-    expect(find.textContaining('Sivas Kongresi gibi'), findsOneWidget);
+    expect(find.textContaining('Özel günlerde listeden'), findsOneWidget);
   });
 
   testWidgets('68: rows not built yet say so', (tester) async {

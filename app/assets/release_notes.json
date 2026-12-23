@@ -1,5 +1,34 @@
 [
   {
+    "build": 13,
+    "version": "1.0.0",
+    "date": "2026-12-23",
+    "items": [
+      {
+        "icon": "party",
+        "tr": {
+          "title": "Temalı günler",
+          "body": "Özel günlerde, grubun listesinden güne uygun bir yer de oylanır. Yönetici grup ayarlarından kapatabilir."
+        },
+        "en": {
+          "title": "Themed days",
+          "body": "On special days, a matching place from your group's list joins the vote. An admin can turn this off in group settings."
+        }
+      },
+      {
+        "icon": "menu",
+        "tr": {
+          "title": "Tema mutfağı",
+          "body": "Lunchly, mekânların mutfağını adından ve kategorisinden tahmin eder. Eksik ya da yanlışsa mekânı düzenleyip en fazla 3 mutfak seç."
+        },
+        "en": {
+          "title": "Theme cuisine",
+          "body": "Lunchly guesses each place's cuisine from its name and category. If it's missing or wrong, edit the place and pick up to 3."
+        }
+      }
+    ]
+  },
+  {
     "build": 10,
     "version": "1.0.0",
     "date": "2026-12-10",

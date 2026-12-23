@@ -6887,7 +6887,7 @@ abstract class AppLocalizations {
   /// No description provided for @themesOnHint.
   ///
   /// In tr, this message translates to:
-  /// **'Sivas Kongresi gibi özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.'**
+  /// **'Özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.'**
   String get themesOnHint;
 
   /// No description provided for @themesOffHint.

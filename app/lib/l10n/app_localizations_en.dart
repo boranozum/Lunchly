@@ -4276,7 +4276,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themesOnHint =>
-      'On special days like the Sivas Congress, a matching place from your list joins the vote. No match, no change.';
+      'On special days, a matching place from your list joins the vote. No match, no change.';
 
   @override
   String get themesOffHint => 'Off: no themed place is added on special days.';
