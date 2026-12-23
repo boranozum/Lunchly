@@ -1,6 +1,6 @@
-# Themed lunch days (draft)
+# Themed lunch days (F-45)
 
-Status: **draft for review, nothing built.** Proposed feature ID: F-45.
+Status: the database part is written (`supabase/migrations/20261222230012_theme_days.sql`, tests in `theme_days_test.sql`) but not pushed to the hosted project. The app part isn't built.
 
 On picked days (e.g. Sivas Kongresi) the poll gets one extra "Tema" place that fits the day, and Bugün shows a small card about it.
 
@@ -10,9 +10,10 @@ On picked days (e.g. Sivas Kongresi) the poll gets one extra "Tema" place that f
 - **Matching:** each day has a cuisine key. A place in the group's list matches when its new `cuisine_keys` column contains that key.
 - **No match, no theme:** no card and no extra place. A place the shortlist rules exclude (too far, visited yesterday, bad weather) doesn't count as a match.
 - **One extra place**, on top of the group's shortlist size. It gets no bonus points. If several places match, the one visited longest ago is taken.
-- **Weekends:** Saturday moves to Friday, Sunday to Monday.
+- **Weekends:** Saturday moves to Friday, Sunday to Monday. Things that start on the day (Balık sezonu, Türk Mutfağı Haftası, Yerli Malı Haftası) move from Saturday to Monday instead, so they aren't announced early. A group that polls on that weekend day, or opens a poll by hand on it, gets the theme on the day itself.
 - **Public holidays:** no poll, so no theme.
-- **At most one theme a week.** If the group has a match for several days in one week, the lowest priority number wins, then the earlier date.
+- **At most one theme a week.** If the group has a match for several days in one week, the lowest priority number wins, then the earlier date. So a day can go without its theme because a better one comes later that week. Groups without automatic polls don't look ahead, since nobody knows whether they'll vote on the later day.
+- **Set when the poll opens.** A theme never appears in the middle of a vote. If bad weather drops the theme's place, another matching place takes over; without one, the theme goes away.
 - **On by default.** Admins can turn themes off in the group settings ("Temalı günler", canvas frames 160–163).
 - **Polls whose places an admin picks by hand** get no themed place and no card.
 - **Decoration:** the card and the "Tema" option are decorated, never the other options (samples: canvas frames 164–167, every theme: 176–179). Countries get bunting in their colours, Turkish regions a woven edge and a local dish.
@@ -76,11 +77,11 @@ Weeks with more than one day in 2027: Mersin/Adana, Urfa/Songkran, Gürcistan/Ha
 | `afyon` | Afyon | afyon |
 | `ankara` | Ankara | aspava (not the city name: it's too common in local place names) |
 | `antep` | Antep | antep |
-| `bursa` | Bursa | bursa, iskender |
+| `bursa` | Bursa | bursa, iskender (not İskenderun) |
 | `edirne` | Edirne | edirne, tava ciğer |
 | `erzurum` | Erzurum | erzurum, cağ kebap, oltu |
 | `eskisehir` | Eskişehir | eskişehir, çibörek, çiğ börek |
-| `hatay` | Hatay | hatay, antakya |
+| `hatay` | Hatay | hatay, antakya, iskenderun |
 | `izmir` | İzmir | izmir, kumru, boyoz |
 | `karadeniz` | Karadeniz | karadeniz, trabzon, rize |
 | `kars` | Kars | kars (whole word) |
@@ -89,12 +90,12 @@ Weeks with more than one day in 2027: Mersin/Adana, Urfa/Songkran, Gürcistan/Ha
 | `sivas` | Sivas | sivas |
 | `tekirdag` | Tekirdağ | tekirdağ |
 | `urfa` | Urfa | urfa |
-| `van` | Van | van kahvaltı |
+| `van` | Van | van kahvaltı, van gölü kahvaltı |
 | `burger` | Hamburger | burger |
 | `chinese` | Çin | çin (whole word), chinese |
-| `fish` | Balık | balık, fish (word start), deniz ürünleri, seafood |
+| `fish` | Balık | balık (not Balıkesir), fish, deniz ürünleri, deniz mahsulleri, seafood |
 | `french` | Fransız | fransız, french |
-| `georgian` | Gürcü | gürcü, georgian |
+| `georgian` | Gürcü | gürcü, gürcistan, georgian |
 | `home_cooking` | Ev yemekleri | ev yemek, esnaf lokanta |
 | `indian` | Hint | hint (whole word), indian |
 | `italian` | İtalyan | italyan, italian, makarna, trattoria |
@@ -107,7 +108,7 @@ Weeks with more than one day in 2027: Mersin/Adana, Urfa/Songkran, Gürcistan/Ha
 
 Before matching, drop phrases that only look like a cuisine: road names ("Eskişehir Yolu", and any city followed by yolu, caddesi, bulvarı or sokak) and "french tacos".
 
-Google's own type covers the world cuisines, burger, pizza and fish (`italian_restaurant`, `chinese_restaurant`, `hamburger_restaurant`, `seafood_restaurant`...), except Georgian. For Turkish places it only has `turkish_restaurant` and `kebab_shop`, so regional keys depend on the name or on a member. The `places` function should also ask for `primaryType`, which doesn't change with the search language the way the label in `cuisine` does ([type list](https://developers.google.com/maps/documentation/places/web-service/place-types)).
+Google's own type covers the world cuisines, burger, pizza and fish (`italian_restaurant`, `chinese_restaurant`, `hamburger_restaurant`, `seafood_restaurant`...), except Georgian. For Turkish places it only has `turkish_restaurant` and `kebab_shop`, so regional keys depend on the name or on a member. The labels Google returns in Turkish and English already contain the guess words, so the first version only reads the text. Later, the `places` function could also ask for `primaryType`, which doesn't change with the search language the way the label in `cuisine` does ([type list](https://developers.google.com/maps/documentation/places/web-service/place-types)).
 
 The edit screen has a "Tema mutfağı" field under "Mutfak / kategori": the chosen ones as chips plus an "Ekle" button that opens a searchable sheet in three groups (Türkiye 18, Dünya 10, Yemek türü 4). The Mekânlar list gets a "Tema mutfağı yok" filter for places with no key. Both are hidden while the group has themes turned off; saved keys are kept. Canvas frames 168–175.
 
