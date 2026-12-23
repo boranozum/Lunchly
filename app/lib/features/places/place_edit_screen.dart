@@ -6,6 +6,7 @@ import '../../core/ui_helpers.dart';
 import '../../l10n/app_localizations.dart';
 import '../group/group_repository.dart';
 import '../onboarding/onboarding_widgets.dart';
+import '../themes/cuisine_field.dart';
 import 'place_widgets.dart';
 import 'places_repository.dart';
 
@@ -63,6 +64,9 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
   late TravelMode? _mode = widget.place?.fixedTravelMode;
   late int? _price = widget.place?.priceLevel;
   late final Set<PlaceTag> _tags = {...?widget.place?.tags};
+
+  /// "Tema mutfağı"; null until the user changes it.
+  List<String>? _cuisineKeys;
   String? _nameError;
   bool _busy = false;
 
@@ -84,6 +88,7 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
     fixedTravelMode: _mode,
     priceLevel: _price,
     tags: _tags,
+    cuisineKeys: _cuisineKeys,
     notes: _note.text,
   );
 
@@ -137,6 +142,7 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
           travelMode: place.travelMode,
           priceLevel: place.priceLevel,
           tags: place.tags,
+          cuisineKeys: place.cuisineKeys,
           googlePlaceId: place.googlePlaceId,
           lat: place.lat,
           lng: place.lng,
@@ -186,6 +192,13 @@ class _PlaceEditScreenState extends State<PlaceEditScreen> {
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(counterText: ''),
           ),
+          if (widget.group.themesEnabled) ...[
+            const SizedBox(height: 16),
+            CuisineField(
+              keys: _cuisineKeys ?? place?.cuisineKeys ?? const [],
+              onChanged: (keys) => setState(() => _cuisineKeys = keys),
+            ),
+          ],
           const SizedBox(height: 16),
           _MinutesRow(
             label: l10n.placeFieldWalk,

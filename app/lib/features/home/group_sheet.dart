@@ -70,7 +70,7 @@ class GroupSheet extends StatefulWidget {
   final VoidCallback? onGroupChanged;
 
   /// Opens the group's places (pushed above the sheet).
-  final Future<void> Function()? onOpenPlaces;
+  final OpenPlaces? onOpenPlaces;
 
   static Future<GroupSheetResult?> show(
     BuildContext context, {
@@ -83,7 +83,7 @@ class GroupSheet extends StatefulWidget {
     Future<void> Function(bool on)? onSetWatcher,
     Future<void> Function()? onForceClose,
     VoidCallback? onGroupChanged,
-    Future<void> Function()? onOpenPlaces,
+    OpenPlaces? onOpenPlaces,
   }) => showLunchlySheet<GroupSheetResult>(
     context,
     builder: (_) => GroupSheet(

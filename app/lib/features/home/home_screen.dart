@@ -519,9 +519,11 @@ class _HomeScreenState extends State<HomeScreen> {
       status: _today.myDayStatus,
       onSetAbsent: _today.snapshot == null ? null : _today.setAbsent,
       onSetWatcher: _today.snapshot == null ? null : _today.setWatcher,
-      onOpenPlaces: () => PlacesScreen.push(
+      onOpenPlaces: ({themesEnabled}) => PlacesScreen.push(
         ctx,
-        group: widget.active.group,
+        group: widget.active.group.withThemes(
+          themesEnabled ?? widget.active.group.themesEnabled,
+        ),
         repository: widget.placesRepository,
       ),
       onForceClose: _today.phase == TodayPhase.open
@@ -587,8 +589,11 @@ class _HomeScreenState extends State<HomeScreen> {
       repository: widget.repository,
       onChanged: onChanged ?? reload,
       onLeft: reload,
-      onOpenPlaces: () =>
-          PlacesScreen.push(context, group: group, repository: places),
+      onOpenPlaces: ({themesEnabled}) => PlacesScreen.push(
+        context,
+        group: group.withThemes(themesEnabled ?? group.themesEnabled),
+        repository: places,
+      ),
       openTravel: openTravel,
     );
   }

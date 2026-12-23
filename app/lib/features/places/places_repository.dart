@@ -50,6 +50,7 @@ class Place {
     this.travelMode,
     this.priceLevel,
     this.tags = const {},
+    this.cuisineKeys = const [],
     this.googlePlaceId,
     this.lat,
     this.lng,
@@ -74,6 +75,11 @@ class Place {
   /// 1–4 (₺–₺₺₺₺).
   final int? priceLevel;
   final Set<PlaceTag> tags;
+
+  /// The themes it fits ("Tema mutfağı", F-45), guessed by the database until
+  /// someone changes them. Raw keys, so one this build doesn't know survives
+  /// an edit; see `Cuisine`.
+  final List<String> cuisineKeys;
   final String? googlePlaceId;
   final double? lat;
   final double? lng;
@@ -94,8 +100,8 @@ class Place {
 
   static const columns =
       'id, name, cuisine, walk_minutes, drive_minutes, fixed_travel_mode, '
-      'travel_mode, price_level, tags, google_place_id, lat, lng, notes, '
-      'is_archived';
+      'travel_mode, price_level, tags, cuisine_keys, google_place_id, lat, '
+      'lng, notes, is_archived';
 
   factory Place.fromJson(Map<String, dynamic> json) => Place(
     id: json['id'] as int,
@@ -110,6 +116,7 @@ class Place {
       for (final key in (json['tags'] as List? ?? const []).cast<String>())
         ?PlaceTag.fromKey(key),
     },
+    cuisineKeys: (json['cuisine_keys'] as List? ?? const []).cast<String>(),
     googlePlaceId: json['google_place_id'] as String?,
     lat: (json['lat'] as num?)?.toDouble(),
     lng: (json['lng'] as num?)?.toDouble(),
@@ -128,6 +135,7 @@ class Place {
     'travel_mode': travelMode?.key,
     'price_level': priceLevel,
     'tags': [for (final t in tags) t.key],
+    'cuisine_keys': cuisineKeys,
     'google_place_id': googlePlaceId,
     'lat': lat,
     'lng': lng,
@@ -146,6 +154,7 @@ class PlaceDraft {
     this.fixedTravelMode,
     this.priceLevel,
     this.tags = const {},
+    this.cuisineKeys,
     this.notes,
     this.googlePlaceId,
     this.lat,
@@ -159,6 +168,10 @@ class PlaceDraft {
   final TravelMode? fixedTravelMode;
   final int? priceLevel;
   final Set<PlaceTag> tags;
+
+  /// Set only when the user changed them: from then on the database stops
+  /// guessing for this place.
+  final List<String>? cuisineKeys;
   final String? notes;
   final String? googlePlaceId;
   final double? lat;
@@ -178,6 +191,7 @@ class PlaceDraft {
       for (final t in PlaceTag.values)
         if (tags.contains(t)) t.key,
     ],
+    'cuisine_keys': ?cuisineKeys,
     'notes': _blankToNull(notes),
   };
 }

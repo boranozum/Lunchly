@@ -88,6 +88,7 @@ class Group {
     this.ratingPrompt = const TimeOfDay(hour: 13, minute: 30),
     this.autoPolls = true,
     this.carSeatsEnabled = true,
+    this.themesEnabled = true,
   });
 
   final String id;
@@ -109,6 +110,9 @@ class Group {
   /// Drivers and seats are picked on days the group drives (F-35).
   final bool carSeatsEnabled;
 
+  /// On famous days a place that fits joins the vote ("Temalı günler", F-45).
+  final bool themesEnabled;
+
   factory Group.fromJson(Map<String, dynamic> json) => Group(
     id: json['id'] as String,
     name: json['name'] as String,
@@ -125,6 +129,21 @@ class Group {
         const TimeOfDay(hour: 13, minute: 30),
     autoPolls: json['auto_polls'] as bool? ?? true,
     carSeatsEnabled: json['car_seats_enabled'] as bool? ?? false,
+    themesEnabled: json['themes_enabled'] as bool? ?? false,
+  );
+
+  /// This group with themed days turned [on] or off, before it's reloaded.
+  Group withThemes(bool on) => Group(
+    id: id,
+    name: name,
+    inviteCode: inviteCode,
+    pollOpen: pollOpen,
+    pollClose: pollClose,
+    workdays: workdays,
+    ratingPrompt: ratingPrompt,
+    autoPolls: autoPolls,
+    carSeatsEnabled: carSeatsEnabled,
+    themesEnabled: on,
   );
 
   /// Postgres `time` comes as "HH:MM:SS".
@@ -370,7 +389,8 @@ class GroupRepository {
         .select(
           'role, joined_at, '
           'groups(id, name, invite_code, poll_open_time, poll_close_time, '
-          'workdays, rating_prompt_time, auto_polls, car_seats_enabled)',
+          'workdays, rating_prompt_time, auto_polls, car_seats_enabled, '
+          'themes_enabled)',
         )
         .eq('user_id', _uid)
         .order('joined_at');
@@ -689,7 +709,8 @@ class GroupRepository {
           'rating_prompt_time, office_lat, office_lng, '
           'bad_weather_feels_like_min, bad_weather_feels_like_max, '
           'bad_weather_precip_mm_h, bad_weather_max_walk_minutes, '
-          'max_walk_minutes, max_drive_minutes, auto_polls, car_seats_enabled',
+          'max_walk_minutes, max_drive_minutes, auto_polls, '
+          'car_seats_enabled, themes_enabled',
         )
         .eq('id', groupId)
         .single();
@@ -721,6 +742,13 @@ class GroupRepository {
   /// `not_an_admin`.
   Future<void> setCarSeatsEnabled(String groupId, bool on) => _client.rpc<void>(
     'set_car_seats_enabled',
+    params: {'p_group_id': groupId, 'p_on': on},
+  );
+
+  /// Turns themed days on or off (admins only); a poll already open keeps its
+  /// theme. Raises `not_an_admin`.
+  Future<void> setThemesEnabled(String groupId, bool on) => _client.rpc<void>(
+    'set_themes_enabled',
     params: {'p_group_id': groupId, 'p_on': on},
   );
 
@@ -902,6 +930,7 @@ class GroupSettings {
     this.holidayExceptions = 0,
     this.autoPolls = true,
     this.carSeatsEnabled = true,
+    this.themesEnabled = true,
   });
 
   final String id;
@@ -930,6 +959,9 @@ class GroupSettings {
 
   /// See [Group.carSeatsEnabled].
   final bool carSeatsEnabled;
+
+  /// See [Group.themesEnabled].
+  final bool themesEnabled;
 
   factory GroupSettings.fromJson(
     Map<String, dynamic> json, {
@@ -981,6 +1013,7 @@ class GroupSettings {
       holidayExceptions: holidayExceptions,
       autoPolls: json['auto_polls'] as bool? ?? true,
       carSeatsEnabled: json['car_seats_enabled'] as bool? ?? false,
+      themesEnabled: json['themes_enabled'] as bool? ?? false,
     );
   }
 
@@ -993,6 +1026,7 @@ class GroupSettings {
     int? holidayExceptions,
     bool? autoPolls,
     bool? carSeatsEnabled,
+    bool? themesEnabled,
   }) => GroupSettings(
     id: id,
     name: name ?? this.name,
@@ -1009,6 +1043,7 @@ class GroupSettings {
     holidayExceptions: holidayExceptions ?? this.holidayExceptions,
     autoPolls: autoPolls ?? this.autoPolls,
     carSeatsEnabled: carSeatsEnabled ?? this.carSeatsEnabled,
+    themesEnabled: themesEnabled ?? this.themesEnabled,
   );
 }
 

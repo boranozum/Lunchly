@@ -37,6 +37,14 @@ class _FakeRepo extends GroupRepository {
   final saved = <_Saved>[];
   final left = <String>[];
   final autoPolls = <bool>[];
+  final themes = <bool>[];
+  Object? themesError;
+
+  @override
+  Future<void> setThemesEnabled(String groupId, bool on) async {
+    if (themesError != null) throw themesError!;
+    themes.add(on);
+  }
 
   @override
   Future<void> setAutoPolls(String groupId, bool on) async {
@@ -286,6 +294,35 @@ void main() {
       find.text('Kapalı: anketi yöneticiler gerektiğinde açar.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('160: turning themed days off and on', (tester) async {
+    final (repo, _) = await _pump(tester);
+    final row = find.text('Temalı günler');
+    await tester.ensureVisible(row);
+    expect(find.textContaining('Sivas Kongresi gibi'), findsOneWidget);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(repo.themes, [false]);
+    expect(
+      find.text('Kapalı: özel günlerde ankete tema mekânı eklenmez.'),
+      findsOneWidget,
+    );
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(repo.themes, [false, true]);
+    expect(find.textContaining('Sivas Kongresi gibi'), findsOneWidget);
+  });
+
+  testWidgets('160: a failed change goes back', (tester) async {
+    final (repo, _) = await _pump(tester);
+    repo.themesError = const PostgrestException(message: 'not_an_admin');
+    final row = find.text('Temalı günler');
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(repo.themes, isEmpty);
+    expect(find.textContaining('Sivas Kongresi gibi'), findsOneWidget);
   });
 
   testWidgets('68: rows not built yet say so', (tester) async {

@@ -19,6 +19,8 @@ import 'package:lunchly/features/places/places_repository.dart';
 import 'package:lunchly/features/poll/people_sheet.dart';
 import 'package:lunchly/features/poll/poll_repository.dart';
 import 'package:lunchly/features/poll/today_view.dart' show NotSyncedMark;
+import 'package:lunchly/features/themes/theme_card.dart';
+import 'package:lunchly/features/themes/theme_edge.dart';
 import 'package:lunchly/features/home/group_sheet.dart';
 import 'package:lunchly/features/whats_new/feature_tour.dart';
 import 'package:lunchly/features/whats_new/release_notes.dart';
@@ -1379,6 +1381,100 @@ void main() {
       expect(find.bySemanticsLabel('2 puan'), findsOneWidget);
       expect(find.text('Önde'), findsOneWidget);
       expect(find.textContaining('Puanlar eşit'), findsNothing);
+    });
+
+    group('themed day (F-45)', () {
+      final antep = _place(9, 'Antep Sofrası', cuisine: 'Kebap', walk: 9);
+      Poll themed({bool closed = false, String key = 'antep'}) => Poll(
+        id: 7,
+        opensAt: _at(10, 30),
+        closesAt: _at(11, 45),
+        isClosed: closed,
+        closedAt: closed ? _at(11, 45) : null,
+        outcome: closed ? PollOutcome.outside : null,
+        closeReason: closed ? CloseReason.deadline : null,
+        winnerPlaceId: closed ? 9 : null,
+        theme: ThemeDay(
+          titleTr: 'Gaziantep’in kurtuluş günü',
+          titleEn: 'Gaziantep’s liberation day',
+          cuisineKey: key,
+        ),
+      );
+      _Server server(Poll poll) => _withShortlist(
+        _Server()..poll = poll,
+      )..candidates.add(Candidate(place: antep, source: CandidateSource.theme));
+
+      testWidgets('a card, and one decorated option voted on like the rest', (
+        tester,
+      ) async {
+        final s = server(themed());
+        await _pump(tester, s);
+        expect(find.text('Gaziantep’in kurtuluş günü'), findsOneWidget);
+        expect(find.text('Antep Sofrası bugün oylamada.'), findsOneWidget);
+
+        final label = find.text('Tema · Antep mutfağı');
+        await tester.scrollUntilVisible(label, 200);
+        await tester.pumpAndSettle();
+        expect(label, findsOneWidget);
+        // Off the screen the card is gone: this edge is the option's.
+        final option = find.ancestor(
+          of: label,
+          matching: find.byType(ThemeDecorated),
+        );
+        expect(
+          find.descendant(of: option, matching: find.byType(ThemeEdgeStrip)),
+          findsOneWidget,
+        );
+        final plain = find.ancestor(
+          of: find.text('Mehmet önerdi'),
+          matching: find.byType(ThemeDecorated),
+        );
+        expect(
+          find.descendant(of: plain, matching: find.byType(ThemeEdgeStrip)),
+          findsNothing,
+        );
+
+        final approve = find.bySemanticsLabel('Antep Sofrası: uygun');
+        await tester.scrollUntilVisible(approve, 100);
+        await tester.ensureVisible(approve);
+        await tester.pumpAndSettle();
+        await tester.tap(approve);
+        await tester.pumpAndSettle();
+        expect(s.approvals[9], {'u1': false});
+      });
+
+      testWidgets('a cuisine this build doesn\'t know: plain option', (
+        tester,
+      ) async {
+        await _pump(tester, server(themed(key: 'new_one')));
+        expect(find.byType(ThemeCard), findsOneWidget);
+        await tester.scrollUntilVisible(find.text('Tema'), 200);
+        expect(find.byType(ThemeEdgeStrip), findsNothing);
+      });
+
+      testWidgets('no card without a themed place, or once closed', (
+        tester,
+      ) async {
+        await _pump(tester, _withShortlist(_Server()..poll = themed()));
+        expect(find.byType(ThemeCard), findsNothing);
+
+        final s = server(
+          themed(closed: true),
+        )..votes.addAll({'u1': Step1Choice.outside, 'u3': Step1Choice.outside});
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, s, now: _at(12, 0));
+        expect(find.text('BUGÜN DIŞARIDAYIZ'), findsOneWidget);
+        expect(find.byType(ThemeCard), findsNothing);
+      });
+
+      testWidgets('largest text size', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await _pump(tester, server(themed()));
+        await tester.scrollUntilVisible(find.text('Tema · Antep mutfağı'), 200);
+        expect(find.byType(ThemeDish), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
     });
 
     group('tie at the top', () {

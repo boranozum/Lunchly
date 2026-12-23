@@ -23,8 +23,40 @@ class AutoPollsSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = LunchlyColors.of(context);
     final l10n = AppLocalizations.of(context);
+    return GroupSwitchRow(
+      label: l10n.autoPollsLabel,
+      hint: value ? l10n.autoPollsOnHint : l10n.autoPollsOffHint,
+      value: value,
+      onChanged: onChanged,
+      card: card,
+    );
+  }
+}
+
+/// A group setting that is on or off, with a line saying what that means.
+class GroupSwitchRow extends StatelessWidget {
+  const GroupSwitchRow({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.value,
+    required this.onChanged,
+    this.card = true,
+  });
+
+  final String label, hint;
+  final bool value;
+
+  /// Null disables the switch.
+  final ValueChanged<bool>? onChanged;
+
+  /// Draws its own card; false inside a card that has one.
+  final bool card;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LunchlyColors.of(context);
     final change = onChanged;
     final row = Semantics(
       toggled: value,
@@ -42,7 +74,7 @@ class AutoPollsSwitch extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.autoPollsLabel,
+                        label,
                         style: TextStyle(
                           color: c.ink,
                           fontSize: 16,
@@ -51,7 +83,7 @@ class AutoPollsSwitch extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        value ? l10n.autoPollsOnHint : l10n.autoPollsOffHint,
+                        hint,
                         style: TextStyle(
                           color: c.ink3,
                           fontSize: 13,

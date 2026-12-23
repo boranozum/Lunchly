@@ -1,6 +1,6 @@
 # Themed lunch days (F-45)
 
-Status: the database part is written (`supabase/migrations/20261222230012_theme_days.sql`, tests in `theme_days_test.sql`) but not pushed to the hosted project. The app part isn't built.
+Status: built on the `theme-days` branch, not released. Database: `supabase/migrations/20261222230012_theme_days.sql`, tests in `theme_days_test.sql`, not pushed to the hosted project. App: `app/lib/features/themes/`, drawings in `app/assets/themes/`, tests in `app/test/theme_days_test.dart`. The app reads the new columns, so the migration must be live before a build with this ships.
 
 On picked days (e.g. Sivas Kongresi) the poll gets one extra "Tema" place that fits the day, and Bugün shows a small card about it.
 

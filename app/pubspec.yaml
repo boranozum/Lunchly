@@ -55,6 +55,8 @@ dependencies:
   receive_sharing_intent: ^1.9.0
   device_info_plus: ^13.3.0
   firebase_crashlytics: ^6.1.0
+  flutter_svg: ^2.6.0
+  path_parsing: ^1.1.0
 
 dev_dependencies:
   flutter_test:
@@ -90,6 +92,8 @@ flutter:
   assets:
     # What's new: one entry per build, newest first (lib/features/whats_new).
     - assets/release_notes.json
+    # Dish drawings for themed lunch days, by cuisine key (lib/features/themes).
+    - assets/themes/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

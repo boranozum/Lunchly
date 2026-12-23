@@ -139,6 +139,38 @@ void main() {
     expect((await cache.readPending('g1')).isEmpty, isTrue);
   });
 
+  test('the theme and a place\'s cuisines survive the round trip', () {
+    final poll = Poll(
+      id: 9,
+      opensAt: DateTime(2026, 12, 25, 10, 30),
+      closesAt: DateTime(2026, 12, 25, 11, 45),
+      isClosed: false,
+      theme: const ThemeDay(
+        titleTr: 'Gaziantep’in kurtuluş günü',
+        titleEn: 'Gaziantep’s liberation day',
+        cuisineKey: 'antep',
+      ),
+    );
+    final theme = Poll.fromJson(
+      jsonDecode(jsonEncode(poll.toJson())) as Map<String, dynamic>,
+    ).theme!;
+    expect(theme.title('tr'), 'Gaziantep’in kurtuluş günü');
+    expect(theme.title('en'), 'Gaziantep’s liberation day');
+    expect(theme.cuisineKey, 'antep');
+    expect(theme.isVegetarian, isFalse);
+
+    // A key this build doesn't know is kept.
+    const place = Place(
+      id: 1,
+      name: 'Antep Sofrası',
+      cuisineKeys: ['antep', 'new_one'],
+    );
+    final back = Place.fromJson(
+      jsonDecode(jsonEncode(place.toJson())) as Map<String, dynamic>,
+    );
+    expect(back.cuisineKeys, ['antep', 'new_one']);
+  });
+
   test('a poll opened by hand keeps its opener; unknown sources read', () {
     final poll = Poll(
       id: 8,
@@ -152,6 +184,7 @@ void main() {
       jsonDecode(jsonEncode(poll.toJson())) as Map<String, dynamic>,
     );
     expect(back.isManual, isTrue);
+    expect(back.theme, isNull);
     expect(back.openedBy, 'u1');
     expect(back.isScheduledAt(DateTime(2026, 11, 28, 13, 59)), isTrue);
     expect(back.isScheduledAt(DateTime(2026, 11, 28, 14)), isFalse);
@@ -161,6 +194,7 @@ void main() {
       'places': {'id': 1, 'name': 'Usta Dürüm'},
     });
     expect(candidate('manual').source, CandidateSource.manual);
+    expect(candidate('theme').source, CandidateSource.theme);
     expect(candidate('something_new').source, CandidateSource.rotation);
   });
 }

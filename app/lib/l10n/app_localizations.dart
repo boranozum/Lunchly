@@ -6877,6 +6877,162 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Sen izliyorsun · sonuç yine gelir'**
   String get tourArtWatcherChip;
+
+  /// No description provided for @themesLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temalı günler'**
+  String get themesLabel;
+
+  /// No description provided for @themesOnHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sivas Kongresi gibi özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.'**
+  String get themesOnHint;
+
+  /// No description provided for @themesOffHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı: özel günlerde ankete tema mekânı eklenmez.'**
+  String get themesOffHint;
+
+  /// No description provided for @themeCardBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{place} bugün oylamada.'**
+  String themeCardBody(String place);
+
+  /// No description provided for @sourceTheme.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema'**
+  String get sourceTheme;
+
+  /// No description provided for @sourceThemeNamed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema · {name}'**
+  String sourceThemeNamed(String name);
+
+  /// No description provided for @sourceThemeCuisine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema · {cuisine} mutfağı'**
+  String sourceThemeCuisine(String cuisine);
+
+  /// No description provided for @themeVegetarian.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vejetaryen'**
+  String get themeVegetarian;
+
+  /// No description provided for @placesFilterNoCuisine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema mutfağı yok'**
+  String get placesFilterNoCuisine;
+
+  /// No description provided for @placeFieldThemeCuisine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema mutfağı'**
+  String get placeFieldThemeCuisine;
+
+  /// No description provided for @themeCuisineAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get themeCuisineAdd;
+
+  /// No description provided for @themeCuisineAddLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema mutfağı ekle'**
+  String get themeCuisineAddLabel;
+
+  /// No description provided for @themeCuisineChange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get themeCuisineChange;
+
+  /// No description provided for @themeCuisineChangeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema mutfaklarını değiştir'**
+  String get themeCuisineChangeLabel;
+
+  /// No description provided for @themeCuisineRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'{cuisine} mutfağını kaldır'**
+  String themeCuisineRemove(String cuisine);
+
+  /// No description provided for @themeCuisineSheetHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mekâna uyan en fazla {max} mutfak seç.'**
+  String themeCuisineSheetHint(int max);
+
+  /// No description provided for @themeCuisineSheetFull.
+  ///
+  /// In tr, this message translates to:
+  /// **'{max} mutfak seçtin. Değiştirmek için birini kaldır.'**
+  String themeCuisineSheetFull(int max);
+
+  /// No description provided for @themeCuisineLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla {max} mutfak seçebilirsin. Önce birini kaldır.'**
+  String themeCuisineLimit(int max);
+
+  /// No description provided for @themeCuisineSearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mutfak veya yemek (ör. mantı)'**
+  String get themeCuisineSearch;
+
+  /// No description provided for @themeCuisineGroupTurkiye.
+  ///
+  /// In tr, this message translates to:
+  /// **'TÜRKİYE'**
+  String get themeCuisineGroupTurkiye;
+
+  /// No description provided for @themeCuisineGroupWorld.
+  ///
+  /// In tr, this message translates to:
+  /// **'DÜNYA'**
+  String get themeCuisineGroupWorld;
+
+  /// No description provided for @themeCuisineGroupFood.
+  ///
+  /// In tr, this message translates to:
+  /// **'YEMEK TÜRÜ'**
+  String get themeCuisineGroupFood;
+
+  /// No description provided for @themeCuisineNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'“{query}” bulunamadı'**
+  String themeCuisineNotFound(String query);
+
+  /// No description provided for @themeCuisineNotFoundHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu mutfak için temalı gün yok. İstersen “Mutfak / kategori” alanına yazabilirsin.'**
+  String get themeCuisineNotFoundHint;
+
+  /// Tema mutfağı adları (F-45)
+  ///
+  /// In tr, this message translates to:
+  /// **'{cuisine, select, adana{Adana} afyon{Afyon} ankara{Ankara} antep{Antep} bursa{Bursa} edirne{Edirne} erzurum{Erzurum} eskisehir{Eskişehir} hatay{Hatay} izmir{İzmir} karadeniz{Karadeniz} kars{Kars} kayseri{Kayseri} mersin{Mersin} sivas{Sivas} tekirdag{Tekirdağ} urfa{Urfa} van{Van} chinese{Çin} french{Fransız} georgian{Gürcü} indian{Hint} italian{İtalyan} japanese{Japon} korean{Kore} lebanese{Lübnan} mexican{Meksika} thai{Tay} fish{Balık} homeCooking{Ev yemekleri} burger{Hamburger} pizza{Pizza} other{}}'**
+  String cuisineName(String cuisine);
+
+  /// Aramanın bir mutfağı bulmasını sağlayan yemekler, virgülle
+  ///
+  /// In tr, this message translates to:
+  /// **'{cuisine, select, ankara{aspava} bursa{iskender} edirne{tava ciğer} erzurum{cağ kebap, oltu} eskisehir{çibörek} hatay{antakya} izmir{kumru, boyoz} karadeniz{trabzon, rize} kayseri{mantı} mersin{tantuni} van{kahvaltı} italian{makarna} japanese{suşi} mexican{taco, burrito} fish{deniz ürünleri} homeCooking{esnaf lokantası} burger{burger} other{}}'**
+  String cuisineDishes(String cuisine);
 }
 
 class _AppLocalizationsDelegate

@@ -483,6 +483,12 @@ class TodayController extends ChangeNotifier {
   List<Candidate> get candidates =>
       _snapshot?.candidates ?? const <Candidate>[];
 
+  /// The place that joined the vote for today's theme (F-45).
+  Place? get themePlace => candidates
+      .where((c) => c.source == CandidateSource.theme)
+      .firstOrNull
+      ?.place;
+
   Candidate? candidateFor(int placeId) =>
       candidates.where((c) => c.place.id == placeId).firstOrNull;
 

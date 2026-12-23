@@ -9,6 +9,10 @@ import '../group/group_repository.dart';
 import '../home/car_sheet.dart';
 import '../places/place_widgets.dart';
 import '../places/places_repository.dart';
+import '../themes/cuisine.dart';
+import '../themes/theme_card.dart';
+import '../themes/theme_edge.dart';
+import '../themes/theme_style.dart';
 import 'poll_repository.dart';
 import 'score_format.dart';
 import 'today_controller.dart';
@@ -253,6 +257,8 @@ String sourceLabel(
       return opener == null
           ? l10n.sourceManual
           : l10n.sourcePickedBy(opener.displayName);
+    case CandidateSource.theme:
+      return themeLabel(l10n, controller.snapshot?.poll?.theme);
   }
 }
 
@@ -308,6 +314,12 @@ class _CandidateCard extends StatelessWidget {
         (controller.vetoBlock != null || controller.isOffline) && !vetoedByMe;
     final meta = candidateMeta(l10n, place);
     final carShort = leader ? controller.carShortfall : null;
+    // The "Tema" option is decorated; its size, place and buttons are the
+    // same as the others', so it doesn't look like the right answer.
+    final style = candidate.source == CandidateSource.theme
+        ? ThemeStyle.forDay(controller.snapshot?.poll?.theme)
+        : null;
+    final palette = style?.of(context);
     String nameOf(Profile p) =>
         p.id == controller.myId ? l10n.you : p.displayName;
     String vetoerName(String? id) => id == controller.myId
@@ -404,7 +416,6 @@ class _CandidateCard extends StatelessWidget {
     );
 
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: sup ? c.goldSoft : c.surface,
         border: Border.all(
@@ -417,172 +428,182 @@ class _CandidateCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: c.shadows,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // The whole name, however long: nothing else on this screen
-                    // shows it. The badge drops below when it doesn't fit.
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
+      child: ThemeDecorated(
+        style: style,
+        small: true,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // The whole name, however long: nothing else on this screen
+                      // shows it. The badge drops below when it doesn't fit.
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            place.name,
+                            style: TextStyle(
+                              color: c.ink,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (leader || tied)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: leader ? c.accent : c.accentSoft,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                leader ? l10n.leaderBadge : l10n.tieBadge,
+                                style: TextStyle(
+                                  color: leader ? c.onAccent : c.accentInk,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          if (controller.approvalPending(place.id))
+                            const NotSyncedMark(),
+                        ],
+                      ),
+                      if (meta.isNotEmpty) ...[
+                        const SizedBox(height: 4),
                         Text(
-                          place.name,
+                          meta,
                           style: TextStyle(
-                            color: c.ink,
-                            fontSize: 16,
+                            color: c.ink3,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette?.chipBg ?? c.surface2,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          sourceLabel(
+                            l10n,
+                            candidate,
+                            controller,
+                            controller.clock(),
+                          ),
+                          style: TextStyle(
+                            color: palette?.chipFg ?? c.ink2,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (leader || tied)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: leader ? c.accent : c.accentSoft,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              leader ? l10n.leaderBadge : l10n.tieBadge,
-                              style: TextStyle(
-                                color: leader ? c.onAccent : c.accentInk,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                      ),
+                      if (vetoers.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        _VetoChip(
+                          text: l10n.vetoChip(
+                            vetoers.map(vetoerName).join(', '),
+                            scoreText(-candidate.vetoPenalty),
                           ),
-                        if (controller.approvalPending(place.id))
-                          const NotSyncedMark(),
+                        ),
                       ],
-                    ),
-                    if (meta.isNotEmpty) ...[
+                      if (decidedBy case final rule?) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          switch (rule) {
+                            TieBreak.lastVisit => l10n.leadByLastVisit,
+                            TieBreak.rating => l10n.leadByRating,
+                            TieBreak.superLike => l10n.leadBySuperLike,
+                            // Never ahead by a draw while open.
+                            TieBreak.random => '',
+                          },
+                          style: TextStyle(
+                            color: c.accentInk,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                // Large text needs the room for the name.
+                if (style != null && !isLargeText(context)) ...[
+                  const SizedBox(width: 12),
+                  ThemeDish(style: style, width: 52),
+                ],
+                const SizedBox(width: 12),
+                Semantics(
+                  container: true,
+                  label: pointsText(l10n, score),
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        scoreText(score),
+                        style: TextStyle(
+                          color: leader || tied ? c.accent : c.ink,
+                          fontSize: 24,
+                          height: 1,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Text(
-                        meta,
+                        l10n.pointsUnit,
                         style: TextStyle(
                           color: c.ink3,
-                          fontSize: 13,
+                          fontSize: 11,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.surface2,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        sourceLabel(
-                          l10n,
-                          candidate,
-                          controller,
-                          controller.clock(),
-                        ),
-                        style: TextStyle(
-                          color: c.ink2,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    if (vetoers.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      _VetoChip(
-                        text: l10n.vetoChip(
-                          vetoers.map(vetoerName).join(', '),
-                          scoreText(-candidate.vetoPenalty),
-                        ),
-                      ),
-                    ],
-                    if (decidedBy case final rule?) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        switch (rule) {
-                          TieBreak.lastVisit => l10n.leadByLastVisit,
-                          TieBreak.rating => l10n.leadByRating,
-                          TieBreak.superLike => l10n.leadBySuperLike,
-                          // Never ahead by a draw while open.
-                          TieBreak.random => '',
-                        },
-                        style: TextStyle(
-                          color: c.accentInk,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Semantics(
-                container: true,
-                label: pointsText(l10n, score),
-                excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      scoreText(score),
-                      style: TextStyle(
-                        color: leader || tied ? c.accent : c.ink,
-                        fontSize: 24,
-                        height: 1,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.pointsUnit,
-                      style: TextStyle(
-                        color: c.ink3,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (carShort != null) ...[
-            const SizedBox(height: 12),
-            _CarWarning(
-              going: carShort.going,
-              seats: carShort.seats,
-              controller: controller,
-              repository: repository,
-            ),
-          ],
-          const SizedBox(height: 12),
-          if (isLargeText(context)) ...[
-            who,
-            const SizedBox(height: 12),
-            buttons,
-          ] else
-            Row(
-              children: [
-                Expanded(child: who),
-                buttons,
               ],
             ),
-        ],
+            if (carShort != null) ...[
+              const SizedBox(height: 12),
+              _CarWarning(
+                going: carShort.going,
+                seats: carShort.seats,
+                controller: controller,
+                repository: repository,
+              ),
+            ],
+            const SizedBox(height: 12),
+            if (isLargeText(context)) ...[
+              who,
+              const SizedBox(height: 12),
+              buttons,
+            ] else
+              Row(
+                children: [
+                  Expanded(child: who),
+                  buttons,
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

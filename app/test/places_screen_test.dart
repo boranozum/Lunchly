@@ -89,6 +89,9 @@ class _FakePlaces extends PlacesRepository {
       walkMinutes: draft.walkMinutes,
       priceLevel: draft.priceLevel,
       tags: draft.tags,
+      cuisineKeys:
+          draft.cuisineKeys ??
+          places.firstWhere((p) => p.id == placeId).cuisineKeys,
       notes: draft.notes,
     );
   }
@@ -276,6 +279,8 @@ Finder _rowTitles() => find.descendant(
           'Çorbacı Ömer',
           'Green Bowl',
           'Eski Yer',
+          'Koç Cağ Kebap',
+          'Hacı Usta',
         }.contains(w.data),
   ),
 );
@@ -454,6 +459,93 @@ void main() {
     expect(draft.fixedTravelMode, TravelMode.drive);
     expect(draft.tags, {PlaceTag.fast, PlaceTag.takeaway});
     expect(find.text('Usta Dürümcü'), findsOneWidget, reason: 'detail updated');
+  });
+
+  group('theme cuisines (F-45)', () {
+    List<Place> places() => const [
+      Place(
+        id: 1,
+        name: 'Koç Cağ Kebap',
+        walkMinutes: 5,
+        cuisineKeys: ['erzurum'],
+      ),
+      Place(id: 2, name: 'Hacı Usta', walkMinutes: 6),
+    ];
+    Future<void> openEdit(WidgetTester tester, String name) async {
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sent only when changed', (tester) async {
+      final repo = _FakePlaces(places: places());
+      await _pump(tester, repo);
+      await openEdit(tester, 'Koç Cağ Kebap');
+      expect(find.text('Tema mutfağı'), findsOneWidget);
+      expect(find.text('Erzurum'), findsOneWidget);
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(repo.updated.single.$2.cuisineKeys, isNull);
+      expect(
+        repo.updated.single.$2.toEditableJson(),
+        isNot(contains('cuisine_keys')),
+        reason: 'the database keeps guessing',
+      );
+
+      // Taking off the last one is a choice too, and is sent as such.
+      await tester.tap(find.byTooltip('Düzenle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Erzurum mutfağını kaldır'));
+      await tester.pump();
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(repo.updated.last.$2.toEditableJson()['cuisine_keys'], isEmpty);
+    });
+
+    testWidgets('picked in the sheet, saved with the place', (tester) async {
+      final repo = _FakePlaces(places: places());
+      await _pump(tester, repo);
+      await openEdit(tester, 'Hacı Usta');
+      await tester.tap(find.text('Ekle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sivas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sivas'), findsOneWidget);
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(repo.updated.single.$2.cuisineKeys, ['sivas']);
+    });
+
+    testWidgets('the list filters places without one', (tester) async {
+      await _pump(tester, _FakePlaces(places: places()));
+      await tester.ensureVisible(find.text('Tema mutfağı yok'));
+      await tester.tap(find.text('Tema mutfağı yok'));
+      await tester.pump();
+      expect(_titles(tester), ['Hacı Usta']);
+    });
+
+    testWidgets('field and filter are gone while themes are off', (
+      tester,
+    ) async {
+      final repo = _FakePlaces(places: places());
+      await _pump(
+        tester,
+        repo,
+        home: PlacesScreen(
+          group: _group.withThemes(false),
+          repository: repo,
+          clock: () => _now,
+        ),
+      );
+      expect(find.text('Koç Cağ Kebap'), findsOneWidget);
+      expect(find.text('Tema mutfağı yok'), findsNothing);
+      await openEdit(tester, 'Koç Cağ Kebap');
+      expect(find.text('Mekânı düzenle'), findsOneWidget);
+      expect(find.text('Tema mutfağı'), findsNothing);
+    });
   });
 
   testWidgets('edit: archive', (tester) async {

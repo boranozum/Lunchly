@@ -11,6 +11,7 @@ import '../menu/menu_widgets.dart';
 import '../onboarding/onboarding_widgets.dart' show PrimaryCtaButton;
 import '../rating/rating_repository.dart';
 import '../rating/rating_sheet.dart';
+import '../themes/theme_card.dart';
 import 'people_sheet.dart';
 import 'poll_repository.dart';
 import 'result_view.dart';
@@ -387,6 +388,11 @@ class TodayBody extends StatelessWidget {
       if (phase == TodayPhase.noPoll)
         _NoPollCard(controller: controller, onOpenPoll: onOpenPoll),
       if (phase == TodayPhase.open) ...[
+        if ((poll?.theme, controller.themePlace) case (
+          final day?,
+          final place?,
+        ))
+          ThemeCard(day: day, placeName: place.name),
         if (controller.snapshot!.poll!.weather?.lunch != null)
           WeatherCard(
             weather: controller.snapshot!.poll!.weather!,

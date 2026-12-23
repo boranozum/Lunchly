@@ -17,7 +17,7 @@ import 'place_widgets.dart';
 import 'places_repository.dart';
 import '../rating/rating_format.dart';
 
-enum _Filter { all, longAgo, favourites, vegetarian, near }
+enum _Filter { all, longAgo, favourites, vegetarian, near, noCuisine }
 
 enum _Sort { walk, last, like }
 
@@ -256,6 +256,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                 PlaceTag.vegetarianFriendly,
               ),
               _Filter.near => !p.isDriven && (p.walkMinutes ?? 999) <= 5,
+              _Filter.noCuisine => p.cuisineKeys.isEmpty,
             })
               p,
     ];
@@ -376,6 +377,9 @@ class _PlacesScreenState extends State<PlacesScreen> {
                 (_Filter.favourites, l10n.placesFilterFavourites),
                 (_Filter.vegetarian, l10n.placeTagVegetarian),
                 (_Filter.near, l10n.placesFilterNear),
+                // Places no theme can pick yet (F-45).
+                if (widget.group.themesEnabled)
+                  (_Filter.noCuisine, l10n.placesFilterNoCuisine),
               ]) ...[
                 PlaceChip(
                   label: label,

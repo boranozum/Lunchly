@@ -4,8 +4,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../group/group_repository.dart';
 import '../menu/menu_repository.dart';
 import '../places/places_repository.dart';
+import '../themes/theme_day.dart';
 import 'cars.dart';
 
+export '../themes/theme_day.dart';
 export 'cars.dart';
 
 enum Step1Choice { cafeteria, outside }
@@ -42,6 +44,7 @@ class Poll {
     this.departedBy,
     this.nudgedAt,
     this.nudgedBy,
+    this.theme,
   });
 
   final int id;
@@ -96,6 +99,10 @@ class Poll {
   /// poll.
   final DateTime? nudgedAt;
   final String? nudgedBy;
+
+  /// The famous day it's themed on (F-45), set when it opens; null on most
+  /// days.
+  final ThemeDay? theme;
 
   /// Minutes before closing when admins can nudge (F-27): 10, or 5 when the
   /// poll lasts 10 minutes or less.
@@ -162,6 +169,10 @@ class Poll {
       _ => null,
     },
     nudgedBy: json['nudged_by'] as String?,
+    theme: switch (json['theme_days']) {
+      final Map<String, dynamic> t => ThemeDay.fromJson(t),
+      _ => null,
+    },
   );
 
   /// The shape [Poll.fromJson] reads (for the offline cache).
@@ -204,6 +215,7 @@ class Poll {
     'departed_by': departedBy,
     'nudged_at': nudgedAt?.toUtc().toIso8601String(),
     'nudged_by': nudgedBy,
+    'theme_days': theme?.toJson(),
   };
 }
 
@@ -289,6 +301,9 @@ enum CandidateSource {
 
   /// Picked by the admin who opened the poll by hand.
   manual,
+
+  /// The extra place that fits today's theme (F-45).
+  theme,
 }
 
 /// A place on today's Step 2 shortlist.
@@ -468,7 +483,8 @@ class PollRepository {
           'id, status, opens_at, closes_at, closed_at, outcome, close_reason, '
           'winner_place_id, tie_break, closed_by, is_bad_weather, weather, '
           'is_manual, opened_by, fallback, fallback_place_id, fallback_going, '
-          'fallback_seats, departed_at, departed_by, nudged_at, nudged_by',
+          'fallback_seats, departed_at, departed_by, nudged_at, nudged_by, '
+          'theme_days(${ThemeDay.columns})',
         )
         .eq('group_id', groupId)
         .eq('poll_date', day)

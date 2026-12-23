@@ -2838,5 +2838,103 @@
   "scheduleLineWatching": "Bu grupta izleyicisin; oy verirsen bugün katılırsın",
   "tourArtWatcher": "Grup sayfası: “Genelde katılmıyorum” açık",
   "tourArtWatcherHint": "Oy verdiğin gün katılırsın",
-  "tourArtWatcherChip": "Sen izliyorsun · sonuç yine gelir"
+  "tourArtWatcherChip": "Sen izliyorsun · sonuç yine gelir",
+  "themesLabel": "Temalı günler",
+  "themesOnHint": "Sivas Kongresi gibi özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.",
+  "themesOffHint": "Kapalı: özel günlerde ankete tema mekânı eklenmez.",
+  "themeCardBody": "{place} bugün oylamada.",
+  "@themeCardBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceTheme": "Tema",
+  "sourceThemeNamed": "Tema · {name}",
+  "@sourceThemeNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceThemeCuisine": "Tema · {cuisine} mutfağı",
+  "@sourceThemeCuisine": {
+    "placeholders": {
+      "cuisine": {
+        "type": "String"
+      }
+    }
+  },
+  "themeVegetarian": "Vejetaryen",
+  "placesFilterNoCuisine": "Tema mutfağı yok",
+  "placeFieldThemeCuisine": "Tema mutfağı",
+  "themeCuisineAdd": "Ekle",
+  "themeCuisineAddLabel": "Tema mutfağı ekle",
+  "themeCuisineChange": "Değiştir",
+  "themeCuisineChangeLabel": "Tema mutfaklarını değiştir",
+  "themeCuisineRemove": "{cuisine} mutfağını kaldır",
+  "@themeCuisineRemove": {
+    "placeholders": {
+      "cuisine": {
+        "type": "String"
+      }
+    }
+  },
+  "themeCuisineSheetHint": "Bu mekâna uyan en fazla {max} mutfak seç.",
+  "@themeCuisineSheetHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "themeCuisineSheetFull": "{max} mutfak seçtin. Değiştirmek için birini kaldır.",
+  "@themeCuisineSheetFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "themeCuisineLimit": "En fazla {max} mutfak seçebilirsin. Önce birini kaldır.",
+  "@themeCuisineLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "themeCuisineSearch": "Mutfak veya yemek (ör. mantı)",
+  "themeCuisineGroupTurkiye": "TÜRKİYE",
+  "themeCuisineGroupWorld": "DÜNYA",
+  "themeCuisineGroupFood": "YEMEK TÜRÜ",
+  "themeCuisineNotFound": "“{query}” bulunamadı",
+  "@themeCuisineNotFound": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "themeCuisineNotFoundHint": "Bu mutfak için temalı gün yok. İstersen “Mutfak / kategori” alanına yazabilirsin.",
+  "cuisineName": "{cuisine, select, adana{Adana} afyon{Afyon} ankara{Ankara} antep{Antep} bursa{Bursa} edirne{Edirne} erzurum{Erzurum} eskisehir{Eskişehir} hatay{Hatay} izmir{İzmir} karadeniz{Karadeniz} kars{Kars} kayseri{Kayseri} mersin{Mersin} sivas{Sivas} tekirdag{Tekirdağ} urfa{Urfa} van{Van} chinese{Çin} french{Fransız} georgian{Gürcü} indian{Hint} italian{İtalyan} japanese{Japon} korean{Kore} lebanese{Lübnan} mexican{Meksika} thai{Tay} fish{Balık} homeCooking{Ev yemekleri} burger{Hamburger} pizza{Pizza} other{}}",
+  "@cuisineName": {
+    "description": "Tema mutfağı adları (F-45)",
+    "placeholders": {
+      "cuisine": {
+        "type": "String"
+      }
+    }
+  },
+  "cuisineDishes": "{cuisine, select, ankara{aspava} bursa{iskender} edirne{tava ciğer} erzurum{cağ kebap, oltu} eskisehir{çibörek} hatay{antakya} izmir{kumru, boyoz} karadeniz{trabzon, rize} kayseri{mantı} mersin{tantuni} van{kahvaltı} italian{makarna} japanese{suşi} mexican{taco, burrito} fish{deniz ürünleri} homeCooking{esnaf lokantası} burger{burger} other{}}",
+  "@cuisineDishes": {
+    "description": "Aramanın bir mutfağı bulmasını sağlayan yemekler, virgülle",
+    "placeholders": {
+      "cuisine": {
+        "type": "String"
+      }
+    }
+  }
 }

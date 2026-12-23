@@ -248,13 +248,16 @@ class PlaceChip extends StatelessWidget {
           child: Container(
             height: 36,
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: TextStyle(
-                color: selected ? c.bg : c.ink2,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+            // As wide as the label, also inside a Wrap.
+            child: Center(
+              widthFactor: 1,
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected ? c.bg : c.ink2,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),

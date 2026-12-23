@@ -4270,4 +4270,159 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourArtWatcherChip =>
       'You\'re watching · you still get the result';
+
+  @override
+  String get themesLabel => 'Themed days';
+
+  @override
+  String get themesOnHint =>
+      'On special days like the Sivas Congress, a matching place from your list joins the vote. No match, no change.';
+
+  @override
+  String get themesOffHint => 'Off: no themed place is added on special days.';
+
+  @override
+  String themeCardBody(String place) {
+    return '$place is in today’s vote.';
+  }
+
+  @override
+  String get sourceTheme => 'Theme';
+
+  @override
+  String sourceThemeNamed(String name) {
+    return 'Theme · $name';
+  }
+
+  @override
+  String sourceThemeCuisine(String cuisine) {
+    return 'Theme · $cuisine food';
+  }
+
+  @override
+  String get themeVegetarian => 'Vegetarian';
+
+  @override
+  String get placesFilterNoCuisine => 'No theme cuisine';
+
+  @override
+  String get placeFieldThemeCuisine => 'Theme cuisine';
+
+  @override
+  String get themeCuisineAdd => 'Add';
+
+  @override
+  String get themeCuisineAddLabel => 'Add a theme cuisine';
+
+  @override
+  String get themeCuisineChange => 'Change';
+
+  @override
+  String get themeCuisineChangeLabel => 'Change theme cuisines';
+
+  @override
+  String themeCuisineRemove(String cuisine) {
+    return 'Remove $cuisine';
+  }
+
+  @override
+  String themeCuisineSheetHint(int max) {
+    return 'Pick up to $max cuisines that fit this place.';
+  }
+
+  @override
+  String themeCuisineSheetFull(int max) {
+    return 'You picked $max cuisines. Remove one to change it.';
+  }
+
+  @override
+  String themeCuisineLimit(int max) {
+    return 'You can pick up to $max cuisines. Remove one first.';
+  }
+
+  @override
+  String get themeCuisineSearch => 'Cuisine or dish (e.g. mantı)';
+
+  @override
+  String get themeCuisineGroupTurkiye => 'TÜRKİYE';
+
+  @override
+  String get themeCuisineGroupWorld => 'WORLD';
+
+  @override
+  String get themeCuisineGroupFood => 'TYPE OF FOOD';
+
+  @override
+  String themeCuisineNotFound(String query) {
+    return 'No match for “$query”';
+  }
+
+  @override
+  String get themeCuisineNotFoundHint =>
+      'There’s no themed day for this cuisine. You can still write it under “Cuisine / category”.';
+
+  @override
+  String cuisineName(String cuisine) {
+    String _temp0 = intl.Intl.selectLogic(cuisine, {
+      'adana': 'Adana',
+      'afyon': 'Afyon',
+      'ankara': 'Ankara',
+      'antep': 'Antep',
+      'bursa': 'Bursa',
+      'edirne': 'Edirne',
+      'erzurum': 'Erzurum',
+      'eskisehir': 'Eskişehir',
+      'hatay': 'Hatay',
+      'izmir': 'İzmir',
+      'karadeniz': 'Black Sea',
+      'kars': 'Kars',
+      'kayseri': 'Kayseri',
+      'mersin': 'Mersin',
+      'sivas': 'Sivas',
+      'tekirdag': 'Tekirdağ',
+      'urfa': 'Urfa',
+      'van': 'Van',
+      'chinese': 'Chinese',
+      'french': 'French',
+      'georgian': 'Georgian',
+      'indian': 'Indian',
+      'italian': 'Italian',
+      'japanese': 'Japanese',
+      'korean': 'Korean',
+      'lebanese': 'Lebanese',
+      'mexican': 'Mexican',
+      'thai': 'Thai',
+      'fish': 'Fish',
+      'homeCooking': 'Home cooking',
+      'burger': 'Burger',
+      'pizza': 'Pizza',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cuisineDishes(String cuisine) {
+    String _temp0 = intl.Intl.selectLogic(cuisine, {
+      'ankara': 'aspava',
+      'bursa': 'iskender',
+      'edirne': 'fried liver',
+      'erzurum': 'cağ kebap, oltu',
+      'eskisehir': 'çibörek',
+      'hatay': 'antakya',
+      'izmir': 'kumru, boyoz',
+      'karadeniz': 'karadeniz, trabzon, rize',
+      'kayseri': 'mantı',
+      'mersin': 'tantuni',
+      'van': 'breakfast',
+      'italian': 'pasta',
+      'japanese': 'sushi',
+      'mexican': 'taco, burrito',
+      'fish': 'seafood',
+      'homeCooking': 'esnaf lokantası',
+      'burger': 'hamburger',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

@@ -4070,4 +4070,160 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tourArtWatcherChip => 'Sen izliyorsun · sonuç yine gelir';
+
+  @override
+  String get themesLabel => 'Temalı günler';
+
+  @override
+  String get themesOnHint =>
+      'Sivas Kongresi gibi özel günlerde listeden güne uygun bir yer de oylanır. Yoksa anket aynı kalır.';
+
+  @override
+  String get themesOffHint =>
+      'Kapalı: özel günlerde ankete tema mekânı eklenmez.';
+
+  @override
+  String themeCardBody(String place) {
+    return '$place bugün oylamada.';
+  }
+
+  @override
+  String get sourceTheme => 'Tema';
+
+  @override
+  String sourceThemeNamed(String name) {
+    return 'Tema · $name';
+  }
+
+  @override
+  String sourceThemeCuisine(String cuisine) {
+    return 'Tema · $cuisine mutfağı';
+  }
+
+  @override
+  String get themeVegetarian => 'Vejetaryen';
+
+  @override
+  String get placesFilterNoCuisine => 'Tema mutfağı yok';
+
+  @override
+  String get placeFieldThemeCuisine => 'Tema mutfağı';
+
+  @override
+  String get themeCuisineAdd => 'Ekle';
+
+  @override
+  String get themeCuisineAddLabel => 'Tema mutfağı ekle';
+
+  @override
+  String get themeCuisineChange => 'Değiştir';
+
+  @override
+  String get themeCuisineChangeLabel => 'Tema mutfaklarını değiştir';
+
+  @override
+  String themeCuisineRemove(String cuisine) {
+    return '$cuisine mutfağını kaldır';
+  }
+
+  @override
+  String themeCuisineSheetHint(int max) {
+    return 'Bu mekâna uyan en fazla $max mutfak seç.';
+  }
+
+  @override
+  String themeCuisineSheetFull(int max) {
+    return '$max mutfak seçtin. Değiştirmek için birini kaldır.';
+  }
+
+  @override
+  String themeCuisineLimit(int max) {
+    return 'En fazla $max mutfak seçebilirsin. Önce birini kaldır.';
+  }
+
+  @override
+  String get themeCuisineSearch => 'Mutfak veya yemek (ör. mantı)';
+
+  @override
+  String get themeCuisineGroupTurkiye => 'TÜRKİYE';
+
+  @override
+  String get themeCuisineGroupWorld => 'DÜNYA';
+
+  @override
+  String get themeCuisineGroupFood => 'YEMEK TÜRÜ';
+
+  @override
+  String themeCuisineNotFound(String query) {
+    return '“$query” bulunamadı';
+  }
+
+  @override
+  String get themeCuisineNotFoundHint =>
+      'Bu mutfak için temalı gün yok. İstersen “Mutfak / kategori” alanına yazabilirsin.';
+
+  @override
+  String cuisineName(String cuisine) {
+    String _temp0 = intl.Intl.selectLogic(cuisine, {
+      'adana': 'Adana',
+      'afyon': 'Afyon',
+      'ankara': 'Ankara',
+      'antep': 'Antep',
+      'bursa': 'Bursa',
+      'edirne': 'Edirne',
+      'erzurum': 'Erzurum',
+      'eskisehir': 'Eskişehir',
+      'hatay': 'Hatay',
+      'izmir': 'İzmir',
+      'karadeniz': 'Karadeniz',
+      'kars': 'Kars',
+      'kayseri': 'Kayseri',
+      'mersin': 'Mersin',
+      'sivas': 'Sivas',
+      'tekirdag': 'Tekirdağ',
+      'urfa': 'Urfa',
+      'van': 'Van',
+      'chinese': 'Çin',
+      'french': 'Fransız',
+      'georgian': 'Gürcü',
+      'indian': 'Hint',
+      'italian': 'İtalyan',
+      'japanese': 'Japon',
+      'korean': 'Kore',
+      'lebanese': 'Lübnan',
+      'mexican': 'Meksika',
+      'thai': 'Tay',
+      'fish': 'Balık',
+      'homeCooking': 'Ev yemekleri',
+      'burger': 'Hamburger',
+      'pizza': 'Pizza',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String cuisineDishes(String cuisine) {
+    String _temp0 = intl.Intl.selectLogic(cuisine, {
+      'ankara': 'aspava',
+      'bursa': 'iskender',
+      'edirne': 'tava ciğer',
+      'erzurum': 'cağ kebap, oltu',
+      'eskisehir': 'çibörek',
+      'hatay': 'antakya',
+      'izmir': 'kumru, boyoz',
+      'karadeniz': 'trabzon, rize',
+      'kayseri': 'mantı',
+      'mersin': 'tantuni',
+      'van': 'kahvaltı',
+      'italian': 'makarna',
+      'japanese': 'suşi',
+      'mexican': 'taco, burrito',
+      'fish': 'deniz ürünleri',
+      'homeCooking': 'esnaf lokantası',
+      'burger': 'burger',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

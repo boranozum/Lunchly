@@ -24,6 +24,10 @@ import 'weather_settings_screen.dart';
 String _hhmm(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
+/// Opens the group's places. [themesEnabled] is the setting as it is on the
+/// screen, which the caller's group may not have yet.
+typedef OpenPlaces = Future<void> Function({bool? themesEnabled});
+
 /// Group settings for admins (design board 68): name, office, poll times, and
 /// links to holidays, weather rules, members, leaving and deleting. Name,
 /// office and poll times are editable here; the rest isn't built yet and says
@@ -50,7 +54,7 @@ class GroupSettingsScreen extends StatefulWidget {
   final VoidCallback onLeft;
 
   /// Opens the group's places; the row shows "coming soon" without it.
-  final Future<void> Function()? onOpenPlaces;
+  final OpenPlaces? onOpenPlaces;
 
   /// Overrides the map tiles (tests).
   final TileProvider? mapTileProvider;
@@ -65,7 +69,7 @@ class GroupSettingsScreen extends StatefulWidget {
     required GroupRepository repository,
     required VoidCallback onChanged,
     required VoidCallback onLeft,
-    Future<void> Function()? onOpenPlaces,
+    OpenPlaces? onOpenPlaces,
     bool openTravel = false,
   }) => Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -125,7 +129,7 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
       );
 
   Future<void> _openPlaces() async {
-    await widget.onOpenPlaces!();
+    await widget.onOpenPlaces!(themesEnabled: _settings?.themesEnabled);
     _loadPlaceCount();
   }
 
@@ -175,6 +179,22 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
     setState(() => _settings = before.copyWith(autoPolls: on));
     try {
       await _repo.setAutoPolls(before.id, on);
+      if (!mounted) return;
+      _changed = true;
+      showMessage(context, AppLocalizations.of(context).settingsSaved);
+    } catch (e, st) {
+      if (!mounted) return;
+      setState(() => _settings = before);
+      showError(context, e, st);
+    }
+  }
+
+  /// Turns themed days on or off (F-45), showing the change right away.
+  Future<void> _setThemes(bool on) async {
+    final before = _settings!;
+    setState(() => _settings = before.copyWith(themesEnabled: on));
+    try {
+      await _repo.setThemesEnabled(before.id, on);
       if (!mounted) return;
       _changed = true;
       showMessage(context, AppLocalizations.of(context).settingsSaved);
@@ -495,6 +515,13 @@ class _GroupSettingsScreenState extends State<GroupSettingsScreen> {
                 s.travel.maxDriveMinutes,
               ),
               onTap: _editTravel,
+            ),
+            GroupSwitchRow(
+              label: l10n.themesLabel,
+              hint: s.themesEnabled ? l10n.themesOnHint : l10n.themesOffHint,
+              value: s.themesEnabled,
+              onChanged: _setThemes,
+              card: false,
             ),
           ],
         ),
